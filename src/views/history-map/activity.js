@@ -267,17 +267,19 @@ function drawBase() {
   ctx.clearRect(0, 0, width, height);
   const path = geoPath(projection, ctx);
   ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = color('--ocean'); ctx.fill();
-  ctx.beginPath(); path(geoGraticule10()); ctx.strokeStyle = '#ffffff90'; ctx.lineWidth = 0.6; ctx.stroke();
+  ctx.beginPath(); path(geoGraticule10()); ctx.strokeStyle = '#ffffff55'; ctx.lineWidth = 0.6; ctx.stroke();
   const { layers, rivers } = baseDetail();
   ctx.fillStyle = color('--land');
-  for (const layer of layers) { ctx.beginPath(); path(layer.land); ctx.fill(); }
+  ctx.strokeStyle = color('--coast');
+  ctx.lineWidth = 0.5;
+  for (const layer of layers) { ctx.beginPath(); path(layer.land); ctx.fill(); ctx.stroke(); }
   ctx.fillStyle = color('--ocean');
   for (const layer of layers) { ctx.beginPath(); path(layer.lakes); ctx.fill(); }
   if (rivers) {
     ctx.strokeStyle = color('--river'); ctx.lineWidth = 0.8;
     for (const layer of layers) { ctx.beginPath(); path(layer.rivers); ctx.stroke(); }
   }
-  ctx.beginPath(); path({ type: 'Sphere' }); ctx.strokeStyle = '#8da4b2'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.beginPath(); path({ type: 'Sphere' }); ctx.strokeStyle = '#d6e4ec'; ctx.lineWidth = 1.5; ctx.stroke();
 }
 
 // --- History overlay --------------------------------------------------------

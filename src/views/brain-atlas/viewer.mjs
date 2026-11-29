@@ -20,6 +20,8 @@ const ANCHOR_COLORS = { ventricle: '#4f9fe0', 'corpus-callosum': '#e9e2cf', brai
 const CANDIDATE_TINTS = ['#7fb3a5', '#c9a86a', '#a58cc7', '#8fb0d6', '#d08f8f', '#9fc47f', '#c7c27a'];
 const SHELL = new Set(['cortex', 'cerebellum']);
 const DISTANCE = 360;
+/** Idle spin, in radians per second: one turn takes about three and a half minutes. */
+const SPIN_SPEED = 0.03;
 
 /** True when the browser can give us a WebGL 2 context. */
 export function hasWebGL() {
@@ -136,9 +138,13 @@ export function createViewer(container, atlas, mesh, { onPick, onRender, reduced
   new ResizeObserver(resize).observe(container);
   resize();
 
-  const loop = () => {
+  let last = 0;
+  const loop = (/** @type {number} */ now) => {
+    // Time-based, so the spin is equally slow at any refresh rate; long gaps (hidden tab) do not jump.
+    const seconds = last ? Math.min(0.1, (now - last) / 1000) : 0;
+    last = now;
     if (spinning) {
-      orbit.spin(0.003);
+      orbit.spin(SPIN_SPEED * seconds);
       needsRender = true;
     }
     if (needsRender) {

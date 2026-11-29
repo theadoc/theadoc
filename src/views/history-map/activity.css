@@ -1,8 +1,8 @@
 :root {
   --panel: #fffdf8; --text: #23201b; --muted: #6b6457; --border: #cfc6b4; --accent: #9a4a1f;
-  --ocean: #dce8ee; --land: #efe7d6; --river: #7aa6c2; color: var(--text);
+  --space: #2c3640; --ocean: #9fc0d3; --land: #f3ecdc; --river: #5f93b5; --coast: #6f8fa3; color: var(--text);
 }
-body { padding: 0; background: var(--ocean); font-size: 15px; }
+body { padding: 0; background: var(--space); font-size: 15px; }
 button { border: 1px solid var(--border); border-radius: .6rem; padding: .4rem .75rem; color: var(--text); background: var(--panel); font: inherit; }
 button:disabled { opacity: .5; }
 #app { height: 100dvh; display: grid; grid-template-rows: 1fr auto; position: relative; overflow: hidden; }
