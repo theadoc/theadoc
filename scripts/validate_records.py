@@ -24,10 +24,15 @@ def validate(records):
     registry = Registry().with_resources(
         (schema["$id"], Resource.from_contents(schema)) for schema in schemas.values()
     )
+    # Records are written against the newest pinned version of their kind.
+    latest = {}
+    for path in schemas:
+        kind, version = Path(path).parent.name, int(Path(path).stem[1:])
+        if kind != "common" and version > latest.get(kind, (0, None))[0]:
+            latest[kind] = (version, path)
     validators = {
-        Path(path).parent.name: Draft202012Validator(schema, registry=registry)
-        for path, schema in schemas.items()
-        if Path(path).parent.name != "common"
+        kind: Draft202012Validator(schemas[path], registry=registry)
+        for kind, (_, path) in latest.items()
     }
     if not isinstance(records, list):
         raise ValueError("Expected a JSON array of records")

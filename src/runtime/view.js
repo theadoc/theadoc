@@ -190,13 +190,18 @@ function observation(type, { targets, activity }) {
   };
 }
 
-let engaged = false;
+const engaged = new Set();
 
-/** Records that the learner engaged with this view, once per page load. */
-export function engage() {
-  if (engaged) return;
-  engaged = true;
-  emit(observation('engagement', {}));
+/**
+ * Records that the learner engaged with this view, once per page load and activity.
+ * Pass an `activity` to record a distinct engagement, such as one step of a guided tour.
+ * @param {{ targets?: (LearningRecord | TargetRef | string)[], activity?: string }} [options]
+ */
+export function engage(options = {}) {
+  const key = options.activity ?? context.activity;
+  if (engaged.has(key)) return;
+  engaged.add(key);
+  emit(observation('engagement', options));
 }
 
 /**

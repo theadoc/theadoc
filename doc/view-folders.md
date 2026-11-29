@@ -20,7 +20,7 @@ The build bundles these into the page. `npm run check:views` type-checks the act
 import { attempt, engage, history, historyReady, slot, datasetPicker, state, target } from 'vizint';
 ```
 
-- `engage()` records one engagement per page load. Call it on the learner's first meaningful interaction.
+- `engage({ targets?, activity? })` records one engagement per page load and activity. Call it on the learner's first meaningful interaction. Pass a refined `activity`, such as `history-map/mongol-empire/stop/3`, and `targets` to record each step of a guided tour once.
 - `attempt({ score, targets?, activity? })` records a graded attempt with a score from 0 to 1. Without `targets` it uses the view's defaults: the assessed targets and topics of its single exercise. `activity` refines the activity ID, for example `world-map/find-on-world-map`.
 - `target(kind, keyOrName)` looks up a target the view declares: facts and skills by key, topics by name. Views never build IDs themselves.
 - `history()` returns this view's past events, oldest first. It starts with whatever a host supplied and always includes the view's own observations. `await historyReady()` waits briefly for a host's history before the first exercise is scheduled. It returns at once when there is no host.

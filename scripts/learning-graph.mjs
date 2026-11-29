@@ -10,6 +10,21 @@ const relations = {
   prerequisites: ['view', 'topic', ...knowledgeKinds],
 };
 export const topicRelations = ['within', 'related'];
+const url = (value) => typeof value === 'string' && /^https?:\/\/\S+$/.test(value);
+const plainObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+// Fields beyond kind, id and label that vizint declares, per the pinned artifact v2 and fact v2.
+const optionalFields = {
+  artifact: {
+    primaryUrl: url,
+    urls: (value) => plainObject(value) && Object.entries(value).every(([label, link]) => label && url(link)),
+  },
+  fact: {
+    basedOn: (value) => Array.isArray(value) && value.length > 0
+      && new Set(value.map((reference) => plainObject(reference) && identity(reference))).size === value.length
+      && value.every((reference) => plainObject(reference) && Object.keys(reference).length === 2
+        && ['claim', 'artifact', 'note'].includes(reference.kind) && typeof reference.id === 'string'),
+  },
+};
 const routeSegment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const identity = ({ kind, id }) => `${kind}:${id}`;
@@ -22,8 +37,8 @@ export function buildLearningGraph(entries, common, topics = []) {
   const topicId = new RegExp(nameId.pattern);
   const uuidId = new RegExp(uuid.pattern);
   const targetIds = learningTargetId.oneOf.map((schema) => new RegExp(schema.pattern ?? uuid.pattern));
-  const idsByKind = { topic: [topicId], fact: targetIds, skill: targetIds, question: [uuidId] };
-  const labelFields = { topic: 'name', fact: 'statement', skill: 'name', question: 'text' };
+  const idsByKind = { topic: [topicId], artifact: [topicId], fact: targetIds, skill: targetIds, question: [uuidId] };
+  const labelFields = { topic: 'name', artifact: 'name', fact: 'statement', skill: 'name', question: 'text' };
   const views = new Map();
   const records = new Map();
   const scopes = [];
@@ -63,16 +78,24 @@ export function buildLearningGraph(entries, common, topics = []) {
     const label = record[labelFields[kind]];
     const validId = typeof id === 'string' && Object.hasOwn(idsByKind, kind)
       && idsByKind[kind].some((pattern) => pattern.test(id));
+    const extras = Object.keys(record).filter((field) => !['kind', 'id', labelFields[kind]].includes(field));
     if (!validId || typeof label !== 'string' || !label.trim()
-        || Object.keys(record).length !== 3) {
+        || !extras.every((field) => optionalFields[kind]?.[field]?.(record[field]))) {
       throw new Error(`Invalid Gestalt record ${identity(record)} in ${location}`);
     }
-    if (kind === 'topic' && deriveNameId(label) !== id) {
-      throw new Error(`Topic ${identity(record)} does not match its name in ${location}`);
+    if ((kind === 'topic' || kind === 'artifact') && deriveNameId(label) !== id) {
+      throw new Error(`${kind === 'topic' ? 'Topic' : 'Artifact'} ${identity(record)} does not match its name in ${location}`);
     }
     const key = identity(record);
     if (records.has(key)) throw new Error(`Duplicate Gestalt record: ${key}`);
     records.set(key, record);
+  }
+  for (const record of records.values()) {
+    for (const reference of record.basedOn ?? []) {
+      if (!records.has(identity(reference))) {
+        throw new Error(`Unresolved basedOn reference ${identity(reference)} in ${identity(record)}`);
+      }
+    }
   }
 
   const topicFolders = new Map(topics.map((folder) => [identity(folder.record), folder]));

@@ -117,3 +117,29 @@ test('invalid topic links and mismatched topic ids fail', () => {
     assert.throws(() => buildLearningGraph(catalog, common, topics), error);
   }
 });
+
+test('artifacts carry URLs and facts rest on declared records', async () => {
+  const { nameId } = await import('../src/name-id.mjs');
+  const artifact = { kind: 'artifact', id: nameId('Wikipedia: Rounding'), name: 'Wikipedia: Rounding',
+    primaryUrl: 'https://en.wikipedia.org/w/index.php?title=Rounding&oldid=1', urls: { archive: 'https://web.archive.org/x' } };
+  const fact = { kind: 'fact', id: 'key:org.example.test:rounding/sourced', statement: 'Rounding has sources.',
+    basedOn: [{ kind: 'artifact', id: artifact.id }] };
+  const build = (modify = () => {}) => {
+    const catalog = structuredClone(entries);
+    const records = view(catalog, 'rounding').learning.records;
+    const [a, f] = [structuredClone(artifact), structuredClone(fact)];
+    modify(a, f, records);
+    records.push(a, f);
+    return buildLearningGraph(catalog, common, topics);
+  };
+  assert.deepEqual(build().records.get(`fact:${fact.id}`).basedOn, fact.basedOn);
+  const invalid = [
+    [(a) => { a.primaryUrl = 'ftp://x'; }, /Invalid Gestalt record/],
+    [(a) => { a.urls = { '': 'https://x' }; }, /Invalid Gestalt record/],
+    [(a) => { a.name = 'Other'; }, /Artifact .* does not match its name/],
+    [(a) => { a.isbn = '1'; }, /Invalid Gestalt record/],
+    [(a, f) => { f.basedOn = [{ kind: 'topic', id: a.id }]; }, /Invalid Gestalt record/],
+    [(a, f) => { f.basedOn = [{ kind: 'artifact', id: nameId('Missing') }]; }, /Unresolved basedOn/],
+  ];
+  for (const [modify, error] of invalid) assert.throws(() => build(modify), error);
+});

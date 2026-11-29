@@ -1,11 +1,15 @@
 {
   "source": "../thia-gestalts",
-  "commit": "07e1d55133eedd978678a8a402e824ecec5f76fc",
+  "commit": "67b620ebbf94733d6e12b0f2260c5faa55947d9e",
   "sha256": {
     "artifact/v1.json": "263a8e0f96a5b0c440902b59278d1e00ecf106fa361f47f393ee099592c37470",
+    "artifact/v2.json": "92c93aad0042dccd07f4ea588736c00bdfc9d95d291c81015823138d3349dd17",
+    "claim/v1.json": "0bdd0db0590d09977636252c0f4a164cec623ac5402434ca577aa5a810c6e4f5",
     "common/v1.json": "01b45e85f6cfe5235d07944482b9c2af420f9c114ec616fc1d9dbcdc35d19a93",
     "common/v2.json": "6bb4ec907afe1255b1a9026a2a5cacf467a6daa5b84733b23c0b4d7fdebbfe75",
+    "entity/v1.json": "ec6d4108f699047ccf86ae7c6ab8499e00941351f44c7c2dc21751d4792ec566",
     "fact/v1.json": "853f8568144acc5be3bf2c5c57880b1de4db909558b54b46bd2f538f16d2cb1c",
+    "fact/v2.json": "339c437dedc491e0ac585481ff7d146d5dd5f30c6db042879b648cc5ffdeff15",
     "learning-event/v1.json": "b531a7a1d8044e81f8d7a7c5dbe94aa93bc69a80be853ca0df278fa577cc1b31",
     "note/v1.json": "1ab2abe4d31e1cdf46d7460ee9072e9ef4ca42bde907fa5526970b75fc79ce6a",
     "question/v1.json": "41621f45cc93e00c6e54e7d96dcfd21f82eaa146934ab41e46b19c8705d01b72",

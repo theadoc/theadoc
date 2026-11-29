@@ -1,0 +1,419 @@
+# The Mongol Empire, 1206–1368. Shapes are deliberately rough: a smooth curve
+# runs through each list of [longitude, latitude] anchors. See doc/history-maps.md.
+title: The Mongol Empire
+topic: Mongol Empire
+domain: [1180, 1370]
+reviewed: false
+layers:
+  empire: Empire and khanates
+  campaigns: Campaigns
+  events: Battles and sieges
+  places: Cities
+  routes: Trade routes
+
+sources:
+  mongol-empire:
+    name: "Wikipedia: Mongol Empire"
+    revision: [Mongol_Empire, 1387279518]
+  conquests:
+    name: "Wikipedia: Mongol conquests"
+    revision: [Mongol_conquests, 1388327287]
+  division:
+    name: "Wikipedia: Division of the Mongol Empire"
+    revision: [Division_of_the_Mongol_Empire, 1368080902]
+  golden-horde:
+    name: "Wikipedia: Golden Horde"
+    revision: [Golden_Horde, 1384470359]
+  chagatai:
+    name: "Wikipedia: Chagatai Khanate"
+    revision: [Chagatai_Khanate, 1385642328]
+  ilkhanate:
+    name: "Wikipedia: Ilkhanate"
+    revision: [Ilkhanate, 1388522556]
+  yuan:
+    name: "Wikipedia: Yuan dynasty"
+    revision: [Yuan_dynasty, 1385341836]
+  song:
+    name: "Wikipedia: Mongol conquest of the Song dynasty"
+    revision: [Mongol_conquest_of_the_Song_dynasty, 1382813673]
+  khwarazm:
+    name: "Wikipedia: Mongol invasion of the Khwarazmian Empire"
+    revision: [Mongol_invasion_of_the_Khwarazmian_Empire, 1387583933]
+  europe:
+    name: "Wikipedia: Mongol invasion of Europe"
+    revision: [Mongol_invasion_of_Europe, 1387926874]
+  legnica:
+    name: "Wikipedia: Battle of Legnica"
+    revision: [Battle_of_Legnica, 1374130078]
+  baghdad:
+    name: "Wikipedia: Siege of Baghdad"
+    revision: [Siege_of_Baghdad, 1384464576]
+  ain-jalut:
+    name: "Wikipedia: Battle of Ain Jalut"
+    revision: [Battle_of_Ain_Jalut, 1388326070]
+  japan:
+    name: "Wikipedia: Mongol invasions of Japan"
+    revision: [Mongol_invasions_of_Japan, 1386549324]
+  karakorum:
+    name: "Wikipedia: Karakorum"
+    revision: [Karakorum, 1386658526]
+  dadu:
+    name: "Wikipedia: Dadu (Beijing)"
+    revision: [Dadu_(Beijing), 1380272363]
+  sarai:
+    name: "Wikipedia: Sarai (city)"
+    revision: [Sarai_(city), 1386658202]
+  destruction:
+    name: "Wikipedia: Destruction under the Mongol Empire"
+    revision: [Destruction_under_the_Mongol_Empire, 1386471941]
+  pax:
+    name: "Wikipedia: Pax Mongolica"
+    revision: [Pax_Mongolica, 1382954210]
+  silk-road:
+    name: "Wikipedia: Silk Road"
+    revision: [Silk_Road, 1384733341]
+
+entities:
+  mongol-empire:
+    shape: polygon
+    label: Mongol Empire
+    color: "#b4532a"
+    layer: empire
+    span: [1206, 1260]
+    tier: uncertain
+    sources: [mongol-empire, conquests]
+    keyframes:
+      1206: [[88, 48], [95, 52], [105, 52], [115, 50], [121, 47], [119, 42], [110, 41], [100, 41], [92, 43]]
+      1219: [[70, 43], [78, 48], [88, 51], [100, 53], [115, 51], [125, 47], [123, 41], [117, 38], [106, 37], [96, 38], [85, 40], [75, 38]]
+      1227: [[52, 38], [58, 45], [65, 48], [78, 50], [90, 52], [105, 54], [118, 52], [128, 46], [124, 40], [116, 36], [105, 34], [95, 36], [80, 35], [68, 33], [60, 34], [54, 36]]
+      1241: [[26, 48], [35, 54], [48, 57], [60, 56], [75, 54], [92, 53], [110, 55], [125, 52], [132, 45], [124, 38], [118, 34], [106, 32], [95, 34], [80, 33], [68, 31], [60, 30], [52, 34], [45, 38], [40, 42], [32, 45]]
+      1259: [[26, 48], [35, 55], [50, 58], [65, 57], [80, 55], [95, 53], [112, 55], [128, 52], [132, 44], [127, 37], [120, 34], [110, 31], [104, 23], [98, 25], [92, 30], [80, 33], [70, 30], [60, 26], [52, 28], [46, 31], [40, 34], [33, 38], [42, 42], [32, 45]]
+    practice:
+      when: {years: [1206, 1227, 1259], tolerance: 12}
+
+  golden-horde:
+    shape: polygon
+    label: Golden Horde
+    color: "#c9a227"
+    layer: empire
+    span: [1260, 1370]
+    splitFrom: mongol-empire
+    tier: uncertain
+    sources: [golden-horde, division]
+    keyframes:
+      1260: [[25, 47], [30, 52], [40, 56], [50, 58], [60, 57], [70, 55], [72, 50], [62, 46], [55, 42], [50, 44], [47, 42], [42, 44], [37, 45], [31, 45]]
+    practice:
+      identify: {distractors: [chagatai-khanate, ilkhanate, yuan-dynasty]}
+      locate: {}
+
+  chagatai-khanate:
+    shape: polygon
+    label: Chagatai Khanate
+    color: "#5b8c3a"
+    layer: empire
+    span: [1260, 1370]
+    splitFrom: mongol-empire
+    tier: uncertain
+    sources: [chagatai, division]
+    keyframes:
+      1260: [[58, 40], [62, 43], [70, 46], [80, 47], [88, 46], [90, 42], [85, 37], [76, 35], [70, 35], [64, 37]]
+    practice:
+      identify: {distractors: [golden-horde, ilkhanate, yuan-dynasty]}
+      locate: {}
+
+  ilkhanate:
+    shape: polygon
+    label: Ilkhanate
+    color: "#2f6f8f"
+    layer: empire
+    span: [1260, 1335]
+    splitFrom: mongol-empire
+    tier: uncertain
+    sources: [ilkhanate, division]
+    keyframes:
+      1260: [[34, 38], [40, 41], [46, 42], [50, 41], [56, 40], [62, 38], [63, 34], [61, 28], [57, 25], [52, 27], [48, 30], [44, 31], [40, 33], [38, 36]]
+    practice:
+      identify: {distractors: [golden-horde, chagatai-khanate, yuan-dynasty]}
+      locate: {}
+
+  yuan-dynasty:
+    shape: polygon
+    label: Yuan dynasty
+    color: "#8e3b5e"
+    layer: empire
+    span: [1260, 1368]
+    splitFrom: mongol-empire
+    tier: uncertain
+    sources: [yuan, song, division]
+    keyframes:
+      1260: [[88, 47], [96, 52], [110, 53], [125, 52], [132, 45], [127, 38], [120, 33], [110, 31], [104, 23], [98, 25], [92, 32], [90, 40]]
+      1279: [[88, 47], [96, 52], [110, 53], [125, 52], [133, 45], [127, 38], [122, 30], [119, 25], [112, 21], [108, 21], [101, 21], [98, 24], [92, 30], [90, 40]]
+    practice:
+      identify: {distractors: [golden-horde, chagatai-khanate, ilkhanate]}
+      locate: {}
+      when: {years: [1279], tolerance: 15}
+
+  kurultai-1206:
+    shape: point
+    label: Kurultai of 1206
+    color: "#b4532a"
+    layer: events
+    span: [1206, 1207]
+    at: [110.5, 48.5]
+    radius: 120
+    tier: uncertain
+    sources: [mongol-empire]
+
+  karakorum:
+    shape: point
+    label: Karakorum
+    color: "#4a3b2a"
+    layer: places
+    span: [1220, 1370]
+    at: [102.8, 47.2]
+    radius: 8
+    tier: consensus
+    sources: [karakorum]
+    practice:
+      place: {}
+
+  khanbaliq:
+    shape: point
+    label: Khanbaliq (Beijing)
+    color: "#4a3b2a"
+    layer: places
+    span: [1267, 1370]
+    at: [116.4, 39.9]
+    radius: 8
+    tier: consensus
+    sources: [dadu]
+    practice:
+      place: {}
+
+  sarai:
+    shape: point
+    label: Sarai
+    color: "#4a3b2a"
+    layer: places
+    span: [1250, 1370]
+    at: [47.5, 47.0]
+    radius: 40
+    tier: uncertain
+    sources: [sarai]
+
+  battle-legnica:
+    shape: point
+    label: Battle of Legnica
+    color: "#a11d2b"
+    layer: events
+    span: [1241, 1242]
+    at: [16.25, 51.15]
+    radius: 6
+    tier: consensus
+    sources: [legnica]
+    practice:
+      place: {}
+      when: {years: [1241], tolerance: 4}
+
+  siege-baghdad:
+    shape: point
+    label: Siege of Baghdad
+    color: "#a11d2b"
+    layer: events
+    span: [1258, 1259]
+    at: [44.4, 33.3]
+    radius: 6
+    tier: consensus
+    sources: [baghdad]
+    practice:
+      place: {}
+      when: {years: [1258], tolerance: 4}
+
+  battle-ain-jalut:
+    shape: point
+    label: Battle of Ain Jalut
+    color: "#a11d2b"
+    layer: events
+    span: [1260, 1261]
+    at: [35.35, 32.55]
+    radius: 15
+    tier: consensus
+    sources: [ain-jalut]
+    practice:
+      place: {}
+      when: {years: [1260], tolerance: 4}
+
+  hakata-bay:
+    shape: point
+    label: Hakata Bay
+    color: "#a11d2b"
+    layer: events
+    span: [1274, 1282]
+    at: [130.35, 33.62]
+    radius: 15
+    tier: consensus
+    sources: [japan]
+    practice:
+      place: {}
+
+  campaign-khwarazm:
+    shape: line
+    label: Invasion of Khwarazm
+    color: "#b4532a"
+    layer: campaigns
+    span: [1219, 1222]
+    directed: true
+    path: [[95, 47], [85, 46], [76, 44], [67, 40], [60, 37]]
+    tier: uncertain
+    sources: [khwarazm]
+    practice:
+      identify: {distractors: [campaign-europe, campaign-baghdad, invasions-japan]}
+
+  campaign-europe:
+    shape: line
+    label: Invasion of Europe
+    color: "#b4532a"
+    layer: campaigns
+    span: [1236, 1242]
+    directed: true
+    path: [[52, 54], [42, 55], [33, 51], [24, 51], battle-legnica]
+    tier: uncertain
+    sources: [europe]
+    practice:
+      identify: {distractors: [campaign-khwarazm, campaign-baghdad, invasions-japan]}
+
+  campaign-baghdad:
+    shape: line
+    label: Campaign against Baghdad
+    color: "#b4532a"
+    layer: campaigns
+    span: [1256, 1259]
+    directed: true
+    path: [[63, 37], [56, 36], [50, 35], siege-baghdad]
+    tier: uncertain
+    sources: [baghdad, ilkhanate]
+    practice:
+      identify: {distractors: [campaign-khwarazm, campaign-europe, invasions-japan]}
+
+  invasions-japan:
+    shape: line
+    label: Invasions of Japan
+    color: "#8e3b5e"
+    layer: campaigns
+    span: [1274, 1282]
+    directed: true
+    path: [[128.6, 35.2], [129.3, 34.4], hakata-bay]
+    tier: consensus
+    sources: [japan]
+    practice:
+      identify: {distractors: [campaign-khwarazm, campaign-europe, campaign-baghdad]}
+
+  silk-road:
+    shape: line
+    label: Silk Road
+    color: "#6b5a8e"
+    layer: routes
+    span: [1260, 1370]
+    path: [khanbaliq, [103.8, 36.1], [94.7, 40.1], [89.2, 42.9], [76.0, 43.5], [67.0, 39.65], [58.4, 37.9], [51.4, 35.7], [46.3, 38.1]]
+    tier: uncertain
+    sources: [silk-road, pax]
+
+stops:
+  - time: 1206
+    title: A new empire on the steppe
+    camera: {fit: [mongol-empire]}
+    focus: [kurultai-1206, mongol-empire]
+    text: >-
+      At a kurultai, an assembly of Mongol leaders, Temüjin is proclaimed Genghis Khan. He has united
+      the tribes of the Mongolian plateau, and this small realm is the start of the empire.
+    sources: [mongol-empire]
+  - time: 1221
+    title: West to Khwarazm
+    camera: {fit: [campaign-khwarazm, mongol-empire]}
+    focus: [campaign-khwarazm]
+    text: >-
+      After the Khwarazmian Empire kills his envoys, Genghis Khan invades Central Asia (1219–1221).
+      Cities such as Bukhara, Samarkand and Urgench fall, and the empire now reaches the Caspian.
+    sources: [khwarazm]
+  - time: 1227
+    title: Death of Genghis Khan
+    camera: {fit: [mongol-empire]}
+    focus: [mongol-empire]
+    text: >-
+      Genghis Khan dies in 1227 during the campaign against Western Xia. His sons and grandsons go on
+      expanding the empire, which is ruled from Karakorum from the 1220s.
+    sources: [mongol-empire, karakorum]
+  - time: 1241
+    title: Into Europe
+    camera: {fit: [campaign-europe]}
+    focus: [campaign-europe, battle-legnica]
+    text: >-
+      Mongol armies conquer the Rus' principalities and push into Poland and Hungary. At Legnica, on
+      9 April 1241, they defeat a Polish and Moravian army; two days later they win the much larger
+      battle of Mohi. They withdraw in 1242.
+    sources: [europe, legnica]
+  - time: 1258
+    title: The fall of Baghdad
+    camera: {fit: [campaign-baghdad]}
+    focus: [campaign-baghdad, siege-baghdad]
+    text: >-
+      Hülegü, a grandson of Genghis Khan, takes Baghdad in 1258 and ends the Abbasid Caliphate.
+    sources: [baghdad]
+  - time: 1259
+    title: The empire at its height
+    camera: {fit: [mongol-empire]}
+    focus: [mongol-empire]
+    text: >-
+      When Möngke Khan dies in 1259, the empire stretches from Eastern Europe to Korea. It remains the
+      largest contiguous land empire in history. How many people died in the conquests is disputed.
+      The often-quoted 40–60 million goes back to McEvedy and Jones's Atlas of World Population
+      History (1978), and later research questions the figures it is based on.
+    sources: [mongol-empire, destruction]
+  - time: 1260
+    title: Ain Jalut
+    camera: {center: [38, 34], zoom: 4}
+    focus: [battle-ain-jalut]
+    text: >-
+      In 1260 the Mamluks of Egypt defeat a Mongol army at Ain Jalut. It is the first lasting check on
+      Mongol expansion in the southwest.
+    sources: [ain-jalut]
+  - time: 1265
+    title: Four khanates
+    camera: {fit: [golden-horde, chagatai-khanate, ilkhanate, yuan-dynasty]}
+    focus: [golden-horde, chagatai-khanate, ilkhanate, yuan-dynasty]
+    text: >-
+      Möngke's death starts a succession war. The empire breaks into four functionally independent
+      khanates: the Golden Horde, the Chagatai Khanate, the Ilkhanate and Kublai's realm in China.
+    sources: [division]
+  - time: 1279
+    title: The Yuan conquer the Song
+    camera: {fit: [yuan-dynasty]}
+    focus: [yuan-dynasty, khanbaliq]
+    text: >-
+      Kublai Khan founds the Yuan dynasty in 1271, rules from Khanbaliq (today's Beijing) and completes
+      the conquest of Song China in 1279.
+    sources: [yuan, song, dadu]
+  - time: 1281
+    title: Failed invasions of Japan
+    camera: {fit: [invasions-japan]}
+    focus: [invasions-japan, hakata-bay]
+    text: >-
+      Kublai's fleets attack Japan in 1274 and 1281 and fail both times. Storms that destroyed the
+      fleets became known as kamikaze, "divine wind".
+    sources: [japan]
+  - time: 1300
+    title: Pax Mongolica
+    camera: {fit: [silk-road]}
+    focus: [silk-road]
+    text: >-
+      With much of Eurasia under Mongol rulers, overland trade and travel along the Silk Road
+      flourish. Historians call this the Pax Mongolica.
+    sources: [pax, silk-road]
+  - time: 1368
+    title: The end of the Yuan
+    camera: {fit: [yuan-dynasty, golden-horde]}
+    focus: [yuan-dynasty]
+    text: >-
+      The Ilkhanate has collapsed by 1335, and in 1368 the Ming drive the Yuan out of China. The Golden
+      Horde lasts in the west until the late 15th century.
+    sources: [yuan, golden-horde]

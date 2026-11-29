@@ -1,0 +1,56 @@
+<section id="app">
+  <div id="map">
+    <canvas id="base" aria-hidden="true"></canvas>
+    <svg id="overlay" role="img" aria-label="Globe with historical regions, routes and places"></svg>
+    <div id="picker"></div>
+  </div>
+  <header id="toolbar">
+    <div class="modes" role="tablist" aria-label="Mode">
+      <button id="mode-explore" type="button" role="tab" aria-selected="true">Explore</button>
+      <button id="mode-practice" type="button" role="tab" aria-selected="false">Practice</button>
+    </div>
+    <details id="layers">
+      <summary>Layers</summary>
+      <div id="layer-list"></div>
+    </details>
+  </header>
+  <div class="zoom" aria-label="Map zoom">
+    <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+    <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+  </div>
+  <footer id="panel">
+    <div id="explore">
+      <div class="stop-head">
+        <button id="prev" type="button" aria-label="Previous stop">‹</button>
+        <div>
+          <p id="stop-meta"></p>
+          <h2 id="stop-title"></h2>
+        </div>
+        <button id="next" type="button" aria-label="Next stop">›</button>
+      </div>
+      <p id="stop-text"></p>
+      <details id="stop-sources"><summary>Sources</summary><ul id="source-list"></ul></details>
+      <button id="back-to-stop" type="button" hidden></button>
+    </div>
+    <div id="practice" hidden>
+      <div class="practice-head">
+        <label><input id="explored-only" type="checkbox" checked> Only what I explored</label>
+        <span id="session"></span>
+      </div>
+      <p id="prompt" role="status"></p>
+      <div id="answers"></div>
+      <div id="actions">
+        <button id="check" type="button" hidden>Check</button>
+        <button id="skip" type="button">Skip</button>
+        <button id="continue" type="button" hidden>Next</button>
+      </div>
+    </div>
+    <div id="timeline">
+      <output id="year" for="time"></output>
+      <div id="track">
+        <div id="ticks" aria-hidden="true"></div>
+        <input id="time" type="range" step="1" aria-label="Year">
+      </div>
+    </div>
+  </footer>
+</section>

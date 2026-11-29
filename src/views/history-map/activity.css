@@ -1,0 +1,62 @@
+:root {
+  --panel: #fffdf8; --text: #23201b; --muted: #6b6457; --border: #cfc6b4; --accent: #9a4a1f;
+  --ocean: #dce8ee; --land: #efe7d6; --river: #7aa6c2; color: var(--text);
+}
+body { padding: 0; background: var(--ocean); font-size: 15px; }
+button { border: 1px solid var(--border); border-radius: .6rem; padding: .4rem .75rem; color: var(--text); background: var(--panel); font: inherit; }
+button:disabled { opacity: .5; }
+#app { height: 100dvh; display: grid; grid-template-rows: 1fr auto; position: relative; overflow: hidden; }
+#map { position: relative; min-height: 12rem; touch-action: none; }
+#base, #overlay { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#overlay text { font: 600 12px system-ui, sans-serif; paint-order: stroke; stroke: var(--panel); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
+#overlay .shape { fill-opacity: .16; stroke-width: 2.25; stroke-linecap: round; transition: opacity .25s; }
+#overlay .line { fill: none; }
+#overlay .muted { opacity: .3; }
+#overlay .marching { animation: march 1s linear infinite; }
+#overlay .answer { stroke-width: 3.5; }
+#overlay .pick { cursor: pointer; }
+#overlay .guess { fill: var(--text); stroke: var(--panel); stroke-width: 2; }
+@keyframes march { to { stroke-dashoffset: -16; } }
+@media (prefers-reduced-motion: reduce) { #overlay .marching { animation: none; } }
+#toolbar { position: absolute; top: .5rem; left: .5rem; right: .5rem; display: flex; flex-wrap: wrap; gap: .4rem; align-items: start; pointer-events: none; }
+#toolbar > * { pointer-events: auto; }
+.modes { display: flex; background: var(--panel); border-radius: .7rem; box-shadow: 0 2px 8px #3a2a1025; }
+.modes button { border: 0; background: transparent; }
+.modes button[aria-selected="true"] { background: var(--accent); color: white; }
+#layers { background: var(--panel); border-radius: .7rem; padding: .35rem .65rem; box-shadow: 0 2px 8px #3a2a1025; }
+#layers summary { cursor: pointer; }
+#layer-list { display: grid; gap: .2rem; padding-top: .35rem; }
+#picker { position: absolute; right: .4rem; bottom: .3rem; max-width: min(28rem, 75%); display: grid; justify-items: end; gap: .25rem; font-size: .6875rem; color: var(--muted); }
+#picker > * { background: color-mix(in srgb, var(--panel) 80%, transparent); padding: 0 .3rem; border-radius: .3rem; }
+#picker label { font-size: .85rem; padding: .3rem .3rem .3rem .6rem; border-radius: .6rem; }
+.zoom { position: absolute; right: .5rem; top: 3.2rem; display: grid; gap: .3rem; }
+.zoom button { width: 2.3rem; height: 2.3rem; padding: 0; }
+@media (pointer: coarse) { .zoom { display: none; } }
+#panel { background: var(--panel); border-top: 1px solid var(--border); padding: .6rem .8rem max(.6rem, env(safe-area-inset-bottom)); max-height: 46dvh; overflow-y: auto; display: grid; gap: .5rem; }
+.stop-head { display: grid; grid-template-columns: auto 1fr auto; gap: .6rem; align-items: center; }
+.stop-head button { width: 2.4rem; height: 2.4rem; padding: 0; font-size: 1.3rem; }
+#stop-meta { margin: 0; color: var(--muted); font-size: .8rem; }
+#stop-title { margin: 0; font-size: 1.05rem; }
+#stop-text { margin: 0; line-height: 1.45; }
+#stop-sources { font-size: .85rem; color: var(--muted); }
+#source-list { margin: .3rem 0 0; padding-left: 1.1rem; }
+#source-list a { color: var(--accent); }
+#back-to-stop { justify-self: start; }
+.practice-head { display: flex; justify-content: space-between; gap: .6rem; color: var(--muted); font-size: .85rem; }
+#prompt { margin: 0; font-weight: 600; }
+#answers, #actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+#answers .correct, #actions .correct { background: #2f6b3a; color: white; border-color: #2f6b3a; }
+#answers .wrong { background: #8b2231; color: white; border-color: #8b2231; }
+#feedback { margin: 0; }
+#timeline { display: grid; grid-template-columns: 3.6rem 1fr; gap: .5rem; align-items: center; }
+#year { font-variant-numeric: tabular-nums; font-weight: 700; }
+#year.hidden { visibility: hidden; }
+#track { position: relative; }
+#ticks { position: absolute; inset: 0 .5rem; pointer-events: none; }
+#ticks span { position: absolute; top: 50%; width: 2px; height: .9rem; margin-left: -1px; transform: translateY(-50%); background: var(--accent); opacity: .55; }
+#ticks span.current { opacity: 1; height: 1.2rem; }
+#time { width: 100%; accent-color: var(--accent); }
+@media (min-width: 900px) {
+  #app { grid-template-rows: 1fr; }
+  #panel { position: absolute; left: .6rem; bottom: 1.6rem; width: min(26rem, 40vw); border: 1px solid var(--border); border-radius: .9rem; box-shadow: 0 4px 18px #3a2a1030; max-height: 70dvh; }
+}
