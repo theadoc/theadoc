@@ -44,9 +44,11 @@ if (!missing.length) {
   console.log('All views already have previews.');
 } else {
   build();
+  // Software WebGL, so 3D views render the same on machines without a GPU.
+  const args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
   const browser = await chromium.launch(process.env.CHROME_PATH
-    ? { executablePath: process.env.CHROME_PATH }
-    : { channel: 'chrome' });
+    ? { executablePath: process.env.CHROME_PATH, args }
+    : { channel: 'chrome', args });
   try {
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');

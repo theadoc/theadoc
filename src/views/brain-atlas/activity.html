@@ -1,0 +1,45 @@
+<section id="app">
+  <div id="stage">
+    <div id="three" aria-label="3D brain model; drag to turn, scroll to zoom"></div>
+    <div id="slice" hidden></div>
+    <header id="toolbar">
+      <div class="modes" role="tablist" aria-label="Mode">
+        <button id="mode-learn" type="button" role="tab" aria-selected="true">Learn</button>
+        <button id="mode-brain" type="button" role="tab" aria-selected="false">My brain</button>
+      </div>
+    </header>
+    <div class="zoom" aria-label="Zoom">
+      <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+      <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+    </div>
+    <p id="stage-note" hidden></p>
+    <div id="legend" aria-hidden="true"></div>
+  </div>
+  <footer id="panel">
+    <div class="panel-head">
+      <span id="session"></span>
+      <span id="level"></span>
+    </div>
+    <article id="card" hidden>
+      <p class="kicker">New region</p>
+      <h2 id="card-title"></h2>
+      <p id="card-gloss"></p>
+      <p id="card-where"></p>
+      <div id="card-facts"></div>
+    </article>
+    <p id="prompt" role="status"></p>
+    <div id="answers"></div>
+    <div id="hints">
+      <button id="hint" type="button" hidden>Hint</button>
+      <ul id="hint-list"></ul>
+    </div>
+    <p id="feedback" role="status"></p>
+    <div id="actions">
+      <button id="got-it" type="button" class="primary" hidden>Got it</button>
+      <button id="continue" type="button" class="primary" hidden>Next</button>
+      <button id="skip" type="button" hidden>Skip</button>
+      <button id="again" type="button" class="primary" hidden>Another round</button>
+    </div>
+    <div id="brain-summary" hidden></div>
+  </footer>
+</section>

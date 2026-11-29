@@ -20,7 +20,9 @@ if (!process.argv.includes('--no-build')) {
   execFileSync('npm', ['run', 'build'], { cwd: root, stdio: 'inherit' });
 }
 
-const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
+// Software WebGL, so 3D views render the same on machines without a GPU.
+const webgl = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: webgl } : { channel: 'chrome', args: webgl });
 server.listen(0, '127.0.0.1');
 await once(server, 'listening');
 const origin = `http://127.0.0.1:${server.address().port}/`;

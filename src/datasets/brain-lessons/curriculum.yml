@@ -1,0 +1,49 @@
+# Order in which regions are introduced. Explicit groups come first and build
+# outward from the anchors (ventricles, corpus callosum, brainstem). `select`
+# groups then take the remaining regions of a category, largest first, and the
+# last group takes whatever is left. Region ids come from the brain-atlas
+# dataset; composites (thalamus, amygdala, hypothalamus, globus pallidus) come
+# before their parts. See doc/brain-atlas.md.
+title: Brain regions
+topic: Neuroanatomy
+groups:
+  - id: landmarks
+    title: Landmarks
+    regions: [lateral-ventricle, corpus-callosum, third-ventricle, pons, midbrain, medulla-oblongata, fourth-ventricle]
+  - id: deep-core
+    title: Thalamus and basal ganglia
+    regions: [thalamus, caudate-nucleus, putamen, globus-pallidus, nucleus-accumbens]
+  - id: limbic
+    title: Limbic structures
+    regions: [hippocampus, amygdala, fornix, hypothalamus, mamillary-body, septum-pellucidum]
+  - id: lobes
+    title: Major gyri and fissures
+    regions: [precentral-gyrus, postcentral-gyrus, central-sulcus, superior-frontal-gyrus, middle-frontal-gyrus,
+      triangular-part-of-inferior-frontal-gyrus, opercular-part-of-inferior-frontal-gyrus,
+      insula-subcentral-gyrus-and-ant-and-post-sulci, superior-temporal-gyrus-lateral-part, transverse-temporal-gyri,
+      middle-temporal-gyrus, inferior-temporal-gyrus, temporal-pole, supramarginal-gyrus, angular-gyrus,
+      superior-parietal-lobule, precuneus, cuneus, calcarine-sulcus, lingual-gyrus, occipital-pole,
+      parieto-occipital-sulcus, lat-fis-post]
+  - id: midbrain-and-visual
+    title: Midbrain and visual pathway
+    regions: [substantia-nigra, red-nucleus, subthalamic-nucleus, superior-colliculus, inferior-colliculus, pineal-gland,
+      optic-chiasm, optic-tract, lateral-geniculate-body, medial-geniculate-body]
+  - id: major-tracts
+    title: Major tracts
+    regions: [corticospinal-tract, arcuate-fasciculus, optic-radiation, uncinate-fasciculus, middle-cerebellar-peduncle,
+      anterior-commissure]
+  - id: cerebellum
+    title: Cerebellum
+    select: {category: cerebellum}
+  - id: more-cortex
+    title: More gyri
+    select: {category: cortex, exclude: "sulc|fis"}
+  - id: tracts
+    title: Tracts
+    select: {category: tracts}
+  - id: sulci
+    title: Sulci
+    select: {category: cortex}
+  - id: nuclei
+    title: Nuclei and small structures
+    rest: true

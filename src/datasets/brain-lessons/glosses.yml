@@ -1,0 +1,194 @@
+# Word origins per region, written by scripts/brain-facts.mjs (glosses stage).
+glosses:
+  - region: lateral-ventricle
+    term: ventriculus
+    language: Latin
+    meaning: the belly
+    source:
+      name: "Wiktionary: ventriculus"
+      url: https://en.wiktionary.org/wiki/ventriculus#Latin
+    reviewed: false
+  - region: corpus-callosum
+    term: callosus
+    language: Latin
+    meaning: solid, tough, hard, thick
+    source:
+      name: "Wiktionary: callosus"
+      url: https://en.wiktionary.org/wiki/callosus#Latin
+    reviewed: false
+  - region: third-ventricle
+    term: ventriculus
+    language: Latin
+    meaning: the belly
+    source:
+      name: "Wiktionary: ventriculus"
+      url: https://en.wiktionary.org/wiki/ventriculus#Latin
+    reviewed: false
+  - region: pons
+    term: pons
+    language: Latin
+    meaning: A bridge, a construction or natural feature that spans a divide
+    source:
+      name: "Wiktionary: pons"
+      url: https://en.wiktionary.org/wiki/pons#Latin
+    reviewed: false
+  - region: medulla-oblongata
+    term: medulla
+    language: Latin
+    meaning: bone marrow
+    source:
+      name: "Wiktionary: medulla"
+      url: https://en.wiktionary.org/wiki/medulla#Latin
+    reviewed: false
+  - region: fourth-ventricle
+    term: ventriculus
+    language: Latin
+    meaning: the belly
+    source:
+      name: "Wiktionary: ventriculus"
+      url: https://en.wiktionary.org/wiki/ventriculus#Latin
+    reviewed: false
+  - region: thalamus
+    term: thalamus
+    language: Latin
+    meaning: inner chamber
+    source:
+      name: "Wiktionary: thalamus"
+      url: https://en.wiktionary.org/wiki/thalamus#Latin
+    reviewed: false
+  - region: caudate-nucleus
+    term: caudatus
+    language: Latin
+    meaning: tailed, caudate (having or provided with a tail)
+    source:
+      name: "Wiktionary: caudatus"
+      url: https://en.wiktionary.org/wiki/caudatus#Latin
+    reviewed: false
+  - region: putamen
+    term: putamen
+    language: Latin
+    meaning: shell, peel
+    source:
+      name: "Wiktionary: putamen"
+      url: https://en.wiktionary.org/wiki/putamen#Latin
+    reviewed: false
+  - region: globus-pallidus
+    term: pallidus
+    language: Latin
+    meaning: pale, pallid, wan
+    source:
+      name: "Wiktionary: pallidus"
+      url: https://en.wiktionary.org/wiki/pallidus#Latin
+    reviewed: false
+  - region: nucleus-accumbens
+    term: accumbo
+    language: Latin
+    meaning: to lie with, beside
+    source:
+      name: "Wiktionary: accumbo"
+      url: https://en.wiktionary.org/wiki/accumbo#Latin
+    reviewed: false
+  - region: hippocampus
+    term: hippocampus
+    language: Latin
+    meaning: a seahorse
+    source:
+      name: "Wiktionary: hippocampus"
+      url: https://en.wiktionary.org/wiki/hippocampus#Latin
+    reviewed: false
+  - region: amygdala
+    term: amygdala
+    language: Latin
+    meaning: almond
+    source:
+      name: "Wiktionary: amygdala"
+      url: https://en.wiktionary.org/wiki/amygdala#Latin
+    reviewed: false
+  - region: fornix
+    term: fornix
+    language: Latin
+    meaning: arch, vault
+    source:
+      name: "Wiktionary: fornix"
+      url: https://en.wiktionary.org/wiki/fornix#Latin
+    reviewed: false
+  - region: hypothalamus
+    term: thalamus
+    language: Latin
+    meaning: inner chamber
+    source:
+      name: "Wiktionary: thalamus"
+      url: https://en.wiktionary.org/wiki/thalamus#Latin
+    reviewed: false
+  - region: mamillary-body
+    term: mamilla
+    language: Latin
+    meaning: nipple, teat
+    source:
+      name: "Wiktionary: mamilla"
+      url: https://en.wiktionary.org/wiki/mamilla#Latin
+    reviewed: false
+  - region: septum-pellucidum
+    term: pellucidus
+    language: Latin
+    meaning: transparent, pellucid
+    source:
+      name: "Wiktionary: pellucidus"
+      url: https://en.wiktionary.org/wiki/pellucidus#Latin
+    reviewed: false
+  - region: precentral-gyrus
+    term: gyrus
+    language: Latin
+    meaning: circle
+    source:
+      name: "Wiktionary: gyrus"
+      url: https://en.wiktionary.org/wiki/gyrus#Latin
+    reviewed: false
+  - region: postcentral-gyrus
+    term: gyrus
+    language: Latin
+    meaning: circle
+    source:
+      name: "Wiktionary: gyrus"
+      url: https://en.wiktionary.org/wiki/gyrus#Latin
+    reviewed: false
+  - region: central-sulcus
+    term: sulcus
+    language: Latin
+    meaning: A furrow made by a plow
+    source:
+      name: "Wiktionary: sulcus"
+      url: https://en.wiktionary.org/wiki/sulcus#Latin
+    reviewed: false
+  - region: superior-frontal-gyrus
+    term: gyrus
+    language: Latin
+    meaning: circle
+    source:
+      name: "Wiktionary: gyrus"
+      url: https://en.wiktionary.org/wiki/gyrus#Latin
+    reviewed: false
+  - region: middle-frontal-gyrus
+    term: gyrus
+    language: Latin
+    meaning: circle
+    source:
+      name: "Wiktionary: gyrus"
+      url: https://en.wiktionary.org/wiki/gyrus#Latin
+    reviewed: false
+  - region: triangular-part-of-inferior-frontal-gyrus
+    term: gyrus
+    language: Latin
+    meaning: circle
+    source:
+      name: "Wiktionary: gyrus"
+      url: https://en.wiktionary.org/wiki/gyrus#Latin
+    reviewed: false
+  - region: opercular-part-of-inferior-frontal-gyrus
+    term: operculum
+    language: Latin
+    meaning: cover, covering
+    source:
+      name: "Wiktionary: operculum"
+      url: https://en.wiktionary.org/wiki/operculum#Latin
+    reviewed: false

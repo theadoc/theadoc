@@ -1,0 +1,229 @@
+import assert from 'node:assert/strict';
+import { readdir, readFile, stat } from 'node:fs/promises';
+import { test } from 'node:test';
+import { parse } from 'yaml';
+import { decodeMesh, partOf } from '../src/views/brain-atlas/atlas.mjs';
+import { buildLesson } from '../src/views/brain-atlas/lesson.mjs';
+import { addConfusion, contrastLine, hintsFor, indexAtlas, locationLine, makeQuestion, relation, scoreFor } from '../src/views/brain-atlas/questions.mjs';
+import {
+  factKey, introActivity, attemptActivity, ladderLevel, nextStep, PASS, planSession, recordAnswer, recordIntro, replay, SESSION_LENGTH,
+} from '../src/views/brain-atlas/scheduler.mjs';
+import { normalize } from './brain-facts.mjs';
+
+const files = new URL('../src/datasets/brain-atlas/files/', import.meta.url);
+const lessonDir = new URL('../src/datasets/brain-lessons/', import.meta.url);
+const atlasData = JSON.parse(await readFile(new URL('regions.json', files), 'utf8'));
+const sliceIndex = JSON.parse(await readFile(new URL('slices/index.json', files), 'utf8'));
+const read = async name => parse(await readFile(new URL(name, lessonDir), 'utf8'));
+const lesson = buildLesson({ curriculum: await read('curriculum.yml'), glosses: await read('glosses.yml'), facts: await read('facts.yml'), regions: atlasData.regions });
+const atlas = indexAtlas(atlasData.regions, lesson.groups, lesson.glosses);
+const ids = new Set(atlasData.regions.map(r => r.id));
+
+/** Deterministic random numbers for repeatable questions. */
+function seeded(seed = 1) {
+  let s = seed;
+  return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+}
+
+const APP = 'example.thia.vizint';
+const factIds = new Map(atlasData.regions.map(r => [`key:${APP}:${factKey(r.id)}`, r.id]));
+let eventId = 0;
+const event = (type, activity, region, at, score) => ({
+  id: `e${eventId++}`, kind: 'learning-event', type, occurredAtMs: at, origin: { app: APP, activity },
+  targets: [{ kind: 'fact', id: `key:${APP}:${factKey(region)}` }], ...(score === undefined ? {} : { score }),
+});
+const DAY = 86_400_000;
+
+test('the atlas covers the agreed scope and stays within its size budget', async () => {
+  const categories = new Set(atlasData.regions.map(r => r.category));
+  assert.deepEqual([...categories].sort(), ['brainstem', 'cerebellum', 'cortex', 'deep_grey', 'diencephalon', 'tracts', 'ventricles', 'white_matter']);
+  assert.ok(atlasData.regions.length >= 170, `${atlasData.regions.length} regions`);
+  for (const r of atlasData.regions) assert.match(r.id, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+  let total = 0;
+  const walk = async dir => {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const url = new URL(entry.name + (entry.isDirectory() ? '/' : ''), dir);
+      if (entry.isDirectory()) await walk(url);
+      else total += (await stat(url)).size;
+    }
+  };
+  await walk(files);
+  assert.ok(total < 6 * 1024 * 1024, `atlas is ${total} bytes`);
+});
+
+test('every region has geometry or members, two viewpoints and in-range mesh parts', async () => {
+  const mesh = decodeMesh(new Uint8Array(await readFile(new URL('mesh.bin', files))));
+  for (const r of atlasData.regions) {
+    assert.equal(r.views.length, 2, r.id);
+    for (const view of r.views) assert.ok(Math.abs(Math.hypot(...view.dir) - 1) < 1e-3, r.id);
+    if (r.members) {
+      for (const m of r.members) assert.ok(ids.has(m), `${r.id} member ${m}`);
+      continue;
+    }
+    assert.ok(r.mesh.length >= 1, r.id);
+    for (const range of r.mesh) {
+      const part = partOf(mesh, range);
+      assert.equal(part.indices.length % 3, 0);
+      assert.ok(Math.max(...part.indices) < range.vn, r.id);
+    }
+  }
+});
+
+test('slice SVGs only name known regions, and most regions appear in a slice', async () => {
+  let withSlices = 0;
+  for (const r of atlasData.regions) if (Object.keys(r.slices).length) withSlices += 1;
+  assert.ok(withSlices / atlasData.regions.length > 0.85, `${withSlices} of ${atlasData.regions.length} regions in slices`);
+  for (const [axis, info] of Object.entries(sliceIndex.axes)) {
+    assert.ok(info.slices.length > 20, axis);
+    const text = await readFile(new URL(info.slices[Math.floor(info.slices.length / 2)].file, files), 'utf8');
+    const names = [...text.matchAll(/data-region="([^"]+)"/g)].map(m => m[1]);
+    assert.ok(names.length > 10, axis);
+    for (const name of names) assert.ok(name === 'tissue' || ids.has(name), `${axis}: ${name}`);
+    assert.doesNotMatch(text, /<script|on\w+=/i);
+  }
+});
+
+test('the curriculum places every region once, composites before their parts', () => {
+  const order = lesson.groups.flatMap(g => g.regions);
+  assert.equal(order.length, ids.size);
+  assert.equal(new Set(order).size, order.length);
+  assert.equal(lesson.groups[0].id, 'landmarks');
+  assert.ok(order.indexOf('thalamus') < order.indexOf('pulvinar'));
+});
+
+test('curriculum and fact mistakes are rejected', () => {
+  const base = { curriculum: { title: 't', topic: 'x', groups: [{ id: 'all', title: 'All', rest: true }] }, glosses: {}, facts: {}, regions: atlasData.regions };
+  assert.throws(() => buildLesson({ ...base, curriculum: { ...base.curriculum, groups: [{ id: 'a', title: 'A', regions: ['nope'] }] } }), /unknown region/);
+  assert.throws(() => buildLesson({ ...base, curriculum: { ...base.curriculum, groups: [{ id: 'a', title: 'A', regions: ['putamen'] }] } }), /without a group/);
+  const fact = { id: '6a1e7d0b-2c4f-4b8e-9a53-0d7c1e2b4f60', region: 'putamen', statement: 's', tier: 'established',
+    artifact: { name: 'Paper', primaryUrl: 'https://doi.org/10.1/x' }, annotation: { text: 'quote', locator: 'Abstract' } };
+  assert.doesNotThrow(() => buildLesson({ ...base, facts: { facts: [fact] } }));
+  assert.throws(() => buildLesson({ ...base, facts: { facts: [{ ...fact, id: 'x' }] } }), /UUIDv4/);
+  assert.throws(() => buildLesson({ ...base, facts: { facts: [{ ...fact, tier: 'contested' }] } }), /tier/);
+  assert.throws(() => buildLesson({ ...base, facts: { facts: [{ ...fact, artifact: { name: 'P', primaryUrl: 'doi:1' } }] } }), /URL/);
+});
+
+test('sourced facts and glosses are well formed', () => {
+  for (const [region, facts] of Object.entries(lesson.facts)) {
+    assert.ok(ids.has(region));
+    for (const fact of facts) {
+      assert.match(fact.source.url, /^https:\/\/(doi\.org|europepmc\.org)\//);
+      assert.ok(fact.quote.length > 40 && fact.statement.length <= 220, fact.id);
+    }
+  }
+  for (const gloss of Object.values(lesson.glosses)) assert.match(gloss.source.url, /^https:\/\/en\.wiktionary\.org\/wiki\//);
+});
+
+test('replay rebuilds cards and introductions; levels follow stability and drop after a miss', () => {
+  const t0 = Date.UTC(2026, 0, 1);
+  const events = [
+    event('engagement', introActivity('putamen'), 'putamen', t0),
+    event('attempt', attemptActivity(1), 'putamen', t0 + 1000, 1),
+    event('attempt', attemptActivity(2), 'putamen', t0 + 4 * DAY, 1),
+    event('attempt', attemptActivity(3), 'putamen', t0 + 15 * DAY, 1),
+    event('engagement', introActivity('caudate-nucleus'), 'caudate-nucleus', t0),
+    event('attempt', 'other-view/x', 'thalamus', t0, 1),
+  ];
+  const progress = replay(events, factIds);
+  assert.deepEqual([...progress.introduced].sort(), ['caudate-nucleus', 'putamen']);
+  assert.equal(ladderLevel(progress, 'caudate-nucleus'), 1);
+  const high = ladderLevel(progress, 'putamen');
+  assert.ok(high >= 3, `level ${high}`);
+  const missed = replay([...events, event('attempt', attemptActivity(high), 'putamen', t0 + 40 * DAY, 0)], factIds);
+  assert.ok(ladderLevel(missed, 'putamen') < high);
+});
+
+test('a first session introduces regions with facts first, and every intro gets an immediate check', () => {
+  const progress = replay([], factIds);
+  const hasFacts = id => id === 'pons' || id === 'putamen';
+  const session = planSession(progress, lesson.groups, { hasFacts, available: () => true });
+  assert.equal(session.fresh.length, 4);
+  assert.equal(session.fresh[0], 'pons'); // landmarks group: the fact region comes first
+  assert.ok(session.fresh.includes('putamen')); // the second group is in the window
+  const step = nextStep(session, progress);
+  assert.deepEqual(step, { kind: 'intro', region: 'pons', isNew: true });
+});
+
+test('a session re-shows new regions until they are answered well twice, and ends on a known region', () => {
+  const t0 = Date.UTC(2026, 0, 1);
+  let events = [];
+  for (const id of ['putamen', 'caudate-nucleus', 'thalamus']) {
+    events.push(event('engagement', introActivity(id), id, t0), event('attempt', attemptActivity(1), id, t0 + 1, 1));
+  }
+  const progress = replay(events, factIds);
+  const session = planSession(progress, lesson.groups, { hasFacts: () => false, available: () => true, now: new Date(t0 + 30 * DAY) });
+  const seen = [];
+  let firstNew = null;
+  let guard = 0;
+  for (let step = nextStep(session, progress); step && guard < 60; step = nextStep(session, progress), guard++) {
+    if (step.kind === 'intro') {
+      firstNew ??= step.region;
+      recordIntro(session, step.region);
+      seen.push(`intro:${step.region}`);
+      // The immediate check after an introduction; the first new region is missed once.
+      const missed = step.region === firstNew && !seen.includes(`missed:${firstNew}`);
+      recordAnswer(session, step.region, missed ? 0 : 1);
+      seen.push(missed ? `missed:${firstNew}` : step.region);
+    } else {
+      recordAnswer(session, step.region, 1);
+      seen.push(step.region);
+    }
+  }
+  assert.ok(session.done);
+  assert.ok(session.asked <= SESSION_LENGTH);
+  // Missed once, then answered well twice before it stops coming back.
+  assert.ok(seen.filter(s => s === firstNew).length >= 2, seen.join(' '));
+  assert.ok(!seen.at(-1).startsWith('intro:'));
+});
+
+test('questions follow the ladder: far distractors first, then family, then neighbours', () => {
+  const known = new Set();
+  const opts = { known, confusions: {}, webgl: true, random: seeded(3) };
+  const l1 = makeQuestion(atlas, 'putamen', 1, opts);
+  assert.equal(l1.options.length, 2);
+  const other = atlasData.regions.find(r => r.id === l1.options.find(o => o !== 'putamen'));
+  assert.notEqual(other.category, 'deep_grey');
+  const l3 = makeQuestion(atlas, 'putamen', 3, opts);
+  assert.equal(l3.options.length, 4);
+  assert.equal(l3.view, 1);
+  const neighbours = new Set(atlasData.regions.find(r => r.id === 'putamen').neighbours.map(n => n.id));
+  assert.ok(l3.options.filter(o => o !== 'putamen').some(o => neighbours.has(o)));
+  const l4 = makeQuestion(atlas, 'putamen', 4, opts);
+  assert.equal(l4.mode, 'find');
+  assert.equal(l4.anchors, false);
+  const l5 = makeQuestion(atlas, 'putamen', 5, opts);
+  assert.equal(l5.stage, 'slice');
+  assert.ok(l5.slice && sliceIndex.axes[l5.slice.axis].slices[l5.slice.index]);
+  const noGl = makeQuestion(atlas, 'putamen', 2, { ...opts, webgl: false });
+  assert.equal(noGl.stage, 'slice');
+});
+
+test('distractors never include a region\'s own parts or composite', () => {
+  for (let seed = 1; seed < 30; seed++) {
+    const q = makeQuestion(atlas, 'thalamus', 3, { known: new Set(), confusions: {}, webgl: true, random: seeded(seed) });
+    for (const option of q.options) assert.ok(option === 'thalamus' || !atlasData.regions.find(r => r.id === 'thalamus').members.includes(option));
+    const p = makeQuestion(atlas, 'pulvinar', 2, { known: new Set(), confusions: {}, webgl: true, random: seeded(seed) });
+    assert.ok(!p.options.includes('thalamus'));
+  }
+});
+
+test('confusions steer neighbour questions, hints cost partial credit, and relations read sensibly', () => {
+  const confusions = addConfusion({}, 'putamen', 'claustrum-like-made-up');
+  assert.deepEqual(Object.keys(confusions), ['claustrum-like-made-up|putamen']);
+  const real = addConfusion({}, 'putamen', 'insula-subcentral-gyrus-and-ant-and-post-sulci');
+  const q = makeQuestion(atlas, 'putamen', 3, { known: new Set(), confusions: real, webgl: true, random: seeded(5) });
+  assert.ok(q.options.includes('insula-subcentral-gyrus-and-ant-and-post-sulci'));
+  assert.deepEqual([0, 1, 2, 3].map(scoreFor), [1, 0.8, 0.6, 0.4]);
+  assert.ok(scoreFor(3) >= PASS - 0.1);
+  assert.ok(hintsFor(atlas, 'putamen').at(-1).includes('“P”'));
+  const putamen = atlas.byId.get('putamen');
+  const caudate = atlas.byId.get('caudate-nucleus');
+  assert.equal(relation(putamen, caudate), 'lateral to');
+  assert.match(contrastLine(putamen, caudate), /^The putamen lies lateral to the caudate nucleus\.$/);
+  assert.match(locationLine(atlas, 'pons', new Set(), atlasData.anchors), /^It lies /);
+});
+
+test('quote matching tolerates typography but not changed words', () => {
+  assert.ok(normalize('The “hippocampus” — in rats').includes(normalize('the "hippocampus" - in rats')));
+  assert.ok(!normalize('larger in males').includes(normalize('larger in females')));
+});
