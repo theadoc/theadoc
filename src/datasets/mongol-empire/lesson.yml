@@ -321,99 +321,114 @@ entities:
 stops:
   - time: 1206
     title: A new empire on the steppe
+    core: Temüjin is proclaimed Genghis Khan
     camera: {fit: [mongol-empire]}
     focus: [kurultai-1206, mongol-empire]
     text: >-
-      At a kurultai, an assembly of Mongol leaders, Temüjin is proclaimed Genghis Khan. He has united
-      the tribes of the Mongolian plateau, and this small realm is the start of the empire.
+      At a kurultai, an assembly of Mongol leaders, he is proclaimed after uniting the tribes of the
+      Mongolian plateau. This small realm is the start of the empire.
     sources: [mongol-empire]
   - time: 1221
     title: West to Khwarazm
+    core: Genghis Khan conquers the Khwarazmian Empire
     camera: {fit: [campaign-khwarazm, mongol-empire]}
     focus: [campaign-khwarazm]
     text: >-
       After the Khwarazmian Empire kills his envoys, Genghis Khan invades Central Asia (1219–1221).
-      Cities such as Bukhara, Samarkand and Urgench fall, and the empire now reaches the Caspian.
+      The empire now reaches the Caspian.
+    more: Cities such as Bukhara, Samarkand and Urgench fall during the invasion.
     sources: [khwarazm]
   - time: 1227
     title: Death of Genghis Khan
+    core: Genghis Khan dies; his heirs keep expanding
     camera: {fit: [mongol-empire]}
     focus: [mongol-empire]
     text: >-
-      Genghis Khan dies in 1227 during the campaign against Western Xia. His sons and grandsons go on
-      expanding the empire, which is ruled from Karakorum from the 1220s.
+      Genghis Khan dies in 1227 during the campaign against Western Xia. His sons and grandsons rule
+      the growing empire from Karakorum.
     sources: [mongol-empire, karakorum]
   - time: 1241
     title: Into Europe
+    core: Mongol armies reach Poland and Hungary
     camera: {fit: [campaign-europe]}
-    focus: [campaign-europe, battle-legnica]
+    focus: [battle-legnica, campaign-europe]
     text: >-
-      Mongol armies conquer the Rus' principalities and push into Poland and Hungary. At Legnica, on
-      9 April 1241, they defeat a Polish and Moravian army; two days later they win the much larger
-      battle of Mohi. They withdraw in 1242.
+      Mongol armies conquer the Rus' principalities and push into Poland and Hungary. They withdraw
+      in 1242.
+    more: >-
+      At Legnica, on 9 April 1241, they defeat a Polish and Moravian army; two days later they win the
+      much larger battle of Mohi.
     sources: [europe, legnica]
   - time: 1258
     title: The fall of Baghdad
+    core: Hülegü takes Baghdad, ending the Abbasid Caliphate
     camera: {fit: [campaign-baghdad]}
-    focus: [campaign-baghdad, siege-baghdad]
-    text: >-
-      Hülegü, a grandson of Genghis Khan, takes Baghdad in 1258 and ends the Abbasid Caliphate.
+    focus: [siege-baghdad, campaign-baghdad]
+    text: Hülegü, a grandson of Genghis Khan, leads the campaign against the caliph's capital.
     sources: [baghdad]
   - time: 1259
     title: The empire at its height
+    core: The empire reaches from Eastern Europe to Korea
     camera: {fit: [mongol-empire]}
     focus: [mongol-empire]
     text: >-
-      When Möngke Khan dies in 1259, the empire stretches from Eastern Europe to Korea. It remains the
-      largest contiguous land empire in history. How many people died in the conquests is disputed.
-      The often-quoted 40–60 million goes back to McEvedy and Jones's Atlas of World Population
-      History (1978), and later research questions the figures it is based on.
+      When Möngke Khan dies in 1259, the empire is at its largest. It remains the largest contiguous
+      land empire in history.
+    more: >-
+      How many people died in the conquests is disputed. The often-quoted 40–60 million goes back to
+      McEvedy and Jones's Atlas of World Population History (1978), and later research questions the
+      figures it is based on.
     sources: [mongol-empire, destruction]
   - time: 1260
     title: Ain Jalut
+    core: The Mamluks defeat the Mongols at Ain Jalut
     camera: {center: [38, 34], zoom: 4}
     focus: [battle-ain-jalut]
     text: >-
-      In 1260 the Mamluks of Egypt defeat a Mongol army at Ain Jalut. It is the first lasting check on
-      Mongol expansion in the southwest.
+      The Mamluks of Egypt defeat a Mongol army in Palestine. It is the first lasting check on Mongol
+      expansion in the southwest.
     sources: [ain-jalut]
   - time: 1265
     title: Four khanates
+    core: The empire breaks into four khanates
     camera: {fit: [golden-horde, chagatai-khanate, ilkhanate, yuan-dynasty]}
     focus: [golden-horde, chagatai-khanate, ilkhanate, yuan-dynasty]
     text: >-
-      Möngke's death starts a succession war. The empire breaks into four functionally independent
-      khanates: the Golden Horde, the Chagatai Khanate, the Ilkhanate and Kublai's realm in China.
+      Möngke's death starts a succession war. The Golden Horde, the Chagatai Khanate, the Ilkhanate and
+      Kublai's realm in China become functionally independent.
     sources: [division]
   - time: 1279
     title: The Yuan conquer the Song
+    core: Kublai's Yuan dynasty conquers Song China
     camera: {fit: [yuan-dynasty]}
     focus: [yuan-dynasty, khanbaliq]
     text: >-
-      Kublai Khan founds the Yuan dynasty in 1271, rules from Khanbaliq (today's Beijing) and completes
-      the conquest of Song China in 1279.
+      Kublai Khan founds the Yuan dynasty in 1271 and rules from Khanbaliq, today's Beijing.
     sources: [yuan, song, dadu]
   - time: 1281
     title: Failed invasions of Japan
+    core: Kublai's invasions of Japan fail
     camera: {fit: [invasions-japan]}
-    focus: [invasions-japan, hakata-bay]
+    focus: [hakata-bay, invasions-japan]
     text: >-
-      Kublai's fleets attack Japan in 1274 and 1281 and fail both times. Storms that destroyed the
-      fleets became known as kamikaze, "divine wind".
+      Kublai's fleets attack Japan in 1274 and 1281 and fail both times.
+    more: Storms that destroyed the fleets became known as kamikaze, "divine wind".
     sources: [japan]
   - time: 1300
     title: Pax Mongolica
+    core: Trade flourishes along the Silk Road
     camera: {fit: [silk-road]}
     focus: [silk-road]
     text: >-
-      With much of Eurasia under Mongol rulers, overland trade and travel along the Silk Road
-      flourish. Historians call this the Pax Mongolica.
+      With much of Eurasia under Mongol rulers, overland trade and travel are safer than before.
+      Historians call this the Pax Mongolica.
     sources: [pax, silk-road]
   - time: 1368
     title: The end of the Yuan
+    core: The Ming drive the Yuan out of China
     camera: {fit: [yuan-dynasty, golden-horde]}
     focus: [yuan-dynasty]
     text: >-
-      The Ilkhanate has collapsed by 1335, and in 1368 the Ming drive the Yuan out of China. The Golden
-      Horde lasts in the west until the late 15th century.
+      The Ilkhanate has already collapsed by 1335. The Golden Horde lasts in the west until the late
+      15th century.
     sources: [yuan, golden-horde]

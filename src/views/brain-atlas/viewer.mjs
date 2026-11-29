@@ -3,7 +3,7 @@
 // shell. Renders on demand; picking happens on click only.
 import {
   BufferAttribute, BufferGeometry, Color, DirectionalLight, FrontSide, HemisphereLight, Mesh, MeshStandardMaterial,
-  PerspectiveCamera, Raycaster, Scene, ShaderMaterial, Vector2, WebGLRenderer,
+  PerspectiveCamera, Raycaster, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { partOf } from './atlas.mjs';
 import { createOrbit } from './orbit.mjs';
@@ -61,9 +61,9 @@ function glassMaterial() {
 /**
  * @param {HTMLElement} container
  * @param {{ regions: AtlasRegion[], anchors: string[] }} atlas @param {ReturnType<typeof import('./atlas.mjs').decodeMesh>} mesh
- * @param {{ onPick: (region: string) => void, reducedMotion: boolean }} options
+ * @param {{ onPick: (region: string) => void, onRender?: () => void, reducedMotion: boolean }} options
  */
-export function createViewer(container, atlas, mesh, { onPick, reducedMotion }) {
+export function createViewer(container, atlas, mesh, { onPick, onRender, reducedMotion }) {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setClearColor(0x000000, 0);
@@ -144,6 +144,7 @@ export function createViewer(container, atlas, mesh, { onPick, reducedMotion }) 
     if (needsRender) {
       renderer.render(scene, camera);
       needsRender = false;
+      onRender?.();
     }
     requestAnimationFrame(loop);
   };
@@ -200,8 +201,72 @@ export function createViewer(container, atlas, mesh, { onPick, reducedMotion }) 
     needsRender = true;
   }
 
+  /** Per region and side: its centre and up to 400 of its vertices, for placing callouts. @type {Map<string, { centre: Vector3, sample: Vector3[] }>} */
+  const outlines = new Map();
+  /** @param {string} key @param {Mesh[]} list */
+  const outlineOf = (key, list) => {
+    if (!outlines.has(key)) {
+      const centre = new Vector3();
+      let count = 0;
+      for (const m of list) {
+        if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+        centre.add(/** @type {import('three').Sphere} */ (m.geometry.boundingSphere).center);
+        count += m.geometry.getAttribute('position').count;
+      }
+      centre.divideScalar(list.length);
+      const step = Math.max(1, Math.floor(count / 400));
+      /** @type {Vector3[]} */
+      const sample = [];
+      let i = 0;
+      for (const m of list) {
+        const position = m.geometry.getAttribute('position');
+        for (let j = 0; j < position.count; j++, i++) if (i % step === 0) sample.push(new Vector3().fromBufferAttribute(position, j));
+      }
+      outlines.set(key, { centre, sample });
+    }
+    return /** @type {{ centre: Vector3, sample: Vector3[] }} */ (outlines.get(key));
+  };
+
+  /**
+   * Where a region shows on screen, in CSS px within the container, for its
+   * visible parts on the side nearer the camera: the centre (which for a
+   * C-shaped part lies outside it) and sample points on the part itself.
+   * @param {string[]} ids @returns {{ centre: [number, number], points: [number, number][] } | null}
+   */
+  function screenPoints(ids) {
+    /** @type {Map<string, Mesh[]>} */
+    const sides = new Map();
+    for (const leaf of ids.flatMap(expand)) {
+      for (const m of meshes.get(leaf) ?? []) {
+        if (!m.visible) continue;
+        const side = m.userData.side ?? 'mid';
+        sides.set(side, [...(sides.get(side) ?? []), m]);
+      }
+    }
+    /** @type {{ centre: Vector3, sample: Vector3[] } | null} */
+    let best = null;
+    let nearest = Infinity;
+    for (const [side, list] of sides) {
+      const outline = outlineOf(`${ids.join(',')}|${side}`, list);
+      const depth = outline.centre.distanceTo(camera.position);
+      if (depth < nearest) { nearest = depth; best = outline; }
+    }
+    if (!best) return null;
+    const { width, height } = container.getBoundingClientRect();
+    const v = new Vector3();
+    /** @returns {[number, number] | null} */
+    const toScreen = (/** @type {Vector3} */ p) => {
+      v.copy(p).project(camera);
+      return Math.abs(v.x) > 1 || Math.abs(v.y) > 1 ? null : [(v.x + 1) / 2 * width, (1 - v.y) / 2 * height];
+    };
+    const centre = toScreen(best.centre);
+    const points = /** @type {[number, number][]} */ (best.sample.map(toScreen).filter(Boolean));
+    return centre && points.length ? { centre, points } : null;
+  }
+
   return {
     show,
+    screenPoints,
     /** @param {boolean} on */
     setSpin(on) { spinning = on && !reducedMotion; },
     /** @param {number} factor */

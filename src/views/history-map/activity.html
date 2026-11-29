@@ -2,7 +2,7 @@
   <div id="map">
     <canvas id="base" aria-hidden="true"></canvas>
     <svg id="overlay" role="img" aria-label="Globe with historical regions, routes and places"></svg>
-    <div id="picker"></div>
+    <div id="callout" aria-hidden="true" hidden><b id="callout-year"></b><span id="callout-text"></span></div>
   </div>
   <header id="toolbar">
     <div class="modes" role="tablist" aria-label="Mode">
@@ -10,8 +10,12 @@
       <button id="mode-practice" type="button" role="tab" aria-selected="false">Practice</button>
     </div>
     <details id="layers">
-      <summary>Layers</summary>
+      <summary>Layers &amp; sources</summary>
       <div id="layer-list"></div>
+      <div id="about">
+        <p id="draft-note" hidden>Draft: shapes, dates and texts are not yet checked by a person.</p>
+        <div id="picker"></div>
+      </div>
     </details>
   </header>
   <div class="zoom" aria-label="Map zoom">
@@ -23,13 +27,18 @@
       <div class="stop-head">
         <button id="prev" type="button" aria-label="Previous stop">‹</button>
         <div>
-          <p id="stop-meta"></p>
-          <h2 id="stop-title"></h2>
+          <p class="stop-year"><b id="stop-year"></b> <span id="stop-count"></span></p>
+          <h2 id="stop-core"></h2>
         </div>
         <button id="next" type="button" aria-label="Next stop">›</button>
       </div>
       <p id="stop-text"></p>
-      <details id="stop-sources"><summary>Sources</summary><ul id="source-list"></ul></details>
+      <details id="stop-deeper">
+        <summary>Go deeper</summary>
+        <p id="stop-more"></p>
+        <p class="deeper-label">Sources</p>
+        <ul id="source-list"></ul>
+      </details>
       <button id="back-to-stop" type="button" hidden></button>
     </div>
     <div id="practice" hidden>

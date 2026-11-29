@@ -46,10 +46,12 @@ entities:
       locate: {}
 stops:
   - time: 1265
-    title: Four khanates
+    title: Four khanates                                 # tooltips and navigation only
+    core: The empire breaks into four khanates           # the fact to tie to the map; ≤ 60 characters, no final period
     camera: { fit: [golden-horde, chagatai-khanate] }   # or { center: [lon, lat], zoom: 4 }
-    focus: [golden-horde, chagatai-khanate]
-    text: …
+    focus: [golden-horde, chagatai-khanate]             # the first one carries the callout
+    text: …                                              # context, at most two short sentences
+    more: …                                              # optional, for the curious
     sources: [division]
 ```
 
@@ -58,6 +60,16 @@ stops:
 ## Explore
 
 Stops form a guided tour. Moving between stops animates the camera and the year together. Each stop emphasizes its `focus` entities and labels only those. The timeline has a tick for each stop. Dragging it moves freely through time and offers a way back to the current stop.
+
+Each stop reads in three tiers:
+
+1. **Core, on the map.** The year and the `core` line sit in a callout with a leader line to the first `focus` entity. The callout keeps clear of the toolbar, the panel and other labels. The panel repeats the same year and line as its heading, so the map and the panel name the same fact.
+2. **Context, in the panel.** `text`, short and muted.
+3. **Go deeper, closed by default.** `more` and the sources. Housekeeping stays out of the panel: the draft notice, the lesson picker and the dataset credits live under "Layers & sources".
+
+Write the `core` line as the one thing a learner should link to that shape and year. Dates and numbers that only add colour go in `more`.
+
+After a practice answer, the map shows the callout of the stop that focuses the answered entity, nearest in time, so practice repeats the pairing that Explore showed.
 
 Visiting a stop records one engagement per stop, targeting the facts of its focus entities. "Only what I explored" in Practice uses these engagements.
 

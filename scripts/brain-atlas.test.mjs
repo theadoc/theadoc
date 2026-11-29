@@ -3,7 +3,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { test } from 'node:test';
 import { parse } from 'yaml';
 import { decodeMesh, partOf } from '../src/views/brain-atlas/atlas.mjs';
-import { buildLesson } from '../src/views/brain-atlas/lesson.mjs';
+import { buildLesson, CORE_MAX } from '../src/views/brain-atlas/lesson.mjs';
 import { addConfusion, contrastLine, hintsFor, indexAtlas, locationLine, makeQuestion, relation, scoreFor } from '../src/views/brain-atlas/questions.mjs';
 import {
   factKey, introActivity, attemptActivity, ladderLevel, nextStep, PASS, planSession, recordAnswer, recordIntro, replay, SESSION_LENGTH,
@@ -15,7 +15,10 @@ const lessonDir = new URL('../src/datasets/brain-lessons/', import.meta.url);
 const atlasData = JSON.parse(await readFile(new URL('regions.json', files), 'utf8'));
 const sliceIndex = JSON.parse(await readFile(new URL('slices/index.json', files), 'utf8'));
 const read = async name => parse(await readFile(new URL(name, lessonDir), 'utf8'));
-const lesson = buildLesson({ curriculum: await read('curriculum.yml'), glosses: await read('glosses.yml'), facts: await read('facts.yml'), regions: atlasData.regions });
+const lesson = buildLesson({
+  curriculum: await read('curriculum.yml'), glosses: await read('glosses.yml'), facts: await read('facts.yml'), core: await read('core.yml'),
+  regions: atlasData.regions,
+});
 const atlas = indexAtlas(atlasData.regions, lesson.groups, lesson.glosses);
 const ids = new Set(atlasData.regions.map(r => r.id));
 
@@ -101,6 +104,21 @@ test('curriculum and fact mistakes are rejected', () => {
   assert.throws(() => buildLesson({ ...base, facts: { facts: [{ ...fact, id: 'x' }] } }), /UUIDv4/);
   assert.throws(() => buildLesson({ ...base, facts: { facts: [{ ...fact, tier: 'contested' }] } }), /tier/);
   assert.throws(() => buildLesson({ ...base, facts: { facts: [{ ...fact, artifact: { name: 'P', primaryUrl: 'doi:1' } }] } }), /URL/);
+  const core = line => buildLesson({ ...base, core: { core: [{ region: 'putamen', core: line }] } });
+  assert.equal(core('helps control movement').core.putamen.text, 'helps control movement');
+  assert.throws(() => core('Helps control movement'), /lower-case/);
+  assert.throws(() => core('helps control movement.'), /period/);
+  assert.throws(() => core('x'.repeat(CORE_MAX + 1)), /characters/);
+  assert.throws(() => buildLesson({ ...base, core: { core: [{ region: 'nope', core: 'does things' }] } }), /unknown region/);
+});
+
+test('the regions taught first each have a core line, and no two core lines are the same', () => {
+  const early = lesson.groups.slice(0, 6).flatMap(group => group.regions);
+  const missing = early.filter(id => !lesson.core[id]);
+  // The insula entry's label in the model is unclear, so it waits for a person.
+  assert.deepEqual(missing, ['insula-subcentral-gyrus-and-ant-and-post-sulci']);
+  const lines = Object.values(lesson.core).map(entry => entry.text);
+  assert.equal(new Set(lines).size, lines.length);
 });
 
 test('sourced facts and glosses are well formed', () => {

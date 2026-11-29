@@ -11,6 +11,8 @@ const year = value => Number.isInteger(value);
 const lonLat = value => Array.isArray(value) && value.length === 2
   && Number.isFinite(value[0]) && Number.isFinite(value[1])
   && Math.abs(value[0]) <= 180 && Math.abs(value[1]) <= 90;
+/** Longest core line: short enough to sit on the map next to its shape. */
+export const CORE_MAX = 60;
 const text = value => typeof value === 'string' && value.trim().length > 0;
 
 /** A Wikipedia revision becomes a permanent link, with the live page and an archive as alternatives. */
@@ -128,6 +130,12 @@ export function normalizeLesson(raw) {
     const where = `stop ${index + 1}`;
     if (!year(stop.time) || stop.time < start || stop.time > end) fail(`${where} needs a time inside the domain`);
     if (!text(stop.title) || !text(stop.text)) fail(`${where} needs a title and text`);
+    // The core line is the one thing to tie to the map at this year; the text
+    // gives context and `more` holds what only the curious need.
+    if (!text(stop.core) || stop.core.trim().length > CORE_MAX || /[.!]$/.test(stop.core.trim())) {
+      fail(`${where} needs a core line of at most ${CORE_MAX} characters without a final period`);
+    }
+    if (stop.more !== undefined && !text(stop.more)) fail(`${where} has an empty more`);
     const known = list => Array.isArray(list) && list.length > 0 && list.every(key => Object.hasOwn(entities, key));
     if (!known(stop.focus)) fail(`${where} needs focus entities`);
     for (const key of stop.focus) {
@@ -137,7 +145,10 @@ export function normalizeLesson(raw) {
     const camera = stop.camera ?? {};
     if (camera.fit ? !known(camera.fit) : !(lonLat(camera.center) && camera.zoom > 0)) fail(`${where} needs camera fit ids or center and zoom`);
     if (!knownSources(stop.sources)) fail(`${where} needs declared sources`);
-    return { time: stop.time, title: stop.title, text: stop.text.trim(), focus: stop.focus, camera, sources: stop.sources };
+    return {
+      time: stop.time, title: stop.title, core: stop.core.trim(), text: stop.text.trim(),
+      ...(stop.more ? { more: stop.more.trim() } : {}), focus: stop.focus, camera, sources: stop.sources,
+    };
   });
   if (!stops.length) fail('needs stops');
   for (let i = 1; i < stops.length; i++) {

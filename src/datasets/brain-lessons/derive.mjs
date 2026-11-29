@@ -1,4 +1,4 @@
-// Validates the curriculum, word origins and facts against the atlas regions
+// Validates the curriculum, core lines, word origins and facts against the atlas regions
 // and publishes them as lesson.json.
 import { readFile } from 'node:fs/promises';
 import { parse } from 'yaml';
@@ -13,6 +13,7 @@ export default async function deriveBrainLesson({ dataset, files }) {
     curriculum: await read(dataset, 'curriculum.yml'),
     glosses: await read(dataset, 'glosses.yml'),
     facts: await read(dataset, 'facts.yml'),
+    core: await read(dataset, 'core.yml'),
     regions: atlas.regions,
   });
   return new Map([['lesson.json', new TextEncoder().encode(JSON.stringify(lesson))]]);

@@ -1,0 +1,68 @@
+# The one thing to learn with each region's place in the model: what it does
+# (or, for sulci and cavities, what it marks). Each line completes "the region
+# that …", so practice can ask for a region by its role. Textbook-level only;
+# single studies belong in facts.yml. Hand-written drafts until a person has
+# checked them (reviewed: true). See doc/brain-atlas.md.
+core:
+  # Landmarks
+  - {region: lateral-ventricle, core: holds cerebrospinal fluid inside each cerebral hemisphere}
+  - {region: corpus-callosum, core: connects the left and right cerebral hemispheres}
+  - {region: third-ventricle, core: holds cerebrospinal fluid between the two halves of the thalamus}
+  - {region: pons, core: relays signals between the cerebrum and the cerebellum}
+  - {region: midbrain, core: links forebrain and hindbrain and holds reflex centres for vision and hearing}
+  - {region: medulla-oblongata, core: controls breathing, heart rate and blood pressure}
+  - {region: fourth-ventricle, core: holds cerebrospinal fluid between the brainstem and the cerebellum}
+  # Thalamus and basal ganglia
+  - {region: thalamus, core: relays sensory and motor signals to the cerebral cortex}
+  - {region: caudate-nucleus, core: helps choose and learn goal-directed actions}
+  - {region: putamen, core: helps control movement and learn motor habits}
+  - {region: globus-pallidus, core: sends the basal ganglia's output that regulates movement}
+  - {region: nucleus-accumbens, core: processes reward and motivation}
+  # Limbic structures
+  - {region: hippocampus, core: forms new memories of facts and events}
+  - {region: amygdala, core: processes fear and other emotions}
+  - {region: fornix, core: carries output from the hippocampus to the mamillary bodies}
+  - {region: hypothalamus, core: regulates body temperature, hunger, thirst and hormones}
+  - {region: mamillary-body, core: relays memory signals from the fornix to the thalamus}
+  - {region: septum-pellucidum, core: forms the thin wall between the two lateral ventricles}
+  # Major gyri and fissures
+  - {region: precentral-gyrus, core: contains the primary motor cortex}
+  - {region: postcentral-gyrus, core: contains the primary somatosensory cortex for touch}
+  - {region: central-sulcus, core: separates the frontal lobe from the parietal lobe}
+  - {region: superior-frontal-gyrus, core: contains the supplementary motor area}
+  - {region: middle-frontal-gyrus, core: holds the frontal eye fields and supports working memory}
+  - {region: triangular-part-of-inferior-frontal-gyrus, core: forms the front part of Broca's area, used for word meaning}
+  - {region: opercular-part-of-inferior-frontal-gyrus, core: forms the back part of Broca's area, used for speech sounds}
+  - {region: superior-temporal-gyrus-lateral-part, core: processes heard speech, with Wernicke's area at its back on the left}
+  - {region: transverse-temporal-gyri, core: contains the primary auditory cortex}
+  - {region: middle-temporal-gyrus, core: helps retrieve the meanings of words}
+  - {region: inferior-temporal-gyrus, core: helps recognize objects and shapes}
+  - {region: temporal-pole, core: links knowledge about people and things with emotion}
+  - {region: supramarginal-gyrus, core: helps hold speech sounds in working memory}
+  - {region: angular-gyrus, core: supports reading and arithmetic}
+  - {region: superior-parietal-lobule, core: guides reaching and attention in space}
+  - {region: precuneus, core: supports mental imagery and recalling personal memories}
+  - {region: cuneus, core: processes vision from the lower visual field}
+  - {region: calcarine-sulcus, core: is lined by the primary visual cortex}
+  - {region: lingual-gyrus, core: processes vision from the upper visual field}
+  - {region: occipital-pole, core: processes central vision from the fovea}
+  - {region: parieto-occipital-sulcus, core: separates the parietal lobe from the occipital lobe}
+  - {region: lat-fis-post, core: separates the temporal lobe from the parietal lobe}
+  # Midbrain and visual pathway
+  - {region: substantia-nigra, core: makes dopamine; its loss causes Parkinson's disease}
+  - {region: red-nucleus, core: helps coordinate limb movements}
+  - {region: subthalamic-nucleus, core: helps stop movements and is a target of deep brain stimulation}
+  - {region: superior-colliculus, core: turns the eyes and head towards what is seen}
+  - {region: inferior-colliculus, core: is the midbrain's relay station for hearing}
+  - {region: pineal-gland, core: makes melatonin, which helps time sleep}
+  - {region: optic-chiasm, core: is where half of each optic nerve's fibres cross to the other side}
+  - {region: optic-tract, core: carries visual signals from the chiasm to the thalamus}
+  - {region: lateral-geniculate-body, core: is the thalamus's relay station for vision}
+  - {region: medial-geniculate-body, core: is the thalamus's relay station for hearing}
+  # Major tracts
+  - {region: corticospinal-tract, core: carries movement commands from the cortex to the spinal cord}
+  - {region: arcuate-fasciculus, core: connects the language areas of the temporal and frontal lobes}
+  - {region: optic-radiation, core: carries visual signals from the thalamus to the visual cortex}
+  - {region: uncinate-fasciculus, core: connects the temporal pole to the underside of the frontal lobe}
+  - {region: middle-cerebellar-peduncle, core: carries signals from the pons into the cerebellum}
+  - {region: anterior-commissure, core: connects the two temporal lobes across the midline}

@@ -3,7 +3,7 @@
 facts:
   - id: 8ae0a90a-5d22-4530-8ab2-db30ad7c23b4
     region: lateral-ventricle
-    statement: A 2017 meta-analysis by Mistry and colleagues found that patients whose glioblastoma touches the lateral ventricle on imaging have lower survival.
+    statement: A meta-analysis by Mistry and colleagues found that patients whose glioblastoma touches the lateral ventricle on imaging have lower survival.
     tier: single-study
     reviewed: false
     year: 2016

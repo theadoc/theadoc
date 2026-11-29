@@ -7,11 +7,17 @@
         <button id="mode-learn" type="button" role="tab" aria-selected="true">Learn</button>
         <button id="mode-brain" type="button" role="tab" aria-selected="false">My brain</button>
       </div>
+      <details id="about">
+        <summary>About</summary>
+        <p>Roles, word origins and study summaries are drafts, not yet checked by a person. Study summaries were written by a language model from the cited abstracts.</p>
+      </details>
     </header>
     <div class="zoom" aria-label="Zoom">
       <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
       <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
     </div>
+    <div id="callout" aria-hidden="true" hidden><b id="callout-name"></b><span id="callout-core"></span></div>
+    <svg id="leader" aria-hidden="true"><line></line><circle r="4"></circle></svg>
     <p id="stage-note" hidden></p>
     <div id="legend" aria-hidden="true"></div>
   </div>
@@ -21,11 +27,14 @@
       <span id="level"></span>
     </div>
     <article id="card" hidden>
-      <p class="kicker">New region</p>
       <h2 id="card-title"></h2>
-      <p id="card-gloss"></p>
+      <p id="card-core"></p>
       <p id="card-where"></p>
-      <div id="card-facts"></div>
+      <details id="card-deeper">
+        <summary>Go deeper</summary>
+        <p id="card-gloss"></p>
+        <div id="card-facts"></div>
+      </details>
     </article>
     <p id="prompt" role="status"></p>
     <div id="answers"></div>

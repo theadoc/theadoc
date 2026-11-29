@@ -7,6 +7,7 @@ import {
   closedDashes, distanceKm, EARTH_KM, labelPoint, prepare, resolvePath, ringAt, smooth, SPLIT_YEARS,
   toleranceScore, visibleAt,
 } from './geometry.mjs';
+import { placeCallout, towards } from './callout.mjs';
 import { activityFor, lessonItems, nextItem, PASS, replay, SESSION_LENGTH, stopActivity } from './scheduler.mjs';
 
 /**
@@ -15,7 +16,7 @@ import { activityFor, lessonItems, nextItem, PASS, replay, SESSION_LENGTH, stopA
  *   tier: string, sources: string[], labelAnchor?: [number, number], keyframes?: [number, number[][]][],
  *   splitFrom?: string, at?: [number, number], radius?: number, path?: (string | [number, number])[], directed?: boolean,
  *   practice?: { identify?: { distractors: string[] }, locate?: {}, place?: {}, when?: { years: number[], tolerance: number } } }} Entity
- * @typedef {{ time: number, title: string, text: string, focus: string[], sources: string[],
+ * @typedef {{ time: number, title: string, core: string, text: string, more?: string, focus: string[], sources: string[],
  *   camera: { fit?: string[], center?: [number, number], zoom?: number } }} Stop
  * @typedef {{ name: string, primaryUrl: string, urls?: Record<string, string> }} Source
  * @typedef {{ title: string, topic: string, domain: [number, number], reviewed: boolean, layers: Record<string, string>,
@@ -37,10 +38,13 @@ const arrowsLayer = overlay.append('g');
 const referenceLayer = overlay.append('g');
 const labelsLayer = overlay.append('g');
 const guessLayer = overlay.append('g');
+const leaderLayer = overlay.append('g');
 const ui = {
   explore: node('explore'), practice: node('practice'), modeExplore: node('mode-explore'), modePractice: node('mode-practice'),
-  layerList: node('layer-list'), stopMeta: node('stop-meta'), stopTitle: node('stop-title'), stopText: node('stop-text'),
-  sourceList: node('source-list'), prev: /** @type {HTMLButtonElement} */ (node('prev')), next: /** @type {HTMLButtonElement} */ (node('next')),
+  layerList: node('layer-list'), stopYear: node('stop-year'), stopCount: node('stop-count'), stopCore: node('stop-core'),
+  stopText: node('stop-text'), stopMore: node('stop-more'), deeper: /** @type {HTMLDetailsElement} */ (node('stop-deeper')),
+  sourceList: node('source-list'), callout: node('callout'), calloutYear: node('callout-year'), calloutText: node('callout-text'),
+  draftNote: node('draft-note'), panel: node('panel'), prev: /** @type {HTMLButtonElement} */ (node('prev')), next: /** @type {HTMLButtonElement} */ (node('next')),
   back: /** @type {HTMLButtonElement} */ (node('back-to-stop')), year: node('year'), ticks: node('ticks'),
   time: /** @type {HTMLInputElement} */ (node('time')), prompt: node('prompt'), answers: node('answers'), session: node('session'),
   check: /** @type {HTMLButtonElement} */ (node('check')), skip: /** @type {HTMLButtonElement} */ (node('skip')),
@@ -419,6 +423,63 @@ function drawOverlay() {
   const marks = Array.isArray(guess) && onFront(guess) ? [projection(guess)] : [];
   guessLayer.selectAll('circle').data(marks).join('circle').attr('class', 'guess').attr('r', 5)
     .attr('cx', d => /** @type {[number, number]} */ (d)[0]).attr('cy', d => /** @type {[number, number]} */ (d)[1]);
+  drawCallout();
+}
+
+// --- Callout ----------------------------------------------------------------
+
+/** The stop whose core line belongs to an entity at a time: one that focuses it, nearest in time. @param {string} id @param {number} at */
+function stopFor(id, at) {
+  const stops = /** @type {Lesson} */ (lesson).stops.filter(stop => stop.focus.includes(id));
+  return stops.sort((a, b) => Math.abs(a.time - at) - Math.abs(b.time - at))[0];
+}
+
+/** What the map should pin right now: a year, a core line and the entity it belongs to. */
+function calloutContent() {
+  if (!lesson) return null;
+  if (mode === 'explore') {
+    const stop = lesson.stops[stopIndex];
+    return !free && stop ? { year: stop.time, text: stop.core, entity: stop.focus[0] } : null;
+  }
+  if (!question?.answered) return null;
+  const stop = stopFor(question.item.entity, question.item.year ?? question.time);
+  return stop ? { year: stop.time, text: stop.core, entity: question.item.entity } : null;
+}
+
+/** Pins the core line next to its shape, clear of the toolbar, zoom buttons and panel, with a leader line. */
+function drawCallout() {
+  const content = calloutContent();
+  const entity = content && /** @type {Lesson} */ (lesson).entities[content.entity];
+  const anchor = content ? labelPosition(content.entity) : null;
+  if (!content || !entity || !anchor || !anchor.every(Number.isFinite)) {
+    ui.callout.hidden = true;
+    leaderLayer.selectAll('*').remove();
+    return;
+  }
+  ui.calloutYear.textContent = formatYear(content.year);
+  ui.calloutText.textContent = content.text;
+  ui.callout.hidden = false;
+  ui.callout.classList.toggle('away', Boolean(flight));
+  const map = mapElement.getBoundingClientRect();
+  const local = (/** @type {DOMRect} */ r) => ({ left: r.left - map.left, top: r.top - map.top, right: r.right - map.left, bottom: r.bottom - map.top });
+  const panel = local(ui.panel.getBoundingClientRect());
+  // On wide screens the panel floats over the map; on narrow ones it sits below.
+  const avoid = [local(node('toolbar').getBoundingClientRect()), ...(panel.top < height - 1 ? [panel] : [])];
+  const point = /** @type {[number, number]} */ ([anchor[0], anchor[1]]);
+  const labels = /** @type {SVGTextElement[]} */ (labelsLayer.selectAll('text').nodes()).map(text => local(text.getBoundingClientRect()));
+  const { x, y, edge, length } = placeCallout({
+    anchor: point, w: ui.callout.offsetWidth, h: ui.callout.offsetHeight,
+    bounds: { left: 8, top: 8, right: width - 52, bottom: height - 8 }, avoid, prefer: labels,
+  });
+  ui.callout.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  const isPoint = entity.shape === 'point';
+  // For labelled shapes the leader stops short of the label text.
+  const end = isPoint ? point : towards(point, edge, 12);
+  const hide = Boolean(flight) || length < 14;
+  leaderLayer.selectAll('line').data(hide ? [] : [0]).join('line').attr('class', 'leader')
+    .attr('x1', edge[0]).attr('y1', edge[1]).attr('x2', end[0]).attr('y2', end[1]);
+  leaderLayer.selectAll('circle').data(hide || !isPoint ? [] : [0]).join('circle').attr('class', 'leader-dot').attr('r', 4)
+    .attr('cx', point[0]).attr('cy', point[1]);
 }
 
 let frame = 0;
@@ -520,9 +581,12 @@ function showStop(index, animate = true) {
   free = false;
   ui.back.hidden = true;
   state.set(`stop:${lessonId}`, index);
-  ui.stopMeta.textContent = `${formatYear(stop.time)} · Stop ${index + 1} of ${lesson.stops.length}${lesson.reviewed ? '' : ' · draft'}`;
-  ui.stopTitle.textContent = stop.title;
+  ui.stopYear.textContent = formatYear(stop.time);
+  ui.stopCount.textContent = `${index + 1} / ${lesson.stops.length}`;
+  ui.stopCore.textContent = stop.core;
   ui.stopText.textContent = stop.text;
+  ui.stopMore.textContent = stop.more ?? '';
+  ui.deeper.open = false;
   ui.sourceList.replaceChildren(...stop.sources.map(key => {
     const source = /** @type {Lesson} */ (lesson).sources[key];
     const item = document.createElement('li');
@@ -535,6 +599,8 @@ function showStop(index, animate = true) {
   }));
   ui.prev.disabled = index === 0;
   ui.next.disabled = index === lesson.stops.length - 1;
+  ui.prev.setAttribute('aria-label', index ? `Previous stop: ${lesson.stops[index - 1].title}` : 'Previous stop');
+  ui.next.setAttribute('aria-label', index < lesson.stops.length - 1 ? `Next stop: ${lesson.stops[index + 1].title}` : 'Next stop');
   for (const tick of ui.ticks.children) tick.classList.toggle('current', /** @type {HTMLElement} */ (tick).dataset.index === String(index));
   const view = stop.camera.fit ? cameraFor(outline(stop.camera.fit, stop.time))
     : { lon: /** @type {[number, number]} */ (stop.camera.center)[0], lat: /** @type {[number, number]} */ (stop.camera.center)[1], k: /** @type {number} */ (stop.camera.zoom) };
@@ -725,7 +791,7 @@ ui.continue.addEventListener('click', () => ask());
 
 async function start() {
   const request = ++generation;
-  ui.stopTitle.textContent = '';
+  ui.stopCore.textContent = '';
   ui.stopText.textContent = 'Loading…';
   try {
     // The base map and reference layer are context: without them, a copied
@@ -740,6 +806,7 @@ async function start() {
     lessonId = lessons.current;
     prepared = prepare(lesson.entities);
     labelCache.clear();
+    ui.draftNote.hidden = lesson.reviewed;
     if (base && coarse && basePack !== base) {
       basePack = base;
       baseLayers.clear();

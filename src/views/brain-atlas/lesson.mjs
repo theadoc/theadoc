@@ -3,6 +3,8 @@
 // exactly one group; composites come before their parts.
 
 const TIERS = ['established', 'single-study'];
+/** Longest core line: short enough to pin next to the region in the model. */
+export const CORE_MAX = 80;
 
 /** @param {unknown} value @param {string} where */
 function text(value, where) {
@@ -20,9 +22,9 @@ function url(value, where) {
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 /**
- * @param {{ curriculum: any, glosses: any, facts: any, regions: { id: string, category: string, area: number, members?: string[] }[] }} input
+ * @param {{ curriculum: any, glosses: any, facts: any, core?: any, regions: { id: string, category: string, area: number, members?: string[] }[] }} input
  */
-export function buildLesson({ curriculum, glosses, facts, regions }) {
+export function buildLesson({ curriculum, glosses, facts, core, regions }) {
   const byId = new Map(regions.map(region => [region.id, region]));
   const assigned = new Map();
   /** @type {{ id: string, title: string, regions: string[] }[]} */
@@ -99,5 +101,21 @@ export function buildLesson({ curriculum, glosses, facts, regions }) {
       year: Number.isInteger(fact.year) ? fact.year : undefined,
     });
   }
-  return { title: text(curriculum.title, 'title'), topic: text(curriculum.topic, 'topic'), groups, glosses: glossOut, facts: factOut };
+
+  // Core lines complete "the region that …": lower-case start, no final period.
+  /** @type {Record<string, { text: string, reviewed: boolean }>} */
+  const coreOut = {};
+  for (const entry of core?.core ?? []) {
+    const region = text(entry.region, 'core.region');
+    if (!byId.has(region)) throw new Error(`Core line for unknown region ${region}`);
+    if (coreOut[region]) throw new Error(`Two core lines for ${region}`);
+    const line = text(entry.core, `${region} core`);
+    if (line.length > CORE_MAX || !/^[a-z]/.test(line) || /[.!]$/.test(line)) {
+      throw new Error(`${region} core must start lower-case, end without a period and stay within ${CORE_MAX} characters`);
+    }
+    coreOut[region] = { text: line, reviewed: entry.reviewed === true };
+  }
+  return {
+    title: text(curriculum.title, 'title'), topic: text(curriculum.topic, 'topic'), groups, core: coreOut, glosses: glossOut, facts: factOut,
+  };
 }

@@ -1,4 +1,5 @@
 import { attempt, context, engage, history, historyReady, slot, state, target } from 'vizint';
+import { nearestTo, placeCallout } from './callout.mjs';
 import { decodeMesh } from './atlas.mjs';
 import { addConfusion, contrastLine, family, hintsFor, indexAtlas, locationLine, makeQuestion, nameOf, scoreFor } from './questions.mjs';
 import {
@@ -14,6 +15,7 @@ import { COLORS, createViewer, hasWebGL } from './viewer.mjs';
  * @typedef {{ id: string, statement: string, tier: string, reviewed: boolean, attribution: string[], quote: string,
  *   locator: string, source: { name: string, url: string }, year?: number }} Fact
  * @typedef {{ title: string, topic: string, groups: { id: string, title: string, regions: string[] }[],
+ *   core: Record<string, { text: string, reviewed: boolean }>,
  *   glosses: Record<string, { term: string, language: string, meaning: string, source: { name: string, url: string }, reviewed: boolean }>,
  *   facts: Record<string, Fact[]> }} Lesson
  */
@@ -23,6 +25,9 @@ const ui = {
   three: node('three'), slice: node('slice'), note: node('stage-note'), legend: node('legend'),
   session: node('session'), level: node('level'), card: node('card'), cardTitle: node('card-title'), cardGloss: node('card-gloss'),
   cardWhere: node('card-where'), cardFacts: node('card-facts'), prompt: node('prompt'), answers: node('answers'),
+  cardCore: node('card-core'), cardDeeper: /** @type {HTMLDetailsElement} */ (node('card-deeper')), stage: node('stage'),
+  callout: node('callout'), calloutName: node('callout-name'), calloutCore: node('callout-core'), leader: node('leader'),
+  toolbar: node('toolbar'), panel: node('panel'),
   hint: /** @type {HTMLButtonElement} */ (node('hint')), hintList: node('hint-list'), feedback: node('feedback'),
   gotIt: node('got-it'), next: node('continue'), skip: node('skip'), again: node('again'), summary: node('brain-summary'),
   modeLearn: node('mode-learn'), modeBrain: node('mode-brain'), zoomIn: node('zoom-in'), zoomOut: node('zoom-out'),
@@ -53,12 +58,19 @@ let session;
 let correctCount = 0;
 /** @type {(() => void) | null} */
 let redraw = null;
+/** @type {'learn' | 'brain'} */
+let mode = 'learn';
+/** The region whose name and role are pinned on the visual, if any. @type {{ id: string } | null} */
+let pinned = null;
 
 const progress = () => replay(/** @type {any} */ (history()), factIds);
 const expand = (/** @type {string} */ id) => regions.get(id)?.members ?? [id];
 const label = (/** @type {string} */ id) => regions.get(id)?.label ?? id;
 const known = () => new Set(progress().introduced);
 const hasFacts = (/** @type {string} */ id) => Boolean(lesson.facts[id]?.length);
+const coreOf = (/** @type {string} */ id) => lesson.core[id]?.text ?? '';
+/** "relays signals" → "Relays signals." @param {string} line */
+const sentence = line => `${line[0].toUpperCase()}${line.slice(1)}.`;
 const available = (/** @type {string} */ id) => {
   if (!declared.has(id)) return false;
   return Boolean(viewer) || Object.keys(regions.get(id)?.slices ?? {}).length > 0;
@@ -66,6 +78,8 @@ const available = (/** @type {string} */ id) => {
 
 function clearPanel() {
   ui.card.hidden = true;
+  ui.cardDeeper.open = false;
+  pin(null);
   ui.prompt.textContent = '';
   ui.answers.replaceChildren();
   ui.hint.hidden = true;
@@ -84,6 +98,81 @@ function setLegend(items) {
     span.textContent = text;
     return span;
   }));
+}
+
+// ---------------------------------------------------------------- callout
+
+/** @param {string | null} id */
+function pin(id) {
+  pinned = id ? { id } : null;
+  placeCallout3d();
+}
+
+/**
+ * Where the pinned region shows on the stage: a centre to place the callout by,
+ * and points on the region itself for the leader to end on. In a slice, the
+ * biggest highlighted path; in 3D, the model's projection.
+ * @returns {{ centre: [number, number], points: [number, number][] } | null}
+ */
+function pinnedPoints() {
+  if (!pinned) return null;
+  if (!ui.slice.hidden) {
+    const stage = ui.stage.getBoundingClientRect();
+    const paths = /** @type {SVGPathElement[]} */ ([...ui.slice.querySelectorAll('.part.target')]);
+    const area = (/** @type {SVGPathElement} */ p) => { const r = p.getBoundingClientRect(); return r.width * r.height; };
+    const path = paths.sort((a, b) => area(b) - area(a))[0];
+    const matrix = path?.getScreenCTM();
+    if (!path || !matrix) return null;
+    const box = path.getBoundingClientRect();
+    const length = path.getTotalLength();
+    const points = Array.from({ length: 48 }, (_, i) => {
+      const p = path.getPointAtLength(length * i / 48).matrixTransform(matrix);
+      return /** @type {[number, number]} */ ([p.x - stage.left, p.y - stage.top]);
+    });
+    return { centre: [box.left + box.width / 2 - stage.left, box.top + box.height / 2 - stage.top], points };
+  }
+  return viewer?.screenPoints([pinned.id]) ?? null;
+}
+
+/** Puts the pinned region's name and role next to it, clear of the toolbar, panel and legend. */
+function placeCallout3d() {
+  const where = mode === 'learn' ? pinnedPoints() : null;
+  const anchor = where?.centre;
+  if (!pinned || !where || !anchor || !anchor.every(Number.isFinite)) {
+    ui.callout.hidden = true;
+    ui.leader.classList.remove('on');
+    return;
+  }
+  ui.calloutName.textContent = label(pinned.id);
+  ui.calloutCore.textContent = coreOf(pinned.id) ? sentence(coreOf(pinned.id)) : '';
+  ui.callout.hidden = false;
+  const stage = ui.stage.getBoundingClientRect();
+  const local = (/** @type {DOMRect} */ r) => ({ left: r.left - stage.left, top: r.top - stage.top, right: r.right - stage.left, bottom: r.bottom - stage.top });
+  const panel = local(ui.panel.getBoundingClientRect());
+  const avoid = [local(ui.toolbar.getBoundingClientRect()), ...(panel.top < stage.height - 1 ? [panel] : [])];
+  const w = ui.callout.offsetWidth;
+  const h = ui.callout.offsetHeight;
+  // Place the box around the region's outline on screen, so it does not cover the region.
+  const xs = where.points.map(p => p[0]);
+  const ys = where.points.map(p => p[1]);
+  const around = { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+  const { x, y } = placeCallout({
+    anchor, around, w, h, bounds: { left: 8, top: 8, right: stage.width - 52, bottom: stage.height - 28 }, avoid, prefer: [around],
+  });
+  ui.callout.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  // The leader ends on the part of the region nearest the box, so it always touches the region itself.
+  const target = nearestTo(where.points, { left: x, top: y, right: x + w, bottom: y + h }) ?? anchor;
+  const edge = /** @type {[number, number]} */ ([Math.max(x, Math.min(x + w, target[0])), Math.max(y, Math.min(y + h, target[1]))]);
+  const length = Math.hypot(edge[0] - target[0], edge[1] - target[1]);
+  const line = /** @type {SVGLineElement} */ (ui.leader.querySelector('line'));
+  const dot = /** @type {SVGCircleElement} */ (ui.leader.querySelector('circle'));
+  line.setAttribute('x1', String(edge[0]));
+  line.setAttribute('y1', String(edge[1]));
+  line.setAttribute('x2', String(target[0]));
+  line.setAttribute('y2', String(target[1]));
+  dot.setAttribute('cx', String(target[0]));
+  dot.setAttribute('cy', String(target[1]));
+  ui.leader.classList.toggle('on', length > 14);
 }
 
 /**
@@ -114,6 +203,7 @@ async function showSlice(where, options) {
   renderSlice(ui.slice, text, sliceIndex, where.axis, where.index, {
     known: new Set(regions.keys()), expand, family: id => family(regions.get(id)?.category ?? ''), ...options,
   });
+  placeCallout3d();
 }
 
 // ---------------------------------------------------------------- intro
@@ -125,13 +215,21 @@ function intro(id) {
   engage({ activity: introActivity(id), targets: [target('fact', factKey(id))] });
   ui.card.hidden = false;
   ui.cardTitle.textContent = region.label;
+  ui.cardCore.textContent = coreOf(id) ? sentence(coreOf(id)) : '';
+  ui.cardCore.hidden = !coreOf(id);
+  ui.cardWhere.textContent = locationLine(atlas, id, known(), anchors);
+  // Word origin and studies are for the curious: one closed drawer.
   const gloss = lesson.glosses[id];
+  const facts = lesson.facts[id] ?? [];
   ui.cardGloss.textContent = gloss ? `From ${gloss.language} “${gloss.term}”: ${gloss.meaning}.` : '';
   ui.cardGloss.hidden = !gloss;
-  ui.cardWhere.textContent = locationLine(atlas, id, known(), anchors);
-  ui.cardFacts.replaceChildren(...(lesson.facts[id] ?? []).slice(0, 2).map(factBlock));
-  ui.prompt.textContent = 'Have a look, then check yourself.';
+  ui.cardFacts.replaceChildren(...facts.map(factBlock));
+  ui.cardDeeper.hidden = !gloss && !facts.length;
+  /** @type {HTMLElement} */ (ui.cardDeeper.querySelector('summary')).textContent = `Go deeper: ${[
+    gloss ? 'word origin' : '', facts.length ? `${facts.length} ${facts.length > 1 ? 'studies' : 'study'}` : '',
+  ].filter(Boolean).join(', ')}`;
   ui.gotIt.hidden = false;
+  pin(id);
   ui.session.textContent = sessionText();
   setLegend([{ swatch: COLORS.target, text: region.label }, ...anchorLegend(true)]);
   redraw = () => show3d({ region: id, highlight: [id], anchors: true, view: region.views[0], spin: true });
@@ -148,13 +246,6 @@ function factBlock(fact) {
   box.className = 'fact';
   const statement = document.createElement('p');
   statement.textContent = fact.statement;
-  if (!fact.reviewed) {
-    const badge = document.createElement('span');
-    badge.className = 'badge';
-    badge.textContent = 'draft';
-    badge.title = 'Drafted by a language model from the cited abstract and checked automatically, not yet by a person.';
-    statement.append(badge);
-  }
   const quote = document.createElement('blockquote');
   quote.textContent = `“${fact.quote}”`;
   const source = document.createElement('p');
@@ -222,10 +313,10 @@ function ask(id, forced) {
     ui.session.textContent = sessionText();
     const wrongId = correct ? null : (parentIn(chosen, question.options) ?? chosen);
     if (correct) {
-      const gloss = lesson.glosses[id];
       ui.feedback.textContent = `Right: ${nameOf(region.label)}.${hints ? ` (${hints} hint${hints > 1 ? 's' : ''})` : ''}`
-        + (gloss ? ` ${gloss.language} “${gloss.term}” means ${gloss.meaning}.` : '');
+        + (coreOf(id) ? ` It ${coreOf(id)}.` : '');
       redrawWith([]);
+      setLegend([{ swatch: COLORS.target, text: region.label }]);
     } else {
       state.set('confusions', addConfusion(state.get('confusions') ?? {}, id, /** @type {string} */ (wrongId)));
       const other = regions.get(/** @type {string} */ (wrongId));
@@ -245,6 +336,7 @@ function ask(id, forced) {
       redraw = () => show3d({ region: id, highlight: [id], contrast, anchors: true, view: region.views[question.view] });
     }
     redraw();
+    pin(id);
   };
 
   if (question.mode === 'choose') {
@@ -265,7 +357,10 @@ function ask(id, forced) {
       redraw = () => show3d({ region: id, highlight: [id], anchors: question.anchors, view: region.views[question.view] });
     }
   } else {
-    ui.prompt.textContent = question.stage === 'slice' ? `Click ${nameOf(region.label)} in this slice.` : `Click ${nameOf(region.label)}.`;
+    // Half the time a region with a role is asked for by that role, the same
+    // pairing the intro and the callout show.
+    const target = coreOf(id) && Math.random() < 0.5 ? `the region that ${coreOf(id)}` : nameOf(region.label);
+    ui.prompt.textContent = question.stage === 'slice' ? `Click ${target} in this slice.` : `Click ${target}.`;
     setLegend([]);
     if (question.stage === 'slice' && question.slice) {
       const where = question.slice;
@@ -362,8 +457,9 @@ function showBrain(withSummary) {
   ui.summary.replaceChildren(intro, list);
 }
 
-/** @param {'learn' | 'brain'} mode */
-function setMode(mode) {
+/** @param {'learn' | 'brain'} next */
+function setMode(next) {
+  mode = next;
   ui.modeLearn.setAttribute('aria-selected', String(mode === 'learn'));
   ui.modeBrain.setAttribute('aria-selected', String(mode === 'brain'));
   const learning = mode === 'learn';
@@ -377,6 +473,7 @@ function setMode(mode) {
   } else {
     showBrain(true);
   }
+  placeCallout3d();
 }
 
 // ---------------------------------------------------------------- start
@@ -400,7 +497,7 @@ async function start() {
   if (hasWebGL()) {
     try {
       const mesh = decodeMesh(await atlasPack.bytes(data.mesh.file));
-      viewer = createViewer(ui.three, data, mesh, { onPick: id => pickHandler?.(id), reducedMotion });
+      viewer = createViewer(ui.three, data, mesh, { onPick: id => pickHandler?.(id), onRender: placeCallout3d, reducedMotion });
     } catch (error) {
       console.warn('3D view unavailable', error);
       viewer = null;
@@ -420,6 +517,7 @@ async function start() {
   else next();
 }
 
+new ResizeObserver(() => placeCallout3d()).observe(ui.stage);
 ui.next.addEventListener('click', () => next());
 ui.skip.addEventListener('click', () => next());
 ui.again.addEventListener('click', () => startSession());

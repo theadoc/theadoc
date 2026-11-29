@@ -1,6 +1,6 @@
 title: Brain regions
 kind: brain-lesson
-source: Curriculum order, word origins and sourced facts about brain regions. Facts were drafted by language models from cited abstracts and checked automatically; unreviewed ones are marked as drafts.
+source: Curriculum order, one-line roles, word origins and sourced facts about brain regions. Roles are hand-written drafts. Facts were drafted by language models from cited abstracts and checked automatically; unreviewed ones are marked as drafts.
 license: CC BY-SA 4.0
 licenseUrl: https://creativecommons.org/licenses/by-sa/4.0/
 notice: Quotes are short excerpts from the cited works. Regenerate facts and word origins with scripts/brain-facts.mjs; see doc/brain-atlas.md.
