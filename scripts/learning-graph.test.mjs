@@ -147,7 +147,7 @@ test('artifacts carry URLs and facts rest on declared records', async () => {
 test('bulk targets are allowed in events but stay out of the graph', () => {
   const catalog = structuredClone(entries);
   const exercise = view(catalog, 'world-map').learning.exercises[0];
-  const prefix = 'key:example.thia.vizint:word/ita/';
+  const prefix = 'key:example.thia.vizint:word/zz-test/';
   const fact = (word) => ({ kind: 'fact', id: `${prefix}${word}/recognize`, statement: `Recognize “${word}”` });
   exercise.bulk = { prefix, records: [fact('perché'), fact('casa')] };
   const graph = buildLearningGraph(catalog, common, topics);
@@ -161,8 +161,8 @@ test('bulk targets are allowed in events but stay out of the graph', () => {
     [{ prefix, records: [fact('perché')] }, /Invalid Gestalt record/],
     [{ prefix, records: [fact('per ché')] }, /Invalid Gestalt record/],
     [{ prefix, records: [fact('casa'), fact('casa')] }, /Duplicate Gestalt record/],
-    [{ prefix, records: [{ ...fact('casa'), id: 'key:example.thia.vizint:word/vie/casa' }] }, /outside/],
-    [{ prefix: 'word/ita/', records: [fact('casa')] }, /Invalid bulk targets/],
+    [{ prefix, records: [{ ...fact('casa'), id: 'key:example.thia.vizint:word/zz-other/casa' }] }, /outside/],
+    [{ prefix: 'word/zz-test/', records: [fact('casa')] }, /Invalid bulk targets/],
     [{ prefix, records: [] }, /Invalid bulk targets/],
   ];
   for (const [bulk, error] of invalid) {

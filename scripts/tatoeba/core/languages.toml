@@ -1,0 +1,57 @@
+# One row per target language. The pipeline has no code per language: each row
+# names an adapter (a separate uv project in ../adapters), a script for flemma
+# normalization, frequency strategies in order of preference, and thresholds.
+#
+# freq strategies:
+#   corpus:wordfreq  wordfreq's word list, lemmatized without context by the adapter
+#                    (CC BY-SA 4.0: ranks ship in their own file under that licence)
+#   project:eng      align with English translations and take the English word's Zipf
+#                    (open-class words only)
+#   internal         counts in the thinned Tatoeba sentences themselves
+#
+# mode: "auto" applies the rule in report.py; "i+1", "small-corpus" or "none" override it.
+
+[ita]
+name = "Italian"
+script = "latn"
+dir = "ltr"
+adapter = "stanza"
+adapter_lang = "it"
+wordfreq = "it"
+freq = ["corpus:wordfreq", "internal"]
+learners = ["eng"]
+pivot = "eng"
+min_translation_langs = 2
+free_upos = ["PUNCT", "NUM", "SYM", "PROPN", "X"]
+mode = "auto"
+
+[vie]
+name = "Vietnamese"
+script = "latn"
+dir = "ltr"
+adapter = "underthesea"
+adapter_lang = "vi"
+freq = ["project:eng", "internal"]
+learners = ["eng"]
+pivot = "eng"
+min_translation_langs = 1
+free_upos = ["PUNCT", "NUM", "SYM", "PROPN", "X"]
+mode = "auto"
+
+[arz]
+name = "Egyptian Arabic"
+script = "arab"
+dir = "rtl"
+adapter = "camel"
+adapter_lang = "egy"
+freq = ["project:eng", "internal"]
+learners = ["deu"]
+pivot = "eng"
+min_translation_langs = 1
+free_upos = ["PUNCT", "NUM", "SYM", "PROPN", "X"]
+mode = "auto"
+
+# Names of learner languages, used in prompts and dataset titles.
+[learner_names]
+eng = "English"
+deu = "German"

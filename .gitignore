@@ -8,3 +8,6 @@
 /scripts/cms/.venv/
 /scripts/cms/__pycache__/
 /.cache/
+/scripts/tatoeba/work/
+/scripts/tatoeba/**/.venv/
+/scripts/tatoeba/**/__pycache__/

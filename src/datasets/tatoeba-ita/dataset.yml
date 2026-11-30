@@ -1,0 +1,8 @@
+title: "Italian sentences"
+kind: "tatoeba-target"
+source: "Tatoeba sentences by their contributors (dump of 2026-11-28)"
+sourceUrl: "https://tatoeba.org/"
+license: "CC BY 2.0 FR; frequency ranks CC BY-SA 4.0"
+licenseUrl: "https://creativecommons.org/licenses/by/2.0/fr/"
+notice: "Each sentence is credited to its Tatoeba contributor in the view. Lemmas from stanza@cdc958511ce1. Frequency ranks (freq.json) derive from wordfreq by Robyn Speer et al., CC BY-SA 4.0. "
+meta: {"language": "ita", "name": "Italian", "dir": "ltr", "mode": "i+1", "dumpDate": "2026-11-28", "adapter": "stanza@cdc958511ce1", "factPrefix": "key:example.thia.vizint:word/ita/", "skill": "reading/ita/sentence-comprehension", "learners": ["eng"], "bands": [{"band": 0, "sentences": 55678, "maxRank": 500}, {"band": 1, "sentences": 24319, "maxRank": 1000}, {"band": 2, "sentences": 23842, "maxRank": 2000}, {"band": 3, "sentences": 10614, "maxRank": 3000}, {"band": 4, "sentences": 9865, "maxRank": 5000}, {"band": 5, "sentences": 8161, "maxRank": null}], "flemmas": 9960, "tokenFields": ["start", "end", "flemma"], "rowFields": ["sid", "text", "owner", "tokens", "cheap", "llm"]}

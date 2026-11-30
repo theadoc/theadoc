@@ -150,6 +150,38 @@ document.querySelector('input').onchange = async ({ target }) => {
     assert.match(events[0].origin.activity, /^world-map\//);
     assert.ok(events[0].targets.some(target => target.id.includes(':world-map/country/')));
   });
+
+  // (e) Bulk targets: the host loads the hashed list on demand and drops
+  // events that name a key under the prefix that the list does not contain.
+  await check('site: the host checks bulk targets against their hashed list', async page => {
+    const { readdirSync } = await import('node:fs');
+    const folder = new URL('tatoeba-reading/targets/', dist);
+    const [file] = readdirSync(folder).filter(name => name.startsWith('reading-'));
+    const [declared] = JSON.parse(await readFile(new URL(file, folder), 'utf8'));
+    const prefix = declared.id.slice(0, declared.id.lastIndexOf('/', declared.id.length - '/recognize'.length - 1) + 1);
+    await page.goto(`${origin}tatoeba-reading/`);
+    const frame = page.frameLocator('#activity iframe');
+    await frame.locator('#placement button, #reveal').first().waitFor();
+    const view = page.frames().find(item => item.url().includes('view.html'));
+    await view.evaluate(([app, ids]) => {
+      for (const [id, target] of ids) {
+        parent.postMessage({ type: 'observation', event: {
+          kind: 'learning-event', id, type: 'attempt', occurredAtMs: Date.now(), score: 1,
+          origin: { app, activity: 'tatoeba-reading/x/sentence/1' }, targets: [{ kind: 'fact', id: target }],
+        } }, '*');
+      }
+    }, [context.app, [['bulk-declared', declared.id], ['bulk-forged', `${prefix}zzz-not-a-word/recognize`]]]);
+    await page.waitForTimeout(800);
+    const records = await page.evaluate(() => new Promise(resolve => {
+      const request = indexedDB.open('vizint-learner', 1);
+      request.onsuccess = () => {
+        const all = request.result.transaction('records').objectStore('records').getAll();
+        all.onsuccess = () => resolve(all.result);
+      };
+    }));
+    assert.deepEqual(records.filter(record => record.kind === 'learning-event').map(record => record.id), ['bulk-declared']);
+    assert.ok(records.some(record => record.kind === 'fact' && record.id === declared.id && record.statement === declared.statement));
+  });
 } finally {
   server.close();
   await browser.close();

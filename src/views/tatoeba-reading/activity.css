@@ -1,0 +1,34 @@
+:root { --panel: #fff; --text: #17253c; --muted: #52627a; --border: #b4c3d4; --unknown: #fde68a; --accent: #1d4ed8; color: var(--text); }
+body { padding: 0; background: var(--panel); }
+button { border: 1px solid var(--border); border-radius: .65rem; padding: .5rem .9rem; color: var(--text); background: var(--panel); font: inherit; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.link { border: 0; padding: .25rem; color: var(--accent); text-decoration: underline; background: none; }
+kbd { font-size: .75em; color: var(--muted); border: 1px solid var(--border); border-radius: .3rem; padding: 0 .3rem; margin-inline-start: .3rem; }
+#reading { min-height: 100dvh; display: flex; flex-direction: column; gap: 1rem; padding: .9rem 1rem 1.2rem; max-width: 46rem; margin: 0 auto; }
+#toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; }
+#toolbar .vizint-dataset-credit, #gloss-credit .vizint-dataset-credit { display: block; font-size: .6875rem; color: var(--muted); }
+#progress { margin: 0; font-size: .85rem; color: var(--muted); }
+#card { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1rem; }
+#sentence { font-size: clamp(1.4rem, 4vw, 2rem); line-height: 1.6; margin: 0; }
+#sentence[dir="rtl"] { font-size: clamp(1.6rem, 5vw, 2.3rem); }
+#sentence .word { border-radius: .35rem; padding: 0 .1rem; }
+#sentence.marking .word { cursor: pointer; box-shadow: inset 0 -2px 0 var(--border); }
+#sentence.marking .word:hover { background: #e0e7ff; }
+#sentence .word.unknown { background: var(--unknown); box-shadow: inset 0 -2px 0 #d97706; }
+#sentence .word:focus-visible { outline: 2px solid var(--accent); }
+#hint, #mark-hint { margin: 0; color: var(--muted); font-size: .9rem; }
+#translations { margin: 0; padding: 0; list-style: none; display: grid; gap: .35rem; font-size: 1.1rem; }
+#translations small { color: var(--muted); font-size: .75rem; margin-inline-start: .4rem; }
+#gloss { margin: 0; min-height: 1.3em; color: var(--muted); }
+#credit { margin: 0; font-size: .75rem; color: var(--muted); }
+#credit a, #translations a { color: inherit; }
+#status { margin: 0; color: var(--muted); }
+#status:empty { display: none; }
+#actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+#grades { display: flex; gap: .6rem; flex-wrap: wrap; }
+#change-level { margin-inline-start: auto; font-size: .85rem; }
+#placement { flex: 1; display: grid; align-content: center; gap: .6rem; }
+#placement h2 { margin: 0; font-size: 1.3rem; }
+#placement p { margin: 0; color: var(--muted); }
+#placement-options { display: flex; flex-wrap: wrap; gap: .5rem; }
+[hidden] { display: none !important; }

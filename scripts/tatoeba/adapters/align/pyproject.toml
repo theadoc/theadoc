@@ -1,0 +1,6 @@
+[project]
+name = "vizint-tatoeba-align"
+version = "0.1.0"
+description = "SimAlign (MIT) and Stanza English (Apache 2.0) for frequency projection and glosses."
+requires-python = ">=3.12,<3.13"
+dependencies = ["simalign==0.4", "stanza==1.10.1", "wordfreq>=3.1,<4", "pyarrow>=18", "torch>=2.7", "transformers>=4.43"]

@@ -1,0 +1,8 @@
+title: "English translations"
+kind: "tatoeba-gloss"
+source: "Tatoeba translations by their contributors (dump of 2026-11-28)"
+sourceUrl: "https://tatoeba.org/"
+license: "CC BY 2.0 FR"
+licenseUrl: "https://creativecommons.org/licenses/by/2.0/fr/"
+notice: "Each translation is credited to its Tatoeba contributor in the view. A translation marked with a pivot language was reached through that language."
+meta: {"language": "eng", "name": "English", "targets": ["ita", "vie"]}

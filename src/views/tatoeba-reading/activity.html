@@ -1,0 +1,36 @@
+<section id="reading">
+  <header id="toolbar">
+    <div id="picker"></div>
+    <p id="progress" aria-live="polite"></p>
+  </header>
+
+  <div id="placement" hidden>
+    <h2>How many <span id="placement-language"></span> words do you know?</h2>
+    <p>A rough guess is enough. The sentences adapt as you go.</p>
+    <div id="placement-options"></div>
+  </div>
+
+  <article id="card" hidden>
+    <p id="sentence" lang=""></p>
+    <p id="hint">Translate it in your head, then show the translation.</p>
+    <div id="answer" hidden>
+      <ul id="translations"></ul>
+      <p id="mark-hint">Tap the words you did not know.</p>
+      <p id="gloss" role="status"></p>
+    </div>
+    <p id="credit"></p>
+  </article>
+
+  <p id="status" role="status">Loading…</p>
+
+  <footer id="actions">
+    <button id="reveal" type="button" hidden>Show translation <kbd>Space</kbd></button>
+    <div id="grades" hidden>
+      <button type="button" data-grade="0">Missed it <kbd>1</kbd></button>
+      <button type="button" data-grade="0.5">Partly <kbd>2</kbd></button>
+      <button type="button" data-grade="1">Got it <kbd>3</kbd></button>
+    </div>
+    <button id="change-level" type="button" class="link" hidden>Change level</button>
+  </footer>
+  <div id="gloss-credit"></div>
+</section>

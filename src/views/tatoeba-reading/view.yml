@@ -1,0 +1,23 @@
+order: 30
+type: attempt
+patterns: [reading, spaced-repetition, dataset-slot, self-grading]
+title: Sentence reading
+intro: Read real sentences from Tatoeba, check your understanding, and mark the
+  words you did not know. Each next sentence brings back due words and at most
+  one new one.
+libraries: [ts-fsrs]
+datasets:
+  target:
+    kind: tatoeba-target
+    label: Language
+    options: [tatoeba-ita, tatoeba-vie, tatoeba-arz]
+  gloss:
+    kind: tatoeba-gloss
+    label: Translations
+    options: [tatoeba-gloss-eng, tatoeba-gloss-deu]
+collapseExercises: true
+frameHeight: max(30rem, calc(100dvh - 6rem))
+previewReady: "#placement:not([hidden]) button, #sentence:not(:empty)"
+source: Sentences and translations from Tatoeba (CC BY 2.0 FR), credited per sentence.
+learningModule: content.mjs
+media: false
