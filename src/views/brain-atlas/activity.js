@@ -1,17 +1,15 @@
 import { attempt, context, engage, history, historyReady, slot, state, target } from 'vizint';
-import { nearestTo, placeCallout } from './callout.mjs';
+import { createFollower } from './callout.mjs';
 import { decodeMesh } from './atlas.mjs';
-import { addConfusion, contrastLine, family, hintsFor, indexAtlas, locationLine, makeQuestion, nameOf, scoreFor } from './questions.mjs';
-import {
-  attemptActivity, factKey, introActivity, ladderLevel, nextStep, PASS, planSession, recordAnswer, recordIntro, replay,
-  retrievability, SESSION_LENGTH,
-} from './scheduler.mjs';
+import { addConfusion, family, indexAtlas, locationLine, makeQuestion, nameOf } from './questions.mjs';
+import { attemptActivity, factKey, introActivity, ladderLevel, pickStep, replay } from './scheduler.mjs';
 import { renderSlice } from './slices.mjs';
 import { COLORS, createViewer, hasWebGL } from './viewer.mjs';
 
 /**
  * @typedef {import('./questions.mjs').Region & { mesh?: import('./atlas.mjs').PartRange[] }} Region
- * @typedef {import('./questions.mjs').Question} Question
+ * @typedef {import('./viewer.mjs').Tracked} Tracked
+ * @typedef {{ left: number, top: number, right: number, bottom: number }} Rect
  * @typedef {{ id: string, statement: string, tier: string, reviewed: boolean, attribution: string[], quote: string,
  *   locator: string, source: { name: string, url: string }, year?: number }} Fact
  * @typedef {{ title: string, topic: string, groups: { id: string, title: string, regions: string[] }[],
@@ -22,18 +20,20 @@ import { COLORS, createViewer, hasWebGL } from './viewer.mjs';
 
 const node = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const ui = {
-  three: node('three'), slice: node('slice'), note: node('stage-note'), legend: node('legend'),
-  session: node('session'), level: node('level'), card: node('card'), cardTitle: node('card-title'), cardGloss: node('card-gloss'),
-  cardWhere: node('card-where'), cardFacts: node('card-facts'), prompt: node('prompt'), answers: node('answers'),
-  cardCore: node('card-core'), cardDeeper: /** @type {HTMLDetailsElement} */ (node('card-deeper')), stage: node('stage'),
-  callout: node('callout'), calloutName: node('callout-name'), calloutCore: node('callout-core'), leader: node('leader'),
-  toolbar: node('toolbar'), panel: node('panel'),
-  hint: /** @type {HTMLButtonElement} */ (node('hint')), hintList: node('hint-list'), feedback: node('feedback'),
-  gotIt: node('got-it'), next: node('continue'), skip: node('skip'), again: node('again'), summary: node('brain-summary'),
-  modeLearn: node('mode-learn'), modeBrain: node('mode-brain'), zoomIn: node('zoom-in'), zoomOut: node('zoom-out'),
+  stage: node('stage'), three: node('three'), slice: node('slice'), note: node('stage-note'), legend: node('legend'),
+  answers: node('answers'), zoom: /** @type {HTMLElement} */ (document.querySelector('.zoom')),
+  callout: node('callout'), calloutName: node('callout-name'), calloutCore: node('callout-core'), calloutWhere: node('callout-where'),
+  extras: node('callout-extras'), leader: node('leader'),
+  source: /** @type {HTMLDialogElement} */ (node('source')), sourceBody: node('source-body'),
+  zoomIn: node('zoom-in'), zoomOut: node('zoom-out'),
 };
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const LEVEL_NAMES = { 1: 'Warm-up', 2: 'Same family', 3: 'Close neighbours', 4: 'Find it', 5: 'Slices' };
+/** On narrow screens the card docks to the bottom and does not follow the region. */
+const docked = matchMedia('(max-width: 640px)');
+/** Pause after a right answer before the next exercise, in ms. */
+const ADVANCE_DELAY = 700;
+/** Facts shown with a new region; the rest stay in the dataset. */
+const FACTS_SHOWN = 2;
 
 /** @type {Lesson} */
 let lesson;
@@ -53,20 +53,16 @@ let viewer = null;
 const factIds = new Map();
 /** Regions whose facts the build declared. */
 const declared = new Set();
-/** @type {ReturnType<typeof planSession>} */
-let session;
-let correctCount = 0;
-/** @type {(() => void) | null} */
-let redraw = null;
-/** @type {'learn' | 'brain'} */
-let mode = 'learn';
-/** The region whose name and role are pinned on the visual, if any. @type {{ id: string } | null} */
-let pinned = null;
+/** The last regions asked, so the same one does not come twice in a row. @type {string[]} */
+let recent = [];
+/** @type {((region: string) => void) | null} */
+let pickHandler = null;
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let advanceTimer;
 
 const progress = () => replay(/** @type {any} */ (history()), factIds);
 const expand = (/** @type {string} */ id) => regions.get(id)?.members ?? [id];
 const label = (/** @type {string} */ id) => regions.get(id)?.label ?? id;
-const known = () => new Set(progress().introduced);
 const hasFacts = (/** @type {string} */ id) => Boolean(lesson.facts[id]?.length);
 const coreOf = (/** @type {string} */ id) => lesson.core[id]?.text ?? '';
 /** "relays signals" → "Relays signals." @param {string} line */
@@ -75,20 +71,6 @@ const available = (/** @type {string} */ id) => {
   if (!declared.has(id)) return false;
   return Boolean(viewer) || Object.keys(regions.get(id)?.slices ?? {}).length > 0;
 };
-
-function clearPanel() {
-  ui.card.hidden = true;
-  ui.cardDeeper.open = false;
-  pin(null);
-  ui.prompt.textContent = '';
-  ui.answers.replaceChildren();
-  ui.hint.hidden = true;
-  ui.hintList.replaceChildren();
-  ui.feedback.replaceChildren();
-  ui.summary.hidden = true;
-  for (const button of [ui.gotIt, ui.next, ui.skip, ui.again]) button.hidden = true;
-  ui.level.textContent = '';
-}
 
 /** @param {{ swatch: string, text: string }[]} items */
 function setLegend(items) {
@@ -100,278 +82,371 @@ function setLegend(items) {
   }));
 }
 
-// ---------------------------------------------------------------- callout
+/** @param {boolean} on */
+function anchorLegend(on) {
+  return on ? [{ swatch: '#4f9fe0', text: 'ventricles' }, { swatch: '#e9e2cf', text: 'corpus callosum' }, { swatch: '#a08f84', text: 'brainstem' }] : [];
+}
 
-/** @param {string | null} id */
+/** A status line on the stage, for when there is no exercise to show. @param {string} text */
+function say(text) {
+  ui.note.hidden = false;
+  ui.note.textContent = text;
+}
+
+function clearStage() {
+  clearTimeout(advanceTimer);
+  pickHandler = null;
+  unpin();
+  ui.answers.replaceChildren();
+  ui.note.hidden = Boolean(viewer);
+}
+
+// ---------------------------------------------------------------- the card on the model
+//
+// The card follows its region smoothly: the viewer's tracker locks the side
+// and the leader's end point, the follower keeps the card's spot until it no
+// longer fits and damps every move, and all layout is measured by observers,
+// never in the frame loop.
+
+/** Stage-local boxes the card must keep clear of, and the sizes it is placed with. */
+const layout = { width: 0, height: 0, avoid: /** @type {Rect[]} */ ([]), w: 0, h: 0 };
+const follower = createFollower();
+/** Whether the card is pinned to a region. */
+let pinned = false;
+/** Follows the pinned region in 3D; in a slice the region does not move. @type {ReturnType<ReturnType<typeof createViewer>['track']> | null} */
+let tracker = null;
+
+function measure() {
+  const stage = ui.stage.getBoundingClientRect();
+  if (stage.width !== layout.width || stage.height !== layout.height) follower.replace();
+  layout.width = stage.width;
+  layout.height = stage.height;
+  layout.avoid = [ui.answers, ui.zoom, ui.legend].map(el => el.getBoundingClientRect())
+    .filter(r => r.width && r.height)
+    .map(r => ({ left: r.left - stage.left - 6, top: r.top - stage.top - 6, right: r.right - stage.left + 6, bottom: r.bottom - stage.top + 6 }));
+  layout.w = ui.callout.offsetWidth;
+  layout.h = ui.callout.offsetHeight;
+}
+const observer = new ResizeObserver(() => { measure(); updateCallout(0); });
+for (const el of [ui.stage, ui.answers, ui.zoom, ui.legend, ui.callout]) observer.observe(el);
+
+/** Pins the card (already filled in) to a region in the 3D model or in the slice on show. @param {string} id */
 function pin(id) {
-  pinned = id ? { id } : null;
-  placeCallout3d();
+  ui.callout.hidden = false;
+  follower.reset();
+  pinned = true;
+  tracker = ui.slice.hidden && viewer ? viewer.track([id]) : null;
+  measure();
+  updateCallout(0);
 }
 
-/**
- * Where the pinned region shows on the stage: a centre to place the callout by,
- * and points on the region itself for the leader to end on. In a slice, the
- * biggest highlighted path; in 3D, the model's projection.
- * @returns {{ centre: [number, number], points: [number, number][] } | null}
- */
-function pinnedPoints() {
-  if (!pinned) return null;
-  if (!ui.slice.hidden) {
-    const stage = ui.stage.getBoundingClientRect();
-    const paths = /** @type {SVGPathElement[]} */ ([...ui.slice.querySelectorAll('.part.target')]);
-    const area = (/** @type {SVGPathElement} */ p) => { const r = p.getBoundingClientRect(); return r.width * r.height; };
-    const path = paths.sort((a, b) => area(b) - area(a))[0];
-    const matrix = path?.getScreenCTM();
-    if (!path || !matrix) return null;
-    const box = path.getBoundingClientRect();
-    const length = path.getTotalLength();
-    const points = Array.from({ length: 48 }, (_, i) => {
-      const p = path.getPointAtLength(length * i / 48).matrixTransform(matrix);
-      return /** @type {[number, number]} */ ([p.x - stage.left, p.y - stage.top]);
-    });
-    return { centre: [box.left + box.width / 2 - stage.left, box.top + box.height / 2 - stage.top], points };
-  }
-  return viewer?.screenPoints([pinned.id]) ?? null;
+function unpin() {
+  pinned = false;
+  tracker = null;
+  ui.callout.hidden = true;
+  ui.leader.classList.remove('on');
 }
 
-/** Puts the pinned region's name and role next to it, clear of the toolbar, panel and legend. */
-function placeCallout3d() {
-  const where = mode === 'learn' ? pinnedPoints() : null;
-  const anchor = where?.centre;
-  if (!pinned || !where || !anchor || !anchor.every(Number.isFinite)) {
-    ui.callout.hidden = true;
+/** Where the highlighted region shows in the slice: its biggest path, with points along its outline. @returns {Tracked | null} */
+function slicePoints() {
+  const stage = ui.stage.getBoundingClientRect();
+  const paths = /** @type {SVGPathElement[]} */ ([...ui.slice.querySelectorAll('.part.target')]);
+  const area = (/** @type {SVGPathElement} */ p) => { const r = p.getBoundingClientRect(); return r.width * r.height; };
+  const path = paths.sort((a, b) => area(b) - area(a))[0];
+  const matrix = path?.getScreenCTM();
+  if (!path || !matrix) return null;
+  const box = path.getBoundingClientRect();
+  const length = path.getTotalLength();
+  const points = Array.from({ length: 48 }, (_, i) => {
+    const p = path.getPointAtLength(length * i / 48).matrixTransform(matrix);
+    return /** @type {[number, number]} */ ([p.x - stage.left, p.y - stage.top]);
+  });
+  /** @type {[number, number]} */
+  const centre = [box.left + box.width / 2 - stage.left, box.top + box.height / 2 - stage.top];
+  const target = points.reduce((best, p) => (Math.hypot(p[0] - centre[0], p[1] - centre[1]) < Math.hypot(best[0] - centre[0], best[1] - centre[1]) ? p : best));
+  return { centre, points, target };
+}
+
+/** Moves the card and its leader for this frame. @param {number} seconds since the last frame */
+function updateCallout(seconds) {
+  if (!pinned) return;
+  // A static slice only needs updates on layout changes, not every frame.
+  if (!tracker && seconds > 0) return;
+  if (docked.matches) {
     ui.leader.classList.remove('on');
     return;
   }
-  ui.calloutName.textContent = label(pinned.id);
-  ui.calloutCore.textContent = coreOf(pinned.id) ? sentence(coreOf(pinned.id)) : '';
-  ui.callout.hidden = false;
-  const stage = ui.stage.getBoundingClientRect();
-  const local = (/** @type {DOMRect} */ r) => ({ left: r.left - stage.left, top: r.top - stage.top, right: r.right - stage.left, bottom: r.bottom - stage.top });
-  const panel = local(ui.panel.getBoundingClientRect());
-  const avoid = [local(ui.toolbar.getBoundingClientRect()), ...(panel.top < stage.height - 1 ? [panel] : [])];
-  const w = ui.callout.offsetWidth;
-  const h = ui.callout.offsetHeight;
-  // Place the box around the region's outline on screen, so it does not cover the region.
+  const where = tracker ? tracker.update(seconds) : ui.slice.hidden ? null : slicePoints();
+  if (!where) {
+    ui.callout.style.visibility = 'hidden';
+    ui.leader.classList.remove('on');
+    return;
+  }
+  ui.callout.style.visibility = '';
   const xs = where.points.map(p => p[0]);
   const ys = where.points.map(p => p[1]);
   const around = { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
-  const { x, y } = placeCallout({
-    anchor, around, w, h, bounds: { left: 8, top: 8, right: stage.width - 52, bottom: stage.height - 28 }, avoid, prefer: [around],
+  const { w, h } = layout;
+  const { x, y } = follower.step({
+    anchor: where.centre, around, w, h, seconds, avoid: layout.avoid,
+    bounds: { left: 8, top: 8, right: layout.width - 8, bottom: layout.height - 8 },
   });
-  ui.callout.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
-  // The leader ends on the part of the region nearest the box, so it always touches the region itself.
-  const target = nearestTo(where.points, { left: x, top: y, right: x + w, bottom: y + h }) ?? anchor;
-  const edge = /** @type {[number, number]} */ ([Math.max(x, Math.min(x + w, target[0])), Math.max(y, Math.min(y + h, target[1]))]);
-  const length = Math.hypot(edge[0] - target[0], edge[1] - target[1]);
+  ui.callout.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  // The leader runs from the nearest point of the card to a fixed point on the region.
+  const [tx, ty] = where.target;
+  const ex = Math.max(x, Math.min(x + w, tx));
+  const ey = Math.max(y, Math.min(y + h, ty));
   const line = /** @type {SVGLineElement} */ (ui.leader.querySelector('line'));
   const dot = /** @type {SVGCircleElement} */ (ui.leader.querySelector('circle'));
-  line.setAttribute('x1', String(edge[0]));
-  line.setAttribute('y1', String(edge[1]));
-  line.setAttribute('x2', String(target[0]));
-  line.setAttribute('y2', String(target[1]));
-  dot.setAttribute('cx', String(target[0]));
-  dot.setAttribute('cy', String(target[1]));
-  ui.leader.classList.toggle('on', length > 14);
+  line.setAttribute('x1', String(ex));
+  line.setAttribute('y1', String(ey));
+  line.setAttribute('x2', String(tx));
+  line.setAttribute('y2', String(ty));
+  dot.setAttribute('cx', String(tx));
+  dot.setAttribute('cy', String(ty));
+  ui.leader.classList.toggle('on', Math.hypot(ex - tx, ey - ty) > 14);
 }
+
+// ---------------------------------------------------------------- stage
 
 /**
  * Shows the 3D model (or, without WebGL, the region's best slice).
  * @param {import('./viewer.mjs').Scene3D & { region: string }} spec
  */
-function show3d(spec) {
+async function show3d(spec) {
   if (!viewer) {
     const region = /** @type {Region} */ (regions.get(spec.region));
     const axis = Object.keys(region.slices)[0];
-    void showSlice({ axis, index: region.slices[axis][0] }, { highlight: spec.highlight, contrast: spec.contrast });
+    await showSlice({ axis, index: region.slices[axis][0] }, { highlight: spec.highlight });
     return;
   }
   ui.slice.hidden = true;
   ui.three.hidden = false;
+  ui.zoom.hidden = false;
   viewer.show(spec);
 }
 
 /**
  * @param {{ axis: string, index: number }} where
- * @param {{ highlight?: string[], contrast?: string[], pickable?: boolean, onPick?: (id: string) => void }} options
+ * @param {{ highlight?: string[], pickable?: boolean, onPick?: (id: string) => void }} options
  */
 async function showSlice(where, options) {
   const entry = sliceIndex.axes[where.axis].slices[where.index];
   const text = await atlasPack.text(entry.file);
   if (viewer) ui.three.hidden = true;
   ui.slice.hidden = false;
+  // Zoom acts on the 3D model only.
+  ui.zoom.hidden = true;
   renderSlice(ui.slice, text, sliceIndex, where.axis, where.index, {
     known: new Set(regions.keys()), expand, family: id => family(regions.get(id)?.category ?? ''), ...options,
   });
-  placeCallout3d();
 }
 
-// ---------------------------------------------------------------- intro
+/** Marks slice paths of the given leaf regions. @param {string[]} leaves @param {'correct' | 'wrong'} outcome */
+function markSlice(leaves, outcome) {
+  for (const path of ui.slice.querySelectorAll('.part')) {
+    if (leaves.includes(path.getAttribute('data-region') ?? '')) path.classList.add(outcome);
+  }
+}
 
-/** @param {string} id */
-function intro(id) {
-  clearPanel();
+// ---------------------------------------------------------------- introductions
+
+/** Introduces a batch of related regions, one card each, then goes on. @param {string[]} batch */
+function introduce(batch, i = 0) {
+  if (i >= batch.length) return next();
+  clearStage();
+  const id = batch[i];
   const region = /** @type {Region} */ (regions.get(id));
   engage({ activity: introActivity(id), targets: [target('fact', factKey(id))] });
-  ui.card.hidden = false;
-  ui.cardTitle.textContent = region.label;
-  ui.cardCore.textContent = coreOf(id) ? sentence(coreOf(id)) : '';
-  ui.cardCore.hidden = !coreOf(id);
-  ui.cardWhere.textContent = locationLine(atlas, id, known(), anchors);
-  // Word origin and studies are for the curious: one closed drawer.
-  const gloss = lesson.glosses[id];
-  const facts = lesson.facts[id] ?? [];
-  ui.cardGloss.textContent = gloss ? `From ${gloss.language} “${gloss.term}”: ${gloss.meaning}.` : '';
-  ui.cardGloss.hidden = !gloss;
-  ui.cardFacts.replaceChildren(...facts.map(factBlock));
-  ui.cardDeeper.hidden = !gloss && !facts.length;
-  /** @type {HTMLElement} */ (ui.cardDeeper.querySelector('summary')).textContent = `Go deeper: ${[
-    gloss ? 'word origin' : '', facts.length ? `${facts.length} ${facts.length > 1 ? 'studies' : 'study'}` : '',
-  ].filter(Boolean).join(', ')}`;
-  ui.gotIt.hidden = false;
-  pin(id);
-  ui.session.textContent = sessionText();
+  ui.calloutName.textContent = region.label;
+  ui.calloutCore.textContent = coreOf(id) ? sentence(coreOf(id)) : '';
+  ui.calloutWhere.textContent = locationLine(atlas, id, progress().introduced, anchors);
+  ui.extras.replaceChildren(...extrasFor(id));
   setLegend([{ swatch: COLORS.target, text: region.label }, ...anchorLegend(true)]);
-  redraw = () => show3d({ region: id, highlight: [id], anchors: true, view: region.views[0], spin: true });
-  redraw();
-  ui.gotIt.onclick = () => {
-    recordIntro(session, id);
-    ask(id, 1);
-  };
+  // Got it sits where the answer options go, not on the card.
+  const gotIt = document.createElement('button');
+  gotIt.type = 'button';
+  gotIt.className = 'primary';
+  gotIt.textContent = 'Got it';
+  gotIt.addEventListener('click', () => introduce(batch, i + 1));
+  ui.answers.append(gotIt);
+  void show3d({ region: id, highlight: [id], anchors: true, view: region.views[0], spin: true }).then(() => pin(id));
+}
+
+/** The word origin and a few studies, as small cards that open their source. @param {string} id */
+function extrasFor(id) {
+  const cards = [];
+  const gloss = lesson.glosses[id];
+  if (gloss) {
+    cards.push(extra('Word origin', `From ${gloss.language} “${gloss.term}”: ${gloss.meaning}.`, () => {
+      const p = document.createElement('p');
+      p.textContent = `${gloss.language} “${gloss.term}”: ${gloss.meaning}.`;
+      return [p, sourceLine('', gloss.source, '')];
+    }));
+  }
+  const facts = [...(lesson.facts[id] ?? [])].sort(() => Math.random() - 0.5).slice(0, FACTS_SHOWN);
+  for (const fact of facts) cards.push(extra('Study', fact.statement, () => factDetails(fact)));
+  return cards;
+}
+
+/** @param {string} kind @param {string} text @param {() => Node[]} details */
+function extra(kind, text, details) {
+  const card = document.createElement('div');
+  card.className = 'extra';
+  const p = document.createElement('p');
+  const tag = document.createElement('span');
+  tag.className = 'kind';
+  tag.textContent = kind;
+  const body = document.createElement('span');
+  body.className = 'text';
+  body.textContent = text;
+  p.append(tag, body);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.setAttribute('aria-label', 'Source');
+  button.title = 'Source';
+  button.append(infoIcon());
+  button.addEventListener('click', () => {
+    ui.sourceBody.replaceChildren(...details());
+    ui.source.showModal();
+  });
+  card.append(p, button);
+  return card;
+}
+
+function infoIcon() {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'aria-hidden': 'true' })) {
+    svg.setAttribute(k, v);
+  }
+  for (const d of ['M12 16v-4', 'M12 8h.01']) {
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  const circle = document.createElementNS(NS, 'circle');
+  for (const [k, v] of Object.entries({ cx: '12', cy: '12', r: '10' })) circle.setAttribute(k, v);
+  svg.prepend(circle);
+  return svg;
 }
 
 /** @param {Fact} fact */
-function factBlock(fact) {
-  const box = document.createElement('div');
-  box.className = 'fact';
+function factDetails(fact) {
   const statement = document.createElement('p');
   statement.textContent = fact.statement;
   const quote = document.createElement('blockquote');
   quote.textContent = `“${fact.quote}”`;
-  const source = document.createElement('p');
-  source.className = 'source';
-  const link = document.createElement('a');
-  link.href = fact.source.url;
-  link.target = '_blank';
-  link.rel = 'noopener';
-  link.textContent = fact.source.name;
   const who = fact.attribution.length ? `${fact.attribution[0]}${fact.attribution.length > 1 ? ' et al.' : ''}${fact.year ? `, ${fact.year}` : ''}: ` : '';
-  source.append(who, link, ` (${fact.locator})`);
-  box.append(statement, quote, source);
-  return box;
+  return [statement, quote, sourceLine(who, fact.source, fact.locator ? ` (${fact.locator})` : '')];
 }
 
-/** @param {boolean} on */
-function anchorLegend(on) {
-  return on ? [{ swatch: '#4f9fe0', text: 'ventricles' }, { swatch: '#e9e2cf', text: 'corpus callosum' }, { swatch: '#a08f84', text: 'brainstem' }] : [];
+/** @param {string} before @param {{ name: string, url: string }} source @param {string} after */
+function sourceLine(before, source, after) {
+  const p = document.createElement('p');
+  p.className = 'source';
+  const link = document.createElement('a');
+  link.href = source.url;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = source.name;
+  p.append(before, link, after);
+  return p;
 }
 
 // ---------------------------------------------------------------- questions
 
 /** @param {string} id @param {1 | 2 | 3 | 4 | 5} [forced] */
 function ask(id, forced) {
-  clearPanel();
+  clearStage();
+  recent = [id, ...recent.filter(other => other !== id)].slice(0, 2);
   const state0 = progress();
   const level = forced ?? ladderLevel(state0, id);
   const question = makeQuestion(atlas, id, level, { known: state0.introduced, confusions: state.get('confusions') ?? {}, webgl: Boolean(viewer) });
   const region = /** @type {Region} */ (regions.get(id));
-  let hints = 0;
-  let answered = false;
-  ui.session.textContent = sessionText();
-  ui.level.textContent = LEVEL_NAMES[question.level];
-  ui.skip.hidden = false;
-  const hintTexts = hintsFor(atlas, id);
-  ui.hint.disabled = false;
-  ui.hint.onclick = () => {
-    if (hints >= hintTexts.length) return;
-    const li = document.createElement('li');
-    li.textContent = hintTexts[hints];
-    ui.hintList.append(li);
-    hints += 1;
-    ui.hint.disabled = hints >= hintTexts.length;
-  };
+  const inSlice = question.stage === 'slice' && question.slice;
+  let graded = false;
+  let solved = false;
 
-  /** @param {string} chosen */
-  const answer = chosen => {
-    if (answered) return;
-    answered = true;
-    const correct = chosen === id || (question.mode === 'find' && expand(id).includes(chosen));
-    const score = correct ? scoreFor(hints) : 0;
-    attempt({ score, targets: [target('fact', factKey(id))], activity: attemptActivity(question.level) });
-    recordAnswer(session, id, score);
-    if (score >= PASS) correctCount += 1;
-    for (const button of ui.answers.querySelectorAll('button')) {
-      const b = /** @type {HTMLButtonElement} */ (button);
-      b.disabled = true;
-      if (b.dataset.id === id) b.classList.add('correct');
-      else if (b.dataset.id === chosen) b.classList.add('wrong');
-    }
-    ui.hint.hidden = true;
-    ui.skip.hidden = true;
-    ui.next.hidden = false;
-    ui.next.focus();
-    ui.session.textContent = sessionText();
-    const wrongId = correct ? null : (parentIn(chosen, question.options) ?? chosen);
-    if (correct) {
-      ui.feedback.textContent = `Right: ${nameOf(region.label)}.${hints ? ` (${hints} hint${hints > 1 ? 's' : ''})` : ''}`
-        + (coreOf(id) ? ` It ${coreOf(id)}.` : '');
-      redrawWith([]);
-      setLegend([{ swatch: COLORS.target, text: region.label }]);
-    } else {
-      state.set('confusions', addConfusion(state.get('confusions') ?? {}, id, /** @type {string} */ (wrongId)));
-      const other = regions.get(/** @type {string} */ (wrongId));
-      const line = other ? ` ${contrastLine(region, other)}` : '';
-      ui.feedback.replaceChildren(swatch(COLORS.target), ` That was ${nameOf(region.label)}. `,
-        ...(other ? [swatch(COLORS.contrast), ` You picked ${nameOf(other.label)}.${line}`] : []));
-      redrawWith(other ? [other.id] : []);
-      setLegend([{ swatch: COLORS.target, text: region.label }, ...(other ? [{ swatch: COLORS.contrast, text: other.label }] : [])]);
-    }
+  /** Grades the first pick only; later picks just find the way to the answer. @param {boolean} right @param {string} [wrongId] */
+  const grade = (right, wrongId) => {
+    if (graded) return;
+    graded = true;
+    attempt({ score: right ? 1 : 0, targets: [target('fact', factKey(id))], activity: attemptActivity(question.level) });
+    if (!right && wrongId) state.set('confusions', addConfusion(state.get('confusions') ?? {}, id, wrongId));
   };
-
-  /** Re-shows the scene after an answer, with the mix-up (if any) in a second colour. @param {string[]} contrast */
-  const redrawWith = contrast => {
-    if (question.stage === 'slice' && question.slice) {
-      redraw = () => void showSlice(/** @type {{ axis: string, index: number }} */ (question.slice), { highlight: [id], contrast });
-    } else {
-      redraw = () => show3d({ region: id, highlight: [id], contrast, anchors: true, view: region.views[question.view] });
-    }
-    redraw();
-    pin(id);
+  const solve = () => {
+    solved = true;
+    grade(true);
+    pickHandler = null;
+    advanceTimer = setTimeout(next, ADVANCE_DELAY);
   };
 
   if (question.mode === 'choose') {
-    ui.prompt.textContent = question.stage === 'slice' ? 'Which region is highlighted in this slice?' : 'Which region is highlighted?';
     for (const option of question.options) {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.id = option;
       button.textContent = label(option);
-      button.addEventListener('click', () => answer(option));
+      button.addEventListener('click', () => {
+        if (solved) return;
+        if (option === id) {
+          button.classList.add('correct');
+          if (inSlice) markSlice(expand(id), 'correct');
+          else viewer?.mark(id, 'correct');
+          solve();
+        } else {
+          button.classList.add('wrong');
+          button.disabled = true;
+          grade(false, option);
+        }
+      });
       ui.answers.append(button);
     }
-    setLegend([{ swatch: COLORS.target, text: '?' }, ...anchorLegend(question.anchors && question.stage === '3d')]);
-    if (question.stage === 'slice' && question.slice) {
-      const where = question.slice;
-      redraw = () => void showSlice(where, { highlight: [id] });
-    } else {
-      redraw = () => show3d({ region: id, highlight: [id], anchors: question.anchors, view: region.views[question.view] });
-    }
-  } else {
-    // Half the time a region with a role is asked for by that role, the same
-    // pairing the intro and the callout show.
-    const target = coreOf(id) && Math.random() < 0.5 ? `the region that ${coreOf(id)}` : nameOf(region.label);
-    ui.prompt.textContent = question.stage === 'slice' ? `Click ${target} in this slice.` : `Click ${target}.`;
-    setLegend([]);
-    if (question.stage === 'slice' && question.slice) {
-      const where = question.slice;
-      redraw = () => void showSlice(where, { pickable: !answered, onPick: picked => answer(picked) });
-    } else {
-      redraw = () => show3d({ region: id, candidates: question.options, anchors: false, view: region.views[0] });
-    }
+    setLegend([{ swatch: COLORS.target, text: '?' }, ...anchorLegend(question.anchors && !inSlice)]);
+    if (inSlice) void showSlice(/** @type {{ axis: string, index: number }} */ (question.slice), { highlight: [id] });
+    else void show3d({ region: id, highlight: [id], anchors: question.anchors, view: region.views[question.view] });
+    return;
   }
-  ui.hint.hidden = false;
-  pickHandler = question.mode === 'find' && question.stage === '3d' ? (/** @type {string} */ picked) => answer(ownerIn(picked, question.options)) : null;
-  redraw();
+
+  // Half the time a region with a role is asked for by that role, the pairing the introduction shows.
+  const wanted = coreOf(id) && Math.random() < 0.5 ? `the region that ${coreOf(id)}` : nameOf(region.label);
+  // With no options to read, the only words on the stage say what to find.
+  const ask = document.createElement('p');
+  ask.className = 'ask';
+  ask.textContent = `Find ${wanted}`;
+  ui.answers.append(ask);
+  setLegend([]);
+  if (inSlice) {
+    /** @type {Set<string>} */
+    const tried = new Set();
+    void showSlice(/** @type {{ axis: string, index: number }} */ (question.slice), {
+      pickable: true,
+      onPick: picked => {
+        if (solved || tried.has(picked)) return;
+        if (picked === id || expand(id).includes(picked)) {
+          markSlice(expand(id), 'correct');
+          solve();
+        } else {
+          tried.add(picked);
+          markSlice([picked], 'wrong');
+          grade(false, parentIn(picked, question.options) ?? picked);
+        }
+      },
+    });
+  } else {
+    void show3d({ region: id, candidates: question.options, anchors: false, view: region.views[0] });
+    pickHandler = picked => {
+      const owner = ownerIn(picked, question.options);
+      if (owner === id) {
+        viewer?.mark(id, 'correct');
+        solve();
+      } else {
+        viewer?.mark(owner, 'wrong');
+        grade(false, owner);
+      }
+    };
+  }
 }
 
 /** The option a clicked leaf mesh belongs to (composites own their members). @param {string} leaf @param {string[]} options */
@@ -384,99 +459,19 @@ function parentIn(leaf, options) {
   return options.find(option => option !== leaf && expand(option).includes(leaf));
 }
 
-/** @param {string} color */
-function swatch(color) {
-  const span = document.createElement('span');
-  span.className = 'swatch';
-  span.style.background = color;
-  return span;
-}
+// ---------------------------------------------------------------- flow
 
-/** @type {((region: string) => void) | null} */
-let pickHandler = null;
-
-function sessionText() {
-  return `Question ${Math.min(session.asked + 1, SESSION_LENGTH)} of ${SESSION_LENGTH} · ${correctCount} right`;
-}
-
-// ---------------------------------------------------------------- session
-
+/** The next exercise; the flow has no end. */
 function next() {
-  pickHandler = null;
-  const step = nextStep(session, progress());
-  if (!step) return finish();
-  if (step.kind === 'intro') intro(step.region);
+  const step = pickStep(progress(), lesson.groups, { hasFacts, available, recent });
+  if (!step) {
+    clearStage();
+    say('Nothing to practise in this browser.');
+    return;
+  }
+  if (step.kind === 'intro') introduce(step.regions);
   else ask(step.region);
 }
-
-function finish() {
-  clearPanel();
-  const p = progress();
-  ui.prompt.textContent = session.asked
-    ? `Session done: ${correctCount} of ${session.asked} right.`
-    : 'Nothing to practise right now.';
-  const due = [...p.introduced].filter(id => (p.cards.get(id)?.due.getTime() ?? 0) <= Date.now()).length;
-  ui.feedback.textContent = `${p.introduced.size} of ${atlas.order.length} regions met so far${due ? `, ${due} due for review` : ''}. Another round brings in new ones.`;
-  ui.again.hidden = false;
-  ui.session.textContent = '';
-  showBrain(false);
-}
-
-function startSession() {
-  session = planSession(progress(), lesson.groups, { hasFacts, available });
-  correctCount = 0;
-  next();
-}
-
-// ---------------------------------------------------------------- my brain
-
-/** @param {boolean} withSummary */
-function showBrain(withSummary) {
-  const p = progress();
-  const now = new Date();
-  /** @type {Map<string, number>} */
-  const colours = new Map();
-  for (const id of p.introduced) for (const leaf of expand(id)) colours.set(leaf, Math.max(colours.get(leaf) ?? 0, retrievability(p, id, now)));
-  setLegend([{ swatch: '#7fe0a0', text: 'remembered well' }, { swatch: '#3a7a55', text: 'fading' }]);
-  if (viewer) {
-    ui.slice.hidden = true;
-    ui.three.hidden = false;
-    viewer.show({ progress: colours, anchors: false, view: { dir: [-0.75, 0.45, 0.48], up: [0, 0, 1], hemi: 'both', fade: [] }, spin: true });
-  }
-  if (!withSummary) return;
-  ui.summary.hidden = false;
-  const strong = [...p.introduced].filter(id => retrievability(p, id, now) >= 0.9).length;
-  const groups = lesson.groups.map(group => {
-    const met = group.regions.filter(id => p.introduced.has(id)).length;
-    return `${group.title}: ${met} of ${group.regions.length}`;
-  });
-  const intro = document.createElement('p');
-  intro.textContent = `You have met ${p.introduced.size} of ${atlas.order.length} regions; ${strong} are well remembered. Learned regions are green in the model.`;
-  const list = document.createElement('ul');
-  list.append(...groups.map(text => Object.assign(document.createElement('li'), { textContent: text })));
-  ui.summary.replaceChildren(intro, list);
-}
-
-/** @param {'learn' | 'brain'} next */
-function setMode(next) {
-  mode = next;
-  ui.modeLearn.setAttribute('aria-selected', String(mode === 'learn'));
-  ui.modeBrain.setAttribute('aria-selected', String(mode === 'brain'));
-  const learning = mode === 'learn';
-  for (const el of [ui.card, ui.prompt, ui.answers, node('hints'), ui.feedback, node('actions'), node('session'), ui.level]) {
-    el.style.display = learning ? '' : 'none';
-  }
-  if (learning) {
-    ui.summary.hidden = true;
-    if (redraw && !session.done) redraw();
-    else if (session.done) finish();
-  } else {
-    showBrain(true);
-  }
-  placeCallout3d();
-}
-
-// ---------------------------------------------------------------- start
 
 async function start() {
   const lessonPack = await slot('lesson').load();
@@ -497,7 +492,7 @@ async function start() {
   if (hasWebGL()) {
     try {
       const mesh = decodeMesh(await atlasPack.bytes(data.mesh.file));
-      viewer = createViewer(ui.three, data, mesh, { onPick: id => pickHandler?.(id), onRender: placeCallout3d, reducedMotion });
+      viewer = createViewer(ui.three, data, mesh, { onPick: id => pickHandler?.(id), onFrame: updateCallout, reducedMotion });
     } catch (error) {
       console.warn('3D view unavailable', error);
       viewer = null;
@@ -505,27 +500,22 @@ async function start() {
   }
   if (!viewer) {
     ui.three.hidden = true;
-    node('mode-brain').hidden = true;
-    node('zoom-in').parentElement?.setAttribute('hidden', '');
+    ui.zoom.hidden = true;
     ui.note.hidden = false;
     ui.note.textContent = 'This browser cannot show the 3D model, so all questions use slices.';
   }
   await historyReady();
   const debug = /^#try=([a-z0-9-]+):([1-5])$/.exec(location.hash);
-  session = planSession(progress(), lesson.groups, { hasFacts, available });
   if (debug && regions.has(debug[1])) ask(debug[1], /** @type {1 | 2 | 3 | 4 | 5} */ (Number(debug[2])));
   else next();
 }
 
-new ResizeObserver(() => placeCallout3d()).observe(ui.stage);
-ui.next.addEventListener('click', () => next());
-ui.skip.addEventListener('click', () => next());
-ui.again.addEventListener('click', () => startSession());
-ui.modeLearn.addEventListener('click', () => setMode('learn'));
-ui.modeBrain.addEventListener('click', () => setMode('brain'));
-ui.zoomIn.addEventListener('click', () => viewer?.zoom(0.8));
-ui.zoomOut.addEventListener('click', () => viewer?.zoom(1.25));
+node('source-close').addEventListener('click', () => ui.source.close());
+// A click on the backdrop lands on the dialog itself, outside its content.
+ui.source.addEventListener('click', event => { if (event.target === ui.source) ui.source.close(); });
+ui.zoomIn.addEventListener('click', () => { viewer?.zoom(0.8); follower.replace(); });
+ui.zoomOut.addEventListener('click', () => { viewer?.zoom(1.25); follower.replace(); });
 start().catch(error => {
   console.warn(error);
-  ui.prompt.textContent = error?.code === 'needs-file' ? error.message : 'Could not load the brain atlas.';
+  say(error?.code === 'needs-file' ? error.message : 'Could not load the brain atlas.');
 });

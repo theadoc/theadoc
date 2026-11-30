@@ -19,7 +19,7 @@ Left out of the MVP described in [brain-atlas.md](brain-atlas.md), roughly by va
 ## Learning flow
 
 - **Explore mode.** Browse the model freely with names on hover, as an engagement that counts toward "explored".
-- **Graded FSRS ratings** from hint use (Hard) instead of the 0.5 threshold.
+- **Graded FSRS ratings** (Hard after a wrong first pick that was then corrected quickly) instead of the 0.5 threshold.
 - **Confusion drills** as their own items ("Which of these two is the caudate?"), not only as level-3 distractors.
 - **Typed answers** (production) after slices.
 - **Sync** of confusion pairs through Olymp. They live in view `state` today.

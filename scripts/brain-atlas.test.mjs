@@ -4,9 +4,10 @@ import { test } from 'node:test';
 import { parse } from 'yaml';
 import { decodeMesh, partOf } from '../src/views/brain-atlas/atlas.mjs';
 import { buildLesson, CORE_MAX } from '../src/views/brain-atlas/lesson.mjs';
-import { addConfusion, contrastLine, hintsFor, indexAtlas, locationLine, makeQuestion, relation, scoreFor } from '../src/views/brain-atlas/questions.mjs';
+import { createFollower, damp } from '../src/views/brain-atlas/callout.mjs';
+import { addConfusion, indexAtlas, locationLine, makeQuestion, relation } from '../src/views/brain-atlas/questions.mjs';
 import {
-  factKey, introActivity, attemptActivity, ladderLevel, nextStep, PASS, planSession, recordAnswer, recordIntro, replay, SESSION_LENGTH,
+  attemptActivity, BATCH_SIZE, factKey, introActivity, ladderLevel, pickStep, replay,
 } from '../src/views/brain-atlas/scheduler.mjs';
 import { normalize } from './brain-facts.mjs';
 
@@ -151,47 +152,88 @@ test('replay rebuilds cards and introductions; levels follow stability and drop 
   assert.ok(ladderLevel(missed, 'putamen') < high);
 });
 
-test('a first session introduces regions with facts first, and every intro gets an immediate check', () => {
+const always = () => 0;
+const never = () => 0.99;
+const flow = { hasFacts: () => false, available: () => true };
+/** Introduces `ids` at `at`, each answered `score` a moment later. */
+const learned = (ids, at, score = 1) => ids.flatMap(id => [
+  event('engagement', introActivity(id), id, at), event('attempt', attemptActivity(1), id, at + 1000, score),
+]);
+
+test('the flow starts with a batch of up to three related regions, those with facts first', () => {
   const progress = replay([], factIds);
-  const hasFacts = id => id === 'pons' || id === 'putamen';
-  const session = planSession(progress, lesson.groups, { hasFacts, available: () => true });
-  assert.equal(session.fresh.length, 4);
-  assert.equal(session.fresh[0], 'pons'); // landmarks group: the fact region comes first
-  assert.ok(session.fresh.includes('putamen')); // the second group is in the window
-  const step = nextStep(session, progress);
-  assert.deepEqual(step, { kind: 'intro', region: 'pons', isNew: true });
+  const hasFacts = id => id === lesson.groups[0].regions[2];
+  const step = pickStep(progress, lesson.groups, { hasFacts, available: () => true, random: never });
+  assert.equal(step.kind, 'intro');
+  assert.equal(step.regions.length, Math.min(BATCH_SIZE, lesson.groups[0].regions.length));
+  assert.equal(step.regions[0], lesson.groups[0].regions[2]);
+  for (const id of step.regions) assert.ok(lesson.groups[0].regions.includes(id));
 });
 
-test('a session re-shows new regions until they are answered well twice, and ends on a known region', () => {
+test('no new batch while an introduced region is unanswered or more than three are due', () => {
   const t0 = Date.UTC(2026, 0, 1);
-  let events = [];
-  for (const id of ['putamen', 'caudate-nucleus', 'thalamus']) {
-    events.push(event('engagement', introActivity(id), id, t0), event('attempt', attemptActivity(1), id, t0 + 1, 1));
-  }
+  const first = lesson.groups[0].regions.slice(0, 3);
+  // Introduced but never answered: practised before anything new.
+  const fresh = replay(first.map(id => event('engagement', introActivity(id), id, t0)), factIds);
+  const step = pickStep(fresh, lesson.groups, { ...flow, random: always, now: new Date(t0 + 1000) });
+  assert.equal(step.kind, 'question');
+  assert.ok(first.includes(step.region));
+  // Four regions due a month later: practice only.
+  const four = [...first, lesson.groups[1].regions[0]];
+  const due = replay(learned(four, t0), factIds);
+  const later = { ...flow, random: always, now: new Date(t0 + 30 * DAY) };
+  assert.equal(pickStep(due, lesson.groups, later).kind, 'question');
+  // Three due: a batch may come, by chance.
+  const three = replay(learned(first, t0), factIds);
+  assert.equal(pickStep(three, lesson.groups, later).kind, 'intro');
+  assert.equal(pickStep(three, lesson.groups, { ...later, random: never }).kind, 'question');
+});
+
+test('practice takes the most overdue region, skips the last ones asked, and never runs dry', () => {
+  const t0 = Date.UTC(2026, 0, 1);
+  const [a, b, c] = lesson.groups[0].regions;
+  const events = [...learned([a], t0), ...learned([b], t0 + 5 * DAY), ...learned([c], t0 + 9 * DAY)];
   const progress = replay(events, factIds);
-  const session = planSession(progress, lesson.groups, { hasFacts: () => false, available: () => true, now: new Date(t0 + 30 * DAY) });
-  const seen = [];
-  let firstNew = null;
-  let guard = 0;
-  for (let step = nextStep(session, progress); step && guard < 60; step = nextStep(session, progress), guard++) {
-    if (step.kind === 'intro') {
-      firstNew ??= step.region;
-      recordIntro(session, step.region);
-      seen.push(`intro:${step.region}`);
-      // The immediate check after an introduction; the first new region is missed once.
-      const missed = step.region === firstNew && !seen.includes(`missed:${firstNew}`);
-      recordAnswer(session, step.region, missed ? 0 : 1);
-      seen.push(missed ? `missed:${firstNew}` : step.region);
-    } else {
-      recordAnswer(session, step.region, 1);
-      seen.push(step.region);
-    }
+  const options = { ...flow, random: never, now: new Date(t0 + 60 * DAY) };
+  assert.deepEqual(pickStep(progress, lesson.groups, options), { kind: 'question', region: a });
+  assert.deepEqual(pickStep(progress, lesson.groups, { ...options, recent: [a] }), { kind: 'question', region: b });
+  // A miss comes back once FSRS has it due again, minutes later.
+  const missed = replay([...events, event('attempt', attemptActivity(1), c, t0 + 60 * DAY, 0)], factIds);
+  const soon = pickStep(missed, lesson.groups, { ...options, now: new Date(t0 + 60 * DAY + 15 * 60_000), recent: [a, b] });
+  assert.deepEqual(soon, { kind: 'question', region: c });
+  // Nothing due and nothing new: the least-remembered region, not one just asked.
+  const all = replay(learned([a, b, c], t0), factIds);
+  const quiet = pickStep(all, [{ regions: [a, b, c] }], { ...flow, random: never, now: new Date(t0 + 1000), recent: [a] });
+  assert.equal(quiet.kind, 'question');
+  assert.notEqual(quiet.region, a);
+});
+
+test('the card keeps its spot while its anchor drifts and glides when it must move', () => {
+  const follower = createFollower({ tau: 0.1 });
+  const bounds = { left: 0, top: 0, right: 800, bottom: 600 };
+  const frame = (x, y, seconds) => follower.step({
+    anchor: [x, y], around: { left: x - 20, right: x + 20, top: y - 20, bottom: y + 20 }, w: 200, h: 80, bounds, seconds,
+  });
+  const first = frame(400, 300, 0);
+  const offset = [first.x - 400, first.y - 300];
+  // Small drift over many frames: the offset stays, no jump to another side.
+  let shown = first;
+  for (let i = 1; i <= 60; i++) shown = frame(400 + i, 300 + i / 2, 1 / 60);
+  const settled = [shown.x - 460, shown.y - 330];
+  assert.ok(Math.abs(settled[0] - offset[0]) < 0.5 && Math.abs(settled[1] - offset[1]) < 0.5, `${settled} vs ${offset}`);
+  // Drifting to the top edge forces a new spot below the anchor; the card glides there over several frames.
+  let prev = { box: frame(460, 330, 1 / 60), y: 330 };
+  let biggest = 0;
+  for (let y = 326; y >= 40; y -= 4) {
+    const box = frame(460, y, 1 / 60);
+    biggest = Math.max(biggest, Math.abs((box.y - y) - (prev.box.y - prev.y)));
+    assert.ok(box.y >= 0 && box.y + 80 <= 600);
+    prev = { box, y };
   }
-  assert.ok(session.done);
-  assert.ok(session.asked <= SESSION_LENGTH);
-  // Missed once, then answered well twice before it stops coming back.
-  assert.ok(seen.filter(s => s === firstNew).length >= 2, seen.join(' '));
-  assert.ok(!seen.at(-1).startsWith('intro:'));
+  assert.ok(prev.box.y > 40, 'moved below the anchor');
+  assert.ok(biggest < 40, `largest jump ${biggest}px`);
+  assert.equal(damp(0, 10, 0, 0.1), 0);
+  assert.ok(Math.abs(damp(0, 10, 2, 0.1) - 10) < 1e-6);
 });
 
 test('questions follow the ladder: far distractors first, then family, then neighbours', () => {
@@ -225,19 +267,15 @@ test('distractors never include a region\'s own parts or composite', () => {
   }
 });
 
-test('confusions steer neighbour questions, hints cost partial credit, and relations read sensibly', () => {
+test('confusions steer neighbour questions, and relations read sensibly', () => {
   const confusions = addConfusion({}, 'putamen', 'claustrum-like-made-up');
   assert.deepEqual(Object.keys(confusions), ['claustrum-like-made-up|putamen']);
   const real = addConfusion({}, 'putamen', 'insula-subcentral-gyrus-and-ant-and-post-sulci');
   const q = makeQuestion(atlas, 'putamen', 3, { known: new Set(), confusions: real, webgl: true, random: seeded(5) });
   assert.ok(q.options.includes('insula-subcentral-gyrus-and-ant-and-post-sulci'));
-  assert.deepEqual([0, 1, 2, 3].map(scoreFor), [1, 0.8, 0.6, 0.4]);
-  assert.ok(scoreFor(3) >= PASS - 0.1);
-  assert.ok(hintsFor(atlas, 'putamen').at(-1).includes('“P”'));
   const putamen = atlas.byId.get('putamen');
   const caudate = atlas.byId.get('caudate-nucleus');
   assert.equal(relation(putamen, caudate), 'lateral to');
-  assert.match(contrastLine(putamen, caudate), /^The putamen lies lateral to the caudate nucleus\.$/);
   assert.match(locationLine(atlas, 'pons', new Set(), atlasData.anchors), /^It lies /);
 });
 

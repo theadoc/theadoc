@@ -1,6 +1,8 @@
 // The 3D brain: the target in orange, anchors (ventricles, corpus callosum,
 // brainstem) as translucent landmarks, and cortex plus cerebellum as a glass
-// shell. Renders on demand; picking happens on click only.
+// shell. Renders on demand; picking happens on click only. A tracker follows a
+// region on screen for its label, with the side and leader point locked so the
+// label moves continuously while the model turns.
 import {
   BufferAttribute, BufferGeometry, Color, DirectionalLight, FrontSide, HemisphereLight, Mesh, MeshStandardMaterial,
   PerspectiveCamera, Raycaster, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderer,
@@ -12,16 +14,21 @@ import { createOrbit } from './orbit.mjs';
  * @typedef {import('./questions.mjs').Region & { mesh?: import('./atlas.mjs').PartRange[] }} AtlasRegion
  * @typedef {{ dir: number[], up: number[], hemi: string, fade: string[] }} View
  * @typedef {{ highlight?: string[], contrast?: string[], candidates?: string[], anchors?: boolean, view: View,
- *   progress?: Map<string, number>, spin?: boolean }} Scene3D
+ *   spin?: boolean }} Scene3D
+ * @typedef {{ centre: [number, number], points: [number, number][], target: [number, number] }} Tracked
  */
 
-export const COLORS = { target: '#ff8a3d', contrast: '#b98cff' };
+export const COLORS = { target: '#ff8a3d', contrast: '#b98cff', correct: '#3fbf6a', wrong: '#5d626b' };
 const ANCHOR_COLORS = { ventricle: '#4f9fe0', 'corpus-callosum': '#e9e2cf', brainstem: '#a08f84' };
 const CANDIDATE_TINTS = ['#7fb3a5', '#c9a86a', '#a58cc7', '#8fb0d6', '#d08f8f', '#9fc47f', '#c7c27a'];
 const SHELL = new Set(['cortex', 'cerebellum']);
 const DISTANCE = 360;
 /** Idle spin, in radians per second: one turn takes about three and a half minutes. */
 const SPIN_SPEED = 0.03;
+/** A label moves to the other hemisphere only when that side is this much nearer the camera… */
+const SIDE_SWITCH_RATIO = 0.85;
+/** …for this long, in seconds. */
+const SIDE_SWITCH_DELAY = 0.5;
 
 /** True when the browser can give us a WebGL 2 context. */
 export function hasWebGL() {
@@ -63,9 +70,9 @@ function glassMaterial() {
 /**
  * @param {HTMLElement} container
  * @param {{ regions: AtlasRegion[], anchors: string[] }} atlas @param {ReturnType<typeof import('./atlas.mjs').decodeMesh>} mesh
- * @param {{ onPick: (region: string) => void, onRender?: () => void, reducedMotion: boolean }} options
+ * @param {{ onPick: (region: string) => void, onFrame?: (seconds: number) => void, reducedMotion: boolean }} options
  */
-export function createViewer(container, atlas, mesh, { onPick, onRender, reducedMotion }) {
+export function createViewer(container, atlas, mesh, { onPick, onFrame, reducedMotion }) {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setClearColor(0x000000, 0);
@@ -81,11 +88,11 @@ export function createViewer(container, atlas, mesh, { onPick, onRender, reduced
   const glass = glassMaterial();
   const target = new MeshStandardMaterial({ color: COLORS.target, emissive: '#5a2200', roughness: 0.45 });
   const contrast = new MeshStandardMaterial({ color: COLORS.contrast, emissive: '#2a1450', roughness: 0.45 });
+  const correct = new MeshStandardMaterial({ color: COLORS.correct, emissive: '#0d3a1c', roughness: 0.45 });
+  const wrong = new MeshStandardMaterial({ color: COLORS.wrong, roughness: 0.8, transparent: true, opacity: 0.55 });
   const tints = CANDIDATE_TINTS.map(color => new MeshStandardMaterial({ color, roughness: 0.6 }));
   /** @type {Map<string, MeshStandardMaterial>} */
   const anchorMats = new Map();
-  /** @type {Map<number, MeshStandardMaterial>} */
-  const progressMats = new Map();
   const anchors = new Set(atlas.anchors);
   const byId = new Map(atlas.regions.map(region => [region.id, region]));
 
@@ -127,8 +134,11 @@ export function createViewer(container, atlas, mesh, { onPick, onRender, reduced
     },
   });
 
+  // Cached so per-frame projection never reads layout.
+  let width = 0;
+  let height = 0;
   const resize = () => {
-    const { width, height } = container.getBoundingClientRect();
+    ({ width, height } = container.getBoundingClientRect());
     if (!width || !height) return;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
@@ -150,8 +160,8 @@ export function createViewer(container, atlas, mesh, { onPick, onRender, reduced
     if (needsRender) {
       renderer.render(scene, camera);
       needsRender = false;
-      onRender?.();
     }
+    onFrame?.(seconds);
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
@@ -178,13 +188,7 @@ export function createViewer(container, atlas, mesh, { onPick, onRender, reduced
         if (highlight.has(id)) material = target;
         else if (contrastSet.has(id)) material = contrast;
         else if (candidateMat.has(id)) material = /** @type {MeshStandardMaterial} */ (candidateMat.get(id));
-        else if (spec.progress?.has(id)) {
-          const level = Math.round((spec.progress.get(id) ?? 0) * 4);
-          if (!progressMats.has(level)) {
-            progressMats.set(level, new MeshStandardMaterial({ color: new Color('#3a7a55').lerp(new Color('#7fe0a0'), level / 4), roughness: 0.6 }));
-          }
-          material = /** @type {MeshStandardMaterial} */ (progressMats.get(level));
-        } else if (spec.anchors && anchors.has(id)) {
+        else if (spec.anchors && anchors.has(id)) {
           const color = anchorColor(id);
           if (!anchorMats.has(color)) {
             anchorMats.set(color, new MeshStandardMaterial({ color, roughness: 0.7, transparent: true, opacity: 0.45, depthWrite: false }));
@@ -233,13 +237,21 @@ export function createViewer(container, atlas, mesh, { onPick, onRender, reduced
     return /** @type {{ centre: Vector3, sample: Vector3[] }} */ (outlines.get(key));
   };
 
+  const v = new Vector3();
+  /** CSS px within the container, or null off screen. @param {Vector3} p @returns {[number, number] | null} */
+  const toScreen = p => {
+    v.copy(p).project(camera);
+    return Math.abs(v.x) > 1.2 || Math.abs(v.y) > 1.2 || v.z > 1 ? null : [(v.x + 1) / 2 * width, (1 - v.y) / 2 * height];
+  };
+
   /**
-   * Where a region shows on screen, in CSS px within the container, for its
-   * visible parts on the side nearer the camera: the centre (which for a
-   * C-shaped part lies outside it) and sample points on the part itself.
-   * @param {string[]} ids @returns {{ centre: [number, number], points: [number, number][] } | null}
+   * Follows a region on screen for its label. The side (hemisphere) shown is
+   * the one nearer the camera, switched only after the other side has been
+   * clearly nearer for a moment, and the leader ends on one fixed vertex of it,
+   * so everything returned moves continuously as the model turns.
+   * @param {string[]} ids
    */
-  function screenPoints(ids) {
+  function track(ids) {
     /** @type {Map<string, Mesh[]>} */
     const sides = new Map();
     for (const leaf of ids.flatMap(expand)) {
@@ -249,30 +261,51 @@ export function createViewer(container, atlas, mesh, { onPick, onRender, reduced
         sides.set(side, [...(sides.get(side) ?? []), m]);
       }
     }
-    /** @type {{ centre: Vector3, sample: Vector3[] } | null} */
-    let best = null;
-    let nearest = Infinity;
-    for (const [side, list] of sides) {
-      const outline = outlineOf(`${ids.join(',')}|${side}`, list);
-      const depth = outline.centre.distanceTo(camera.position);
-      if (depth < nearest) { nearest = depth; best = outline; }
-    }
-    if (!best) return null;
-    const { width, height } = container.getBoundingClientRect();
-    const v = new Vector3();
-    /** @returns {[number, number] | null} */
-    const toScreen = (/** @type {Vector3} */ p) => {
-      v.copy(p).project(camera);
-      return Math.abs(v.x) > 1 || Math.abs(v.y) > 1 ? null : [(v.x + 1) / 2 * width, (1 - v.y) / 2 * height];
+    const outlinesBySide = [...sides].map(([side, list]) => outlineOf(`${ids.join(',')}|${side}`, list));
+    const nearestSide = () => outlinesBySide.reduce((best, o) => (
+      o.centre.distanceTo(camera.position) < best.centre.distanceTo(camera.position) ? o : best), outlinesBySide[0]);
+    /** The vertex nearest the centre: on the region itself even when it is C-shaped. @param {{ centre: Vector3, sample: Vector3[] }} o */
+    const pointOn = o => o.sample.reduce((best, p) => (p.distanceToSquared(o.centre) < best.distanceToSquared(o.centre) ? p : best), o.sample[0]);
+    let current = outlinesBySide.length ? nearestSide() : null;
+    let anchor = current ? pointOn(current) : null;
+    let pending = 0;
+    return {
+      /** @param {number} seconds since the last update @returns {Tracked | null} */
+      update(seconds) {
+        if (!current || !anchor) return null;
+        const best = nearestSide();
+        if (best !== current && best.centre.distanceTo(camera.position) < SIDE_SWITCH_RATIO * current.centre.distanceTo(camera.position)) {
+          pending += seconds;
+          if (pending >= SIDE_SWITCH_DELAY) {
+            current = best;
+            anchor = pointOn(best);
+            pending = 0;
+          }
+        } else pending = 0;
+        const centre = toScreen(current.centre);
+        const target = toScreen(anchor);
+        const points = /** @type {[number, number][]} */ (current.sample.map(p => toScreen(p)).filter(Boolean));
+        return centre && target && points.length ? { centre, points, target } : null;
+      },
     };
-    const centre = toScreen(best.centre);
-    const points = /** @type {[number, number][]} */ (best.sample.map(toScreen).filter(Boolean));
-    return centre && points.length ? { centre, points } : null;
+  }
+
+  /**
+   * Shows the outcome of a pick on a region: green when right, grey (and no
+   * longer pickable) when wrong.
+   * @param {string} id @param {'correct' | 'wrong'} outcome
+   */
+  function mark(id, outcome) {
+    const leaves = new Set(expand(id));
+    for (const leaf of leaves) for (const m of meshes.get(leaf) ?? []) if (m.visible) m.material = outcome === 'correct' ? correct : wrong;
+    if (outcome === 'wrong') pickable = pickable.filter(m => !leaves.has(m.userData.region));
+    needsRender = true;
   }
 
   return {
     show,
-    screenPoints,
+    track,
+    mark,
     /** @param {boolean} on */
     setSpin(on) { spinning = on && !reducedMotion; },
     /** @param {number} factor */

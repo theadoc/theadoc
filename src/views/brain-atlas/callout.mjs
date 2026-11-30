@@ -1,6 +1,7 @@
 // Places a callout box next to an anchor point on the visual and gives the end
-// of its leader line. Pure geometry, so tests can check it. Views are
-// self-contained, so the history map keeps an identical copy.
+// of its leader line, and keeps it there smoothly while the anchor moves. Pure
+// geometry, so tests can check it. Views are self-contained, so the history map
+// keeps its own copy of `placeCallout`.
 
 /**
  * @typedef {{ left: number, top: number, right: number, bottom: number }} Rect
@@ -71,4 +72,59 @@ export function nearestTo(points, box) {
     if (d < distance) { distance = d; best = point; }
   }
   return best;
+}
+
+/**
+ * Moves `current` towards `target` by exponential damping with time constant
+ * `tau` (seconds), independent of the frame rate.
+ * @param {number} current @param {number} target @param {number} seconds @param {number} tau
+ */
+export const damp = (current, target, seconds, tau) => current + (target - current) * (1 - Math.exp(-seconds / tau));
+
+/**
+ * Keeps a callout next to a moving anchor without jumps. The box keeps its
+ * offset from the anchor while that spot still fits (inside the bounds, clear of
+ * `avoid`, not on the region's own outline); only then is a new spot chosen with
+ * `placeCallout`. Only the offset is damped: the box follows the anchor exactly
+ * as it moves and glides only when it changes spot. The first step after
+ * `reset` is exact.
+ * @param {{ tau?: number }} [options]
+ */
+export function createFollower({ tau = 0.12 } = {}) {
+  /** The wanted offset of the box from the anchor. @type {[number, number] | null} */
+  let offset = null;
+  /** The offset shown, easing towards the wanted one. @type {[number, number] | null} */
+  let shown = null;
+  return {
+    /** Forgets the spot and the shown offset, for a new region. */
+    reset() { offset = null; shown = null; },
+    /** Chooses a new spot on the next step, gliding there (after a resize or zoom). */
+    replace() { offset = null; },
+    /**
+     * @param {{ anchor: [number, number], around: Rect, w: number, h: number, bounds: Rect, avoid?: Rect[], seconds: number }} frame
+     * @returns {{ x: number, y: number }}
+     */
+    step({ anchor, around, w, h, bounds, avoid = [], seconds }) {
+      const box = (/** @type {[number, number]} */ o) => ({ left: anchor[0] + o[0], top: anchor[1] + o[1], right: anchor[0] + o[0] + w, bottom: anchor[1] + o[1] + h });
+      const inset = { left: around.left + GAP / 2, top: around.top + GAP / 2, right: around.right - GAP / 2, bottom: around.bottom - GAP / 2 };
+      const valid = (/** @type {Rect} */ b) => b.left >= bounds.left && b.top >= bounds.top && b.right <= bounds.right && b.bottom <= bounds.bottom
+        && !avoid.some(rect => overlaps(b, rect)) && !overlaps(b, inset);
+      if (!offset || !valid(box(offset))) {
+        const { x, y } = placeCallout({ anchor, around, w, h, bounds, avoid, prefer: [around] });
+        /** @type {[number, number]} */
+        const next = [x - anchor[0], y - anchor[1]];
+        // When no spot fits, keep the old one rather than hop between bad ones every frame.
+        if (!offset || valid(box(next))) offset = next;
+      }
+      const wanted = offset;
+      shown = shown && seconds > 0
+        ? [damp(shown[0], wanted[0], seconds, tau), damp(shown[1], wanted[1], seconds, tau)]
+        : [wanted[0], wanted[1]];
+      // Never leave the stage, even when the kept spot no longer fits.
+      return {
+        x: Math.max(bounds.left, Math.min(bounds.right - w, anchor[0] + shown[0])),
+        y: Math.max(bounds.top, Math.min(bounds.bottom - h, anchor[1] + shown[1])),
+      };
+    },
+  };
 }

@@ -1,5 +1,5 @@
 // Builds questions for the ladder and the texts around them: options per level,
-// hints with partial credit, and sentences that compare two regions' positions.
+// and sentences that place a region relative to others.
 
 /**
  * @typedef {{ id: string, label: string, category: string, centroid: number[], area: number,
@@ -10,9 +10,6 @@
  * @typedef {{ region: string, level: 1 | 2 | 3 | 4 | 5, mode: 'choose' | 'find', stage: '3d' | 'slice',
  *   options: string[], view: 0 | 1, anchors: boolean, slice?: { axis: string, index: number } }} Question
  */
-
-export const HINT_COST = 0.2;
-const MIN_HINTED_SCORE = 0.4;
 
 /** @param {Region[]} regions @param {{ id: string, title: string, regions: string[] }[]} groups @param {Atlas['glosses']} glosses @returns {Atlas} */
 export function indexAtlas(regions, groups, glosses) {
@@ -122,24 +119,6 @@ export function nameOf(label) {
   return `the ${lower}`;
 }
 
-/**
- * Hints in the order they unlock: the group, the word origin, the first letter.
- * @param {Atlas} atlas @param {string} id @returns {string[]}
- */
-export function hintsFor(atlas, id) {
-  const region = /** @type {Region} */ (atlas.byId.get(id));
-  const hints = [];
-  const group = atlas.groupOf.get(id);
-  if (group) hints.push(`It belongs to “${group.title}”.`);
-  const gloss = atlas.glosses[id];
-  if (gloss) hints.push(`Its name comes from ${gloss.language} “${gloss.term}”: ${gloss.meaning}.`);
-  hints.push(`Its name starts with “${region.label[0]}”.`);
-  return hints;
-}
-
-/** Score for a correct answer after using `hints` hints. @param {number} hints */
-export const scoreFor = hints => Math.max(MIN_HINTED_SCORE, 1 - HINT_COST * hints);
-
 const AXIS_WORDS = [['lateral to', 'medial to'], ['in front of', 'behind'], ['above', 'below']];
 
 /**
@@ -151,12 +130,6 @@ export function relation(a, b) {
   const d = [Math.abs(a.centroid[0]) - Math.abs(b.centroid[0]), a.centroid[1] - b.centroid[1], a.centroid[2] - b.centroid[2]];
   const axis = [0, 1, 2].reduce((best, i) => (Math.abs(d[i]) > Math.abs(d[best]) ? i : best), 0);
   return AXIS_WORDS[axis][d[axis] >= 0 ? 0 : 1];
-}
-
-/** "The putamen lies lateral to the caudate nucleus." @param {Region} a @param {Region} b */
-export function contrastLine(a, b) {
-  const name = nameOf(a.label);
-  return `${name[0].toUpperCase()}${name.slice(1)} lies ${relation(a, b)} ${nameOf(b.label)}.`;
 }
 
 /**

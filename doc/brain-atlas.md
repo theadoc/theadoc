@@ -21,16 +21,21 @@ They are approximate (about 7 mm). Each region's learning fact cites the works i
 
 ## The view
 
-- **Session:** about 12 questions. Due reviews come first, then 3–4 new regions, fewer when many reviews wait.
-  - New regions come from the two earliest open curriculum groups. Regions with sourced facts go first, so facts are not sparse early on.
-  - Each new region gets an introduction card, then an immediate easy check. It comes back in the same session until it has been answered well twice.
-  - The last question goes to the best-remembered region, so sessions end on a success.
-- **Introduction card**, in three tiers:
-  1. **Core:** the name and its core line ("Relays sensory and motor signals to the cerebral cortex."). The same two lines are pinned next to the region in the model or slice, with a leader line ending on the region.
-  2. **Context:** a location line generated from region centroids ("It lies lateral to the caudate nucleus"), relative to known regions or the anchors.
-  3. **Go deeper**, closed: the word origin and all sourced studies, with quote and link.
-- **Callout:** shown on the introduction and after every answer, never while a question is open. It is placed around the region's outline on screen, clear of the toolbar and the panel.
-- **Draft notice:** one line under "About" in the toolbar covers core lines, word origins and study summaries. There are no per-fact badges.
+Everything happens on the stage: answer options (or **Got it**, or, in a find question, the region to find) sit along the bottom, zoom is at the bottom right and the legend at the bottom left. There is no instruction text, and there are no sessions, hints or progress pages.
+
+- **Flow:** endless. Each step is chosen by `pickStep` (`scheduler.mjs`) from history:
+  - Usually a question on an introduced region: the most overdue first, with never-answered ones before all others. The last two regions asked are skipped when anything else is available.
+  - A batch of new regions comes only while at most 3 regions are due and every earlier introduction has been answered once, and then by chance (`INTRO_CHANCE`, 0.4; always for the very first batch).
+  - When nothing is due, the least-remembered region comes, so the flow never runs dry. FSRS learning steps bring a missed region back within minutes.
+- **Batches:** up to 3 regions from the earliest curriculum group with regions left, so they are related. Regions with sourced facts go first. Each gets its own card in turn, with no check in between; the batch's regions are practised later like any other.
+- **Introduction card:** pinned next to the region on the model (or its slice), with a leader line ending on the region:
+  - The name, the core line ("Relays sensory and motor signals to the cerebral cortex.") and a location line generated from region centroids ("It lies lateral to the caudate nucleus"), relative to known regions or the anchors. **Got it** sits at the bottom of the stage, where the answer options go.
+  - Below, smaller cards: the word origin, and two sourced studies picked at random. Each has an icon button that opens a dialog with the source: the quote, authors, year, link and locator for a study, and the Wiktionary link for a word origin.
+  - On screens narrower than 640px the cards dock to the bottom of the stage instead of following the region.
+- **Smooth labels:** while the model turns, the card and leader move continuously:
+  - The viewer's tracker (`track` in `viewer.mjs`) shows the hemisphere nearer the camera, but switches only after the other side has been clearly nearer (15%) for half a second. The leader ends on one fixed vertex of that side, projected each frame.
+  - The follower (`createFollower` in `callout.mjs`) keeps the card's offset from the region while that spot still fits, and picks a new spot with `placeCallout` only when it stops fitting. Only the offset is damped (exponential, τ 120 ms), so the card tracks the region exactly and glides when it changes spot.
+  - Layout (stage size, the boxes to keep clear of, the card's size) is measured by resize observers, never in the frame loop.
 - **Ladder:** one fact per region, "Location and shape of X". The level follows FSRS stability (days) and drops one level after a miss:
 
   | Level | Stability | Question |
@@ -41,16 +46,14 @@ They are approximate (about 7 mm). Each region's learning fact cites the works i
   | 4 | < 21 | Find it: click the region among its neighbours in 3D, anchors off |
   | 5 | otherwise | Slices: identify it, or click it, in a slice |
 
-- **Asking by role:** a "find it" question for a region with a core line asks half the time for "the region that relays …" instead of its name. Correct-answer feedback repeats the core line. Studies are never asked about.
-- **Hints:** the group, then the word origin, then the first letter. Each costs 0.2, down to 0.4. A score of at least 0.5 counts as recalled (`PASS`).
-- **Wrong answers:** both regions are shown, orange and violet, with a sentence comparing their positions. The mix-up is kept in `state` as a confusion pair; level 3 uses those pairs as distractors.
-- **My brain:** colours learned regions by how well they are remembered, and lists progress per group.
+- **Asking by role:** a "find it" question shows "Find the putamen" along the bottom; for a region with a core line it asks half the time for "the region that relays …" instead of its name. Studies are never asked about.
+- **Answers:** a wrong pick greys out (an option button, a 3D candidate or a slice part) and the learner keeps going. The right one turns green and the next exercise follows after 0.7 s. Only the first pick is graded: 1 if right, 0 if wrong (`PASS` is 0.5). A wrong first pick is kept in `state` as a confusion pair; level 3 uses those pairs as distractors.
 - **Without WebGL 2:** every question uses slices, and regions that appear in no slice are skipped.
 - **Events:**
   - An introduction is an engagement on `brain-atlas/intro/<region>`.
   - An answer is an attempt on `brain-atlas/level-<n>`, targeting `brain-atlas/<region>`.
-  - FSRS state is rebuilt from history on every question (`scheduler.mjs`).
-- **Debugging:** `#try=<region>:<level>` opens one question directly, e.g. `#try=putamen:5`.
+  - FSRS state is rebuilt from history before every step (`scheduler.mjs`).
+- **Debugging:** `view.html#try=<region>:<level>` opens one question directly, e.g. `#try=putamen:5`.
 
 ## Rebuilding the geometry
 
@@ -163,6 +166,6 @@ Retrieval and every check run in code; the models only choose and phrase.
 
 ## Files
 
-- `src/views/brain-atlas/`: `activity.*` (UI and session flow), `scheduler.mjs`, `questions.mjs`, `viewer.mjs` + `orbit.mjs` (three.js, renders on demand), `slices.mjs`, `callout.mjs` (callout placement, identical copy in the history map), `atlas.mjs` (mesh decoding), `lesson.mjs`, `content.mjs`.
+- `src/views/brain-atlas/`: `activity.*` (UI and the endless flow), `scheduler.mjs`, `questions.mjs`, `viewer.mjs` + `orbit.mjs` (three.js, renders on demand, tracks regions for labels), `slices.mjs`, `callout.mjs` (callout placement and following; the history map keeps its own copy of `placeCallout`), `atlas.mjs` (mesh decoding), `lesson.mjs`, `content.mjs`.
 - `scripts/brain-atlas/build.py`, `scripts/brain-facts.mjs`, `scripts/brain-atlas.test.mjs`.
 - See [brain-atlas-future.md](brain-atlas-future.md) for what was left out.

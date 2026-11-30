@@ -5,16 +5,17 @@ import { createEmptyCard, fsrs, Rating } from 'ts-fsrs';
  * @typedef {{ id: string, kind: string, occurredAtMs: number, type: string, score?: number,
  *   origin: { app: string, activity: string }, targets: { kind: string, id: string }[] }} Event
  * @typedef {{ cards: Map<string, Card>, introduced: Set<string>, lastScore: Map<string, number> }} Progress
- * @typedef {{ kind: 'intro' | 'question', region: string, isNew?: boolean }} Step
- * @typedef {{ reviews: string[], fresh: string[], queue: { region: string, at: number }[],
- *   learning: Map<string, number>, asked: number, steps: number, recent: string[], done: boolean }} Session
+ * @typedef {{ kind: 'intro', regions: string[] } | { kind: 'question', region: string }} Step
  */
 
 /** Attempts at or above this score count as recalled for scheduling. */
 export const PASS = 0.5;
-/** Questions per session; introductions do not count. */
-export const SESSION_LENGTH = 12;
-const MAX_REVIEWS = 8;
+/** New regions are introduced in batches of at most this many, from one curriculum group. */
+export const BATCH_SIZE = 3;
+/** A batch may come only while at most this many regions are due. */
+export const MAX_DUE_FOR_INTRO = 3;
+/** The chance of a batch whenever one is allowed; otherwise the step is practice. */
+export const INTRO_CHANCE = 0.4;
 const scheduler = fsrs();
 
 export const factKey = (/** @type {string} */ region) => `brain-atlas/${region}`;
@@ -78,97 +79,37 @@ export function retrievability(progress, region, now) {
 }
 
 /**
- * Plans one session: due reviews first, then a few new regions from the
- * earliest open groups, preferring those with sourced facts. Fewer new regions
- * when many reviews are waiting.
+ * The next step of the endless flow. Usually a question on an introduced
+ * region, most overdue first (never-answered ones before all others). A batch of
+ * up to three new regions from the earliest open curriculum group (those with
+ * sourced facts first) may come instead, but only while at most
+ * `MAX_DUE_FOR_INTRO` regions are due and every earlier introduction has been
+ * answered at least once, and then by chance (always for the very first batch).
+ * When nothing is due, the least-remembered region not asked just now comes.
  * @param {Progress} progress @param {{ regions: string[] }[]} groups in curriculum order
- * @param {{ hasFacts: (region: string) => boolean, available: (region: string) => boolean, now?: Date }} options
- * @returns {Session}
- */
-export function planSession(progress, groups, { hasFacts, available, now = new Date() }) {
-  const reviews = [...progress.introduced].filter(region => available(region))
-    .map(region => ({ region, card: progress.cards.get(region) }))
-    .filter(({ card }) => !card || card.due <= now)
-    .sort((a, b) => (a.card?.due.getTime() ?? 0) - (b.card?.due.getTime() ?? 0))
-    .slice(0, MAX_REVIEWS).map(({ region }) => region);
-  const newCount = reviews.length >= 6 ? 1 : reviews.length >= 3 ? 3 : 4;
-  const open = groups.map(group => group.regions.filter(region => !progress.introduced.has(region) && available(region)))
-    .filter(list => list.length);
-  // Look two groups ahead so regions with facts come early without skipping the build-up.
-  const window = open.slice(0, 2).flatMap((list, g) => list.map((region, i) => ({ region, g, i })));
-  window.sort((a, b) => Number(hasFacts(b.region)) - Number(hasFacts(a.region)) || a.g - b.g || a.i - b.i);
-  const fresh = window.slice(0, newCount).map(({ region }) => region);
-  return { reviews, fresh, queue: [], learning: new Map(), asked: 0, steps: 0, recent: [], done: false };
-}
-
-/**
- * The next step of a session: re-shows of just-learned regions when their turn
- * has come, then new regions (each an introduction followed by a check)
- * interleaved with reviews. The last question goes to a region the learner is
- * likely to know, so sessions end on a success.
- * @param {Session} session @param {Progress} progress @param {{ now?: Date, intros?: boolean }} [options]
+ * @param {{ hasFacts: (region: string) => boolean, available: (region: string) => boolean,
+ *   recent?: string[], now?: Date, random?: () => number }} options
  * @returns {Step | undefined}
  */
-export function nextStep(session, progress, { now = new Date() } = {}) {
-  if (session.done || session.asked >= SESSION_LENGTH) {
-    session.done = true;
-    return undefined;
+export function pickStep(progress, groups, { hasFacts, available, recent = [], now = new Date(), random = Math.random }) {
+  const known = [...progress.introduced].filter(region => available(region));
+  const due = known.map(region => ({ region, card: progress.cards.get(region) }))
+    .filter(({ card }) => !card || card.due <= now)
+    .sort((a, b) => (a.card?.due.getTime() ?? -Infinity) - (b.card?.due.getTime() ?? -Infinity))
+    .map(({ region }) => region);
+  const unanswered = known.some(region => !progress.cards.has(region));
+  const open = groups.map(group => group.regions.filter(region => !progress.introduced.has(region) && available(region)))
+    .find(list => list.length) ?? [];
+  const batch = open.map((region, i) => ({ region, i }))
+    .sort((a, b) => Number(hasFacts(b.region)) - Number(hasFacts(a.region)) || a.i - b.i)
+    .slice(0, BATCH_SIZE).map(({ region }) => region);
+  if (batch.length && !unanswered && due.length <= MAX_DUE_FOR_INTRO && (!known.length || random() < INTRO_CHANCE)) {
+    return { kind: 'intro', regions: batch };
   }
-  const last = session.asked === SESSION_LENGTH - 1;
-  const ready = session.queue.findIndex(item => item.at <= session.steps);
-  if (ready >= 0 && !last) {
-    const [item] = session.queue.splice(ready, 1);
-    return { kind: 'question', region: item.region };
-  }
-  if (session.fresh.length && !last && (session.steps % 2 === 0 || !session.reviews.length)) {
-    const region = /** @type {string} */ (session.fresh.shift());
-    return { kind: 'intro', region, isNew: true };
-  }
-  if (session.reviews.length && !last) return { kind: 'question', region: /** @type {string} */ (session.reviews.shift()) };
-  if (session.queue.length) {
-    session.queue.sort((a, b) => a.at - b.at);
-    const item = /** @type {{ region: string }} */ (session.queue.shift());
-    return { kind: 'question', region: item.region };
-  }
-  // Nothing planned left: end on the best-known region not asked just now.
-  const known = [...progress.introduced].filter(region => !session.recent.includes(region))
-    .sort((a, b) => retrievability(progress, b, now) - retrievability(progress, a, now));
-  if (!known.length) {
-    session.done = true;
-    return undefined;
-  }
-  session.fresh.length = 0;
-  session.reviews.length = 0;
-  session.asked = SESSION_LENGTH - 1;
-  return { kind: 'question', region: known[0] };
-}
-
-/**
- * Records an answered question. A region being learned comes back after a few
- * other questions until it has been answered well twice; a missed review comes
- * back once.
- * @param {Session} session @param {string} region @param {number} score
- */
-export function recordAnswer(session, region, score) {
-  session.asked += 1;
-  session.steps += 1;
-  session.recent = [region, ...session.recent].slice(0, 3);
-  if (session.queue.some(item => item.region === region)) return;
-  const learning = session.learning.get(region);
-  if (learning !== undefined) {
-    const left = score >= PASS ? learning - 1 : Math.max(learning, 1);
-    if (left > 0) {
-      session.learning.set(region, left);
-      session.queue.push({ region, at: session.steps + (score >= PASS ? 3 : 2) });
-    } else session.learning.delete(region);
-  } else if (score < PASS) session.queue.push({ region, at: session.steps + 3 });
-}
-
-/**
- * Counts an introduction as a step and starts learning the region.
- * @param {Session} session @param {string} region
- */
-export function recordIntro(session, region) {
-  session.steps += 1;
-  session.learning.set(region, 2);
+  const fresh = due.filter(region => !recent.includes(region));
+  if (fresh.length) return { kind: 'question', region: fresh[0] };
+  const weakest = known.filter(region => !recent.includes(region))
+    .sort((a, b) => retrievability(progress, a, now) - retrievability(progress, b, now));
+  const region = weakest[0] ?? due[0] ?? known[0];
+  return region ? { kind: 'question', region } : undefined;
 }
