@@ -143,3 +143,31 @@ test('artifacts carry URLs and facts rest on declared records', async () => {
   ];
   for (const [modify, error] of invalid) assert.throws(() => build(modify), error);
 });
+
+test('bulk targets are allowed in events but stay out of the graph', () => {
+  const catalog = structuredClone(entries);
+  const exercise = view(catalog, 'world-map').learning.exercises[0];
+  const prefix = 'key:example.thia.vizint:word/ita/';
+  const fact = (word) => ({ kind: 'fact', id: `${prefix}${word}/recognize`, statement: `Recognize “${word}”` });
+  exercise.bulk = { prefix, records: [fact('perché'), fact('casa')] };
+  const graph = buildLearningGraph(catalog, common, topics);
+  const [set] = view(graph.eventEntries, 'world-map').bulk;
+  assert.equal(set.exercise, exercise.id);
+  assert.deepEqual(set.records.map(({ id }) => id), [fact('casa').id, fact('perché').id]);
+  assert.ok(!graph.records.has(`fact:${fact('casa').id}`));
+  assert.ok(!view(graph.eventEntries, 'world-map').targets.some(({ id }) => id.startsWith(prefix)));
+
+  const invalid = [
+    [{ prefix, records: [fact('perché')] }, /Invalid Gestalt record/],
+    [{ prefix, records: [fact('per ché')] }, /Invalid Gestalt record/],
+    [{ prefix, records: [fact('casa'), fact('casa')] }, /Duplicate Gestalt record/],
+    [{ prefix, records: [{ ...fact('casa'), id: 'key:example.thia.vizint:word/vie/casa' }] }, /outside/],
+    [{ prefix: 'word/ita/', records: [fact('casa')] }, /Invalid bulk targets/],
+    [{ prefix, records: [] }, /Invalid bulk targets/],
+  ];
+  for (const [bulk, error] of invalid) {
+    const broken = structuredClone(entries);
+    view(broken, 'world-map').learning.exercises[0].bulk = bulk;
+    assert.throws(() => buildLearningGraph(broken, common, topics), error);
+  }
+});

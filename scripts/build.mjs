@@ -110,6 +110,18 @@ await rm(output, { recursive: true, force: true });
 await mkdir(output);
 await import('./olymp.mjs');
 await cp(new URL('src/shared/', root), output, { recursive: true });
+// Bulk targets travel as one hashed file per exercise next to the view's page.
+// The host loads a file when an event first names one of its targets.
+for (const item of graph.eventEntries) {
+  item.bulk = await Promise.all(item.bulk.map(async ({ exercise, prefix, records }) => {
+    const bytes = Buffer.from(JSON.stringify(records));
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    const path = `${item.slug}/targets/${exercise}.${sha256.slice(0, 16)}.json`;
+    await mkdir(new URL(`${item.slug}/targets/`, output), { recursive: true });
+    await writeFile(new URL(path, output), bytes);
+    return { exercise, prefix, path, sha256, count: records.length };
+  }));
+}
 await writeFile(new URL('catalog.mjs', output),
   `export const app = ${JSON.stringify(app)};\nexport const entries = ${JSON.stringify(graph.eventEntries)};\n`);
 await cp(new URL(vendor, root), new URL('schemas/', output), { recursive: true });
@@ -173,11 +185,14 @@ for (const entry of entries) {
   const styles = await read(`src/views/${slug}/activity.css`);
   const common = await read('src/frame.css');
   const data = await viewDatasets(entry);
-  const { targets, defaults } = events.get(slug);
-  const context = { protocol: 1, app, activity, type, targets, defaults, datasets: data.slots };
+  const { targets, defaults, bulk } = events.get(slug);
+  const context = {
+    protocol: 1, app, activity, type, targets, defaults, datasets: data.slots,
+    ...(bulk.length ? { bulk: bulk.map(({ prefix }) => prefix) } : {}),
+  };
   const connect = data.remote ? ["'self'", ...(publicOrigin ? [new URL(publicOrigin).origin] : [])] : [];
   const path = new URL(`${slug}/`, output);
-  await mkdir(path);
+  await mkdir(path, { recursive: true });
   await writeFile(new URL('view.html', path), activityFrame({
     title, common, libraryStyles: await libraryStyles(entry.libraries), styles, markup, code, media: entry.media,
     context, packs: data.packs, connect,

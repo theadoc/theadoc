@@ -14,6 +14,7 @@ const inScope = activity => activity === entry.activity || activity.startsWith(e
 const profile = JSON.stringify(session ? [session.origin, session.account.id] : ['guest']);
 const stateKey = `vizint-view-state/${profile}/${entry.slug}`;
 const pending = [];
+let intake = Promise.resolve();
 let saving = false;
 
 function readState() {
@@ -38,12 +39,43 @@ function viewUrl() {
   return 'view.html' + (choice.size ? '#' + choice : '');
 }
 
-function valid(event) {
-  return event?.kind === 'learning-event' && typeof event.id === 'string' && event.type === entry.type
+// Bulk targets, such as one fact per word of a language, stay out of the
+// catalog. Each set is a hashed file loaded when an event first names it.
+const bulk = (entry.bulk ?? []).map(set => ({ ...set, records: undefined }));
+
+async function loadBulk({ path, sha256 }) {
+  const response = await fetch(new URL(path, import.meta.url));
+  if (!response.ok) throw new Error(`Could not load ${path}`);
+  const bytes = await response.arrayBuffer();
+  const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
+    byte => byte.toString(16).padStart(2, '0')).join('');
+  if (digest !== sha256) throw new Error(`${path} does not match its hash`);
+  return new Map(JSON.parse(new TextDecoder().decode(bytes)).map(record => [`${record.kind}:${record.id}`, record]));
+}
+
+async function record(target) {
+  const key = `${target?.kind}:${target?.id}`;
+  if (allowed.has(key)) return allowed.get(key);
+  const set = typeof target?.id === 'string' && bulk.find(({ prefix }) => target.id.startsWith(prefix));
+  if (!set) return undefined;
+  set.records ??= loadBulk(set);
+  try {
+    return (await set.records).get(key);
+  } catch {
+    set.records = undefined;
+    return undefined;
+  }
+}
+
+// The target records of a valid event, or undefined for an invalid one.
+async function accept(event) {
+  const shaped = event?.kind === 'learning-event' && typeof event.id === 'string' && event.type === entry.type
     && Number.isFinite(event.occurredAtMs) && event.origin?.app === app && typeof event.origin.activity === 'string'
     && inScope(event.origin.activity) && Array.isArray(event.targets) && event.targets.length > 0
-    && event.targets.every(target => allowed.has(`${target?.kind}:${target?.id}`))
     && (event.type === 'attempt' ? Number.isFinite(event.score) && event.score >= 0 && event.score <= 1 : !('score' in event));
+  if (!shaped) return undefined;
+  const records = await Promise.all(event.targets.map(record));
+  return records.every(Boolean) ? records : undefined;
 }
 
 async function persist() {
@@ -53,8 +85,8 @@ async function persist() {
   status.textContent = '';
   try {
     while (pending.length) {
-      const event = pending[0];
-      await saveObservation(event, event.targets.map(target => allowed.get(`${target.kind}:${target.id}`)));
+      const { event, records } = pending[0];
+      await saveObservation(event, records);
       pending.shift();
     }
   } catch {
@@ -81,9 +113,14 @@ window.addEventListener('message', ({ source, origin, data }) => {
   if (source !== frame.contentWindow || origin !== 'null' || !data) return;
   if (data.type === 'hello') void sendHistory();
   if (data.type === 'observation') {
-    if (!valid(data.event)) return;
-    pending.push(data.event);
-    void persist();
+    const event = data.event;
+    // A chain keeps events in arrival order while bulk targets load.
+    intake = intake.then(async () => {
+      const records = await accept(event);
+      if (!records) return;
+      pending.push({ event, records });
+      void persist();
+    });
   }
   if (data.type === 'state' && typeof data.key === 'string' && data.key.length <= 200) {
     try {

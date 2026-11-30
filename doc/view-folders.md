@@ -35,6 +35,8 @@ A manifest requires `title`, `intro`, `type` (`engagement` or `attempt`), and `f
 
 Define learning records under `learning.records` or an exercise's `records`. Reference topics by name, facts and skills by key, questions by UUID, and views by activity ID. Put data-derived learning in a colocated `content.mjs` default export and declare `learningModule: content.mjs` in the manifest. The module receives `(app, { datasets })`, with the datasets of each slot, so learning targets can come from the same data the view shows. An exercise in `content.mjs` may name `dataset: { slot, id }`, so that its page link opens the view on that dataset.
 
+An exercise in `content.mjs` may also declare bulk targets: `bulk: { prefix, records }`, where `prefix` is a full key prefix ending in `/`, such as `key:<app>:word/ita/`, and `records` lists facts or skills under it. Use this for thousands of targets, such as one fact per word of a language. Bulk targets are checked like other records, but they stay out of the learning graph, its pages and search. The build writes each set to a hashed file `dist/<slug>/targets/<exercise>.<hash>.json`. The page carries only the prefixes, so `target()` accepts any NFC key under a prefix without loading the list. The host loads the file when an event first names one of its targets, verifies the hash and drops events that name targets missing from it.
+
 A view may report events for any record it declares or links. An attempt view needs at least one exercise that assesses something.
 
 ## Datasets

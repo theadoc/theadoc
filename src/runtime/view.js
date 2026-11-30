@@ -24,6 +24,7 @@
  * @typedef {{
  *   protocol: 1, app: string, activity: string, type: 'engagement' | 'attempt',
  *   targets: LearningRecord[], defaults: string[], datasets: Record<string, SlotContext>,
+ *   bulk?: string[],
  * }} ViewContext
  */
 
@@ -155,9 +156,22 @@ export function target(kind, keyOrName) {
   const found = context.targets.find(record => record.kind === kind && (
     kind === 'fact' || kind === 'skill'
       ? record.id === `key:${context.app}:${keyOrName}`
-      : (record.name ?? record.text)?.toLowerCase() === wanted));
+      : (record.name ?? record.text)?.toLowerCase() === wanted))
+    ?? bulkReference(kind, `key:${context.app}:${keyOrName}`);
   if (!found) throw new Error(`This view declares no ${kind} ${keyOrName}`);
   return found;
+}
+
+/**
+ * A fact or skill under one of the view's bulk prefixes. The view does not load
+ * the bulk list: the host checks each event against it before storing.
+ * @param {string} kind @param {string} id @returns {TargetRef | undefined}
+ */
+function bulkReference(kind, id) {
+  if (kind !== 'fact' && kind !== 'skill') return undefined;
+  const prefix = context.bulk?.find(prefix => id.startsWith(prefix));
+  if (!prefix || id.length === prefix.length || id.normalize('NFC') !== id) return undefined;
+  return { kind, id };
 }
 
 /** @param {(LearningRecord | TargetRef | string)[] | undefined} targets @returns {TargetRef[]} */
@@ -165,7 +179,8 @@ function references(targets) {
   return (targets ?? context.defaults).map(item => {
     const id = typeof item === 'string' ? item : item.id;
     const record = context.targets.find(candidate => candidate.id === id
-      && (typeof item === 'string' || candidate.kind === item.kind));
+      && (typeof item === 'string' || candidate.kind === item.kind))
+      ?? (typeof item === 'string' ? undefined : bulkReference(item.kind, id));
     if (!record) throw new Error(`Unknown learning target ${id}`);
     return { kind: record.kind, id: record.id };
   });

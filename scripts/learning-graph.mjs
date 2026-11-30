@@ -73,7 +73,7 @@ export function buildLearningGraph(entries, common, topics = []) {
     ...scopes.flatMap(({ entry, learning }) => (learning.records ?? []).map((record) => [record, entry.activity])),
     ...topics.map(({ slug, record }) => [record, `topic folder ${slug}`]),
   ];
-  for (const [record, location] of declarations) {
+  const checkRecord = (record, location) => {
     const { kind, id } = record;
     const label = record[labelFields[kind]];
     const validId = typeof id === 'string' && Object.hasOwn(idsByKind, kind)
@@ -87,6 +87,9 @@ export function buildLearningGraph(entries, common, topics = []) {
     if ((kind === 'topic' || kind === 'artifact') && deriveNameId(label) !== id) {
       throw new Error(`${kind === 'topic' ? 'Topic' : 'Artifact'} ${identity(record)} does not match its name in ${location}`);
     }
+  };
+  for (const [record, location] of declarations) {
+    checkRecord(record, location);
     const key = identity(record);
     if (records.has(key)) throw new Error(`Duplicate Gestalt record: ${key}`);
     records.set(key, record);
@@ -97,6 +100,37 @@ export function buildLearningGraph(entries, common, topics = []) {
         throw new Error(`Unresolved basedOn reference ${identity(reference)} in ${identity(record)}`);
       }
     }
+  }
+
+  // Bulk targets: many facts or skills an exercise declares at once, such as one
+  // per word of a language. Events may name them, but they stay out of the
+  // graph, its pages and search, and the page loads none of them inline.
+  const bulkByActivity = new Map();
+  const bulkIds = new Set();
+  for (const { entry, exercise } of scopes) {
+    if (exercise?.bulk === undefined) continue;
+    const location = `${entry.activity}/${exercise.id}`;
+    const { prefix, records: list, ...rest } = exercise.bulk;
+    if (Object.keys(rest).length || typeof prefix !== 'string' || !/^key:[^:]+:.+\/$/.test(prefix)
+        || !Array.isArray(list) || list.length === 0) {
+      throw new Error(`Invalid bulk targets in ${location}`);
+    }
+    const sets = bulkByActivity.get(entry.activity) ?? [];
+    if (sets.some((set) => set.prefix.startsWith(prefix) || prefix.startsWith(set.prefix))) {
+      throw new Error(`Overlapping bulk prefix ${prefix} in ${location}`);
+    }
+    for (const record of list) {
+      if (!['fact', 'skill'].includes(record?.kind) || !record.id?.startsWith?.(prefix)) {
+        throw new Error(`Bulk target ${record?.id} is outside ${prefix} in ${location}`);
+      }
+      checkRecord(record, location);
+      if (bulkIds.has(identity(record)) || records.has(identity(record))) {
+        throw new Error(`Duplicate Gestalt record: ${identity(record)}`);
+      }
+      bulkIds.add(identity(record));
+    }
+    const sorted = [...list].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    bulkByActivity.set(entry.activity, [...sets, { exercise: exercise.id, prefix, records: sorted }]);
   }
 
   const topicFolders = new Map(topics.map((folder) => [identity(folder.record), folder]));
@@ -202,6 +236,7 @@ export function buildLearningGraph(entries, common, topics = []) {
     if (targets.length === 0) throw new Error(`Missing learning event targets for ${activity}`);
     return {
       slug, activity, type, targets, defaults: [...new Set(links.map(({ target }) => target.id))],
+      bulk: bulkByActivity.get(activity) ?? [],
       exercises: exercises.filter(exercise => exercise.dataset)
         .map(exercise => ({ anchor: exerciseAnchor(exercise), dataset: exercise.dataset })),
     };
