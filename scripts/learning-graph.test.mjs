@@ -5,7 +5,7 @@ import { entries, topics } from '../src/catalog.mjs';
 import { buildLearningGraph } from './learning-graph.mjs';
 import { activityLearning } from './learning-pages.mjs';
 
-const common = JSON.parse(readFileSync(new URL('../vendor/thia-gestalts/common/v2.json', import.meta.url)));
+const common = JSON.parse(readFileSync(new URL('../vendor/thia-gestalts/common/v3.json', import.meta.url)));
 const view = (catalog, slug) => catalog.find((entry) => entry.slug === slug);
 
 const defaultNames = (graph, slug) => view(graph.eventEntries, slug).defaults

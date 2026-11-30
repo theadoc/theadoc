@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { buildLearningGraph } from './learning-graph.mjs';
 import { server } from './serve.mjs';
 
-buildLearningGraph(entries, JSON.parse(readFileSync(new URL('../vendor/thia-gestalts/common/v2.json', import.meta.url))), topics);
+buildLearningGraph(entries, JSON.parse(readFileSync(new URL('../vendor/thia-gestalts/common/v3.json', import.meta.url))), topics);
 
 const width = 768;
 const height = 464;

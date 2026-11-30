@@ -28,7 +28,7 @@ for (const [path, expected] of Object.entries(JSON.parse(await read('vendor/unic
   }
 }
 
-const graph = buildLearningGraph(entries, JSON.parse(await read(vendor + 'common/v2.json')), topics);
+const graph = buildLearningGraph(entries, JSON.parse(await read(vendor + 'common/v3.json')), topics);
 
 function icon(name) {
   const svg = readFileSync(new URL(`icons/${name}.svg`, lucide), 'utf8');

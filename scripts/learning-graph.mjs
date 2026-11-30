@@ -77,7 +77,8 @@ export function buildLearningGraph(entries, common, topics = []) {
     const { kind, id } = record;
     const label = record[labelFields[kind]];
     const validId = typeof id === 'string' && Object.hasOwn(idsByKind, kind)
-      && idsByKind[kind].some((pattern) => pattern.test(id));
+      && idsByKind[kind].some((pattern) => pattern.test(id))
+      && (!id.startsWith('key:') || (id.isWellFormed() && id.normalize('NFC') === id));
     const extras = Object.keys(record).filter((field) => !['kind', 'id', labelFields[kind]].includes(field));
     if (!validId || typeof label !== 'string' || !label.trim()
         || !extras.every((field) => optionalFields[kind]?.[field]?.(record[field]))) {

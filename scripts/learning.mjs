@@ -17,7 +17,7 @@ export async function main([command, ...args]) {
     args, options: options[command], allowPositionals: true,
   });
   if (!input?.trim() || extra.length) throw new Error('Expected one query or item ID');
-  const schema = JSON.parse(readFileSync(new URL('../vendor/thia-gestalts/common/v2.json', import.meta.url)));
+  const schema = JSON.parse(readFileSync(new URL('../vendor/thia-gestalts/common/v3.json', import.meta.url)));
   const index = createQueryIndex(entries, buildLearningGraph(entries, schema, topics));
   if (command === 'neighbors') {
     if (values.direction !== undefined && !['in', 'out', 'both'].includes(values.direction)) throw new Error('Invalid direction');
