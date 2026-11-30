@@ -181,6 +181,8 @@ The product of flemma retrievabilities caps the predicted chance of understandin
 - **Per language:** `tatoeba pairs`, `parse`, `freq`, `score`, `label`, `report`, `pack`. Running `fetch` and `ingest` once per dump comes first.
 - **Datasets:**
   - `tatoeba-<lang>` (kind `tatoeba-target`): `flemmas.json`, `freq.json`, `aliases.json`, and `bands/band-NN.json` by rarest word
+    - In i+1 mode, each word that a sentence would introduce as new keeps at most its 25 best sentences, ranked by LLM score, then by cheap score (`MAX_PER_WORD` in `pack.py`). The words that come up most often would otherwise fill the first bands: uncapped, Italian band 0 held 56k sentences (about 11 MB to start). Capped, it holds 12k (0.9 MB of sentences plus 1.2 MB of translations).
+    - The word order blends the corpus's own Zipf with the external estimate (see `freq.py`). External frequency alone left too few i+1 sentences for Vietnamese.
   - `tatoeba-gloss-<learner>` (kind `tatoeba-gloss`): translations per target language and band
 - **View:** `src/views/tatoeba-reading/`.
   - `learner.mjs`: FSRS per flemma, with a rank prior around a placement level

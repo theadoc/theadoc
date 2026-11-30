@@ -31,6 +31,9 @@ ROW_FIELDS = ("sid", "text", "owner", "tokens", "cheap", "llm")
 TOKEN_FIELDS = ("start", "end", "flemma")
 SMALL_CORPUS_TOKEN_FIELDS = (*TOKEN_FIELDS, "gloss")
 MAX_TRANSLATIONS = 3
+# The best sentences per rarest word. Every word keeps enough sentences in which
+# it is the newest one, and a session downloads megabytes, not tens of them.
+MAX_PER_WORD = 25
 TATOEBA_LICENSE = "CC BY 2.0 FR"
 TATOEBA_LICENSE_URL = "https://creativecommons.org/licenses/by/2.0/fr/"
 
@@ -86,10 +89,9 @@ def build(lang: Language, learner_names: dict[str, str], model_name: str) -> Non
             list(t.upos order by t.idx), list(t.start order by t.idx), list(t."end" order by t.idx), s.cheap
         from pairs p join tok t on t.sid = p.id join '""" + str(scores) + """' s on s.sid = p.id
         where p.id in (select sid from usable) group by all order by p.id""").fetchall()
-    bands = defaultdict(list)
-    translations = {learner: defaultdict(dict) for learner in lang.learners}
+    candidates = defaultdict(list)
     for sid, text, owner, trs, idxs, fls, ups, starts, ends, cheap in rows:
-        tokens, rarest = [], 0
+        tokens, rarest, newest = [], 0, None
         for idx, flemma, tag, start, end in zip(idxs, fls, ups, starts, ends):
             if tag in free or flemma not in index or start is None:
                 continue
@@ -97,15 +99,25 @@ def build(lang: Language, learner_names: dict[str, str], model_name: str) -> Non
             if small:
                 token.append(gloss.get((sid, idx), ""))
             tokens.append(token)
-            rarest = max(rarest, ranked[flemma])
+            if ranked[flemma] > rarest:
+                rarest, newest = ranked[flemma], flemma
         if not tokens:
             continue
-        nn = band(rarest)
-        bands[nn].append([sid, text, owner, tokens, round(cheap, 4), llm.get(sid)])
-        for learner in lang.learners:
-            chosen = [t for t in trs if t["lang"] == learner][:MAX_TRANSLATIONS]
-            if chosen:
-                translations[learner][nn][str(sid)] = [[t["text"], t["id"], t["via"], t["owner"]] for t in chosen]
+        worth = llm.get(sid, cheap)
+        candidates[newest].append((worth, sid, rarest, [sid, text, owner, tokens, round(cheap, 4), llm.get(sid)], trs))
+    bands = defaultdict(list)
+    translations = {learner: defaultdict(dict) for learner in lang.learners}
+    for group in candidates.values():
+        group.sort(key=lambda c: (-c[0], c[1]))
+        for _, sid, rarest, row, trs in (group if small else group[:MAX_PER_WORD]):
+            nn = band(rarest)
+            bands[nn].append(row)
+            for learner in lang.learners:
+                chosen = [t for t in trs if t["lang"] == learner][:MAX_TRANSLATIONS]
+                if chosen:
+                    translations[learner][nn][str(sid)] = [[t["text"], t["id"], t["via"], t["owner"]] for t in chosen]
+    for rows_ in bands.values():
+        rows_.sort(key=lambda row: row[0])
 
     target = DATASETS / f"tatoeba-{lang.code}"
     shutil.rmtree(target / "files", ignore_errors=True)
