@@ -7,7 +7,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { app, entries, topics } from '../src/catalog.mjs';
 import { readActivityScript } from './activity-script.mjs';
 import { buildLearningGraph, exerciseAnchor } from './learning-graph.mjs';
-import { activityLearning, escapeHTML, writeLearningPages } from './learning-pages.mjs';
+import { escapeHTML, writeLearningPages } from './learning-pages.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
@@ -173,12 +173,18 @@ async function viewDatasets(entry) {
   };
 }
 
+function tagLinks(tags = [], label = 'Activity tags') {
+  if (!tags.length) return '';
+  return `<ul class="mt-3 flex flex-wrap gap-2" aria-label="${label}">${tags.map(tag =>
+    `<li><a class="badge badge-outline link link-hover" href="../learn/?tag=${encodeURIComponent(tag)}">${escapeHTML(tag)}</a></li>`
+  ).join('')}</ul>`;
+}
+
 const events = new Map(graph.eventEntries.map(item => [item.slug, item]));
 for (const entry of entries) {
   const { slug, activity, title, description, source, sizing, learning, type } = entry;
   const exercises = learning?.exercises ?? [];
   const activeExercise = type === 'attempt' && exercises.length === 1 ? exercises[0] : undefined;
-  const links = graph.byActivity.get(activity);
   const markup = await read(`src/views/${slug}/activity.html`);
   const { parts, source: script } = await readActivityScript(entry);
   const code = await bundleActivity({ filename: parts.at(-1).file, source: script, libraries: entry.libraries ?? [] });
@@ -205,6 +211,7 @@ for (const entry of entries) {
     </div>
     <h1 class="mt-3 text-3xl leading-tight font-semibold tracking-tight sm:text-5xl">${escapeHTML(title)}</h1>
     <p class="mt-3 max-w-prose leading-relaxed text-base-content/75">${escapeHTML(description)}</p>
+    ${tagLinks(entry.tags)}
     <template id="activity-template"><iframe title="${escapeHTML(title)}" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></template>
     <div class="mt-6"${activeExercise ? ` id="${exerciseAnchor(activeExercise)}"` : ''}>
       <div id="activity-shell" class="rounded-xl border border-base-300 bg-base-100">
@@ -220,15 +227,15 @@ for (const entry of entries) {
     <noscript><p class="alert alert-info">Enable JavaScript to use this activity.</p></noscript>
     <p id="save-status" class="text-sm text-base-content/75 not-empty:mt-3" role="status"></p>
     <button class="btn btn-outline btn-sm mt-2" type="button" id="retry" hidden>${icon('rotate-ccw')} Retry saving</button>
-    ${activityLearning(links)}
-    ${exercises.map((exercise) => {
-      const details = activityLearning(links, exercise);
-      if (!details) return '';
-      const anchor = exercise === activeExercise ? '' : ` id="${exerciseAnchor(exercise)}"`;
-      if (entry.collapseExercises) return `<details${anchor} class="mt-6"><summary>${escapeHTML(exercise.title)}</summary>${details}</details>`;
-      return `<section${anchor} class="mt-8">
-        <h2 class="text-lg font-semibold">${escapeHTML(exercise.title)}</h2>
-        ${details}
+    ${exercises.map(exercise => {
+      const tags = tagLinks(exercise.tags, 'Exercise tags');
+      if (exercise === activeExercise) return tags;
+      const anchor = exerciseAnchor(exercise);
+      return `<section class="mt-6" id="${anchor}">
+        <h2 class="font-semibold">${exercise.dataset
+          ? `<a class="link link-hover" href="#${anchor}">${escapeHTML(exercise.title)}</a>`
+          : escapeHTML(exercise.title)}</h2>
+        ${tags}
       </section>`;
     }).join('')}
     ${source ? `<footer class="mt-5 text-sm text-base-content/75">${escapeHTML(source)}</footer>` : ''}`, '<script type="module" src="../host.mjs"></script>'));

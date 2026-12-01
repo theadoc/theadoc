@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { entries, topics } from '../src/catalog.mjs';
 import { buildLearningGraph } from './learning-graph.mjs';
-import { activityLearning } from './learning-pages.mjs';
 
 const common = JSON.parse(readFileSync(new URL('../vendor/thia-gestalts/common/v3.json', import.meta.url)));
 const view = (catalog, slug) => catalog.find((entry) => entry.slug === slug);
@@ -51,20 +50,16 @@ test('questions are indexed and can be answered at exercise scope', () => {
   const [question] = rounding.learning.records.filter(({ kind }) => kind === 'question');
   const links = graph.backlinks.get(`question:${question.id}`);
   assert.deepEqual(links.map(({ exercise }) => exercise?.id), [undefined, 'nearest-tenth']);
-  assert.match(activityLearning(graph.byActivity.get(rounding.activity), exercise), /Questions answered/);
   assert.ok(!view(graph.eventEntries, 'rounding').defaults.includes(question.id));
   assert.ok(view(graph.eventEntries, 'rounding').targets.some(({ id }) => id === question.id));
 });
 
-test('zero-weight links remain in the graph while unrated links still render', () => {
+test('zero-weight and unrated links remain event targets', () => {
   const catalog = structuredClone(entries);
   const mse = view(catalog, 'mse');
   mse.learning.topics[0].weight = 0;
   delete mse.learning.topics[1].weight;
   const graph = buildLearningGraph(catalog, common, topics);
-  const markup = activityLearning(graph.byActivity.get(mse.activity));
-  assert.doesNotMatch(markup, />Mean Squared Error</);
-  assert.match(markup, />Squared Error</);
   assert.equal(view(graph.eventEntries, 'mse').defaults.length, 2);
 });
 

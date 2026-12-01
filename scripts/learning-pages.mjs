@@ -61,18 +61,6 @@ function combinePracticeAndAssessment(links) {
   ];
 }
 
-export function activityLearning(links, exercise) {
-  const scoped = combinePracticeAndAssessment(links.filter((link) => link.exercise === exercise));
-  return relations.map(([relation, label]) => {
-    const items = visible(scoped, relation).map(({ target, resolved, reason }) => {
-      const link = target.kind === 'view' ? viewLink('../', resolved)
-        : linkTo('../' + recordPath(resolved), recordLabel(resolved));
-      return link + reasonText(reason);
-    });
-    return section(label, items, exercise ? 3 : 2);
-  }).join('');
-}
-
 function overviewSections(links, prefix) {
   const displayLinks = combinePracticeAndAssessment(links);
   return relations.map(([relation, , label]) => {

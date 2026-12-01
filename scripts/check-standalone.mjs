@@ -223,6 +223,12 @@ try {
   });
 
   await check('site: tag discovery and cross-view signals survive navigation', async page => {
+    await page.goto(`${origin}rounding/`);
+    const math = page.getByRole('list', { name: 'Activity tags' }).getByRole('link', { name: 'mathematics' });
+    await math.waitFor();
+    assert.equal(await page.getByRole('heading', { name: /^(Topics|What this teaches|Questions answered|What you practice|What this checks)$/ }).count(), 0);
+    await math.click();
+    await page.locator('#search-results').getByRole('link', { name: 'Rounding to the nearest tenth' }).waitFor();
     await page.goto(`${origin}learn/?q=math&kind=view`);
     await page.locator('#search-results').getByRole('link', { name: 'Rounding to the nearest tenth' }).waitFor();
 
