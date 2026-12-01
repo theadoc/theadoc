@@ -241,6 +241,37 @@ try {
       parent.postMessage({ type: 'recent-tags', signal: 'practiced', limit: 50, request: 9876 }, '*');
     }));
     assert.ok(prompts.every(prompt => tags.some(({ tag }) => tag === prompt)));
+    await reader.evaluate(() => {
+      parent.postMessage({ type: 'remember-tags', tags: ['xin chào'], signal: 'struggled', weight: 1 }, '*');
+    });
+    await page.waitForFunction(async () => (await (await import('/storage.mjs')).readTags())
+      .some(sample => sample.source === 'tatoeba-reading' && sample.tag === 'xin chào'));
+    await page.goto(`${origin}typing-practice/`);
+    await page.frameLocator('#activity iframe').locator('#typing-input:enabled').waitFor();
+    assert.equal(await page.frameLocator('#activity iframe').locator('#current .prompt').first().textContent(), 'xin chào');
+  });
+
+  await check('history map highlights a recent country only with modern reference enabled', async page => {
+    await page.goto(`${origin}world-map/`);
+    const world = page.frameLocator('#activity iframe');
+    await world.locator('#answers button').first().waitFor();
+    await world.locator('body').evaluate(() => {
+      parent.postMessage({ type: 'remember-tags', tags: ['Poland'], signal: 'practiced', weight: 1 }, '*');
+    });
+    await page.waitForFunction(async () => (await (await import('/storage.mjs')).readTags())
+      .some(sample => sample.source === 'world-map' && sample.tag === 'Poland'));
+    await page.goto(`${origin}history-map/#exercise-hanse-identify`);
+    const history = page.frameLocator('#activity iframe');
+    await history.locator('#stop-core:not(:empty)').waitFor();
+    const warsaw = history.locator('#overlay text').filter({ hasText: /^Warsaw$/ });
+    assert.equal(await warsaw.count(), 0);
+    await history.locator('#layers summary').click();
+    const capitals = history.getByRole('checkbox', { name: 'Modern capitals' });
+    await capitals.check();
+    await warsaw.waitFor({ state: 'attached' });
+    assert.equal(await warsaw.evaluate(label => label.style.fontWeight), '700');
+    await capitals.uncheck();
+    await warsaw.waitFor({ state: 'detached' });
   });
 
   // (b) A copied view.html works offline from its inline dataset.

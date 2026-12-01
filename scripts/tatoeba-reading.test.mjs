@@ -81,3 +81,15 @@ test('recently read sentences are not repeated', () => {
   const choice = pick(model, sentences, byFlemma, { mode: 'small-corpus', random: () => 0, now: new Date(1000) });
   assert.equal(choice?.sentence.sid, 1);
 });
+
+test('recent vocabulary boosts eligible whole-phrase matches with accents intact', () => {
+  const model = new Model(replay([], scope), ranks, 500);
+  const sentences = [
+    { ...sentence(1, [0]), text: 'Xin chao!' },
+    { ...sentence(2, [0]), text: 'Xin chàox!' },
+    { ...sentence(3, [0]), text: 'Xin chào!' },
+  ];
+  const options = { mode: 'small-corpus', random: () => 0, practiced: [{ tag: 'xin chào', score: 1 }] };
+  assert.equal(pick(model, sentences, new Map(), options)?.sentence.sid, 3);
+  assert.equal(pick(model, sentences, new Map(), { ...options, exclude: new Set([3]) })?.sentence.sid, 1);
+});

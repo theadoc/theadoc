@@ -124,10 +124,10 @@ window.addEventListener('message', ({ source, origin, data }) => {
     );
   }
   if (data.type === 'progress' && typeof data.id === 'string'
-    && /^[a-f0-9-]{36}$/u.test(data.id) && data.data && typeof data.data === 'object' && !Array.isArray(data.data)) {
+    && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u.test(data.id) && data.data && typeof data.data === 'object' && !Array.isArray(data.data)) {
     try {
       const json = JSON.stringify(data.data);
-      if (json.length <= 16_384) {
+      if (json.length <= 16_384 && json.startsWith('{')) {
         pending.push({ view: entry.slug, id: data.id, at: Date.now(), data: JSON.parse(json) });
         void persist();
       }
