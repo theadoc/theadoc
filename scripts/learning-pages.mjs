@@ -5,7 +5,7 @@ export function escapeHTML(text) {
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
-const linkTo = (path, label) => `<a class="link link-hover link-primary" href="${path}">${escapeHTML(label)}</a>`;
+const linkTo = (path, label) => `<a class="link  link-primary" href="${path}">${escapeHTML(label)}</a>`;
 
 export async function writeLearningPages({ output, page, entries }) {
   const searchItems = entries.map(({ slug, title, description, tags = [], preview }) => ({

@@ -36,7 +36,7 @@ function renderItem({ label, path, preview }) {
     item.append(image);
   }
   const link = document.createElement('a');
-  link.className = 'link link-hover link-primary font-medium';
+  link.className = 'link  link-primary font-medium';
   link.href = '../' + path;
   link.textContent = label;
   item.append(link);

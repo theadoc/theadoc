@@ -144,7 +144,7 @@ async function viewDatasets(entry) {
 function tagLinks(tags = []) {
   if (!tags.length) return '';
   return `<ul class="mt-3 flex flex-wrap gap-2" aria-label="Activity tags">${tags.map(tag =>
-    `<li><a class="badge badge-outline link link-hover" href="../learn/?tag=${encodeURIComponent(tag)}">${escapeHTML(tag)}</a></li>`
+    `<li><a class="badge badge-outline link " href="../learn/?tag=${encodeURIComponent(tag)}">${escapeHTML(tag)}</a></li>`
   ).join('')}</ul>`;
 }
 
@@ -168,7 +168,7 @@ for (const entry of entries) {
   await writeFile(new URL('index.html', path), page(`${title} | Vizint`, '../', `
     <div class="flex flex-wrap items-center gap-2">
       <a class="btn btn-ghost btn-sm -ml-2" href="../">${icon('arrow-left')} All activities</a>
-      <a class="link link-hover link-primary text-sm" href="../learn/">Find learning material</a>
+      <a class="link  link-primary text-sm" href="../learn/">Find learning material</a>
     </div>
     <h1 class="mt-3 text-3xl leading-tight font-semibold tracking-tight sm:text-5xl">${escapeHTML(title)}</h1>
     <p class="mt-3 max-w-prose leading-relaxed text-base-content/75">${escapeHTML(description)}</p>
@@ -203,7 +203,7 @@ await writeFile(new URL('index.html', output), page('Vizint', '', `
   <h1 class="text-3xl font-semibold tracking-tight sm:text-5xl">Explore and practice</h1>
   <a class="btn btn-outline mt-4" href="./learn/">${icon('search')} Find learning material</a>
   <nav class="mt-4 flex flex-wrap gap-3" aria-label="Browse by tag">
-    ${browseTags.map(([tag]) => `<a class="link link-hover" href="./learn/?tag=${encodeURIComponent(tag)}">${escapeHTML(tag)}</a>`).join('')}
+    ${browseTags.map(([tag]) => `<a class="link " href="./learn/?tag=${encodeURIComponent(tag)}">${escapeHTML(tag)}</a>`).join('')}
   </nav>
   <div class="mt-6 grid gap-5 sm:mt-8 sm:grid-cols-2">${entries.map(({ slug, title, description, preview }) => `
     <article class="card relative rounded-xl border border-base-300 bg-base-100 transition-colors hover:border-primary focus-within:border-primary">
