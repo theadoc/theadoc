@@ -99,6 +99,43 @@ try {
     await page.locator('.vizint-problem input[type="file"]').setInputFiles(pack('world-countries'));
     await page.locator('#answers button').first().waitFor();
   }, { expectedErrors: /file:\/\/.*\.vzpk|net::ERR_FAILED/ });
+  const flagsCopy = join(scratch, 'flags-practice.html');
+  await copyFile(viewFile('flags-practice'), flagsCopy);
+  await check('flags-practice: an offline copy opens its matching pack', async page => {
+    await page.goto(pathToFileURL(flagsCopy).href);
+    await page.locator('.vizint-problem input[type="file"]').setInputFiles(pack('world-flags'));
+    await page.locator('#answers button:enabled').first().waitFor();
+    assert.ok(await page.locator('.flag img').evaluate(image => image.naturalWidth > 0));
+  }, { expectedErrors: /file:\/\/.*\.vzpk|net::ERR_FAILED/ });
+
+  await check('flags-practice: only the first choice counts and history survives reload', async page => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.addInitScript(() => { Math.random = () => 0; });
+    await page.goto(`${origin}flags-practice/`);
+    const frame = page.frameLocator('#activity iframe');
+    const buttons = frame.locator('#answers button');
+    await buttons.first().waitFor();
+    assert.equal(await buttons.first().textContent(), 'Andorra');
+    await buttons.nth(1).press('Enter');
+    assert.equal(await frame.locator('#answers .wrong').count(), 1);
+    await buttons.first().press('Enter');
+    await frame.locator('#answers button:enabled').first().waitFor();
+    assert.notEqual(await buttons.first().textContent(), 'Andorra');
+    const events = await page.evaluate(() => new Promise(resolve => {
+      const request = indexedDB.open('vizint-learner', 1);
+      request.onsuccess = () => {
+        const all = request.result.transaction('records').objectStore('records').getAll();
+        all.onsuccess = () => resolve(all.result.filter(record => record.kind === 'learning-event'));
+      };
+    }));
+    assert.equal(events.length, 1);
+    assert.equal(events[0].score, 0);
+    assert.match(events[0].targets[0].id, /:flags-practice\/country\/ad$/);
+    await page.reload();
+    await frame.locator('#answers button:enabled').first().waitFor();
+    assert.notEqual(await buttons.first().textContent(), 'Andorra');
+  });
+
   await check('tprboard: setup starts a textured board and remembers the language', async page => {
     await page.goto(`${origin}tprboard/view.html`);
     await page.locator('#setup[open]').waitFor();

@@ -6,7 +6,7 @@ import { nameId } from './name-id.mjs';
 
 export const app = 'example.thia.vizint';
 
-const fields = 'order activity title intro type frameHeight source sharedScript libraries previewReady previewHash patterns media modelTextures datasets collapseExercises learning learningModule'.split(' ');
+const fields = 'order activity title intro type frameHeight source sharedScript libraries previewReady previewHash patterns media modelTextures images datasets collapseExercises learning learningModule'.split(' ');
 const relations = 'topics teaches answers prerequisites practices assesses'.split(' ');
 const segment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -88,7 +88,7 @@ export async function loadCatalog(root = new URL('views/', import.meta.url)) {
       }
       if (!['attempt', 'engagement'].includes(data.type)) throw new Error('Invalid activity type');
       for (const file of ['activity.html', 'activity.css', 'activity.js']) requirePath(file);
-      for (const field of ['media', 'modelTextures', 'collapseExercises']) {
+      for (const field of ['media', 'modelTextures', 'images', 'collapseExercises']) {
         if (field in data && typeof data[field] !== 'boolean') throw new Error(`Expected a boolean ${field}`);
       }
       if ('libraries' in data) validateLibraries(data.libraries, viewLibraries);

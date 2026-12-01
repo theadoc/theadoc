@@ -1,0 +1,3254 @@
+[
+  {
+    "code": "AD",
+    "name": "Andorra",
+    "path": "flags/ad.svg",
+    "lookalikes": [
+      "MD",
+      "RO",
+      "TD"
+    ],
+    "distractors": [
+      "FR",
+      "ES"
+    ]
+  },
+  {
+    "code": "AE",
+    "name": "United Arab Emirates",
+    "path": "flags/ae.svg",
+    "lookalikes": [
+      "EH",
+      "JO",
+      "KW",
+      "PS",
+      "SD"
+    ],
+    "distractors": [
+      "OM",
+      "SA"
+    ]
+  },
+  {
+    "code": "AF",
+    "name": "Afghanistan",
+    "path": "flags/af.svg",
+    "lookalikes": [],
+    "distractors": [
+      "IR",
+      "PK",
+      "TJ",
+      "TM",
+      "UZ",
+      "AL",
+      "DZ"
+    ]
+  },
+  {
+    "code": "AG",
+    "name": "Antigua and Barbuda",
+    "path": "flags/ag.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AI",
+      "AW",
+      "BS",
+      "BB",
+      "VG",
+      "KY",
+      "CU",
+      "CW",
+      "DM",
+      "DO",
+      "GD",
+      "HT",
+      "JM",
+      "MS",
+      "PR",
+      "LC",
+      "SX",
+      "KN",
+      "VC",
+      "TT",
+      "TC"
+    ]
+  },
+  {
+    "code": "AI",
+    "name": "Anguilla",
+    "path": "flags/ai.svg",
+    "lookalikes": [
+      "FK",
+      "IO",
+      "KY",
+      "MS",
+      "PN",
+      "SH",
+      "TC",
+      "VG"
+    ],
+    "distractors": [
+      "AG",
+      "AW",
+      "BS",
+      "BB",
+      "CU",
+      "CW",
+      "DM",
+      "DO",
+      "GD",
+      "HT",
+      "JM",
+      "PR",
+      "LC",
+      "SX",
+      "KN",
+      "VC",
+      "TT"
+    ]
+  },
+  {
+    "code": "AL",
+    "name": "Albania",
+    "path": "flags/al.svg",
+    "lookalikes": [],
+    "distractors": [
+      "GR",
+      "ME",
+      "MK",
+      "RS"
+    ]
+  },
+  {
+    "code": "AM",
+    "name": "Armenia",
+    "path": "flags/am.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AZ",
+      "GE",
+      "IR",
+      "TR"
+    ]
+  },
+  {
+    "code": "AO",
+    "name": "Angola",
+    "path": "flags/ao.svg",
+    "lookalikes": [],
+    "distractors": [
+      "CG",
+      "CD",
+      "NA",
+      "ZM"
+    ]
+  },
+  {
+    "code": "AQ",
+    "name": "Antarctica",
+    "path": "flags/aq.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "AR",
+    "name": "Argentina",
+    "path": "flags/ar.svg",
+    "lookalikes": [
+      "UY"
+    ],
+    "distractors": [
+      "BO",
+      "BR",
+      "CL",
+      "PY"
+    ]
+  },
+  {
+    "code": "AS",
+    "name": "American Samoa",
+    "path": "flags/as.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "AT",
+    "name": "Austria",
+    "path": "flags/at.svg",
+    "lookalikes": [
+      "LB",
+      "LV"
+    ],
+    "distractors": [
+      "CZ",
+      "DE",
+      "HU",
+      "IT",
+      "LI",
+      "SK",
+      "SI",
+      "CH"
+    ]
+  },
+  {
+    "code": "AU",
+    "name": "Australia",
+    "path": "flags/au.svg",
+    "lookalikes": [
+      "CK",
+      "NZ",
+      "TV"
+    ],
+    "distractors": []
+  },
+  {
+    "code": "AW",
+    "name": "Aruba",
+    "path": "flags/aw.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AI",
+      "AG",
+      "BS",
+      "BB",
+      "VG",
+      "KY",
+      "CU",
+      "CW",
+      "DM",
+      "DO",
+      "GD",
+      "HT",
+      "JM",
+      "MS",
+      "PR",
+      "LC",
+      "SX",
+      "KN",
+      "VC",
+      "TT",
+      "TC"
+    ]
+  },
+  {
+    "code": "AX",
+    "name": "Åland Islands",
+    "path": "flags/ax.svg",
+    "lookalikes": [
+      "DK",
+      "FI",
+      "FO",
+      "IS",
+      "NO",
+      "SE"
+    ],
+    "distractors": []
+  },
+  {
+    "code": "AZ",
+    "name": "Azerbaijan",
+    "path": "flags/az.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AM",
+      "GE",
+      "IR",
+      "RU",
+      "TR"
+    ]
+  },
+  {
+    "code": "BA",
+    "name": "Bosnia and Herzegovina",
+    "path": "flags/ba.svg",
+    "lookalikes": [],
+    "distractors": [
+      "HR",
+      "ME",
+      "RS"
+    ]
+  },
+  {
+    "code": "BB",
+    "name": "Barbados",
+    "path": "flags/bb.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AI",
+      "AG",
+      "AW",
+      "BS",
+      "VG",
+      "KY",
+      "CU",
+      "CW",
+      "DM",
+      "DO",
+      "GD",
+      "HT",
+      "JM",
+      "MS",
+      "PR",
+      "LC",
+      "SX",
+      "KN",
+      "VC",
+      "TT",
+      "TC"
+    ]
+  },
+  {
+    "code": "BD",
+    "name": "Bangladesh",
+    "path": "flags/bd.svg",
+    "lookalikes": [],
+    "distractors": [
+      "IN",
+      "MM"
+    ]
+  },
+  {
+    "code": "BE",
+    "name": "Belgium",
+    "path": "flags/be.svg",
+    "lookalikes": [
+      "DE"
+    ],
+    "distractors": [
+      "FR",
+      "LU",
+      "NL"
+    ]
+  },
+  {
+    "code": "BF",
+    "name": "Burkina Faso",
+    "path": "flags/bf.svg",
+    "lookalikes": [],
+    "distractors": [
+      "BJ",
+      "CI",
+      "GH",
+      "ML",
+      "NE",
+      "TG"
+    ]
+  },
+  {
+    "code": "BG",
+    "name": "Bulgaria",
+    "path": "flags/bg.svg",
+    "lookalikes": [
+      "HU",
+      "IR",
+      "TJ"
+    ],
+    "distractors": [
+      "GR",
+      "MK",
+      "RO",
+      "RS",
+      "TR"
+    ]
+  },
+  {
+    "code": "BH",
+    "name": "Bahrain",
+    "path": "flags/bh.svg",
+    "lookalikes": [
+      "QA"
+    ],
+    "distractors": []
+  },
+  {
+    "code": "BI",
+    "name": "Burundi",
+    "path": "flags/bi.svg",
+    "lookalikes": [],
+    "distractors": [
+      "CD",
+      "RW",
+      "TZ"
+    ]
+  },
+  {
+    "code": "BJ",
+    "name": "Benin",
+    "path": "flags/bj.svg",
+    "lookalikes": [],
+    "distractors": [
+      "BF",
+      "NE",
+      "NG",
+      "TG"
+    ]
+  },
+  {
+    "code": "BM",
+    "name": "Bermuda",
+    "path": "flags/bm.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "BN",
+    "name": "Brunei",
+    "path": "flags/bn.svg",
+    "lookalikes": [],
+    "distractors": [
+      "MY"
+    ]
+  },
+  {
+    "code": "BO",
+    "name": "Bolivia",
+    "path": "flags/bo.svg",
+    "lookalikes": [
+      "ET",
+      "GH",
+      "LT"
+    ],
+    "distractors": [
+      "AR",
+      "BR",
+      "CL",
+      "PY",
+      "PE"
+    ]
+  },
+  {
+    "code": "BR",
+    "name": "Brazil",
+    "path": "flags/br.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AR",
+      "BO",
+      "CO",
+      "GY",
+      "PY",
+      "PE",
+      "SR",
+      "UY",
+      "VE"
+    ]
+  },
+  {
+    "code": "BS",
+    "name": "Bahamas",
+    "path": "flags/bs.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AI",
+      "AG",
+      "AW",
+      "BB",
+      "VG",
+      "KY",
+      "CU",
+      "CW",
+      "DM",
+      "DO",
+      "GD",
+      "HT",
+      "JM",
+      "MS",
+      "PR",
+      "LC",
+      "SX",
+      "KN",
+      "VC",
+      "TT",
+      "TC"
+    ]
+  },
+  {
+    "code": "BT",
+    "name": "Bhutan",
+    "path": "flags/bt.svg",
+    "lookalikes": [],
+    "distractors": [
+      "CN",
+      "IN"
+    ]
+  },
+  {
+    "code": "BW",
+    "name": "Botswana",
+    "path": "flags/bw.svg",
+    "lookalikes": [],
+    "distractors": [
+      "NA",
+      "ZA",
+      "ZW"
+    ]
+  },
+  {
+    "code": "BY",
+    "name": "Belarus",
+    "path": "flags/by.svg",
+    "lookalikes": [],
+    "distractors": [
+      "LV",
+      "LT",
+      "PL",
+      "RU",
+      "UA"
+    ]
+  },
+  {
+    "code": "BZ",
+    "name": "Belize",
+    "path": "flags/bz.svg",
+    "lookalikes": [],
+    "distractors": [
+      "GT",
+      "MX"
+    ]
+  },
+  {
+    "code": "CA",
+    "name": "Canada",
+    "path": "flags/ca.svg",
+    "lookalikes": [],
+    "distractors": [
+      "US"
+    ]
+  },
+  {
+    "code": "CC",
+    "name": "Cocos (Keeling) Islands",
+    "path": "flags/cc.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "CD",
+    "name": "DR Congo",
+    "path": "flags/cd.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AO",
+      "BI",
+      "CF",
+      "CG",
+      "RW",
+      "SS",
+      "TZ",
+      "UG",
+      "ZM"
+    ]
+  },
+  {
+    "code": "CF",
+    "name": "Central African Republic",
+    "path": "flags/cf.svg",
+    "lookalikes": [],
+    "distractors": [
+      "CM",
+      "TD",
+      "CG",
+      "CD",
+      "SS",
+      "SD"
+    ]
+  },
+  {
+    "code": "CG",
+    "name": "Republic of the Congo",
+    "path": "flags/cg.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AO",
+      "CM",
+      "CF",
+      "CD",
+      "GA"
+    ]
+  },
+  {
+    "code": "CH",
+    "name": "Switzerland",
+    "path": "flags/ch.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AT",
+      "FR",
+      "DE",
+      "IT",
+      "LI"
+    ]
+  },
+  {
+    "code": "CI",
+    "name": "Côte d’Ivoire",
+    "path": "flags/ci.svg",
+    "lookalikes": [
+      "IE",
+      "IT",
+      "MX"
+    ],
+    "distractors": [
+      "BF",
+      "GH",
+      "GN",
+      "LR",
+      "ML"
+    ]
+  },
+  {
+    "code": "CK",
+    "name": "Cook Islands",
+    "path": "flags/ck.svg",
+    "lookalikes": [
+      "AU",
+      "NZ",
+      "TV"
+    ],
+    "distractors": []
+  },
+  {
+    "code": "CL",
+    "name": "Chile",
+    "path": "flags/cl.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AR",
+      "BO",
+      "PE"
+    ]
+  },
+  {
+    "code": "CM",
+    "name": "Cameroon",
+    "path": "flags/cm.svg",
+    "lookalikes": [
+      "GN",
+      "ML",
+      "SN"
+    ],
+    "distractors": [
+      "CF",
+      "TD",
+      "CG",
+      "GQ",
+      "GA",
+      "NG"
+    ]
+  },
+  {
+    "code": "CN",
+    "name": "China",
+    "path": "flags/cn.svg",
+    "lookalikes": [
+      "VN"
+    ],
+    "distractors": [
+      "AF",
+      "BT",
+      "IN",
+      "KZ",
+      "KG",
+      "LA",
+      "MN",
+      "MM",
+      "NP",
+      "KP",
+      "PK",
+      "RU",
+      "TJ"
+    ]
+  },
+  {
+    "code": "CO",
+    "name": "Colombia",
+    "path": "flags/co.svg",
+    "lookalikes": [
+      "EC",
+      "VE"
+    ],
+    "distractors": [
+      "BR",
+      "PA",
+      "PE"
+    ]
+  },
+  {
+    "code": "CR",
+    "name": "Costa Rica",
+    "path": "flags/cr.svg",
+    "lookalikes": [],
+    "distractors": [
+      "NI",
+      "PA"
+    ]
+  },
+  {
+    "code": "CU",
+    "name": "Cuba",
+    "path": "flags/cu.svg",
+    "lookalikes": [
+      "PR"
+    ],
+    "distractors": [
+      "AI",
+      "AG",
+      "AW",
+      "BS",
+      "BB",
+      "VG",
+      "KY",
+      "CW",
+      "DM",
+      "DO",
+      "GD",
+      "HT",
+      "JM",
+      "MS",
+      "LC",
+      "SX",
+      "KN",
+      "VC",
+      "TT",
+      "TC",
+      "US"
+    ]
+  },
+  {
+    "code": "CV",
+    "name": "Cape Verde",
+    "path": "flags/cv.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "CW",
+    "name": "Curaçao",
+    "path": "flags/cw.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AI",
+      "AG",
+      "AW",
+      "BS",
+      "BB",
+      "VG",
+      "KY",
+      "CU",
+      "DM",
+      "DO",
+      "GD",
+      "HT",
+      "JM",
+      "MS",
+      "PR",
+      "LC",
+      "SX",
+      "KN",
+      "VC",
+      "TT",
+      "TC"
+    ]
+  },
+  {
+    "code": "CX",
+    "name": "Christmas Island",
+    "path": "flags/cx.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "CY",
+    "name": "Cyprus",
+    "path": "flags/cy.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "CZ",
+    "name": "Czechia",
+    "path": "flags/cz.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AT",
+      "PL",
+      "SK"
+    ]
+  },
+  {
+    "code": "DE",
+    "name": "Germany",
+    "path": "flags/de.svg",
+    "lookalikes": [
+      "BE"
+    ],
+    "distractors": [
+      "AT",
+      "CZ",
+      "DK",
+      "FR",
+      "LU",
+      "NL",
+      "PL",
+      "CH"
+    ]
+  },
+  {
+    "code": "DJ",
+    "name": "Djibouti",
+    "path": "flags/dj.svg",
+    "lookalikes": [],
+    "distractors": [
+      "ER",
+      "ET",
+      "SO"
+    ]
+  },
+  {
+    "code": "DK",
+    "name": "Denmark",
+    "path": "flags/dk.svg",
+    "lookalikes": [
+      "AX",
+      "FI",
+      "FO",
+      "IS",
+      "NO",
+      "SE"
+    ],
+    "distractors": [
+      "DE"
+    ]
+  },
+  {
+    "code": "DM",
+    "name": "Dominica",
+    "path": "flags/dm.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AI",
+      "AG",
+      "AW",
+      "BS",
+      "BB",
+      "VG",
+      "KY",
+      "CU",
+      "CW",
+      "DO",
+      "GD",
+      "HT",
+      "JM",
+      "MS",
+      "PR",
+      "LC",
+      "SX",
+      "KN",
+      "VC",
+      "TT",
+      "TC"
+    ]
+  },
+  {
+    "code": "DO",
+    "name": "Dominican Republic",
+    "path": "flags/do.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AI",
+      "AG",
+      "AW",
+      "BS",
+      "BB",
+      "VG",
+      "KY",
+      "CU",
+      "CW",
+      "DM",
+      "GD",
+      "HT",
+      "JM",
+      "MS",
+      "PR",
+      "LC",
+      "SX",
+      "KN",
+      "VC",
+      "TT",
+      "TC"
+    ]
+  },
+  {
+    "code": "DZ",
+    "name": "Algeria",
+    "path": "flags/dz.svg",
+    "lookalikes": [
+      "MV",
+      "PK"
+    ],
+    "distractors": [
+      "LY",
+      "ML",
+      "MR",
+      "MA",
+      "NE",
+      "TN",
+      "EH"
+    ]
+  },
+  {
+    "code": "EC",
+    "name": "Ecuador",
+    "path": "flags/ec.svg",
+    "lookalikes": [
+      "CO",
+      "VE"
+    ],
+    "distractors": [
+      "PE"
+    ]
+  },
+  {
+    "code": "EE",
+    "name": "Estonia",
+    "path": "flags/ee.svg",
+    "lookalikes": [],
+    "distractors": [
+      "LV",
+      "RU"
+    ]
+  },
+  {
+    "code": "EG",
+    "name": "Egypt",
+    "path": "flags/eg.svg",
+    "lookalikes": [
+      "IQ",
+      "SY",
+      "YE"
+    ],
+    "distractors": [
+      "IL",
+      "LY",
+      "PS",
+      "SD"
+    ]
+  },
+  {
+    "code": "EH",
+    "name": "Western Sahara",
+    "path": "flags/eh.svg",
+    "lookalikes": [
+      "AE",
+      "JO",
+      "KW",
+      "PS",
+      "SD"
+    ],
+    "distractors": [
+      "DZ",
+      "MR",
+      "MA"
+    ]
+  },
+  {
+    "code": "ER",
+    "name": "Eritrea",
+    "path": "flags/er.svg",
+    "lookalikes": [],
+    "distractors": [
+      "DJ",
+      "ET",
+      "SD"
+    ]
+  },
+  {
+    "code": "ES",
+    "name": "Spain",
+    "path": "flags/es.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AD",
+      "FR",
+      "MA",
+      "PT"
+    ]
+  },
+  {
+    "code": "ET",
+    "name": "Ethiopia",
+    "path": "flags/et.svg",
+    "lookalikes": [
+      "BO",
+      "GH",
+      "LT"
+    ],
+    "distractors": [
+      "DJ",
+      "ER",
+      "KE",
+      "SS",
+      "SO",
+      "SD"
+    ]
+  },
+  {
+    "code": "FI",
+    "name": "Finland",
+    "path": "flags/fi.svg",
+    "lookalikes": [
+      "AX",
+      "DK",
+      "FO",
+      "IS",
+      "NO",
+      "SE"
+    ],
+    "distractors": [
+      "RU"
+    ]
+  },
+  {
+    "code": "FJ",
+    "name": "Fiji",
+    "path": "flags/fj.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "FK",
+    "name": "Falkland Islands",
+    "path": "flags/fk.svg",
+    "lookalikes": [
+      "AI",
+      "IO",
+      "KY",
+      "MS",
+      "PN",
+      "SH",
+      "TC",
+      "VG"
+    ],
+    "distractors": []
+  },
+  {
+    "code": "FM",
+    "name": "Micronesia",
+    "path": "flags/fm.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "FO",
+    "name": "Faroe Islands",
+    "path": "flags/fo.svg",
+    "lookalikes": [
+      "AX",
+      "DK",
+      "FI",
+      "IS",
+      "NO",
+      "SE"
+    ],
+    "distractors": []
+  },
+  {
+    "code": "FR",
+    "name": "France",
+    "path": "flags/fr.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AD",
+      "BE",
+      "DE",
+      "IT",
+      "LU",
+      "MC",
+      "ES",
+      "CH"
+    ]
+  },
+  {
+    "code": "GA",
+    "name": "Gabon",
+    "path": "flags/ga.svg",
+    "lookalikes": [],
+    "distractors": [
+      "CM",
+      "CG",
+      "GQ"
+    ]
+  },
+  {
+    "code": "GB",
+    "name": "United Kingdom",
+    "path": "flags/gb.svg",
+    "lookalikes": [],
+    "distractors": [
+      "IE"
+    ]
+  },
+  {
+    "code": "GD",
+    "name": "Grenada",
+    "path": "flags/gd.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AI",
+      "AG",
+      "AW",
+      "BS",
+      "BB",
+      "VG",
+      "KY",
+      "CU",
+      "CW",
+      "DM",
+      "DO",
+      "HT",
+      "JM",
+      "MS",
+      "PR",
+      "LC",
+      "SX",
+      "KN",
+      "VC",
+      "TT",
+      "TC"
+    ]
+  },
+  {
+    "code": "GE",
+    "name": "Georgia",
+    "path": "flags/ge.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AM",
+      "AZ",
+      "RU",
+      "TR"
+    ]
+  },
+  {
+    "code": "GG",
+    "name": "Guernsey",
+    "path": "flags/gg.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "GH",
+    "name": "Ghana",
+    "path": "flags/gh.svg",
+    "lookalikes": [
+      "BO",
+      "ET",
+      "LT"
+    ],
+    "distractors": [
+      "BF",
+      "CI",
+      "TG"
+    ]
+  },
+  {
+    "code": "GI",
+    "name": "Gibraltar",
+    "path": "flags/gi.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "GL",
+    "name": "Greenland",
+    "path": "flags/gl.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "GM",
+    "name": "Gambia",
+    "path": "flags/gm.svg",
+    "lookalikes": [],
+    "distractors": [
+      "SN"
+    ]
+  },
+  {
+    "code": "GN",
+    "name": "Guinea",
+    "path": "flags/gn.svg",
+    "lookalikes": [
+      "CM",
+      "ML",
+      "SN"
+    ],
+    "distractors": [
+      "CI",
+      "GW",
+      "LR",
+      "SL"
+    ]
+  },
+  {
+    "code": "GQ",
+    "name": "Equatorial Guinea",
+    "path": "flags/gq.svg",
+    "lookalikes": [],
+    "distractors": [
+      "CM",
+      "GA"
+    ]
+  },
+  {
+    "code": "GR",
+    "name": "Greece",
+    "path": "flags/gr.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AL",
+      "BG",
+      "MK",
+      "TR"
+    ]
+  },
+  {
+    "code": "GS",
+    "name": "South Georgia and South Sandwich Islands",
+    "path": "flags/gs.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "GT",
+    "name": "Guatemala",
+    "path": "flags/gt.svg",
+    "lookalikes": [
+      "HN",
+      "NI",
+      "SV"
+    ],
+    "distractors": [
+      "BZ",
+      "MX"
+    ]
+  },
+  {
+    "code": "GU",
+    "name": "Guam",
+    "path": "flags/gu.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "GW",
+    "name": "Guinea-Bissau",
+    "path": "flags/gw.svg",
+    "lookalikes": [],
+    "distractors": [
+      "GN",
+      "SN"
+    ]
+  },
+  {
+    "code": "GY",
+    "name": "Guyana",
+    "path": "flags/gy.svg",
+    "lookalikes": [],
+    "distractors": [
+      "BR",
+      "SR",
+      "VE"
+    ]
+  },
+  {
+    "code": "HK",
+    "name": "Hong Kong",
+    "path": "flags/hk.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "HN",
+    "name": "Honduras",
+    "path": "flags/hn.svg",
+    "lookalikes": [
+      "GT",
+      "NI",
+      "SV"
+    ],
+    "distractors": []
+  },
+  {
+    "code": "HR",
+    "name": "Croatia",
+    "path": "flags/hr.svg",
+    "lookalikes": [
+      "LU",
+      "NL",
+      "PY"
+    ],
+    "distractors": [
+      "BA",
+      "HU",
+      "ME",
+      "RS",
+      "SI"
+    ]
+  },
+  {
+    "code": "HT",
+    "name": "Haiti",
+    "path": "flags/ht.svg",
+    "lookalikes": [
+      "LI"
+    ],
+    "distractors": [
+      "AI",
+      "AG",
+      "AW",
+      "BS",
+      "BB",
+      "VG",
+      "KY",
+      "CU",
+      "CW",
+      "DM",
+      "DO",
+      "GD",
+      "JM",
+      "MS",
+      "PR",
+      "LC",
+      "SX",
+      "KN",
+      "VC",
+      "TT",
+      "TC"
+    ]
+  },
+  {
+    "code": "HU",
+    "name": "Hungary",
+    "path": "flags/hu.svg",
+    "lookalikes": [
+      "BG",
+      "IR",
+      "TJ"
+    ],
+    "distractors": [
+      "AT",
+      "HR",
+      "RO",
+      "RS",
+      "SK",
+      "SI",
+      "UA"
+    ]
+  },
+  {
+    "code": "ID",
+    "name": "Indonesia",
+    "path": "flags/id.svg",
+    "lookalikes": [
+      "MC",
+      "PL",
+      "SG"
+    ],
+    "distractors": [
+      "MY",
+      "PG"
+    ]
+  },
+  {
+    "code": "IE",
+    "name": "Ireland",
+    "path": "flags/ie.svg",
+    "lookalikes": [
+      "CI",
+      "IT",
+      "MX"
+    ],
+    "distractors": [
+      "GB"
+    ]
+  },
+  {
+    "code": "IL",
+    "name": "Israel",
+    "path": "flags/il.svg",
+    "lookalikes": [],
+    "distractors": [
+      "EG",
+      "JO",
+      "LB",
+      "PS",
+      "SY"
+    ]
+  },
+  {
+    "code": "IM",
+    "name": "Isle of Man",
+    "path": "flags/im.svg",
+    "lookalikes": [],
+    "distractors": [
+      "JE",
+      "GG",
+      "AX",
+      "FO"
+    ]
+  },
+  {
+    "code": "IN",
+    "name": "India",
+    "path": "flags/in.svg",
+    "lookalikes": [
+      "NE"
+    ],
+    "distractors": [
+      "BD",
+      "BT",
+      "CN",
+      "MM",
+      "NP",
+      "PK"
+    ]
+  },
+  {
+    "code": "IO",
+    "name": "British Indian Ocean Territory",
+    "path": "flags/io.svg",
+    "lookalikes": [
+      "AI",
+      "FK",
+      "KY",
+      "MS",
+      "PN",
+      "SH",
+      "TC",
+      "VG"
+    ],
+    "distractors": []
+  },
+  {
+    "code": "IQ",
+    "name": "Iraq",
+    "path": "flags/iq.svg",
+    "lookalikes": [
+      "EG",
+      "SY",
+      "YE"
+    ],
+    "distractors": [
+      "IR",
+      "JO",
+      "KW",
+      "SA",
+      "TR"
+    ]
+  },
+  {
+    "code": "IR",
+    "name": "Iran",
+    "path": "flags/ir.svg",
+    "lookalikes": [
+      "BG",
+      "HU",
+      "TJ"
+    ],
+    "distractors": [
+      "AF",
+      "AM",
+      "AZ",
+      "IQ",
+      "PK",
+      "TR",
+      "TM"
+    ]
+  },
+  {
+    "code": "IS",
+    "name": "Iceland",
+    "path": "flags/is.svg",
+    "lookalikes": [
+      "AX",
+      "DK",
+      "FI",
+      "FO",
+      "NO",
+      "SE"
+    ],
+    "distractors": []
+  },
+  {
+    "code": "IT",
+    "name": "Italy",
+    "path": "flags/it.svg",
+    "lookalikes": [
+      "CI",
+      "IE",
+      "MX"
+    ],
+    "distractors": [
+      "AT",
+      "FR",
+      "SM",
+      "SI",
+      "CH",
+      "VA"
+    ]
+  },
+  {
+    "code": "JE",
+    "name": "Jersey",
+    "path": "flags/je.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "JM",
+    "name": "Jamaica",
+    "path": "flags/jm.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AI",
+      "AG",
+      "AW",
+      "BS",
+      "BB",
+      "VG",
+      "KY",
+      "CU",
+      "CW",
+      "DM",
+      "DO",
+      "GD",
+      "HT",
+      "MS",
+      "PR",
+      "LC",
+      "SX",
+      "KN",
+      "VC",
+      "TT",
+      "TC"
+    ]
+  },
+  {
+    "code": "JO",
+    "name": "Jordan",
+    "path": "flags/jo.svg",
+    "lookalikes": [
+      "AE",
+      "EH",
+      "KW",
+      "PS",
+      "SD"
+    ],
+    "distractors": [
+      "IQ",
+      "IL",
+      "SA",
+      "SY"
+    ]
+  },
+  {
+    "code": "JP",
+    "name": "Japan",
+    "path": "flags/jp.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "KE",
+    "name": "Kenya",
+    "path": "flags/ke.svg",
+    "lookalikes": [],
+    "distractors": [
+      "ET",
+      "SS",
+      "SO",
+      "TZ",
+      "UG"
+    ]
+  },
+  {
+    "code": "KG",
+    "name": "Kyrgyzstan",
+    "path": "flags/kg.svg",
+    "lookalikes": [],
+    "distractors": [
+      "CN",
+      "KZ",
+      "TJ",
+      "UZ"
+    ]
+  },
+  {
+    "code": "KH",
+    "name": "Cambodia",
+    "path": "flags/kh.svg",
+    "lookalikes": [],
+    "distractors": [
+      "LA",
+      "TH",
+      "VN"
+    ]
+  },
+  {
+    "code": "KI",
+    "name": "Kiribati",
+    "path": "flags/ki.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "KM",
+    "name": "Comoros",
+    "path": "flags/km.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "KN",
+    "name": "Saint Kitts and Nevis",
+    "path": "flags/kn.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AI",
+      "AG",
+      "AW",
+      "BS",
+      "BB",
+      "VG",
+      "KY",
+      "CU",
+      "CW",
+      "DM",
+      "DO",
+      "GD",
+      "HT",
+      "JM",
+      "MS",
+      "PR",
+      "LC",
+      "SX",
+      "VC",
+      "TT",
+      "TC"
+    ]
+  },
+  {
+    "code": "KP",
+    "name": "North Korea",
+    "path": "flags/kp.svg",
+    "lookalikes": [],
+    "distractors": [
+      "CN",
+      "RU",
+      "KR"
+    ]
+  },
+  {
+    "code": "KR",
+    "name": "South Korea",
+    "path": "flags/kr.svg",
+    "lookalikes": [],
+    "distractors": [
+      "KP"
+    ]
+  },
+  {
+    "code": "KW",
+    "name": "Kuwait",
+    "path": "flags/kw.svg",
+    "lookalikes": [
+      "AE",
+      "EH",
+      "JO",
+      "PS",
+      "SD"
+    ],
+    "distractors": [
+      "IQ",
+      "SA"
+    ]
+  },
+  {
+    "code": "KY",
+    "name": "Cayman Islands",
+    "path": "flags/ky.svg",
+    "lookalikes": [
+      "AI",
+      "FK",
+      "IO",
+      "MS",
+      "PN",
+      "SH",
+      "TC",
+      "VG"
+    ],
+    "distractors": [
+      "AG",
+      "AW",
+      "BS",
+      "BB",
+      "CU",
+      "CW",
+      "DM",
+      "DO",
+      "GD",
+      "HT",
+      "JM",
+      "PR",
+      "LC",
+      "SX",
+      "KN",
+      "VC",
+      "TT"
+    ]
+  },
+  {
+    "code": "KZ",
+    "name": "Kazakhstan",
+    "path": "flags/kz.svg",
+    "lookalikes": [],
+    "distractors": [
+      "CN",
+      "KG",
+      "RU",
+      "TM",
+      "UZ"
+    ]
+  },
+  {
+    "code": "LA",
+    "name": "Laos",
+    "path": "flags/la.svg",
+    "lookalikes": [],
+    "distractors": [
+      "KH",
+      "CN",
+      "MM",
+      "TH",
+      "VN"
+    ]
+  },
+  {
+    "code": "LB",
+    "name": "Lebanon",
+    "path": "flags/lb.svg",
+    "lookalikes": [
+      "AT",
+      "LV"
+    ],
+    "distractors": [
+      "IL",
+      "SY"
+    ]
+  },
+  {
+    "code": "LC",
+    "name": "Saint Lucia",
+    "path": "flags/lc.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AI",
+      "AG",
+      "AW",
+      "BS",
+      "BB",
+      "VG",
+      "KY",
+      "CU",
+      "CW",
+      "DM",
+      "DO",
+      "GD",
+      "HT",
+      "JM",
+      "MS",
+      "PR",
+      "SX",
+      "KN",
+      "VC",
+      "TT",
+      "TC"
+    ]
+  },
+  {
+    "code": "LI",
+    "name": "Liechtenstein",
+    "path": "flags/li.svg",
+    "lookalikes": [
+      "HT"
+    ],
+    "distractors": [
+      "AT",
+      "CH"
+    ]
+  },
+  {
+    "code": "LK",
+    "name": "Sri Lanka",
+    "path": "flags/lk.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "LR",
+    "name": "Liberia",
+    "path": "flags/lr.svg",
+    "lookalikes": [
+      "MY",
+      "US"
+    ],
+    "distractors": [
+      "CI",
+      "GN",
+      "SL"
+    ]
+  },
+  {
+    "code": "LS",
+    "name": "Lesotho",
+    "path": "flags/ls.svg",
+    "lookalikes": [],
+    "distractors": [
+      "ZA"
+    ]
+  },
+  {
+    "code": "LT",
+    "name": "Lithuania",
+    "path": "flags/lt.svg",
+    "lookalikes": [
+      "BO",
+      "ET",
+      "GH"
+    ],
+    "distractors": [
+      "BY",
+      "LV",
+      "PL",
+      "EE"
+    ]
+  },
+  {
+    "code": "LU",
+    "name": "Luxembourg",
+    "path": "flags/lu.svg",
+    "lookalikes": [
+      "HR",
+      "NL",
+      "PY"
+    ],
+    "distractors": [
+      "BE",
+      "FR",
+      "DE"
+    ]
+  },
+  {
+    "code": "LV",
+    "name": "Latvia",
+    "path": "flags/lv.svg",
+    "lookalikes": [
+      "AT",
+      "LB"
+    ],
+    "distractors": [
+      "BY",
+      "EE",
+      "LT",
+      "RU"
+    ]
+  },
+  {
+    "code": "LY",
+    "name": "Libya",
+    "path": "flags/ly.svg",
+    "lookalikes": [],
+    "distractors": [
+      "DZ",
+      "TD",
+      "EG",
+      "NE",
+      "SD",
+      "TN"
+    ]
+  },
+  {
+    "code": "MA",
+    "name": "Morocco",
+    "path": "flags/ma.svg",
+    "lookalikes": [],
+    "distractors": [
+      "DZ",
+      "ES",
+      "EH"
+    ]
+  },
+  {
+    "code": "MC",
+    "name": "Monaco",
+    "path": "flags/mc.svg",
+    "lookalikes": [
+      "ID",
+      "PL",
+      "SG"
+    ],
+    "distractors": [
+      "FR"
+    ]
+  },
+  {
+    "code": "MD",
+    "name": "Moldova",
+    "path": "flags/md.svg",
+    "lookalikes": [
+      "AD",
+      "RO",
+      "TD"
+    ],
+    "distractors": [
+      "UA"
+    ]
+  },
+  {
+    "code": "ME",
+    "name": "Montenegro",
+    "path": "flags/me.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AL",
+      "BA",
+      "HR",
+      "RS"
+    ]
+  },
+  {
+    "code": "MG",
+    "name": "Madagascar",
+    "path": "flags/mg.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "MH",
+    "name": "Marshall Islands",
+    "path": "flags/mh.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "MK",
+    "name": "North Macedonia",
+    "path": "flags/mk.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AL",
+      "BG",
+      "GR",
+      "RS"
+    ]
+  },
+  {
+    "code": "ML",
+    "name": "Mali",
+    "path": "flags/ml.svg",
+    "lookalikes": [
+      "CM",
+      "GN",
+      "SN"
+    ],
+    "distractors": [
+      "DZ",
+      "BF",
+      "CI",
+      "MR",
+      "NE"
+    ]
+  },
+  {
+    "code": "MM",
+    "name": "Myanmar",
+    "path": "flags/mm.svg",
+    "lookalikes": [],
+    "distractors": [
+      "BD",
+      "CN",
+      "IN",
+      "LA",
+      "TH"
+    ]
+  },
+  {
+    "code": "MN",
+    "name": "Mongolia",
+    "path": "flags/mn.svg",
+    "lookalikes": [],
+    "distractors": [
+      "CN",
+      "RU"
+    ]
+  },
+  {
+    "code": "MO",
+    "name": "Macao",
+    "path": "flags/mo.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "MP",
+    "name": "Northern Mariana Islands",
+    "path": "flags/mp.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "MR",
+    "name": "Mauritania",
+    "path": "flags/mr.svg",
+    "lookalikes": [],
+    "distractors": [
+      "DZ",
+      "ML",
+      "SN",
+      "EH"
+    ]
+  },
+  {
+    "code": "MS",
+    "name": "Montserrat",
+    "path": "flags/ms.svg",
+    "lookalikes": [
+      "AI",
+      "FK",
+      "IO",
+      "KY",
+      "PN",
+      "SH",
+      "TC",
+      "VG"
+    ],
+    "distractors": [
+      "AG",
+      "AW",
+      "BS",
+      "BB",
+      "CU",
+      "CW",
+      "DM",
+      "DO",
+      "GD",
+      "HT",
+      "JM",
+      "PR",
+      "LC",
+      "SX",
+      "KN",
+      "VC",
+      "TT"
+    ]
+  },
+  {
+    "code": "MT",
+    "name": "Malta",
+    "path": "flags/mt.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "MU",
+    "name": "Mauritius",
+    "path": "flags/mu.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "MV",
+    "name": "Maldives",
+    "path": "flags/mv.svg",
+    "lookalikes": [
+      "DZ",
+      "PK"
+    ],
+    "distractors": []
+  },
+  {
+    "code": "MW",
+    "name": "Malawi",
+    "path": "flags/mw.svg",
+    "lookalikes": [],
+    "distractors": [
+      "MZ",
+      "TZ",
+      "ZM"
+    ]
+  },
+  {
+    "code": "MX",
+    "name": "Mexico",
+    "path": "flags/mx.svg",
+    "lookalikes": [
+      "CI",
+      "IE",
+      "IT"
+    ],
+    "distractors": [
+      "BZ",
+      "GT",
+      "US"
+    ]
+  },
+  {
+    "code": "MY",
+    "name": "Malaysia",
+    "path": "flags/my.svg",
+    "lookalikes": [
+      "LR",
+      "US"
+    ],
+    "distractors": [
+      "BN",
+      "ID",
+      "TH"
+    ]
+  },
+  {
+    "code": "MZ",
+    "name": "Mozambique",
+    "path": "flags/mz.svg",
+    "lookalikes": [],
+    "distractors": [
+      "MW",
+      "ZA",
+      "TZ",
+      "ZM",
+      "ZW",
+      "SZ"
+    ]
+  },
+  {
+    "code": "NA",
+    "name": "Namibia",
+    "path": "flags/na.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AO",
+      "BW",
+      "ZA",
+      "ZM",
+      "ZW"
+    ]
+  },
+  {
+    "code": "NE",
+    "name": "Niger",
+    "path": "flags/ne.svg",
+    "lookalikes": [
+      "IN"
+    ],
+    "distractors": [
+      "DZ",
+      "BJ",
+      "BF",
+      "TD",
+      "LY",
+      "ML",
+      "NG"
+    ]
+  },
+  {
+    "code": "NF",
+    "name": "Norfolk Island",
+    "path": "flags/nf.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "NG",
+    "name": "Nigeria",
+    "path": "flags/ng.svg",
+    "lookalikes": [],
+    "distractors": [
+      "BJ",
+      "CM",
+      "TD",
+      "NE",
+      "NI"
+    ]
+  },
+  {
+    "code": "NI",
+    "name": "Nicaragua",
+    "path": "flags/ni.svg",
+    "lookalikes": [
+      "GT",
+      "HN",
+      "SV"
+    ],
+    "distractors": [
+      "CR"
+    ]
+  },
+  {
+    "code": "NL",
+    "name": "Netherlands",
+    "path": "flags/nl.svg",
+    "lookalikes": [
+      "HR",
+      "LU",
+      "PY"
+    ],
+    "distractors": [
+      "BE",
+      "DE"
+    ]
+  },
+  {
+    "code": "NO",
+    "name": "Norway",
+    "path": "flags/no.svg",
+    "lookalikes": [
+      "AX",
+      "DK",
+      "FI",
+      "FO",
+      "IS",
+      "SE"
+    ],
+    "distractors": []
+  },
+  {
+    "code": "NP",
+    "name": "Nepal",
+    "path": "flags/np.svg",
+    "lookalikes": [],
+    "distractors": [
+      "CN",
+      "IN"
+    ]
+  },
+  {
+    "code": "NR",
+    "name": "Nauru",
+    "path": "flags/nr.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "NU",
+    "name": "Niue",
+    "path": "flags/nu.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "NZ",
+    "name": "New Zealand",
+    "path": "flags/nz.svg",
+    "lookalikes": [
+      "AU",
+      "CK",
+      "TV"
+    ],
+    "distractors": []
+  },
+  {
+    "code": "OM",
+    "name": "Oman",
+    "path": "flags/om.svg",
+    "lookalikes": [],
+    "distractors": [
+      "SA",
+      "AE",
+      "YE"
+    ]
+  },
+  {
+    "code": "PA",
+    "name": "Panama",
+    "path": "flags/pa.svg",
+    "lookalikes": [],
+    "distractors": [
+      "CO",
+      "CR"
+    ]
+  },
+  {
+    "code": "PE",
+    "name": "Peru",
+    "path": "flags/pe.svg",
+    "lookalikes": [],
+    "distractors": [
+      "BO",
+      "BR",
+      "CL",
+      "CO",
+      "EC"
+    ]
+  },
+  {
+    "code": "PF",
+    "name": "French Polynesia",
+    "path": "flags/pf.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "PG",
+    "name": "Papua New Guinea",
+    "path": "flags/pg.svg",
+    "lookalikes": [],
+    "distractors": [
+      "ID"
+    ]
+  },
+  {
+    "code": "PH",
+    "name": "Philippines",
+    "path": "flags/ph.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "PK",
+    "name": "Pakistan",
+    "path": "flags/pk.svg",
+    "lookalikes": [
+      "DZ",
+      "MV"
+    ],
+    "distractors": [
+      "AF",
+      "CN",
+      "IN",
+      "IR"
+    ]
+  },
+  {
+    "code": "PL",
+    "name": "Poland",
+    "path": "flags/pl.svg",
+    "lookalikes": [
+      "ID",
+      "MC",
+      "SG"
+    ],
+    "distractors": [
+      "BY",
+      "CZ",
+      "DE",
+      "LT",
+      "RU",
+      "SK",
+      "UA"
+    ]
+  },
+  {
+    "code": "PN",
+    "name": "Pitcairn Islands",
+    "path": "flags/pn.svg",
+    "lookalikes": [
+      "AI",
+      "FK",
+      "IO",
+      "KY",
+      "MS",
+      "SH",
+      "TC",
+      "VG"
+    ],
+    "distractors": []
+  },
+  {
+    "code": "PR",
+    "name": "Puerto Rico",
+    "path": "flags/pr.svg",
+    "lookalikes": [
+      "CU"
+    ],
+    "distractors": [
+      "AI",
+      "AG",
+      "AW",
+      "BS",
+      "BB",
+      "VG",
+      "KY",
+      "CW",
+      "DM",
+      "DO",
+      "GD",
+      "HT",
+      "JM",
+      "MS",
+      "LC",
+      "SX",
+      "KN",
+      "VC",
+      "TT",
+      "TC"
+    ]
+  },
+  {
+    "code": "PS",
+    "name": "Palestine",
+    "path": "flags/ps.svg",
+    "lookalikes": [
+      "AE",
+      "EH",
+      "JO",
+      "KW",
+      "SD"
+    ],
+    "distractors": [
+      "EG",
+      "IL"
+    ]
+  },
+  {
+    "code": "PT",
+    "name": "Portugal",
+    "path": "flags/pt.svg",
+    "lookalikes": [],
+    "distractors": [
+      "ES"
+    ]
+  },
+  {
+    "code": "PW",
+    "name": "Palau",
+    "path": "flags/pw.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "PY",
+    "name": "Paraguay",
+    "path": "flags/py.svg",
+    "lookalikes": [
+      "HR",
+      "LU",
+      "NL"
+    ],
+    "distractors": [
+      "AR",
+      "BO",
+      "BR"
+    ]
+  },
+  {
+    "code": "QA",
+    "name": "Qatar",
+    "path": "flags/qa.svg",
+    "lookalikes": [
+      "BH"
+    ],
+    "distractors": [
+      "KW",
+      "OM"
+    ]
+  },
+  {
+    "code": "RO",
+    "name": "Romania",
+    "path": "flags/ro.svg",
+    "lookalikes": [
+      "AD",
+      "MD",
+      "TD"
+    ],
+    "distractors": [
+      "BG",
+      "HU",
+      "RS",
+      "UA"
+    ]
+  },
+  {
+    "code": "RS",
+    "name": "Serbia",
+    "path": "flags/rs.svg",
+    "lookalikes": [
+      "RU",
+      "SI",
+      "SK"
+    ],
+    "distractors": [
+      "AL",
+      "BA",
+      "BG",
+      "HR",
+      "HU",
+      "ME",
+      "MK",
+      "RO"
+    ]
+  },
+  {
+    "code": "RU",
+    "name": "Russia",
+    "path": "flags/ru.svg",
+    "lookalikes": [
+      "RS",
+      "SI",
+      "SK"
+    ],
+    "distractors": [
+      "AZ",
+      "BY",
+      "CN",
+      "EE",
+      "FI",
+      "GE",
+      "KZ",
+      "LV",
+      "LT",
+      "MN",
+      "KP",
+      "NO",
+      "PL",
+      "UA"
+    ]
+  },
+  {
+    "code": "RW",
+    "name": "Rwanda",
+    "path": "flags/rw.svg",
+    "lookalikes": [],
+    "distractors": [
+      "BI",
+      "CD",
+      "TZ",
+      "UG"
+    ]
+  },
+  {
+    "code": "SA",
+    "name": "Saudi Arabia",
+    "path": "flags/sa.svg",
+    "lookalikes": [],
+    "distractors": [
+      "IQ",
+      "JO",
+      "KW",
+      "OM",
+      "QA",
+      "AE",
+      "YE"
+    ]
+  },
+  {
+    "code": "SB",
+    "name": "Solomon Islands",
+    "path": "flags/sb.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "SC",
+    "name": "Seychelles",
+    "path": "flags/sc.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "SD",
+    "name": "Sudan",
+    "path": "flags/sd.svg",
+    "lookalikes": [
+      "AE",
+      "EH",
+      "JO",
+      "KW",
+      "PS"
+    ],
+    "distractors": [
+      "CF",
+      "TD",
+      "EG",
+      "ER",
+      "ET",
+      "LY",
+      "SS"
+    ]
+  },
+  {
+    "code": "SE",
+    "name": "Sweden",
+    "path": "flags/se.svg",
+    "lookalikes": [
+      "AX",
+      "DK",
+      "FI",
+      "FO",
+      "IS",
+      "NO"
+    ],
+    "distractors": []
+  },
+  {
+    "code": "SG",
+    "name": "Singapore",
+    "path": "flags/sg.svg",
+    "lookalikes": [
+      "ID",
+      "MC",
+      "PL"
+    ],
+    "distractors": []
+  },
+  {
+    "code": "SH",
+    "name": "Saint Helena",
+    "path": "flags/sh.svg",
+    "lookalikes": [
+      "AI",
+      "FK",
+      "IO",
+      "KY",
+      "MS",
+      "PN",
+      "TC",
+      "VG"
+    ],
+    "distractors": []
+  },
+  {
+    "code": "SI",
+    "name": "Slovenia",
+    "path": "flags/si.svg",
+    "lookalikes": [
+      "RS",
+      "RU",
+      "SK"
+    ],
+    "distractors": [
+      "AT",
+      "HR",
+      "HU",
+      "IT"
+    ]
+  },
+  {
+    "code": "SK",
+    "name": "Slovakia",
+    "path": "flags/sk.svg",
+    "lookalikes": [
+      "RS",
+      "RU",
+      "SI"
+    ],
+    "distractors": [
+      "AT",
+      "CZ",
+      "HU",
+      "PL",
+      "UA"
+    ]
+  },
+  {
+    "code": "SL",
+    "name": "Sierra Leone",
+    "path": "flags/sl.svg",
+    "lookalikes": [],
+    "distractors": [
+      "GN",
+      "LR",
+      "BF"
+    ]
+  },
+  {
+    "code": "SM",
+    "name": "San Marino",
+    "path": "flags/sm.svg",
+    "lookalikes": [],
+    "distractors": [
+      "IT"
+    ]
+  },
+  {
+    "code": "SN",
+    "name": "Senegal",
+    "path": "flags/sn.svg",
+    "lookalikes": [
+      "CM",
+      "GN",
+      "ML"
+    ],
+    "distractors": [
+      "GM",
+      "GW",
+      "MR"
+    ]
+  },
+  {
+    "code": "SO",
+    "name": "Somalia",
+    "path": "flags/so.svg",
+    "lookalikes": [],
+    "distractors": [
+      "DJ",
+      "ET",
+      "KE"
+    ]
+  },
+  {
+    "code": "SR",
+    "name": "Suriname",
+    "path": "flags/sr.svg",
+    "lookalikes": [],
+    "distractors": [
+      "BR",
+      "GY"
+    ]
+  },
+  {
+    "code": "SS",
+    "name": "South Sudan",
+    "path": "flags/ss.svg",
+    "lookalikes": [],
+    "distractors": [
+      "CF",
+      "CD",
+      "ET",
+      "KE",
+      "SD",
+      "UG"
+    ]
+  },
+  {
+    "code": "ST",
+    "name": "São Tomé and Príncipe",
+    "path": "flags/st.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "SV",
+    "name": "El Salvador",
+    "path": "flags/sv.svg",
+    "lookalikes": [
+      "GT",
+      "HN",
+      "NI"
+    ],
+    "distractors": []
+  },
+  {
+    "code": "SX",
+    "name": "Sint Maarten",
+    "path": "flags/sx.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AI",
+      "AG",
+      "AW",
+      "BS",
+      "BB",
+      "VG",
+      "KY",
+      "CU",
+      "CW",
+      "DM",
+      "DO",
+      "GD",
+      "HT",
+      "JM",
+      "MS",
+      "PR",
+      "LC",
+      "KN",
+      "VC",
+      "TT",
+      "TC"
+    ]
+  },
+  {
+    "code": "SY",
+    "name": "Syria",
+    "path": "flags/sy.svg",
+    "lookalikes": [
+      "EG",
+      "IQ",
+      "YE"
+    ],
+    "distractors": [
+      "IL",
+      "JO",
+      "LB",
+      "TR"
+    ]
+  },
+  {
+    "code": "SZ",
+    "name": "Eswatini",
+    "path": "flags/sz.svg",
+    "lookalikes": [],
+    "distractors": [
+      "MZ"
+    ]
+  },
+  {
+    "code": "TC",
+    "name": "Turks and Caicos Islands",
+    "path": "flags/tc.svg",
+    "lookalikes": [
+      "AI",
+      "FK",
+      "IO",
+      "KY",
+      "MS",
+      "PN",
+      "SH",
+      "VG"
+    ],
+    "distractors": [
+      "AG",
+      "AW",
+      "BS",
+      "BB",
+      "CU",
+      "CW",
+      "DM",
+      "DO",
+      "GD",
+      "HT",
+      "JM",
+      "PR",
+      "LC",
+      "SX",
+      "KN",
+      "VC",
+      "TT"
+    ]
+  },
+  {
+    "code": "TD",
+    "name": "Chad",
+    "path": "flags/td.svg",
+    "lookalikes": [
+      "AD",
+      "MD",
+      "RO"
+    ],
+    "distractors": [
+      "CM",
+      "CF",
+      "LY",
+      "NE",
+      "NG",
+      "SD"
+    ]
+  },
+  {
+    "code": "TG",
+    "name": "Togo",
+    "path": "flags/tg.svg",
+    "lookalikes": [],
+    "distractors": [
+      "BJ",
+      "BF",
+      "GH"
+    ]
+  },
+  {
+    "code": "TH",
+    "name": "Thailand",
+    "path": "flags/th.svg",
+    "lookalikes": [],
+    "distractors": [
+      "KH",
+      "LA",
+      "MY",
+      "MM"
+    ]
+  },
+  {
+    "code": "TJ",
+    "name": "Tajikistan",
+    "path": "flags/tj.svg",
+    "lookalikes": [
+      "BG",
+      "HU",
+      "IR"
+    ],
+    "distractors": [
+      "AF",
+      "CN",
+      "KG",
+      "UZ"
+    ]
+  },
+  {
+    "code": "TK",
+    "name": "Tokelau",
+    "path": "flags/tk.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "TL",
+    "name": "Timor-Leste",
+    "path": "flags/tl.svg",
+    "lookalikes": [],
+    "distractors": [
+      "ID"
+    ]
+  },
+  {
+    "code": "TM",
+    "name": "Turkmenistan",
+    "path": "flags/tm.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AF",
+      "IR",
+      "KZ",
+      "UZ"
+    ]
+  },
+  {
+    "code": "TN",
+    "name": "Tunisia",
+    "path": "flags/tn.svg",
+    "lookalikes": [
+      "TR"
+    ],
+    "distractors": [
+      "DZ",
+      "LY"
+    ]
+  },
+  {
+    "code": "TO",
+    "name": "Tonga",
+    "path": "flags/to.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "TR",
+    "name": "Türkiye",
+    "path": "flags/tr.svg",
+    "lookalikes": [
+      "TN"
+    ],
+    "distractors": [
+      "AM",
+      "AZ",
+      "BG",
+      "GE",
+      "GR",
+      "IR",
+      "IQ",
+      "SY"
+    ]
+  },
+  {
+    "code": "TT",
+    "name": "Trinidad and Tobago",
+    "path": "flags/tt.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AI",
+      "AG",
+      "AW",
+      "BS",
+      "BB",
+      "VG",
+      "KY",
+      "CU",
+      "CW",
+      "DM",
+      "DO",
+      "GD",
+      "HT",
+      "JM",
+      "MS",
+      "PR",
+      "LC",
+      "SX",
+      "KN",
+      "VC",
+      "TC"
+    ]
+  },
+  {
+    "code": "TV",
+    "name": "Tuvalu",
+    "path": "flags/tv.svg",
+    "lookalikes": [
+      "AU",
+      "CK",
+      "NZ"
+    ],
+    "distractors": []
+  },
+  {
+    "code": "TW",
+    "name": "Taiwan",
+    "path": "flags/tw.svg",
+    "lookalikes": [],
+    "distractors": [
+      "KR",
+      "JP",
+      "ID",
+      "MY",
+      "HK"
+    ]
+  },
+  {
+    "code": "TZ",
+    "name": "Tanzania",
+    "path": "flags/tz.svg",
+    "lookalikes": [],
+    "distractors": [
+      "BI",
+      "CD",
+      "KE",
+      "MW",
+      "MZ",
+      "RW",
+      "UG",
+      "ZM"
+    ]
+  },
+  {
+    "code": "UA",
+    "name": "Ukraine",
+    "path": "flags/ua.svg",
+    "lookalikes": [],
+    "distractors": [
+      "BY",
+      "HU",
+      "MD",
+      "PL",
+      "RO",
+      "RU",
+      "SK"
+    ]
+  },
+  {
+    "code": "UG",
+    "name": "Uganda",
+    "path": "flags/ug.svg",
+    "lookalikes": [],
+    "distractors": [
+      "CD",
+      "KE",
+      "RW",
+      "SS",
+      "TZ"
+    ]
+  },
+  {
+    "code": "US",
+    "name": "United States",
+    "path": "flags/us.svg",
+    "lookalikes": [
+      "LR",
+      "MY"
+    ],
+    "distractors": [
+      "CA",
+      "CU",
+      "MX"
+    ]
+  },
+  {
+    "code": "UY",
+    "name": "Uruguay",
+    "path": "flags/uy.svg",
+    "lookalikes": [
+      "AR"
+    ],
+    "distractors": [
+      "BR"
+    ]
+  },
+  {
+    "code": "UZ",
+    "name": "Uzbekistan",
+    "path": "flags/uz.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AF",
+      "KZ",
+      "KG",
+      "TJ",
+      "TM"
+    ]
+  },
+  {
+    "code": "VA",
+    "name": "Vatican City",
+    "path": "flags/va.svg",
+    "lookalikes": [],
+    "distractors": [
+      "IT"
+    ]
+  },
+  {
+    "code": "VC",
+    "name": "Saint Vincent and Grenadines",
+    "path": "flags/vc.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AI",
+      "AG",
+      "AW",
+      "BS",
+      "BB",
+      "VG",
+      "KY",
+      "CU",
+      "CW",
+      "DM",
+      "DO",
+      "GD",
+      "HT",
+      "JM",
+      "MS",
+      "PR",
+      "LC",
+      "SX",
+      "KN",
+      "TT",
+      "TC"
+    ]
+  },
+  {
+    "code": "VE",
+    "name": "Venezuela",
+    "path": "flags/ve.svg",
+    "lookalikes": [
+      "CO",
+      "EC"
+    ],
+    "distractors": [
+      "GY",
+      "GW",
+      "SR"
+    ]
+  },
+  {
+    "code": "VG",
+    "name": "British Virgin Islands",
+    "path": "flags/vg.svg",
+    "lookalikes": [
+      "AI",
+      "FK",
+      "IO",
+      "KY",
+      "MS",
+      "PN",
+      "SH",
+      "TC"
+    ],
+    "distractors": [
+      "AG",
+      "AW",
+      "BS",
+      "BB",
+      "CU",
+      "CW",
+      "DM",
+      "DO",
+      "GD",
+      "HT",
+      "JM",
+      "PR",
+      "LC",
+      "SX",
+      "KN",
+      "VC",
+      "TT"
+    ]
+  },
+  {
+    "code": "VN",
+    "name": "Vietnam",
+    "path": "flags/vn.svg",
+    "lookalikes": [
+      "CN"
+    ],
+    "distractors": [
+      "KH",
+      "LA"
+    ]
+  },
+  {
+    "code": "VU",
+    "name": "Vanuatu",
+    "path": "flags/vu.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "WS",
+    "name": "Samoa",
+    "path": "flags/ws.svg",
+    "lookalikes": [],
+    "distractors": []
+  },
+  {
+    "code": "YE",
+    "name": "Yemen",
+    "path": "flags/ye.svg",
+    "lookalikes": [
+      "EG",
+      "IQ",
+      "SY"
+    ],
+    "distractors": [
+      "OM",
+      "SA"
+    ]
+  },
+  {
+    "code": "ZA",
+    "name": "South Africa",
+    "path": "flags/za.svg",
+    "lookalikes": [],
+    "distractors": [
+      "BW",
+      "LS",
+      "MZ",
+      "NA",
+      "ZW",
+      "SZ"
+    ]
+  },
+  {
+    "code": "ZM",
+    "name": "Zambia",
+    "path": "flags/zm.svg",
+    "lookalikes": [],
+    "distractors": [
+      "AO",
+      "CD",
+      "MW",
+      "MZ",
+      "NA",
+      "TZ",
+      "ZW"
+    ]
+  },
+  {
+    "code": "ZW",
+    "name": "Zimbabwe",
+    "path": "flags/zw.svg",
+    "lookalikes": [],
+    "distractors": [
+      "BW",
+      "MZ",
+      "ZA",
+      "ZM"
+    ]
+  }
+]

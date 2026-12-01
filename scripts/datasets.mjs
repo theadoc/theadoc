@@ -12,7 +12,7 @@ const pathPart = /^[A-Za-z0-9_][A-Za-z0-9._-]*$/;
 const required = ['title', 'kind', 'source', 'license'];
 const optional = ['sourceUrl', 'licenseUrl', 'notice'];
 const fields = [...required, ...optional, 'meta', 'derive'];
-const types = { '.json': 'application/json', '.mp3': 'audio/mpeg', '.txt': 'text/plain; charset=utf-8' };
+const types = { '.svg': 'image/svg+xml', '.json': 'application/json', '.mp3': 'audio/mpeg', '.txt': 'text/plain; charset=utf-8' };
 
 export const isPackPath = path => typeof path === 'string' && path.split('/').every(part => pathPart.test(part));
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
