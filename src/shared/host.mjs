@@ -53,7 +53,9 @@ document.addEventListener('fullscreenchange', () => {
   const fullscreen = isFullscreen();
   if (fullscreen === wasFullscreen) return;
   wasFullscreen = fullscreen;
-  toggle.textContent = fullscreen ? 'Exit fullscreen' : 'Fullscreen';
+  const label = fullscreen ? 'Exit fullscreen' : 'Fullscreen';
+  toggle.setAttribute('aria-label', label);
+  toggle.title = label;
   toggle.focus({ preventScroll: true });
   if (!fullscreen) requestAnimationFrame(() => send({ type: 'measure-height' }));
 });

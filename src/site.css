@@ -29,3 +29,24 @@
 }
 
 #activity-shell:fullscreen iframe { height: 100%; }
+
+#activity-shell { position: relative; }
+
+#fullscreen-toggle {
+  position: absolute;
+  inset-inline-end: 0.75rem;
+  inset-block-end: 0.75rem;
+}
+
+#fullscreen-toggle[hidden], .fullscreen-exit,
+#activity-shell:fullscreen .fullscreen-enter { display: none; }
+#activity-shell:fullscreen .fullscreen-exit { display: inline-flex; }
+
+#fullscreen-status:not(:empty) {
+  position: absolute;
+  inset-inline-end: 4.25rem;
+  inset-block-end: 0.75rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.5rem;
+  background: var(--color-base-100);
+}

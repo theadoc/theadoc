@@ -208,11 +208,13 @@ for (const entry of entries) {
     <template id="activity-template"><iframe title="${escapeHTML(title)}" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></template>
     <div class="mt-6"${activeExercise ? ` id="${exerciseAnchor(activeExercise)}"` : ''}>
       <div id="activity-shell" class="rounded-xl border border-base-300 bg-base-100">
-        <div class="flex items-center justify-end gap-2 px-2">
-          <span id="fullscreen-status" role="status"></span>
-          <button id="fullscreen-toggle" class="btn btn-ghost btn-sm" type="button" hidden>Fullscreen</button>
-        </div>
         <div id="activity" data-entry="${slug}"></div>
+        <span id="fullscreen-status" role="status"></span>
+        <button id="fullscreen-toggle" class="btn btn-primary btn-circle shadow-md" type="button"
+          aria-label="Fullscreen" title="Fullscreen" hidden>
+          <span class="fullscreen-enter">${icon('maximize')}</span>
+          <span class="fullscreen-exit">${icon('minimize')}</span>
+        </button>
       </div>
     </div>
     <noscript><p class="alert alert-info">Enable JavaScript to use this activity.</p></noscript>
