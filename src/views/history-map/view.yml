@@ -4,7 +4,7 @@ type: attempt
 patterns: [map, d3-geo, globe, timeline, guided-tour, spaced-repetition, dataset-slot]
 previewReady: "#stop-core:not(:empty)"
 intro: Step through a period of history on the globe, then practise places, regions and dates.
-frameHeight: max(32rem, calc(100dvh - 5rem))
+sizing: viewport
 libraries: [d3, vizint/events, vizint/srs]
 datasets:
   lesson:

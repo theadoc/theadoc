@@ -1,6 +1,5 @@
 order: 30
 activity: bezier-explorer
-frameHeight: calc(clamp(0px, 50vw - 1rem, 27rem) + 6rem)
 title: Bézier explorer
 intro: Drag a control point to reshape the curve. Move t to see how repeated
   interpolation locates a point on it.

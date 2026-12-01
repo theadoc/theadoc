@@ -3,7 +3,6 @@ intro: Change how six people answer four survey items and watch Cronbach’s alp
   respond. Try reverse-scoring the opposing item and see what happens to the
   spread of the total scores.
 type: engagement
-frameHeight: 31rem
 previewReady: '#responses select'
 patterns: [editable-table, presets, bar-chart, live-readout]
 learning:

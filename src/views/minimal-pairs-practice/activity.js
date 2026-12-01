@@ -1,4 +1,4 @@
-import { attempt, context, datasetPicker, datasetSession, history, loadProblem, reportHeight, slot, target } from 'vizint';
+import { attempt, context, datasetPicker, datasetSession, history, loadProblem, slot, target } from 'vizint';
 import { learningEvents } from 'vizint/events';
 import { buildCatalog, languages } from './languages.mjs';
 import { selectRound } from './scheduler.mjs';
@@ -251,4 +251,3 @@ datasetSession({
     }
   },
 });
-reportHeight(main, () => main.getBoundingClientRect().height + main.offsetTop * 2);

@@ -1,4 +1,4 @@
-import { engage, reportHeight } from 'vizint';
+import { engage } from 'vizint';
 
 const presets = {
   balanced: [40, 10, 10, 40],
@@ -106,4 +106,3 @@ counts.forEach(input => input.addEventListener('input', () => {
 
 loadPreset('balanced');
 kappa.dataset.ready = '';
-reportHeight(document.body);

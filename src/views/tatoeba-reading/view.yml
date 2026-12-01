@@ -16,7 +16,7 @@ datasets:
     label: Translations
     options: [tatoeba-gloss-eng, tatoeba-gloss-deu]
 collapseExercises: true
-frameHeight: max(30rem, calc(100dvh - 6rem))
+sizing: viewport
 previewReady: "#placement:not([hidden]) button, #sentence:not(:empty)"
 source: Sentences and translations from Tatoeba (CC BY 2.0 FR), credited per sentence.
 learningModule: content.mjs

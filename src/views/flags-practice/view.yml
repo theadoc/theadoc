@@ -2,7 +2,6 @@ title: Flags Practice
 intro: Identify flags of the world and review the ones you miss.
 type: attempt
 patterns: [multiple-choice, spaced-repetition, dataset-slot]
-frameHeight: 34rem
 previewReady: "#answers button:enabled"
 images: true
 libraries: [vizint/events, vizint/srs]

@@ -1,5 +1,4 @@
 order: 50
-frameHeight: calc(clamp(0px, 50vw - 1rem, 27rem) + 6rem)
 sharedScript: src/vertical-point-drag.js
 title: Squared errors
 intro: Drag the three points up or down. The vertical gap to the truth line

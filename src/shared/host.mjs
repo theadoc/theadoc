@@ -1,3 +1,4 @@
+import { viewFragment } from './view-url.mjs';
 // The site's host for every view. A view does all of its own learning logic and
 // works without any host; this one listens, stores what the view reports,
 // returns the learner's history, and keeps the view's preferences.
@@ -27,17 +28,35 @@ function readState() {
 
 const send = message => frame.contentWindow.postMessage(message, '*');
 
-// Stored dataset choices, or the one an exercise link asks for, open the view
-// on the right dataset at once.
 function viewUrl() {
-  const choice = new URLSearchParams();
-  for (const [key, value] of Object.entries(readState())) {
-    if (key.startsWith('slot:') && typeof value === 'string') choice.set(key.slice(5), value);
-  }
-  const linked = entry.exercises.find(({ anchor }) => location.hash === '#' + anchor);
-  if (linked) choice.set(linked.dataset.slot, linked.dataset.id);
-  return 'view.html' + (choice.size ? '#' + choice : '');
+  return 'view.html' + viewFragment(entry.exercises, location.hash, readState());
 }
+
+const shell = document.querySelector('#activity-shell');
+const toggle = document.querySelector('#fullscreen-toggle');
+const fullscreenStatus = document.querySelector('#fullscreen-status');
+const isFullscreen = () => document.fullscreenElement === shell;
+toggle.hidden = !document.fullscreenEnabled || !shell.requestFullscreen;
+
+toggle.addEventListener('click', async () => {
+  fullscreenStatus.textContent = '';
+  try {
+    if (isFullscreen()) await document.exitFullscreen();
+    else await shell.requestFullscreen();
+  } catch {
+    fullscreenStatus.textContent = 'Could not change fullscreen mode.';
+  }
+});
+
+let wasFullscreen = false;
+document.addEventListener('fullscreenchange', () => {
+  const fullscreen = isFullscreen();
+  if (fullscreen === wasFullscreen) return;
+  wasFullscreen = fullscreen;
+  toggle.textContent = fullscreen ? 'Exit fullscreen' : 'Fullscreen';
+  toggle.focus({ preventScroll: true });
+  if (!fullscreen) requestAnimationFrame(() => send({ type: 'measure-height' }));
+});
 
 // Bulk targets, such as one fact per word of a language, stay out of the
 // catalog. Each set is a hashed file loaded when an event first names it.
@@ -129,8 +148,8 @@ window.addEventListener('message', ({ source, origin, data }) => {
       // Preferences are a convenience; the view keeps working without them.
     }
   }
-  if (data.type === 'height' && Number.isFinite(data.value)) {
-    frame.style.height = `${Math.max(160, Math.min(1600, Math.ceil(data.value)))}px`;
+  if (data.type === 'height' && !isFullscreen() && Number.isFinite(data.value)) {
+    mount.style.setProperty('--activity-height', `${Math.max(160, Math.min(1600, Math.ceil(data.value)))}px`);
   }
 });
 

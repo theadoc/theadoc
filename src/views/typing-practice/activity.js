@@ -1,4 +1,4 @@
-import { attempt, engage, historyReady, reportHeight, state } from 'vizint';
+import { attempt, engage, historyReady, state } from 'vizint';
 import { wordToKeystrokes } from './keystrokes.ts';
 import words from './words.mjs';
 
@@ -176,4 +176,3 @@ void historyReady().then(() => {
   renderLines();
 });
 setInterval(tick, 500);
-reportHeight(practice, () => document.body.getBoundingClientRect().height);

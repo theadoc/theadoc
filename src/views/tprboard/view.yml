@@ -1,7 +1,7 @@
 title: TPR Board
 intro: Listen to an instruction and drag the objects on the board to act it out.
 type: attempt
-frameHeight: 40rem
+sizing: viewport
 media: true
 modelTextures: true
 libraries: [three]

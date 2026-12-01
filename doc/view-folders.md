@@ -43,14 +43,13 @@ import { attempt, engage, history, historyReady, slot, datasetPicker, datasetSes
 - `target(kind, keyOrName)` looks up a target the view declares: facts and skills by key, topics by name. Views never build IDs themselves.
 - `history()` returns this view's past events, oldest first. It starts with whatever a host supplied and always includes the view's own observations. `await historyReady()` waits briefly for a host's history before the first exercise is scheduled. It returns at once when there is no host.
 - `state.get(key)` and `state.set(key, value)` keep small preferences. They are stored in `localStorage` where the view may use it, in memory otherwise, and in the host when one is present.
-- `reportHeight(element, measure?)` lets a host size the frame to the content.
 - `datasetSession(…)` runs a dataset view's load-and-start cycle, and `loadProblem(status, fallback)` shows a failed load. See [Datasets](#datasets).
 
 When a view is embedded, the runtime posts `hello`, `observation`, `state` and `height` messages to its parent, and accepts `history` from it. The site host (`src/shared/host.mjs`) is the same for every view. It stores observations whose targets the view declares, replies with history and stored state, and never grades.
 
 ## Manifest
 
-A manifest requires `title`, `intro`, `type` (`engagement` or `attempt`), and `frameHeight`. Add learning links to satisfy graph validation. Use `modelTextures: true` for views that decode embedded glTF textures from blob URLs. Use `activity` to retain a stable activity ID when it differs from the slug, and `order` to control homepage placement. Unordered views follow ordered views. Slugs break ties. `media: true` allows audio and video from blob URLs.
+A manifest requires `title`, `intro`, and `type` (`engagement` or `attempt`). Add learning links to satisfy graph validation. Use `modelTextures: true` for views that decode embedded glTF textures from blob URLs. Use `activity` to retain a stable activity ID when it differs from the slug, and `order` to control homepage placement. Unordered views follow ordered views. Slugs break ties. `media: true` allows audio and video from blob URLs.
 
 Define learning records under `learning.records` or an exercise's `records`. Reference topics by name, facts and skills by key, questions by UUID, and views by activity ID. Put data-derived learning in a colocated `content.mjs` default export and declare `learningModule: content.mjs` in the manifest. The module receives `(app, { datasets })`, with the datasets of each slot, so learning targets can come from the same data the view shows. An exercise in `content.mjs` may name `dataset: { slot, id }`, so that its page link opens the view on that dataset.
 
@@ -125,3 +124,10 @@ Topic pages list broader, narrower and related topics, and also the views reache
 - `npm run check:standalone` builds the site. It then checks that every `view.html` runs without a host and that a copied view works offline on its inline data. It also checks that the site host stores only declared targets.
 
 Planned and considered changes to dataset loading, scheduling and shared libraries are in [views-future.md](views-future.md).
+
+
+## Viewport sizing
+
+Content views use ordinary document flow. The compiled document reports its body border-box height to an embedding host, including body padding. Keep content height intrinsic and allow scrolling in a bounded viewport.
+
+Use `sizing: viewport` for maps, boards, and other layouts that take their height from the host. Size the stage to its available space, observe the drawing container when rendering depends on pixel dimensions, and preserve learner state as the viewport changes. Both modes also run standalone.

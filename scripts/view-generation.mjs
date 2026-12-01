@@ -275,7 +275,7 @@ async function writeDraft(folder, draft) {
   await Promise.all([
     ...Object.entries(activityFiles).map(([key, file]) => writeFile(join(folder, file), draft[key])),
     writeFile(join(folder, 'view.yml'), stringify({
-      title: draft.title, intro: draft.intro, type: 'engagement', frameHeight: '32rem',
+      title: draft.title, intro: draft.intro, type: 'engagement',
       ...(draft.libraries?.length && { libraries: draft.libraries }),
     })),
   ]);

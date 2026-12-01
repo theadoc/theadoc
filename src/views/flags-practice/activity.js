@@ -1,4 +1,4 @@
-import { attempt, context, datasetPicker, datasetSession, history, loadProblem, reportHeight, target } from 'vizint';
+import { attempt, context, datasetPicker, datasetSession, history, loadProblem, target } from 'vizint';
 import { draw, factKey, replay } from './scheduler.mjs';
 
 /** @typedef {import('./scheduler.mjs').Flag} Flag */
@@ -15,7 +15,6 @@ const again = /** @type {HTMLButtonElement} */ (document.querySelector('#again')
 const retry = /** @type {HTMLButtonElement} */ (document.querySelector('#retry'));
 
 document.querySelector('#credits')?.append(datasetPicker('flags'));
-reportHeight(main, () => main.getBoundingClientRect().height + main.offsetTop * 2);
 
 datasetSession({
   slots: { flags: 'required' },

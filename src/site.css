@@ -7,3 +7,25 @@
 @plugin "daisyui" {
   themes: corporate --default;
 }
+
+#activity iframe {
+  display: block;
+  width: 100%;
+  height: var(--activity-height, clamp(28rem, calc(100dvh - 5rem), 48rem));
+  border: 0;
+  border-radius: inherit;
+}
+
+#activity-shell:fullscreen {
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  border-radius: 0;
+}
+
+#activity-shell:fullscreen #activity {
+  flex: 1;
+  min-height: 0;
+}
+
+#activity-shell:fullscreen iframe { height: 100%; }

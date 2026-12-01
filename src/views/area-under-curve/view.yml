@@ -2,7 +2,6 @@ title: Area under the curve
 intro: Move the right edge of the shaded region under y = x². Add more rectangles
   to see how their combined area approaches the area under the curve.
 type: engagement
-frameHeight: 24rem
 previewReady: "#area[d]"
 patterns: [svg-plot, range-slider, live-readout]
 learning:

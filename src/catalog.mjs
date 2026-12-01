@@ -6,7 +6,7 @@ import { nameId } from './name-id.mjs';
 
 export const app = 'example.thia.vizint';
 
-const fields = 'order activity title intro type frameHeight source sharedScript libraries previewReady previewHash patterns media modelTextures images datasets collapseExercises learning learningModule'.split(' ');
+const fields = 'order activity title intro type sizing source sharedScript libraries previewReady previewHash patterns media modelTextures images datasets collapseExercises learning learningModule'.split(' ');
 const relations = 'topics teaches answers prerequisites practices assesses'.split(' ');
 const segment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -83,9 +83,10 @@ export async function loadCatalog(root = new URL('views/', import.meta.url)) {
       for (const field of Object.keys(data)) {
         if (!fields.includes(field)) throw new Error(`Unknown manifest field ${field}`);
       }
-      for (const field of ['title', 'intro', 'type', 'frameHeight']) {
+      for (const field of ['title', 'intro', 'type']) {
         if (typeof data[field] !== 'string' || !data[field].trim()) throw new Error(`Expected a nonempty ${field}`);
       }
+      if ('sizing' in data && data.sizing !== 'viewport') throw new Error('Expected sizing: viewport');
       if (!['attempt', 'engagement'].includes(data.type)) throw new Error('Invalid activity type');
       for (const file of ['activity.html', 'activity.css', 'activity.js']) requirePath(file);
       for (const field of ['media', 'modelTextures', 'images', 'collapseExercises']) {

@@ -1,4 +1,4 @@
-import { engage, reportHeight } from 'vizint';
+import { engage } from 'vizint';
 
 const positiveScores = [94, 88, 81, 72, 64, 56, 43, 31];
 const negativeScores = [76, 53, 47, 36, 25, 18, 11, 5];
@@ -55,4 +55,3 @@ threshold.addEventListener('input', () => {
   engage();
 });
 updateThreshold();
-reportHeight(document.body);

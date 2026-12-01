@@ -332,7 +332,7 @@ test('authoring checks the captured draft without a codemod', async t => {
   t.after(() => rm(folder, { recursive: true, force: true }));
   const checker = fileURLToPath(new URL('./authoring-check.mjs', import.meta.url));
   const files = {
-    'view.yml': 'title: Example\nintro: Try it\nframeHeight: 520px\ntype: engagement\n',
+    'view.yml': 'title: Example\nintro: Try it\ntype: engagement\n',
     'activity.html': '<output id="number"></output>',
     'activity.css': 'output { display: block; }',
     '_frame.css': '',

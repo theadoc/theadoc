@@ -5,7 +5,7 @@
 //   { type: 'hello', protocol, activity }
 //   { type: 'observation', event }     a complete learning event
 //   { type: 'state', key, value }      a per-view preference changed
-//   { type: 'height', value }          only when the view calls reportHeight
+//   { type: 'height', value }          intrinsic content height
 // Host → view:
 //   { type: 'history', events, state } past events of this view and its stored state
 
@@ -226,16 +226,6 @@ export function engage(options = {}) {
 export function attempt({ score, ...options }) {
   if (!Number.isFinite(score) || score < 0 || score > 1) throw new Error('An attempt score must be between 0 and 1');
   return emit({ ...observation('attempt', options), score });
-}
-
-/**
- * Lets a host size the frame to the view's content.
- * @param {Element} element
- * @param {() => number} [measure]
- */
-export function reportHeight(element, measure = () => element.getBoundingClientRect().height) {
-  if (!embedded) return;
-  new ResizeObserver(() => post({ type: 'height', value: measure() })).observe(element);
 }
 
 post({ type: 'hello', protocol, activity: context.activity });

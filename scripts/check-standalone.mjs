@@ -77,6 +77,49 @@ try {
     });
   }
 
+  await check('host fullscreen preserves the frame and restores intrinsic height', async page => {
+    await page.goto(`${origin}rounding/`);
+    const host = page.locator('#activity');
+    const toggle = page.locator('#fullscreen-toggle');
+    const body = page.frameLocator('#activity iframe').locator('body');
+    await page.waitForFunction(() => document.querySelector('#activity').style.getPropertyValue('--activity-height'));
+    await toggle.click();
+    await page.waitForFunction(() => document.fullscreenElement?.id === 'activity-shell');
+    await body.evaluate(element => {
+      const spacer = document.createElement('div');
+      spacer.style.height = '1800px';
+      spacer.id = 'fullscreen-test-spacer';
+      element.append(spacer);
+    });
+    const fullHeight = await host.evaluate(element => element.querySelector('iframe').getBoundingClientRect().height);
+    assert.ok(fullHeight > 0 && fullHeight <= await page.evaluate(() => innerHeight));
+    await toggle.click();
+    await page.waitForFunction(() => !document.fullscreenElement &&
+      document.querySelector('#activity').style.getPropertyValue('--activity-height') === '1600px');
+    await body.locator('#fullscreen-test-spacer').evaluate(element => element.remove());
+    await page.waitForFunction(() =>
+      document.querySelector('#activity').style.getPropertyValue('--activity-height') !== '1600px');
+  });
+
+  await check('world map retains a user zoom across fullscreen', async page => {
+    await page.goto(`${origin}world-map/`);
+    const frame = page.frameLocator('#activity iframe');
+    const map = frame.locator('#map svg');
+    const scale = () => map.evaluate(element => element.__zoom.k);
+    await frame.locator('#map svg path').first().waitFor();
+    const before = await scale();
+    await frame.locator('#zoom-in').click();
+    await page.waitForTimeout(300);
+    const zoomed = await scale();
+    assert.ok(zoomed > before);
+    await page.locator('#fullscreen-toggle').click();
+    await page.waitForFunction(() => document.fullscreenElement?.id === 'activity-shell');
+    assert.equal(await scale(), zoomed);
+    await page.locator('#fullscreen-toggle').click();
+    await page.waitForFunction(() => !document.fullscreenElement);
+    assert.equal(await scale(), zoomed);
+  });
+
   const typingCopy = join(scratch, 'typing-practice.html');
   await copyFile(viewFile('typing-practice'), typingCopy);
   await check('typing practice: edits, composition, and timing work offline', async (page, { requests }) => {

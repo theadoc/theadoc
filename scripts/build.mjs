@@ -175,7 +175,7 @@ async function viewDatasets(entry) {
 
 const events = new Map(graph.eventEntries.map(item => [item.slug, item]));
 for (const entry of entries) {
-  const { slug, activity, title, intro, source, frameHeight, learning, type } = entry;
+  const { slug, activity, title, intro, source, sizing, learning, type } = entry;
   const exercises = learning?.exercises ?? [];
   const activeExercise = type === 'attempt' && exercises.length === 1 ? exercises[0] : undefined;
   const links = graph.byActivity.get(activity);
@@ -194,7 +194,7 @@ for (const entry of entries) {
   const path = new URL(`${slug}/`, output);
   await mkdir(path, { recursive: true });
   await writeFile(new URL('view.html', path), activityFrame({
-    title, common, libraryStyles: await libraryStyles(entry.libraries), styles, markup, code, media: entry.media,
+    title, common, sizing, libraryStyles: await libraryStyles(entry.libraries), styles, markup, code, media: entry.media,
     context, packs: data.packs, connect, images: entry.images === true, modelTextures: entry.modelTextures === true,
   }));
   if (entry.preview) await cp(new URL(`src/views/${slug}/preview.png`, root), new URL('preview.png', path));
@@ -205,9 +205,15 @@ for (const entry of entries) {
     </div>
     <h1 class="mt-3 text-3xl leading-tight font-semibold tracking-tight sm:text-5xl">${escapeHTML(title)}</h1>
     <p class="mt-3 max-w-prose leading-relaxed text-base-content/75">${escapeHTML(intro)}</p>
-    <template id="activity-template"><iframe class="block w-full rounded-xl border border-base-300 bg-base-100" style="height: ${escapeHTML(frameHeight)}" title="${escapeHTML(title)}" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></template>
+    <template id="activity-template"><iframe title="${escapeHTML(title)}" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></template>
     <div class="mt-6"${activeExercise ? ` id="${exerciseAnchor(activeExercise)}"` : ''}>
-      <div id="activity" data-entry="${slug}"></div>
+      <div id="activity-shell" class="rounded-xl border border-base-300 bg-base-100">
+        <div class="flex items-center justify-end gap-2 px-2">
+          <span id="fullscreen-status" role="status"></span>
+          <button id="fullscreen-toggle" class="btn btn-ghost btn-sm" type="button" hidden>Fullscreen</button>
+        </div>
+        <div id="activity" data-entry="${slug}"></div>
+      </div>
     </div>
     <noscript><p class="alert alert-info">Enable JavaScript to use this activity.</p></noscript>
     <p id="save-status" class="text-sm text-base-content/75 not-empty:mt-3" role="status"></p>

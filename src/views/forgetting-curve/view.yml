@@ -1,6 +1,5 @@
 order: 70
 activity: ebbinghaus-forgetting-curve
-frameHeight: calc(clamp(0px, 45vw - 1rem, 22rem) + 12rem)
 libraries: [katex]
 previewReady: "#formula .katex"
 title: Ebbinghaus forgetting curve

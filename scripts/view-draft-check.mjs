@@ -22,7 +22,7 @@ const draftOrigin = 'http://draft.invalid/';
 
 /** Routes a host page and the draft under a private origin. Returns the host page URL. */
 async function serveDraft(page, source) {
-  const host = `<!doctype html><style>body{margin:0}iframe{display:block;width:100%;height:520px;border:0}</style>
+  const host = `<!doctype html><style>body{margin:0}iframe{display:block;width:100%;height:100dvh;border:0}</style>
     <iframe sandbox="allow-scripts" src="view.html"></iframe>`;
   await page.route(`${draftOrigin}**`, route => route.fulfill({
     contentType: 'text/html; charset=utf-8',
@@ -33,7 +33,7 @@ async function serveDraft(page, source) {
 
 async function checkBrowser(draft, folder, browser, fixture, checks, diagnostics, deadline) {
   const context = await browser.newContext({
-    viewport: { width: 768, height: 520 },
+    viewport: { width: 768, height: 464 },
     reducedMotion: 'reduce', serviceWorkers: 'block', offline: true,
   });
   let timer;

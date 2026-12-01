@@ -1,4 +1,4 @@
-import { engage, reportHeight } from 'vizint';
+import { engage } from 'vizint';
 
 const inputs = [...document.querySelectorAll('input')];
 const bars = document.querySelectorAll(/** @type {'div'} */ ('div.share'));
@@ -70,4 +70,3 @@ main.addEventListener('input', () => {
   update();
 });
 update();
-reportHeight(main);

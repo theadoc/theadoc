@@ -1,4 +1,4 @@
-import { geoCentroid, geoMercator, geoPath, select, zoom, zoomIdentity } from 'd3';
+import { geoCentroid, geoMercator, geoPath, select, zoom, zoomIdentity, zoomTransform } from 'd3';
 import { attempt, context, datasetPicker, datasetSession, history, loadProblem, target } from 'vizint';
 import { computeCountryMaxDimension, computeGroupProjection, computeMapProjection,
   computeMarkerRadius, interpolateScale, toZoomTransform } from './projection.ts';
@@ -132,7 +132,8 @@ function fills() {
   markerStyle();
 }
 
-function setInitial() {
+/** @param {[number, number]} [center] @param {number} [zoomScale] */
+function setInitial(center, zoomScale = 1) {
   const width = map.clientWidth;
   const height = map.clientHeight;
   if (!width || !height || !projection || !question || !geometry) return;
@@ -144,13 +145,23 @@ function setInitial() {
   if (initial.k < 1) initial = zoomIdentity;
   maxScale = Math.max(8, initial.k * 3);
   zoomBehavior.scaleExtent([1, maxScale]).translateExtent([[0, 0], [width, height]]);
-  svg.interrupt().call(/** @type {any} */ (zoomBehavior.transform), initial);
+  const point = center && projection(center);
+  const k = Math.min(maxScale, zoomScale);
+  const transform = point
+    ? zoomIdentity.translate(width / 2 - point[0] * k, height / 2 - point[1] * k).scale(k)
+    : initial;
+  svg.interrupt().call(/** @type {any} */ (zoomBehavior.transform), transform);
 }
 
 function draw() {
   const width = map.clientWidth;
   const height = map.clientHeight;
   if (!geometry || !width || !height || (width === drawnWidth && height === drawnHeight)) return;
+  const node = svg.node();
+  const previous = node ? zoomTransform(node) : zoomIdentity;
+  const center = drawnWidth && drawnHeight
+    ? projection?.invert?.(previous.invert([drawnWidth / 2, drawnHeight / 2]))
+    : undefined;
   drawnWidth = width;
   drawnHeight = height;
   svg.attr('width', width).attr('height', height).style('background', '#dcefff');
@@ -161,7 +172,7 @@ function draw() {
       .attr('vector-effect', 'non-scaling-stroke').on('click', (_, feature) => {
         if (question && !question.options) choose(feature.properties.code);
       })).attr('d', path);
-  setInitial();
+  setInitial(center ?? undefined, previous.k);
   fills();
 }
 new ResizeObserver(draw).observe(map);

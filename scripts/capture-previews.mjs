@@ -5,10 +5,12 @@ import { chromium } from 'playwright-core';
 import { entries, topics } from '../src/catalog.mjs';
 import { readFileSync } from 'node:fs';
 import { buildLearningGraph } from './learning-graph.mjs';
+import { viewFragment } from '../src/shared/view-url.mjs';
 import { server } from './serve.mjs';
 
-buildLearningGraph(entries, JSON.parse(readFileSync(new URL('../vendor/thia-gestalts/common/v3.json', import.meta.url))), topics);
+const graph = buildLearningGraph(entries, JSON.parse(readFileSync(new URL('../vendor/thia-gestalts/common/v3.json', import.meta.url))), topics);
 
+const refresh = process.argv.includes('--all');
 const width = 768;
 const height = 464;
 const build = () => execFileSync(process.execPath, [process.env.npm_execpath, 'run', 'build'], {
@@ -17,30 +19,25 @@ const build = () => execFileSync(process.execPath, [process.env.npm_execpath, 'r
 });
 
 async function capturePreview(page, origin, { slug, previewReady, previewHash = '' }, folder) {
-  const response = await page.goto(new URL(`${slug}/${previewHash}`, origin).href);
+  const exercises = graph.eventEntries.find(entry => entry.slug === slug).exercises;
+  const response = await page.goto(new URL(`${slug}/view.html${viewFragment(exercises, previewHash)}`, origin).href);
   if (!response?.ok()) throw new Error(`Could not load ${slug}.`);
-  const iframe = page.locator('#activity iframe');
-  await iframe.evaluate((element, size) => {
-    element.style.width = `${size.width}px`;
-    element.style.height = `${size.height}px`;
-    element.style.minHeight = element.style.height;
-  }, { width, height });
-  await iframe.contentFrame().locator(previewReady ?? 'body').first().waitFor();
-  const screenshot = await iframe.screenshot({ animations: 'disabled' });
+  await page.locator(previewReady ?? 'body').first().waitFor();
+  const screenshot = await page.screenshot({ animations: 'disabled' });
   try {
-    await writeFile(new URL('preview.png', folder), screenshot, { flag: 'wx' });
+    await writeFile(new URL('preview.png', folder), screenshot, { flag: refresh ? 'w' : 'wx' });
     console.log(`Saved src/views/${slug}/preview.png`);
   } catch (error) {
     if (error.code !== 'EEXIST') throw error;
   }
 }
 
-const missing = [];
+const pending = [];
 for (const entry of entries) {
   const folder = new URL(`../src/views/${entry.slug}/`, import.meta.url);
-  if (!(await readdir(folder)).includes('preview.png')) missing.push({ entry, folder });
+  if (refresh || !(await readdir(folder)).includes('preview.png')) pending.push({ entry, folder });
 }
-if (!missing.length) {
+if (!pending.length) {
   console.log('All views already have previews.');
 } else {
   build();
@@ -54,10 +51,10 @@ if (!missing.length) {
     await once(server, 'listening');
     const origin = `http://127.0.0.1:${server.address().port}/`;
     const page = await browser.newPage({
-      viewport: { width: 896, height: 720 },
+      viewport: { width, height },
       reducedMotion: 'reduce',
     });
-    for (const { entry, folder } of missing) {
+    for (const { entry, folder } of pending) {
       await capturePreview(page, origin, entry, folder);
     }
   } finally {

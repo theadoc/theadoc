@@ -1,4 +1,4 @@
-import { engage, reportHeight } from 'vizint';
+import { engage } from 'vizint';
 
 const items = ['A', 'B', 'C', 'D'];
 const firstItems = [
@@ -137,4 +137,3 @@ reverse.addEventListener('change', () => {
 });
 
 render();
-reportHeight(document.body);

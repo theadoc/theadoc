@@ -1,7 +1,6 @@
 title: Vietnamese typing practice
 intro: Type Vietnamese words and phrases with live feedback and optional TELEX and VNI hints.
 type: attempt
-frameHeight: 25rem
 previewReady: "#typing-input:enabled"
 source: Adapted from sam-learns-things and its linguanodon Vietnamese typing exercise.
 learning:

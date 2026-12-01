@@ -12,7 +12,6 @@ datasets:
     label: Language
     options: [vie-fpt-speech, cmn-aishell-speech]
 collapseExercises: true
-frameHeight: 29rem
 previewReady: "#answers button:not(:disabled)"
 previewHash: "#exercise-vie"
 learningModule: content.mjs

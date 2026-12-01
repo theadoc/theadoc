@@ -17,3 +17,5 @@ select { font: inherit; }
 .vizint-problem { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; }
 .vizint-problem > span { flex-basis: 100%; color: #8b2231; }
 .vizint-problem label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .875rem; }
+
+body[data-vizint-content] { display: flow-root; }

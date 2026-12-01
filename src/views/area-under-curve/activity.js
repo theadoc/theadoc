@@ -1,4 +1,4 @@
-import { engage, reportHeight } from 'vizint';
+import { engage } from 'vizint';
 
 const limit = /** @type {HTMLInputElement} */ (document.querySelector('#limit'));
 const count = /** @type {HTMLInputElement} */ (document.querySelector('#count'));
@@ -59,4 +59,3 @@ for (const control of [limit, count]) {
 }
 curve.setAttribute('d', `M ${origin} ${curveTo(Number(limit.max))}`);
 draw();
-reportHeight(document.body);

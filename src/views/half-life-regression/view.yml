@@ -1,6 +1,5 @@
 order: 71
 activity: half-life-regression-shark-fins
-frameHeight: calc(clamp(0px, 45vw - 1rem, 22rem) + 20rem)
 libraries: [katex]
 previewReady: "#formula .katex"
 title: Shark fins of spaced repetition

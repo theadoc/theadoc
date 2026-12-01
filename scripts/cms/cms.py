@@ -15,7 +15,7 @@ from yamledit import Document, EditError, get, load, name_key, references, repla
 REPO = Path(__file__).resolve().parents[2]
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 FILES = {"view": "views/{}/view.yml", "topic": "topics/{}/topic.yml", "dataset": "datasets/{}/dataset.yml"}
-REQUIRED = {"title", "intro", "type", "frameHeight", "name", "statement", "text", "key", "id", "relation", "kind"}
+REQUIRED = {"title", "intro", "type", "name", "statement", "text", "key", "id", "relation", "kind"}
 RELATIONS = ("topics", "teaches", "answers", "practices", "assesses", "prerequisites")
 # Record kinds a relation usually points to, for its add button.
 WANTS = {"topics": ["topic"], "teaches": ["fact", "skill"], "answers": ["question"], "practices": ["skill", "fact"],
