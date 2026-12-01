@@ -19,14 +19,16 @@
   <div id="board" aria-label="3D practice board"></div>
 </main>
 <dialog data-vizint-setup id="setup" aria-labelledby="setup-title">
-  <h2 id="setup-title">Which language do you want to practice?</h2>
-  <button type="button" id="resume-language" data-vizint-resume hidden>Resume</button>
-  <button type="button" data-vizint-change hidden>Change</button>
+  <h2 id="setup-title">Choose a language</h2>
+  <div class="vizint-setup-actions">
+    <button type="button" id="resume-language" data-vizint-resume hidden>Resume</button>
+    <button type="button" data-vizint-change hidden>Change</button>
+  </div>
   <form>
-    <p id="selected-language"></p>
-    <select hidden aria-label="Language"></select>
-    <div id="languages"></div>
-    <div class="dialog-actions"><button id="start" type="submit">Start</button></div>
+    <fieldset data-vizint-choices><legend>Language</legend></fieldset>
+    <div class="vizint-setup-actions">
+      <button id="start" type="submit">Start</button>
+    </div>
   </form>
   <button type="button" data-vizint-close hidden>Cancel</button>
 </dialog>

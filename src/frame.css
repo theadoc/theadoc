@@ -30,11 +30,75 @@ dialog[data-vizint-setup], dialog[data-vizint-how-to], dialog[data-vizint-settin
   color: CanvasText;
 }
 
-dialog[data-vizint-setup] form:not([hidden]) {
-  display: grid;
-  gap: .75rem;
-  margin-block: .75rem;
+[data-vizint-setup] {
+  --setup-accent: #254c86;
+  --setup-accent-hover: #1d3d6c;
+  box-shadow: 0 1rem 2.5rem rgb(15 23 42 / .22);
 }
+
+[data-vizint-setup] > h2 {
+  margin: 0;
+  font-size: clamp(1.2rem, 3vw, 1.5rem);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+[data-vizint-setup] > p { margin: .55rem 0 0; }
+
+[data-vizint-setup] form:not([hidden]) {
+  display: grid;
+  gap: .875rem;
+  margin: 1rem 0 0;
+}
+
+.vizint-setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+[data-vizint-setup] > .vizint-setup-actions:has(> button:not([hidden])) { margin-top: 1rem; }
+[data-vizint-setup] form .vizint-setup-actions { margin-top: .2rem; }
+
+[data-vizint-setup] .vizint-setup-actions > button,
+[data-vizint-setup] > button[data-vizint-close] {
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: .5rem .9rem;
+  border: 1px solid #9cacbf;
+  border-radius: .65rem;
+  background: Canvas;
+  color: CanvasText;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+[data-vizint-setup] .vizint-setup-actions > button:hover:not(:disabled),
+[data-vizint-setup] > button[data-vizint-close]:hover:not(:disabled) {
+  border-color: var(--setup-accent);
+  background: color-mix(in srgb, Canvas 92%, var(--setup-accent));
+}
+
+[data-vizint-setup] .vizint-setup-actions > :is([data-vizint-resume], [type="submit"]:first-child) {
+  border-color: transparent;
+  background: var(--setup-accent);
+  color: white;
+}
+
+[data-vizint-setup] .vizint-setup-actions > :is([data-vizint-resume], [type="submit"]:first-child):hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--setup-accent-hover);
+}
+
+[data-vizint-setup] .vizint-setup-actions > button:disabled { opacity: .6; }
+[data-vizint-setup] > button[data-vizint-close] { margin-top: .65rem; }
+[data-vizint-setup] > [role="status"]:not(:empty) { margin-top: .75rem; }
+[data-vizint-setup] form > [role="status"] { margin: 0; }
+[data-vizint-setup] form > [role="status"]:empty { display: none; }
 
 dialog[data-vizint-setup] form > label {
   display: grid;
@@ -92,12 +156,31 @@ body[data-vizint-content]:has(dialog[data-vizint-setup][open], dialog[data-vizin
   stroke-linejoin: round;
 }
 .vizint-choice-list input:checked + .vizint-choice-card {
-  border-color: Highlight;
-  background: Highlight;
-  color: HighlightText;
+  border-color: #3764a0;
+  background: color-mix(in srgb, Canvas 92%, #3764a0);
+}
+.vizint-choice-list input:not(:disabled):not(:checked) + .vizint-choice-card:hover {
+  border-color: #3764a0;
+}
+@media (forced-colors: active) {
+  .vizint-choice-list input:checked + .vizint-choice-card { border-color: Highlight; }
+  [data-vizint-setup] .vizint-setup-actions > :is([data-vizint-resume], [type="submit"]:first-child) {
+    border-color: ButtonText;
+  }
 }
 .vizint-choice-list input:focus-visible + .vizint-choice-card { outline: 3px solid #a04c00; outline-offset: 2px; }
 .vizint-choice-list input:disabled + .vizint-choice-card { opacity: .65; cursor: default; }
 .vizint-choice-list[data-layout="rows"] { display: grid; }
 .vizint-choice-list[data-layout="rows"] > label { max-width: 100%; }
 .vizint-choice-list[data-layout="rows"] .vizint-choice-card { flex: 1; flex-direction: row; justify-content: flex-start; }
+
+[data-vizint-setup] .vizint-choice-list[data-layout="cards"]:has(> label:nth-child(4)) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(5.5rem, calc((100% - .9rem) / 3)), 1fr));
+}
+[data-vizint-setup] .vizint-choice-list[data-layout="cards"]:has(> label:nth-child(4)) > label { max-width: none; }
+[data-vizint-setup] .vizint-choice-list[data-layout="cards"]:has(> label:nth-child(4)) .vizint-choice-card {
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

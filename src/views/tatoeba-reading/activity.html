@@ -41,14 +41,18 @@
 
 <dialog id="vizint-setup" data-vizint-setup aria-labelledby="vizint-setup-title">
   <h2 id="vizint-setup-title">Choose your reading language</h2>
-  <button type="button" data-vizint-resume hidden>Resume</button>
-  <button type="button" data-vizint-change hidden>Change</button>
-  <button type="button" data-vizint-open-how-to aria-controls="vizint-how-to">How to use</button>
+  <div class="vizint-setup-actions">
+    <button type="button" data-vizint-resume hidden>Resume</button>
+    <button type="button" data-vizint-change hidden>Change</button>
+    <button type="button" data-vizint-open-how-to aria-controls="vizint-how-to">How to use</button>
+  </div>
   <form>
     <fieldset data-vizint-choices><legend>Language you’re learning</legend></fieldset>
     <fieldset id="setup-gloss"><legend>Show translations in</legend></fieldset>
     <p id="pair-status" role="status"></p>
-    <button type="submit">Start</button>
+    <div class="vizint-setup-actions">
+      <button type="submit">Start</button>
+    </div>
   </form>
   <button type="button" data-vizint-close hidden>Cancel</button>
 </dialog>

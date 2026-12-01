@@ -405,18 +405,23 @@ try {
   await check('tprboard: setup starts a textured board and remembers the language', async page => {
     await page.goto(`${origin}tprboard/view.html`);
     await page.locator('#setup[open]').waitFor();
-    assert.equal(await page.locator('#languages button').count(), 6);
-    await page.locator('[data-language="tprboard-fra"]').click();
+    assert.equal(await page.locator('#setup [data-vizint-choices] input[type=radio]').count(), 6);
+    await page.locator('#setup label:has(input[value="tprboard-fra"])').click();
     await page.locator('#start').click();
     await page.locator('#game[data-ready]').waitFor();
     await page.locator('#replay:enabled').waitFor();
     assert.equal(await page.locator('#prompt').getAttribute('lang'), 'fr');
     await page.reload();
-    await page.locator('#resume-language').click();
+    const resume = page.getByRole('button', { name: 'Resume French', exact: true });
+    const change = page.getByRole('button', { name: 'Change', exact: true });
+    await resume.waitFor();
+    assert.notEqual(await resume.evaluate(button => getComputedStyle(button).backgroundColor),
+      await change.evaluate(button => getComputedStyle(button).backgroundColor));
+    await resume.click();
     await page.locator('#game[data-ready]').waitFor();
     assert.equal(await page.locator('#setup[open]').count(), 0);
     await page.locator('#language-button').click();
-    await page.locator('[data-language="tprboard-arb"]').click();
+    await page.locator('#setup label:has(input[value="tprboard-arb"])').click();
     await page.locator('#start').click();
     await page.locator('#game[data-ready] #prompt[lang="ar"]').waitFor();
   });
@@ -425,12 +430,17 @@ try {
     await page.setViewportSize({ width: 390, height: 740 });
     await page.goto(`${origin}tprboard/`);
     const frame = page.frameLocator('#activity iframe');
-    await frame.locator('#setup[open]').waitFor();
-    await frame.locator('[data-language="tprboard-vie"]').click();
+    const setup = frame.locator('#setup[open]');
+    await setup.waitFor();
+    assert.equal(await setup.locator('.vizint-choice-card svg').count(), 6);
+    assert.ok(await setup.evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
+    await frame.locator('#setup label:has(input[value="tprboard-vie"])').click();
     await frame.locator('#start').click();
     await frame.locator('#game[data-ready] #prompt[lang="vi"]').waitFor();
     await page.reload();
-    await frame.locator('#resume-language').click();
+    await frame.getByRole('button', { name: 'Change', exact: true }).click();
+    assert.equal(await setup.locator('input:checked').inputValue(), 'tprboard-vie');
+    await frame.locator('#start').click();
     await frame.locator('#game[data-ready] #prompt[lang="vi"]').waitFor();
     await frame.locator('#replay:enabled').waitFor();
   }, {

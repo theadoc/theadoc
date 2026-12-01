@@ -13,15 +13,22 @@ const vietnamese = [
   { path: 'M24 7 L27.5 15 L36 16 L29.5 22 L31 31 L24 26.5 L16 31 L18 22 L12 16 L21 15 Z', color: '#cf9300' },
 ];
 
+const italian = [
+  { path: 'M13 11 Q10 23 13 37', color: '#008a50' },
+  { path: 'M24 12 Q22 25 24 36', color: 'var(--vizint-white-stroke)' },
+  { path: 'M35 10 Q37 22 34 36', color: '#cc2a3d' },
+];
+const german = [
+  { path: 'M9 13 Q23 10 38 13', color: '#202020' },
+  { path: 'M8 24 Q25 21 40 24', color: '#d00' },
+  { path: 'M10 35 Q24 32 38 35', color: '#cf9300' },
+];
+
 /** @type {Record<string, import('./illustrated-choice.js').ChoiceStroke[]>} */
 const languageDrawings = {
   'tatoeba-vie': vietnamese,
   'vie-fpt-speech': vietnamese,
-  'tatoeba-ita': [
-    { path: 'M13 11 Q10 23 13 37', color: '#008a50' },
-    { path: 'M24 12 Q22 25 24 36', color: 'var(--vizint-white-stroke)' },
-    { path: 'M35 10 Q37 22 34 36', color: '#cc2a3d' },
-  ],
+  'tatoeba-ita': italian,
   'tatoeba-arz': [
     { path: 'M9 13 Q24 10 39 13', color: '#ce1126' },
     { path: 'M8 24 Q13 22 17 24 M31 24 Q36 22 40 24', color: 'var(--vizint-white-stroke)' },
@@ -33,10 +40,20 @@ const languageDrawings = {
     { path: 'M24 8 Q22 22 24 40 M8 24 Q25 26 40 23', color: '#c8102e' },
     { path: 'M29 9 L28 19 M29 29 L28 39 M9 19 L19 20 M29 19 L39 18', color: 'var(--vizint-white-stroke)' },
   ],
-  'tatoeba-gloss-deu': [
-    { path: 'M9 13 Q23 10 38 13', color: '#202020' },
-    { path: 'M8 24 Q25 21 40 24', color: '#d00' },
-    { path: 'M10 35 Q24 32 38 35', color: '#cf9300' },
+  'tatoeba-gloss-deu': german,
+  'tprboard-vie': vietnamese,
+  'tprboard-ita': italian,
+  'tprboard-deu': german,
+  'tprboard-fra': [
+    { path: 'M12 12 Q15 23 12 36', color: '#244c98' },
+    { path: 'M24 11 Q24 24 23 37', color: 'var(--vizint-white-stroke)' },
+    { path: 'M35 11 Q33 22 36 36', color: '#cf243f' },
+  ],
+  'tprboard-arb': [
+    { path: 'M9 24 Q9 31 16 31 H29 Q33 31 33 25 V13 M17 30 Q17 20 24 20 Q29 22 25 27 L19 29 M38 12 V30 M11 17 L14 16', color: '#14744a' },
+  ],
+  'tprboard-tur': [
+    { path: 'M27 12 C16 6 8 15 8 24 C8 34 18 42 27 35 C17 34 14 29 14 24 C14 18 20 13 27 12 Z M33 16 L35 21 L40 21 L36 24 L38 29 L33 26 L29 29 L30 24 L26 21 L31 21 Z', color: '#ce1733' },
   ],
   'cmn-aishell-speech': [
     { path: 'M9 31 Q24 29 39 31 M10 37 Q23 39 37 36', color: '#de2910' },

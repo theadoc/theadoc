@@ -70,12 +70,16 @@
 <dialog id="vizint-setup" data-vizint-setup aria-labelledby="vizint-setup-title">
   <h2 id="vizint-setup-title">Choose a lesson</h2>
   <p>Follow a historical period on the globe, or practise its places, regions, and dates.</p>
-  <button type="button" data-vizint-resume hidden>Resume</button>
-  <button type="button" data-vizint-change hidden>Change</button>
+  <div class="vizint-setup-actions">
+    <button type="button" data-vizint-resume hidden>Resume</button>
+    <button type="button" data-vizint-change hidden>Change</button>
+  </div>
   <form>
     <fieldset data-vizint-choices><legend>Lesson</legend></fieldset>
-    <button type="submit" value="explore">Explore lesson</button>
-    <button type="submit" value="practice">Start practice</button>
+    <div class="vizint-setup-actions">
+      <button type="submit" value="explore">Explore lesson</button>
+      <button type="submit" value="practice">Start practice</button>
+    </div>
   </form>
   <button type="button" data-vizint-close hidden>Cancel</button>
 </dialog>

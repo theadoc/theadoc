@@ -20,14 +20,3 @@ button:disabled { opacity: .4; }
 #board { flex: 1; min-height: 0; position: relative; }
 #board canvas { display: block; position: absolute; touch-action: none; }
 #problem:not(:empty) { padding: .25rem 1rem; }
-#setup { width: min(calc(100% - 2rem), 32rem); max-height: calc(100% - 2rem); border: 0; border-radius: .75rem; padding: 1.5rem; color: inherit; box-shadow: 0 1rem 3rem #0003; }
-#setup::backdrop { background: #0006; }
-#setup h2 { font-size: 1.125rem; margin: 0; }
-#selected-language { font-size: .875rem; color: #515151; }
-#languages { display: grid; gap: .5rem; }
-#languages button { min-height: 4rem; display: flex; align-items: center; justify-content: space-between; padding-inline: 1rem; font-weight: 500; }
-#languages button[aria-pressed="true"], #start { color: white; background: #4355b9; border-color: #4355b9; }
-#languages button[aria-pressed="true"]:hover, #start:hover:not(:disabled) { background: #344497; }
-#languages small { border-radius: 1rem; padding: .2rem .55rem; background: #f0efed; color: #515151; text-transform: uppercase; letter-spacing: .16em; }
-.dialog-actions { display: flex; justify-content: flex-end; margin-top: 1rem; }
-#start { padding: .55rem 1rem; }

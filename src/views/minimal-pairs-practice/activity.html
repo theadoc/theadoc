@@ -32,11 +32,15 @@
 
 <dialog id="vizint-setup" data-vizint-setup aria-labelledby="vizint-setup-title">
   <h2 id="vizint-setup-title">Choose a language</h2>
-  <button type="button" data-vizint-resume hidden>Resume</button>
-  <button type="button" data-vizint-change hidden>Change</button>
+  <div class="vizint-setup-actions">
+    <button type="button" data-vizint-resume hidden>Resume</button>
+    <button type="button" data-vizint-change hidden>Change</button>
+  </div>
   <form>
     <fieldset data-vizint-choices><legend>Speech</legend></fieldset>
-    <button type="submit">Start</button>
+    <div class="vizint-setup-actions">
+      <button type="submit">Start</button>
+    </div>
   </form>
   <button type="button" data-vizint-close hidden>Cancel</button>
 </dialog>

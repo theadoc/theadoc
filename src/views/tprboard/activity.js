@@ -5,7 +5,6 @@ import { createRelationshipIndex, planRound } from './tasks';
 import { loadLearningSnapshot, recordCompletedRound } from './learningStore';
 
 const game = document.querySelector('#game');
-const setup = /** @type {HTMLDialogElement} */ (document.querySelector('#setup'));
 const board = /** @type {HTMLDivElement} */ (document.querySelector('#board'));
 const prompt = document.querySelector('#prompt');
 const problem = document.querySelector('#problem');
@@ -145,20 +144,7 @@ function handleTaskCompleted() {
 }
 
 /** @param {string} id */
-function selectLanguage(id) {
-  const picker = /** @type {HTMLSelectElement} */ (setup.querySelector('select'));
-  picker.value = id;
-  const option = languages.option(id);
-  const label = document.querySelector('#selected-language');
-  if (label) label.textContent = `Current: ${option.title}`;
-  for (const button of document.querySelectorAll('#languages button')) {
-    button.setAttribute('aria-pressed', String(button.getAttribute('data-language') === id));
-  }
-}
-
-/** @param {string} id */
 function begin(id) {
-  selectLanguage(id);
   languageButton.textContent = languages.option(id).title;
   if (languages.current === id) state.set('slot:language', id);
   languages.select(id);
@@ -178,7 +164,6 @@ function begin(id) {
       if (destroyed) return;
       modelPack = models;
       practice = { ...active, signal };
-      selectLanguage(active.speech.id);
       languageButton.textContent = active.speech.title;
       state.set('slot:language', active.speech.id);
       await startRound(practice);
@@ -218,23 +203,11 @@ async function initialize() {
     return;
   }
 
-  for (const option of languages.options) {
-    const button = document.createElement('button');
-    const code = document.createElement('small');
-    button.type = 'button';
-    button.dataset.language = option.id;
-    button.setAttribute('aria-pressed', 'false');
-    code.textContent = option.id.slice('tprboard-'.length);
-    button.append(option.title, code);
-    button.onclick = () => selectLanguage(option.id);
-    document.querySelector('#languages')?.append(button);
-  }
-
   await historyReady();
   if (destroyed) return;
   streak = state.get('streak') ?? streak;
   renderStreak();
-  await datasetSetup('language', () => begin(languages.current), selectLanguage,
+  await datasetSetup('language', () => begin(languages.current), undefined,
     () => [{ slot: slot('models'), id: slot('models').current }]);
 }
 
