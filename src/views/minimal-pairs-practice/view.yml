@@ -10,5 +10,4 @@ datasets:
     label: Language
     options: [vie-fpt-speech, cmn-aishell-speech]
 previewReady: "#answers button:not(:disabled)"
-previewHash: "#exercise-vie"
-exerciseModule: exercises.mjs
+previewHash: "#speech=vie-fpt-speech"

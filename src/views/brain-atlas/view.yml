@@ -15,5 +15,4 @@ datasets:
     label: Lesson
     options: [brain-lessons]
 source: 3D model from Brain Project (Z-Anatomy/BodyParts3D, CIT168, Najdenovska 2018, Neudorfer 2020, HCP1065), CC BY-SA 4.0. Facts cite their sources.
-exerciseModule: exercises.mjs
 media: false

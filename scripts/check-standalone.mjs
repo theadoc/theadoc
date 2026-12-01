@@ -209,8 +209,13 @@ try {
     assert.equal(await page.getByRole('heading', { name: /^(Topics|What this teaches|Questions answered|What you practice|What this checks)$/ }).count(), 0);
     await math.click();
     await page.locator('#search-results').getByRole('link', { name: 'Rounding to the nearest tenth' }).waitFor();
-    await page.goto(`${origin}learn/?q=math&kind=view`);
+    await page.goto(`${origin}learn/?q=math`);
     await page.locator('#search-results').getByRole('link', { name: 'Rounding to the nearest tenth' }).waitFor();
+
+    await page.goto(`${origin}learn/?tag=languages`);
+    const tprResults = page.locator('#search-results a[href^="../tprboard/"]');
+    await tprResults.first().waitFor();
+    assert.deepEqual(await tprResults.evaluateAll(links => links.map(link => link.getAttribute('href'))), ['../tprboard/']);
 
     await page.goto(`${origin}typing-practice/`);
     const frame = page.frameLocator('#activity iframe');
@@ -260,12 +265,14 @@ try {
     });
     await page.waitForFunction(async () => (await (await import('/storage.mjs')).readTags())
       .some(sample => sample.source === 'world-map' && sample.tag === 'Poland'));
-    await page.goto(`${origin}history-map/#exercise-hanse-identify`);
+    await page.goto(`${origin}history-map/`);
     const history = page.frameLocator('#activity iframe');
     await history.locator('#stop-core:not(:empty)').waitFor();
+    await history.locator('#layers summary').click();
+    await history.locator('#picker select').selectOption('hanse');
+    await history.locator('#stop-core').filter({ hasText: 'Henry the Lion rebuilds Lübeck' }).waitFor();
     const warsaw = history.locator('#overlay text').filter({ hasText: /^Warsaw$/ });
     assert.equal(await warsaw.count(), 0);
-    await history.locator('#layers summary').click();
     const capitals = history.getByRole('checkbox', { name: 'Modern capitals' });
     await capitals.check();
     await warsaw.waitFor({ state: 'attached' });
@@ -344,12 +351,20 @@ try {
     await page.locator('#game[data-ready] #prompt[lang="ar"]').waitFor();
   });
 
-  await check('tprboard: the hosted exercise link loads the selected language', async page => {
+  await check('tprboard: hosted setup selects and remembers a language on mobile', async page => {
     await page.setViewportSize({ width: 390, height: 740 });
-    await page.goto(`${origin}tprboard/#exercise-vie`);
+    await page.goto(`${origin}tprboard/`);
     const frame = page.frameLocator('#activity iframe');
+    await frame.locator('#setup[open]').waitFor();
+    await frame.locator('[data-language="tprboard-vie"]').click();
+    await frame.locator('#start').click();
+    await frame.locator('#game[data-ready] #prompt[lang="vi"]').waitFor();
+    await page.reload();
     await frame.locator('#game[data-ready] #prompt[lang="vi"]').waitFor();
     await frame.locator('#replay:enabled').waitFor();
+  }, {
+    // Chrome can block the dialog's initial autofocus in the sandboxed iframe.
+    expectedErrors: /^Permissions policy violation: focus-without-user-activation is not allowed in this document\. .*\/tprboard\/view\.html$/,
   });
   await check('tprboard: a real drag completes a round and updates the streak', async page => {
     // Always pick the last candidate and leave the shuffled board cells in order.

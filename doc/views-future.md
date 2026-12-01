@@ -39,3 +39,7 @@ Options for how views load datasets and schedule practice, beyond the dataset se
 - **Capture libraries in authoring checks.** See [authoring-check-misses-view-modules.md](internal/issues/authoring-check-misses-view-modules.md). An edit to a library alone does not trigger a check.
 - **Assert that built views import nothing.** `check:standalone` could fail on any `import` left in a built `view.html`. Bundling already guarantees it, so this would only turn the guarantee into a check.
 - **Watch bundle size.** A library is bundled whole into every view that declares it, minus what esbuild can drop. ts-fsrs is only partly tree-shaken, which is why event filtering is a separate library. Split a library when a view needs only a part that pulls in a heavy dependency.
+
+## Search
+
+- Fold tags from individual exercises into their parent view’s search entry when the views supply those tags. Keep one result per view.

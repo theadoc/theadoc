@@ -1,13 +1,12 @@
 # Tag discovery and recent activity
 
-The browser search indexes view and exercise titles, descriptions, and flat
+The browser search indexes view titles, descriptions, and flat
 `tags` from the catalog. Tags used by several views also appear as browse
 links on the front page.
 
 Views can call `rememberTags(tags, { signal, weight })` with plain-text labels.
 The signal is `practiced`, `struggled`, or `interested`, and the weight is a
-number greater than zero and at most one. Declared tags for a selected
-exercise contribute at half weight. Use item labels the destination could
+number greater than zero and at most one. Use item labels the destination could
 match against its own content.
 
 `await recentTags({ signal, limit })` returns labels and scores from other

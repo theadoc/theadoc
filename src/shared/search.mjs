@@ -1,6 +1,5 @@
 const form = document.querySelector('#learning-search');
 const query = form.elements.namedItem('q');
-const kind = form.elements.namedItem('kind');
 const results = document.querySelector('#search-results');
 const status = document.querySelector('#search-status');
 const browse = document.querySelector('#search-browse');
@@ -27,7 +26,7 @@ function readIndex() {
   });
 }
 
-function renderItem({ label, kind, path, preview }) {
+function renderItem({ label, path, preview }) {
   const item = document.createElement('li');
   item.className = 'flex items-center gap-3 rounded-lg border border-base-300 bg-base-100 p-3';
   if (preview) {
@@ -40,17 +39,13 @@ function renderItem({ label, kind, path, preview }) {
   link.className = 'link link-hover link-primary font-medium';
   link.href = '../' + path;
   link.textContent = label;
-  const type = document.createElement('span');
-  type.className = 'ml-2 text-sm text-base-content/75 capitalize';
-  type.textContent = kind;
-  item.append(link, type);
+  item.append(link);
   return item;
 }
 
 async function search() {
   const version = ++searchVersion;
   const text = normalize(query.value).replace(/\s+/g, ' ');
-  const filter = kind.value;
   browse.hidden = Boolean(text || selectedTag);
   results.replaceChildren();
   status.textContent = '';
@@ -67,7 +62,7 @@ async function search() {
         : item.tags.some(tag => includes(tag, term)) ? 1 : 2), 0);
     };
     const matches = index
-      .filter(item => (!filter || item.kind === filter) && (!selectedTag || item.tags.includes(normalize(selectedTag)))
+      .filter(item => (!selectedTag || item.tags.includes(normalize(selectedTag)))
         && terms.every(term => [item.title, ...item.tags, item.description].some(field => includes(field, term))))
       .sort((a, b) => rank(a) - rank(b) || alphabetical.compare(a.label, b.label));
     results.replaceChildren(...matches.map(renderItem));
@@ -83,8 +78,6 @@ async function search() {
 }
 
 if (parameters.has('q')) query.value = parameters.get('q');
-if (parameters.has('kind')) kind.value = parameters.get('kind');
-if (kind.selectedIndex === -1) kind.value = '';
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   const url = new URL(location.href);
@@ -92,10 +85,8 @@ form.addEventListener('submit', (event) => {
   url.searchParams.delete('tag');
   if (query.value.trim()) url.searchParams.set('q', query.value.trim());
   else url.searchParams.delete('q');
-  if (kind.value) url.searchParams.set('kind', kind.value);
-  else url.searchParams.delete('kind');
+  url.searchParams.delete('kind');
   history.replaceState(null, '', url);
   void search();
 });
-kind.addEventListener('change', () => form.requestSubmit());
 void search();

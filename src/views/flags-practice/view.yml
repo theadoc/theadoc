@@ -9,6 +9,3 @@ datasets:
     kind: flag-deck
     label: Flags
     options: [world-flags]
-exercises:
-  - id: identify-flag
-    title: "Identify the flag"

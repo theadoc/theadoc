@@ -136,7 +136,7 @@ export function createDatasetStore(registry = datasets) {
     return packs.get(id);
   }
 
-  /** The build-time view of a dataset that a view's content.mjs receives. */
+  /** Read a dataset's metadata and files without building its pack. */
   function describe(id) {
     const { title, kind, source, sourceUrl, license, licenseUrl, notice, meta = {} } = get(id);
     const text = async path => new TextDecoder().decode(await datasetFile(id, path));

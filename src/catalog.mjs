@@ -1,9 +1,9 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { parse } from 'yaml';
 import { validateLibraries, viewLibraries } from '../scripts/activity-libraries.mjs';
-import { datasetStore, datasets } from '../scripts/datasets.mjs';
+import { datasets } from '../scripts/datasets.mjs';
 
-const fields = 'order title description tags sizing source sharedScript libraries previewReady previewHash media modelTextures images datasets exercises exerciseModule'.split(' ');
+const fields = 'order title description tags sizing source sharedScript libraries previewReady previewHash media modelTextures images datasets'.split(' ');
 const segment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function exactFields(value, allowed, what) {
@@ -68,31 +68,10 @@ export async function loadCatalog(root = new URL('views/', import.meta.url)) {
         if (typeof data.sharedScript !== 'string' || !/^src\/[\w-]+\.js$/.test(data.sharedScript)) throw new Error('Invalid sharedScript path');
         requirePath(data.sharedScript, false, new URL('../', import.meta.url));
       }
-      const { order, exerciseModule, exercises: authored, datasets: _, ...entry } = data;
+      const { order, datasets: _, ...entry } = data;
       if (order !== undefined && !Number.isFinite(order)) throw new Error('Invalid order');
-      if (exerciseModule !== undefined && (exerciseModule !== 'exercises.mjs' || authored !== undefined)) {
-        throw new Error('Use either exercises or exerciseModule: exercises.mjs');
-      }
-      const exercises = exerciseModule
-        ? await (await import(new URL(exerciseModule, folder))).default(Object.fromEntries(
-          Object.entries(slots).map(([name, slot]) => [name, slot.options.map(id => datasetStore.describe(id))])))
-        : (authored ?? []);
-      if (!Array.isArray(exercises)) throw new Error('Expected an exercise list');
-      const ids = new Set();
-      for (const exercise of exercises) {
-        exactFields(exercise, ['id', 'title', 'tags', 'dataset'], 'exercise');
-        if (typeof exercise.id !== 'string' || !segment.test(exercise.id) || ids.has(exercise.id)
-          || typeof exercise.title !== 'string' || !exercise.title.trim()) throw new Error('Invalid exercise id or title');
-        ids.add(exercise.id);
-        if ('tags' in exercise) validateTags(exercise.tags);
-        if (!exercise.dataset) continue;
-        exactFields(exercise.dataset, ['slot', 'id'], 'exercise dataset');
-        if (!slots[exercise.dataset.slot]?.options.includes(exercise.dataset.id)) {
-          throw new Error(`Exercise ${exercise.id} names an undeclared dataset`);
-        }
-      }
       const preview = statSync(new URL('preview.png', folder), { throwIfNoEntry: false })?.isFile() ?? false;
-      return { order: order ?? Infinity, entry: { slug, ...entry, datasets: slots, preview, exercises } };
+      return { order: order ?? Infinity, entry: { slug, ...entry, datasets: slots, preview } };
     } catch (error) {
       throw new Error(`${manifest.pathname}: ${error.message}`, { cause: error });
     }

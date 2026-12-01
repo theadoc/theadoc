@@ -6,8 +6,7 @@ media: true
 modelTextures: true
 libraries: [three]
 previewReady: "#game[data-ready], #setup[open]"
-previewHash: "#exercise-fra"
-exerciseModule: exercises.mjs
+previewHash: "#language=tprboard-fra"
 datasets:
   models:
     kind: tprboard-models

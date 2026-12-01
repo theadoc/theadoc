@@ -19,5 +19,4 @@ datasets:
     label: Reference
     options: [world-capitals]
 source: Base map from Natural Earth. Lesson texts cite pinned Wikipedia revisions.
-exerciseModule: exercises.mjs
 media: false

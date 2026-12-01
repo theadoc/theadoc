@@ -3,8 +3,6 @@ import { once } from 'node:events';
 import { readdir, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { entries } from '../src/catalog.mjs';
-import { exerciseAnchor } from './learning-pages.mjs';
-import { viewFragment } from '../src/shared/view-url.mjs';
 import { server } from './serve.mjs';
 
 
@@ -16,8 +14,8 @@ const build = () => execFileSync(process.execPath, [process.env.npm_execpath, 'r
   stdio: 'inherit',
 });
 
-async function capturePreview(page, origin, { slug, previewReady, previewHash = '', exercises }, folder) {
-  const response = await page.goto(new URL(`${slug}/view.html${viewFragment(exercises.map(exercise => ({ ...exercise, anchor: exerciseAnchor(exercise) })), previewHash)}`, origin).href);
+async function capturePreview(page, origin, { slug, previewReady, previewHash = '' }, folder) {
+  const response = await page.goto(new URL(`${slug}/view.html${previewHash}`, origin).href);
   if (!response?.ok()) throw new Error(`Could not load ${slug}.`);
   await page.locator(previewReady ?? 'body').first().waitFor();
   const screenshot = await page.screenshot({ animations: 'disabled' });

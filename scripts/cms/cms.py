@@ -117,10 +117,7 @@ def overview():
 @app.get("/views/<slug>")
 def view_page(slug):
     doc = read_doc("view", slug)
-    result = catalog()
-    entry = next((e for e in result.get("entries", []) if e["slug"] == slug), None)
-    return render_template("view.html", slug=slug, data=doc.data, catalog=result,
-                           exercises=(entry or {}).get("exercises", []))
+    return render_template("view.html", slug=slug, data=doc.data, catalog=catalog())
 
 
 @app.get("/datasets")

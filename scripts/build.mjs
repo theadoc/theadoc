@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { entries } from '../src/catalog.mjs';
 import { readActivityScript } from './activity-script.mjs';
-import { escapeHTML, exerciseAnchor, writeLearningPages } from './learning-pages.mjs';
+import { escapeHTML, writeLearningPages } from './learning-pages.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
@@ -92,11 +92,6 @@ await rm(output, { recursive: true, force: true });
 await mkdir(output);
 await import('./olymp.mjs');
 await cp(new URL('src/shared/', root), output, { recursive: true });
-const hostEntries = entries.map(({ slug, exercises, datasets }) => ({
-  slug, defaultSlots: Object.fromEntries(Object.entries(datasets).map(([name, slot]) => [name, slot.options[0]])),
-  exercises: exercises.map(exercise => ({ ...exercise, anchor: exerciseAnchor(exercise) })),
-}));
-await writeFile(new URL('catalog.mjs', output), `export const entries = ${JSON.stringify(hostEntries)};\n`);
 await cp(new URL('LICENSE', lucide), new URL('lucide-license.txt', output));
 await writeLearningPages({ output, page, entries });
 
@@ -145,16 +140,15 @@ async function viewDatasets(entry) {
   };
 }
 
-function tagLinks(tags = [], label = 'Activity tags') {
+function tagLinks(tags = []) {
   if (!tags.length) return '';
-  return `<ul class="mt-3 flex flex-wrap gap-2" aria-label="${label}">${tags.map(tag =>
+  return `<ul class="mt-3 flex flex-wrap gap-2" aria-label="Activity tags">${tags.map(tag =>
     `<li><a class="badge badge-outline link link-hover" href="../learn/?tag=${encodeURIComponent(tag)}">${escapeHTML(tag)}</a></li>`
   ).join('')}</ul>`;
 }
 
 for (const entry of entries) {
-  const { slug, title, description, source, sizing, exercises } = entry;
-  const activeExercise = exercises.length === 1 && !exercises[0].dataset ? exercises[0] : undefined;
+  const { slug, title, description, source, sizing } = entry;
   const markup = await read(`src/views/${slug}/activity.html`);
   const { parts, source: script } = await readActivityScript(entry);
   const code = await bundleActivity({ filename: parts.at(-1).file, source: script, libraries: entry.libraries ?? [] });
@@ -179,7 +173,7 @@ for (const entry of entries) {
     <p class="mt-3 max-w-prose leading-relaxed text-base-content/75">${escapeHTML(description)}</p>
     ${tagLinks(entry.tags)}
     <template id="activity-template"><iframe title="${escapeHTML(title)}" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></template>
-    <div class="mt-6"${activeExercise ? ` id="${exerciseAnchor(activeExercise)}"` : ''}>
+    <div class="mt-6">
       <div id="activity-shell" class="rounded-xl border border-base-300 bg-base-100">
         <div id="activity" data-entry="${slug}"></div>
         <span id="fullscreen-status" role="status"></span>
@@ -193,17 +187,6 @@ for (const entry of entries) {
     <noscript><p class="alert alert-info">Enable JavaScript to use this activity.</p></noscript>
     <p id="save-status" class="text-sm text-base-content/75 not-empty:mt-3" role="status"></p>
     <button class="btn btn-outline btn-sm mt-2" type="button" id="retry" hidden>${icon('rotate-ccw')} Retry saving</button>
-    ${exercises.map(exercise => {
-      const tags = tagLinks(exercise.tags, 'Exercise tags');
-      if (exercise === activeExercise) return tags;
-      const anchor = exerciseAnchor(exercise);
-      return `<section class="mt-6" id="${anchor}">
-        <h2 class="font-semibold">${exercise.dataset
-          ? `<a class="link link-hover" href="#${anchor}">${escapeHTML(exercise.title)}</a>`
-          : escapeHTML(exercise.title)}</h2>
-        ${tags}
-      </section>`;
-    }).join('')}
     ${source ? `<footer class="mt-5 text-sm text-base-content/75">${escapeHTML(source)}</footer>` : ''}`, '<script type="module" src="../host.mjs"></script>'));
 }
 

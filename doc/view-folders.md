@@ -47,13 +47,7 @@ A manifest requires a `title` and one-sentence `description`. Add plain-text `ta
 title: Rounding to the nearest tenth
 description: Use the hundredths digit to choose the value rounded to one decimal place.
 tags: [mathematics, arithmetic, rounding]
-exercises:
-  - id: nearest-tenth
-    title: Round to the nearest tenth
-    tags: [decimals]
 ```
-
-A view may define exercises in the manifest or generate them with a default export from `exercises.mjs` and `exerciseModule: exercises.mjs`. The module receives the dataset options keyed by slot. An exercise can include `dataset: { slot, id }` to select that dataset from its page link.
 
 Use `order` for homepage placement, `media: true` for audio and video from blob URLs, and `modelTextures: true` for views that decode embedded glTF textures from blob URLs.
 

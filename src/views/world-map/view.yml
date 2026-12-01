@@ -12,14 +12,3 @@ datasets:
     options: [world-countries, africa-countries]
 source: Map geometry from Natural Earth.
 media: false
-exercises:
-  - id: find-in-neighborhood
-    title: "Find a country in its neighborhood"
-  - id: find-on-world-map
-    title: "Find a country on the map"
-  - id: identify-country
-    title: "Identify the highlighted country"
-  - id: group-sequence
-    title: "Identify countries in a regional group"
-  - id: distractor-choice
-    title: "Distinguish neighboring countries"

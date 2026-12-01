@@ -69,13 +69,6 @@ def test_optional_field_is_removed_when_cleared(client):
     assert "source" not in load(view(client, "rounding"))
 
 
-def test_edit_exercise_tags(client):
-    response = post(client, "/api/set", file="view", slug="rounding", path=["exercises", 0, "tags"],
-                    value=["decimals"], old=None)
-    assert response.json["check"]["ok"]
-    assert load(view(client, "rounding"))["exercises"][0]["tags"] == ["decimals"]
-
-
 def test_dataset_credit(client, tmp_path):
     # Datasets are linked from the real repo, so point at a copied dataset folder for this edit.
     (cms.src() / "datasets").unlink()

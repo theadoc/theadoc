@@ -18,7 +18,7 @@
         <label class="pt-1 text-slate-500">{{ 'credit (source)' if key == 'source' else key }}</label>
         <div>{{ field('view', slug, [key], data.get(key), type, placeholder='–') }}</div>
       {% endfor %}
-      {% for key in ['sharedScript', 'exerciseModule'] if key in data %}
+      {% for key in ['sharedScript'] if key in data %}
         <span class="pt-1 text-slate-500">{{ key }}</span><code class="px-1.5 pt-1">{{ data[key] }}</code>
       {% endfor %}
       {% if data.datasets %}<span class="pt-1 text-slate-500">datasets</span>
@@ -30,19 +30,4 @@
   </aside>
 </div>
 
-{% if exercises %}
-<section class="card mt-4">
-  <h2 class="label mb-2">Exercises</h2>
-  {% for exercise in exercises %}
-    <div class="mt-2">
-      <b>{{ exercise.title }}</b>
-      {% if data.exercises %}
-        {{ field('view', slug, ['exercises', loop.index0, 'tags'], exercise.tags, 'list') }}
-      {% else %}
-        {% for tag in exercise.tags or [] %}<span class="chip">{{ tag }}</span>{% endfor %}
-      {% endif %}
-    </div>
-  {% endfor %}
-</section>
-{% endif %}
 {% endblock %}
