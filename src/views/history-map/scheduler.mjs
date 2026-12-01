@@ -1,22 +1,19 @@
-import { learningEvents } from 'vizint/events';
 import { isDue, review } from 'vizint/srs';
 
 /**
  * @typedef {import('vizint/srs').Card} Card
  * @typedef {'identify' | 'locate' | 'place' | 'when'} ExerciseType
  * @typedef {{ type: ExerciseType, entity: string, year?: number, fact: string }} Item
- * @typedef {import('vizint/events').Event} Event
+ * @typedef {import('vizint').ProgressEntry} Event
  * @typedef {{ facts: Map<string, Card>, instances: Map<string, Card>, explored: Set<string> }} Progress
  */
 
 export const SESSION_LENGTH = 10;
 const recognition = new Set(['identify', 'locate']);
 
-/** Fact keys, relative to the app, as `target('fact', key)` expects them. */
+/** Review keys owned by this lesson. */
 export const identityKey = (/** @type {string} */ lesson, /** @type {string} */ entity) => `history-map/${lesson}/${entity}`;
 export const whenKey = (/** @type {string} */ lesson, /** @type {string} */ entity, /** @type {number} */ year) => `history-map/${lesson}/${entity}/at-${year}`;
-export const activityFor = (/** @type {string} */ lesson, /** @type {Item} */ item) => `history-map/${lesson}/${item.type}`;
-export const stopActivity = (/** @type {string} */ lesson, /** @type {number} */ index) => `history-map/${lesson}/stop/${index + 1}`;
 export const instanceKey = (/** @type {Item} */ item) => `${item.type}/${item.entity}/${item.year ?? ''}`;
 
 /** Every practisable item of a normalized lesson. @param {string} lessonId @param {any} lesson @returns {Item[]} */
@@ -33,28 +30,25 @@ export function lessonItems(lessonId, lesson) {
 }
 
 /**
- * Rebuilds scheduling state from this view's events. Fact ids in events are full
- * record ids, so `ids` maps them back to app-relative keys.
- * @param {Event[]} events @param {string} lessonId @param {Map<string, string>} ids full id → key
+ * Rebuilds scheduling state for one lesson.
+ * @param {Event[]} events @param {string} lessonId
  * @returns {Progress}
  */
-export function replay(events, lessonId, ids) {
+export function replay(events, lessonId) {
   /** @type {Map<string, Card>} */
   const facts = new Map();
   /** @type {Map<string, Card>} */
   const instances = new Map();
   /** @type {Set<string>} */
   const explored = new Set();
-  const prefix = `history-map/${lessonId}/`;
-  for (const event of learningEvents(events, { activity: prefix, types: ['engagement', 'attempt'] })) {
-    const keys = event.targets.filter(target => target.kind === 'fact' && ids.has(target.id)).map(target => /** @type {string} */ (ids.get(target.id)));
-    if (event.type === 'engagement') {
-      if (event.origin.activity.startsWith(`${prefix}stop/`)) for (const key of keys) explored.add(key);
+  for (const { at, data } of events) {
+    if (data.lesson !== lessonId) continue;
+    const { keys, score, exercise: type } = data;
+    if (score === undefined) {
+      for (const key of keys) explored.add(key);
       continue;
     }
-    const date = new Date(event.occurredAtMs);
-    const score = /** @type {number} */ (event.score);
-    const type = event.origin.activity.slice(prefix.length);
+    const date = new Date(at);
     for (const key of keys) {
       review(facts, key, date, score);
       const [, , entity, at] = key.split('/');

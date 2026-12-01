@@ -6,7 +6,6 @@ Left out of the MVP described in [brain-atlas.md](brain-atlas.md), roughly by va
 
 - **Facts for the remaining regions.** Run `scripts/brain-facts.mjs` group by group, and review the drafts. Small nuclei and sulci will often yield nothing; that is fine.
 - **Review the first 25 regions.** Every fact and word origin is still `reviewed: false`.
-- **Publish claims.** `facts.yml` is already gestalt-shaped (claim, entity, artifact, annotation). The learning graph (`scripts/learning-graph.mjs`) accepts only topic, artifact, fact, skill and question, and `annotation` is not vendored yet. Once it is, publish claims and let region facts point to them where that fits.
 - **Function facts as their own practice.** "Which region did H.M. lose?" pointing back to the model. That needs facts that are true as worded and gradeable, not only location facts.
 
 ## Geometry and slices

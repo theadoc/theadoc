@@ -11,11 +11,10 @@ const pick = items => items[Math.floor(Math.random() * items.length)];
  * @param {Set<string>} hidden
  * @param {string | undefined} previous
  * @param {Set<string>} usedWords
- * @param {{ origin: { activity: string }, score?: number }[]} events
- * @param {string} activity
+ * @param {{ correct: string, distractor: string, score?: number }[]} events
  * @returns {{ clip: Clip, candidate: Candidate } | undefined}
  */
-export function selectRound(catalog, hidden, previous, usedWords, events, activity) {
+export function selectRound(catalog, hidden, previous, usedWords, events) {
   const playable = catalog.filter(clip => !hidden.has(clip.filename));
   const fresh = playable.filter(clip => clip.filename !== previous);
   const pool = fresh.length ? fresh : playable;
@@ -26,8 +25,7 @@ export function selectRound(catalog, hidden, previous, usedWords, events, activi
   /** @type {Map<string, number>} */
   const directions = new Map();
   for (const event of events) {
-    if (!event.origin?.activity.startsWith(`${activity}/`)) continue;
-    const [correct, distractor] = event.origin.activity.slice(activity.length + 1).split('/');
+    const { correct, distractor } = event;
     if (!correct || !distractor) continue;
     const pair = pairKey(correct, distractor);
     const current = pairs.get(pair) ?? { count: 0, weight: 0, correct: 0 };

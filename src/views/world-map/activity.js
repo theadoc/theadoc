@@ -1,5 +1,5 @@
 import { geoCentroid, geoMercator, geoPath, select, zoom, zoomIdentity, zoomTransform } from 'd3';
-import { attempt, context, datasetPicker, datasetSession, history, loadProblem, rememberTags, target } from 'vizint';
+import { datasetPicker, datasetSession, loadProblem, rememberTags, progress } from 'vizint';
 import { computeCountryMaxDimension, computeGroupProjection, computeMapProjection,
   computeMarkerRadius, interpolateScale, toZoomTransform } from './projection.ts';
 import { activityFor, nextExercise, replay } from './scheduler.mjs';
@@ -31,10 +31,6 @@ const controls = {
 const highlight = '#3b82f6';
 const success = '#22c55e';
 
-// Learning targets: one fact per country, shared by every map that shows it.
-const topic = target('topic', 'World Map');
-const facts = new Map(context.targets.filter(record => record.kind === 'fact')
-  .map(record => [/** @type {string} */ (record.id.split('/').at(-1)).toUpperCase(), record]));
 node('toolbar').append(datasetPicker('map'));
 
 /** @type {CountryMap | undefined} */
@@ -236,9 +232,9 @@ function choose(code) {
     showFeedback('wrong');
     return;
   }
-  attempt({
+  progress.append({
     score: Number(!question.misses.size && !question.revealed),
-    targets: [facts.get(question.country), topic].filter(record => record !== undefined),
+    country: question.country,
     activity: activityFor(exercise),
   });
   rememberTags([countryName(question.country)], { signal: 'practiced', weight: 1 });
@@ -267,7 +263,7 @@ function advance() {
 }
 
 function selectNext() {
-  exercise = nextExercise(countries, groups, replay(history(), context.app, facts), lastCountry);
+  exercise = nextExercise(countries, groups, replay(progress.read()), lastCountry);
   groupIndex = 0;
   if (!exercise) {
     question = undefined;

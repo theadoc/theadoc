@@ -1,4 +1,4 @@
-import { engage } from 'vizint';
+import { context, rememberTags } from 'vizint';
 
 const prediction = 5;
 const baseline = 198;
@@ -24,5 +24,5 @@ function draw() {
   calculation.value = `(${squares.join(' + ')}) ÷ ${values.length} ${result}`;
 }
 
-bindVerticalPointDrag(plot, handles, values, units, draw, engage);
+bindVerticalPointDrag(plot, handles, values, units, draw, () => rememberTags(context.tags, { signal: 'practiced', weight: 0.3 }));
 draw();

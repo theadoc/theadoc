@@ -1,15 +1,13 @@
 title: TPR Board
 description: Listen to an instruction and drag the objects on the board to act it out.
 tags: [languages, listening, vocabulary]
-type: attempt
 sizing: viewport
 media: true
 modelTextures: true
 libraries: [three]
 previewReady: "#game[data-ready], #setup[open]"
 previewHash: "#exercise-fra"
-collapseExercises: true
-learningModule: content.mjs
+exerciseModule: exercises.mjs
 datasets:
   models:
     kind: tprboard-models

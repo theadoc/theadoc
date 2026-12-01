@@ -1,12 +1,10 @@
 order: 12
 title: Brain Atlas
 tags: [neuroscience, neuroanatomy, anatomy]
-type: attempt
-patterns: [three-js, 3d-model, svg-slices, spaced-repetition, dataset-slot]
 previewReady: "#callout:not([hidden]), #answers:not(:empty)"
 description: Learn where the structures of the brain lie, from the ventricles to the smallest nuclei, with a 3D model and slices.
 sizing: viewport
-libraries: [three, vizint/events, vizint/srs]
+libraries: [three, vizint/srs]
 datasets:
   atlas:
     kind: brain-atlas
@@ -16,7 +14,6 @@ datasets:
     kind: brain-lesson
     label: Lesson
     options: [brain-lessons]
-collapseExercises: true
 source: 3D model from Brain Project (Z-Anatomy/BodyParts3D, CIT168, Najdenovska 2018, Neudorfer 2020, HCP1065), CC BY-SA 4.0. Facts cite their sources.
-learningModule: content.mjs
+exerciseModule: exercises.mjs
 media: false

@@ -1,58 +1,5 @@
 order: 40
-activity: mean-squared-error
 sharedScript: src/vertical-point-drag.js
 title: Mean squared error (MSE)
 description: Drag predictions to see how squared distances from the truth combine into mean squared error.
 tags: [mathematics, statistics, squared error]
-type: engagement
-patterns: [svg-plot, drag-handles, keyboard-handles, live-readout, shared-drag-helper]
-learning:
-  records:
-    - kind: topic
-      name: Mean Squared Error
-    - kind: fact
-      key: mean-squared-error/definition
-      statement: Mean squared error is the arithmetic mean of the individual squared
-        errors.
-    - kind: skill
-      key: arithmetic/calculate-mean
-      name: Calculate an arithmetic mean
-    - kind: question
-      id: 32dfd8d1-9023-4e73-bede-bf2432d46c9c
-      text: How do you calculate mean squared error?
-  topicLinks:
-    - subject:
-        kind: topic
-        name: mean squared error
-      relation: within
-      object:
-        kind: topic
-        name: statistics
-  topics:
-    - target:
-        kind: topic
-        name: mean squared error
-      weight: 1
-    - target:
-        kind: topic
-        name: squared error
-      weight: 0.7
-  teaches:
-    - target:
-        kind: fact
-        key: mean-squared-error/definition
-  answers:
-    - target:
-        kind: question
-        id: 32dfd8d1-9023-4e73-bede-bf2432d46c9c
-  prerequisites:
-    - target:
-        kind: view
-        id: squared-errors
-      weight: 0.8
-      reason: See how each vertical error becomes an individual squared error.
-    - target:
-        kind: skill
-        key: arithmetic/calculate-mean
-      weight: 0.6
-      reason: The final step averages the squared errors.

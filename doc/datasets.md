@@ -64,4 +64,4 @@ Views run with an opaque origin and read packs in ranges. The pack host must the
 
 ## Slots
 
-A view declares which datasets it can show in `view.yml`. See `doc/view-folders.md`. Every option must exist and have the slot's kind. `content.mjs` receives the options of each slot, so learning targets can be derived from the data the view shows. `world-map` creates one fact per country across all of its maps, so practice on the Africa map counts toward the same facts.
+A view declares which datasets it can show in `view.yml`. See `doc/view-folders.md`. Every option must exist and have the slot's kind. An optional `exercises.mjs` can derive exercise titles and tags from the selected datasets. World Map keeps progress by country code across its own map variants.

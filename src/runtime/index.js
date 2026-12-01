@@ -1,8 +1,9 @@
 // The `vizint` module every view can import. It is bundled into the view, so
 // a view stays one self-contained HTML file.
 export {
-  attempt, context, embedded, engage, history, historyReady, onHistory, state, target, recentTags, rememberTags,
+  context, embedded, progress, historyReady, state, recentTags, rememberTags,
 } from './view.js';
+/** @typedef {import('./view.js').ProgressEntry} ProgressEntry */
 export { DatasetSlot, datasetPicker, slot } from './datasets.js';
 export { datasetSession, loadProblem, scopedState } from './session.js';
 

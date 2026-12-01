@@ -17,7 +17,7 @@ The model is from [Brain Project](https://github.com/itayinbarr/brainproject) (`
 - Neudorfer 2020: hypothalamic zones.
 - HCP1065 (Yeh 2022): tracts.
 
-They are approximate (about 7 mm). Each region's learning fact cites the works its geometry rests on (`content.mjs`).
+They are approximate (about 7 mm). The atlas records sources for region geometry.
 
 ## The view
 
@@ -49,10 +49,7 @@ Everything happens on the stage: answer options (or **Got it**, or, in a find qu
 - **Asking by role:** a "find it" question shows "Find the putamen" along the bottom; for a region with a core line it asks half the time for "the region that relays …" instead of its name. Studies are never asked about.
 - **Answers:** a wrong pick greys out (an option button, a 3D candidate or a slice part) and the learner keeps going. The right one turns green and the next exercise follows after 0.7 s. Only the first pick is graded: 1 if right, 0 if wrong (`PASS` is 0.5). A wrong first pick is kept in `state` as a confusion pair; level 3 uses those pairs as distractors.
 - **Without WebGL 2:** every question uses slices, and regions that appear in no slice are skipped.
-- **Events:**
-  - An introduction is an engagement on `brain-atlas/intro/<region>`.
-  - An answer is an attempt on `brain-atlas/level-<n>`, targeting `brain-atlas/<region>`.
-  - FSRS state is rebuilt from history before every step (`scheduler.mjs`).
+- **Progress:** introductions and scored reviews are stored by region in the view’s history. The scheduler rebuilds FSRS state before each step.
 - **Debugging:** `view.html#try=<region>:<level>` opens one question directly, e.g. `#try=putamen:5`.
 
 ## Rebuilding the geometry
@@ -109,7 +106,7 @@ The build's stages are:
   - Then `select` groups take the remaining regions of a category, largest first (with an optional `exclude` regex on ids), and a final `rest` group takes the rest.
   - `lesson.mjs` checks that every region lands in exactly one group and that composites come before their parts.
 - **`core.yml`:** one hand-written line per region: what it does, or for sulci and cavities what it marks. Each line completes "the region that …", so it starts lower-case, has no final period and stays within 80 characters. Keep it textbook-level; single studies belong in `facts.yml`. The first six curriculum groups have core lines, except the insula entry, whose label in the model needs checking first. Lines are drafts until a person sets `reviewed: true`.
-- **`facts.yml`:** one entry per fact, shaped like Thia gestalts so it can be published later:
+- **`facts.yml`:** one sourced entry per lesson fact:
   - a claim `id` (UUIDv4), `region`, `statement`, `tier` (`established` or `single-study`), `reviewed`;
   - `attributedTo` (entities with UUIDs);
   - `artifact` (paper title, DOI URL, Europe PMC URL);

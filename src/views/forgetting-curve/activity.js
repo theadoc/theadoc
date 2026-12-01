@@ -1,5 +1,5 @@
 import katex from 'katex';
-import { engage } from 'vizint';
+import { context, rememberTags } from 'vizint';
 
 const left = 56;
 const right = 620;
@@ -87,7 +87,7 @@ function set(input, value) {
   if (next === Number(input.value)) return;
   input.value = String(next);
   draw();
-  engage();
+  rememberTags(context.tags, { signal: 'practiced', weight: 0.3 });
 }
 
 /**
@@ -129,7 +129,7 @@ bindHandle(halfLifeHandle, halfLife);
 for (const input of [elapsed, halfLife]) {
   input.addEventListener('input', () => {
     draw();
-    engage();
+    rememberTags(context.tags, { signal: 'practiced', weight: 0.3 });
   });
 }
 draw();

@@ -1,5 +1,5 @@
-import { attempt, context, datasetPicker, datasetSession, history, loadProblem, target } from 'vizint';
-import { draw, factKey, replay } from './scheduler.mjs';
+import { datasetPicker, datasetSession, loadProblem, progress, rememberTags } from 'vizint';
+import { draw, replay } from './scheduler.mjs';
 
 /** @typedef {import('./scheduler.mjs').Flag} Flag */
 /** @typedef {NonNullable<ReturnType<typeof draw>>} Question */
@@ -25,10 +25,8 @@ datasetSession({
   },
   start({ pack, rows }, _state, signal) {
     const flags = new Map(rows.map(flag => [flag.code, flag]));
-    const facts = new Map(rows.map(flag => [flag.code, target('fact', factKey(flag.code))]));
-    const codesByFact = new Map([...facts].map(([code, fact]) => [fact.id, code]));
     /** @param {string} [last] */
-    const next = last => draw(flags, replay(history(), context.app, codesByFact), last);
+    const next = last => draw(flags, replay(progress.read()), last);
 
     /** @param {Question} question */
     async function show(question) {
@@ -62,10 +60,8 @@ datasetSession({
           const correct = option === question.flag;
           if (!graded) {
             graded = true;
-            const fact = facts.get(question.flag.code);
-            if (!fact) throw Error('Missing flag fact');
-            attempt({ score: Number(correct), targets: [fact],
-              activity: 'flags-practice/distractor/' + question.other.code.toLowerCase() });
+            progress.append({ country: question.flag.code, score: Number(correct) });
+            rememberTags([question.flag.name], { signal: 'practiced', weight: 1 });
             upcoming = next(question.flag.code);
             if (upcoming) pack.prefetch([upcoming.flag.path]);
           }

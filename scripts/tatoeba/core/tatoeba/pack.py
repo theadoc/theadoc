@@ -24,7 +24,7 @@ import shutil
 from collections import Counter, defaultdict
 
 from . import corpus, normalize, parse, rank, report
-from .config import APP, BAND_CUTS, CORE, DATASETS, Language, band
+from .config import BAND_CUTS, CORE, DATASETS, Language, band
 from .dump import manifest
 
 ROW_FIELDS = ("sid", "text", "owner", "tokens", "cheap", "llm")
@@ -74,7 +74,7 @@ def build(lang: Language, learner_names: dict[str, str], model_name: str) -> Non
     llm = rank.llm_scores(lang, model_name)
 
     # Learnable flemmas that can be fact keys, with their most common UPOS.
-    ranked = {f: r for f, r in con.sql(f"select flemma, rank from '{freq}'").fetchall() if normalize.keyable(lang.code, f)}
+    ranked = {f: r for f, r in con.sql(f"select flemma, rank from '{freq}'").fetchall() if normalize.keyable(f)}
     upos = defaultdict(Counter)
     for flemma, tag, n in con.sql("""select flemma, upos, count(*) from tok
             where sid in (select sid from usable) group by all""").fetchall():
@@ -139,8 +139,7 @@ def build(lang: Language, learner_names: dict[str, str], model_name: str) -> Non
 
     meta = {
         "language": lang.code, "name": lang.name, "dir": lang.dir, "mode": mode, "dumpDate": date,
-        "adapter": parse.current(lang).name, "factPrefix": f"key:{APP}:word/{lang.code}/",
-        "skill": f"reading/{lang.code}/sentence-comprehension", "learners": list(lang.learners),
+        "adapter": parse.current(lang).name, "learners": list(lang.learners),
         "bands": [{"band": nn, "sentences": len(bands[nn]), "maxRank": (BAND_CUTS + (None,))[nn]} for nn in sorted(bands)],
         "flemmas": len(flemmas), "tokenFields": list(SMALL_CORPUS_TOKEN_FIELDS if small else TOKEN_FIELDS),
         "rowFields": list(ROW_FIELDS),

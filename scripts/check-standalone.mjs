@@ -202,26 +202,6 @@ try {
     assert.deepEqual(requests.filter(url => !url.startsWith('file:')), []);
   });
 
-  await check('typing practice: the embed records one attempt per completed line', async page => {
-    await page.goto(`${origin}typing-practice/`);
-    const frame = page.frameLocator('#activity iframe');
-    const input = frame.locator('#typing-input:enabled');
-    await input.waitFor();
-    const target = (await frame.locator('#current .prompt').allTextContents()).join(' ');
-    await input.fill(target);
-    assert.equal(await input.inputValue(), '');
-    await page.waitForFunction(async () => {
-      const events = await new Promise(resolve => {
-        const request = indexedDB.open('vizint-learner', 1);
-        request.onsuccess = () => {
-          const all = request.result.transaction('records').objectStore('records').getAll();
-          all.onsuccess = () => resolve(all.result.filter(record => record.kind === 'learning-event' && record.type === 'attempt'));
-        };
-      });
-      return events.length === 1 && events[0].score === 1;
-    });
-  });
-
   await check('site: tag discovery and cross-view signals survive navigation', async page => {
     await page.goto(`${origin}rounding/`);
     const math = page.getByRole('list', { name: 'Activity tags' }).getByRole('link', { name: 'mathematics' });
@@ -307,16 +287,9 @@ try {
     await buttons.first().press('Enter');
     await frame.locator('#answers button:enabled').first().waitFor();
     assert.notEqual(await buttons.first().textContent(), 'Andorra');
-    const events = await page.evaluate(() => new Promise(resolve => {
-      const request = indexedDB.open('vizint-learner', 1);
-      request.onsuccess = () => {
-        const all = request.result.transaction('records').objectStore('records').getAll();
-        all.onsuccess = () => resolve(all.result.filter(record => record.kind === 'learning-event'));
-      };
-    }));
+    const events = await page.evaluate(async () => (await import('/storage.mjs')).readProgress('flags-practice'));
     assert.equal(events.length, 1);
-    assert.equal(events[0].score, 0);
-    assert.match(events[0].targets[0].id, /:flags-practice\/country\/ad$/);
+    assert.deepEqual(events[0].data, { country: 'AD', score: 0 });
     await page.reload();
     await frame.locator('#answers button:enabled').first().waitFor();
     assert.notEqual(await buttons.first().textContent(), 'Andorra');
@@ -437,62 +410,27 @@ document.querySelector('input').onchange = async ({ target }) => {
     assert.match(await page.locator('body').getAttribute('data-result'), /^world-countries world-countries \d{3}$/);
   });
 
-  // (d) The site host stores observations, and only targets the view declares.
-  await check('site: the host stores valid observations and drops forged ones', async page => {
+  await check('site: the host scopes progress and ignores invalid or duplicate writes', async page => {
     await page.goto(`${origin}world-map/`);
     const frame = page.frameLocator('#activity iframe');
     await frame.locator('#answers button').first().waitFor();
     await answerWorldMap(frame);
-    const view = page.frames().find(item => item.url().endsWith('view.html') || item.url().includes('view.html#'));
-    await view.evaluate(app => {
-      parent.postMessage({ type: 'observation', event: {
-        kind: 'learning-event', id: 'forged-event', type: 'attempt', occurredAtMs: Date.now(), score: 1,
-        origin: { app, activity: 'world-map/x' }, targets: [{ kind: 'skill', id: `key:${app}:rounding/nearest-tenth` }],
-      } }, '*');
-    }, context.app);
-    await page.waitForTimeout(500);
-    const events = await page.evaluate(() => new Promise(resolve => {
-      const request = indexedDB.open('vizint-learner', 1);
-      request.onsuccess = () => {
-        const all = request.result.transaction('records').objectStore('records').getAll();
-        all.onsuccess = () => resolve(all.result.filter(record => record.kind === 'learning-event'));
-      };
-    }));
-    assert.equal(events.length, 1);
-    assert.match(events[0].origin.activity, /^world-map\//);
-    assert.ok(events[0].targets.some(target => target.id.includes(':world-map/country/')));
-  });
-
-  // (e) Bulk targets: the host loads the hashed list on demand and drops
-  // events that name a key under the prefix that the list does not contain.
-  await check('site: the host checks bulk targets against their hashed list', async page => {
-    const { readdirSync } = await import('node:fs');
-    const folder = new URL('tatoeba-reading/targets/', dist);
-    const [file] = readdirSync(folder).filter(name => name.startsWith('reading-'));
-    const [declared] = JSON.parse(await readFile(new URL(file, folder), 'utf8'));
-    const prefix = declared.id.slice(0, declared.id.lastIndexOf('/', declared.id.length - '/recognize'.length - 1) + 1);
-    await page.goto(`${origin}tatoeba-reading/`);
-    const frame = page.frameLocator('#activity iframe');
-    await frame.locator('#placement button, #reveal').first().waitFor();
     const view = page.frames().find(item => item.url().includes('view.html'));
-    await view.evaluate(([app, ids]) => {
-      for (const [id, target] of ids) {
-        parent.postMessage({ type: 'observation', event: {
-          kind: 'learning-event', id, type: 'attempt', occurredAtMs: Date.now(), score: 1,
-          origin: { app, activity: 'tatoeba-reading/x/sentence/1' }, targets: [{ kind: 'fact', id: target }],
-        } }, '*');
-      }
-    }, [context.app, [['bulk-declared', declared.id], ['bulk-forged', `${prefix}zzz-not-a-word/recognize`]]]);
-    await page.waitForTimeout(800);
-    const records = await page.evaluate(() => new Promise(resolve => {
-      const request = indexedDB.open('vizint-learner', 1);
-      request.onsuccess = () => {
-        const all = request.result.transaction('records').objectStore('records').getAll();
-        all.onsuccess = () => resolve(all.result);
-      };
-    }));
-    assert.deepEqual(records.filter(record => record.kind === 'learning-event').map(record => record.id), ['bulk-declared']);
-    assert.ok(records.some(record => record.kind === 'fact' && record.id === declared.id && record.statement === declared.statement));
+    await view.evaluate(() => {
+      const id = crypto.randomUUID();
+      parent.postMessage({ type: 'progress', id: 'invalid', data: {} }, '*');
+      parent.postMessage({ type: 'progress', id, view: 'rounding', data: { marker: true } }, '*');
+      parent.postMessage({ type: 'progress', id, data: { marker: false } }, '*');
+    });
+    const read = async () => page.evaluate(async () => {
+      const { readProgress } = await import('/storage.mjs');
+      return { world: await readProgress('world-map'), rounding: await readProgress('rounding') };
+    });
+    await page.waitForFunction(async () => (await (await import('/storage.mjs')).readProgress('world-map')).length === 2);
+    const records = await read();
+    assert.equal(records.world.length, 2);
+    assert.ok(records.world.some(record => record.data.marker === true));
+    assert.deepEqual(records.rounding, []);
   });
 } finally {
   server.close();

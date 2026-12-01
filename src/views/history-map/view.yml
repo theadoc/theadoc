@@ -1,12 +1,10 @@
 order: 11
 title: History Map
 tags: [history, geography, maps]
-type: attempt
-patterns: [map, d3-geo, globe, timeline, guided-tour, spaced-repetition, dataset-slot]
 previewReady: "#stop-core:not(:empty)"
 description: Step through a period of history on the globe, then practise places, regions and dates.
 sizing: viewport
-libraries: [d3, vizint/events, vizint/srs]
+libraries: [d3, vizint/srs]
 datasets:
   lesson:
     kind: history-lesson
@@ -20,7 +18,6 @@ datasets:
     kind: reference-points
     label: Reference
     options: [world-capitals]
-collapseExercises: true
 source: Base map from Natural Earth. Lesson texts cite pinned Wikipedia revisions.
-learningModule: content.mjs
+exerciseModule: exercises.mjs
 media: false

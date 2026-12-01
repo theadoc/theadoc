@@ -99,7 +99,6 @@ Every entity has a `tier`:
 - **uncertain**: the shape or date is approximate. Use a larger radius or tolerance, or do not practise it.
 - **contested**: never practised as a scored fact. The lesson check rejects `practice` on contested entities. Present such content as attributed positions in the stop text ("McEvedy and Jones estimate …; later work disputes …").
 
-This follows the two axes in thia-gestalts `doc/core.md` ("Learning targets and content"). Facts must be true as worded. Contested assertions are claims with a name attached.
 
 ## Names and sources
 

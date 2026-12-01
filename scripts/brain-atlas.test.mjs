@@ -7,7 +7,7 @@ import { buildLesson, CORE_MAX } from '../src/views/brain-atlas/lesson.mjs';
 import { createFollower, damp } from '../src/views/brain-atlas/callout.mjs';
 import { addConfusion, indexAtlas, locationLine, makeQuestion, relation } from '../src/views/brain-atlas/questions.mjs';
 import {
-  attemptActivity, BATCH_SIZE, factKey, introActivity, ladderLevel, pickStep, replay,
+  BATCH_SIZE, ladderLevel, pickStep, replay,
 } from '../src/views/brain-atlas/scheduler.mjs';
 import { normalize } from './brain-facts.mjs';
 
@@ -29,12 +29,9 @@ function seeded(seed = 1) {
   return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 }
 
-const APP = 'example.thia.vizint';
-const factIds = new Map(atlasData.regions.map(r => [`key:${APP}:${factKey(r.id)}`, r.id]));
 let eventId = 0;
-const event = (type, activity, region, at, score) => ({
-  id: `e${eventId++}`, kind: 'learning-event', type, occurredAtMs: at, origin: { app: APP, activity },
-  targets: [{ kind: 'fact', id: `key:${APP}:${factKey(region)}` }], ...(score === undefined ? {} : { score }),
+const event = (phase, region, at, score) => ({
+  id: `e${eventId++}`, at, data: { phase, region, score },
 });
 const DAY = 86_400_000;
 
@@ -136,19 +133,18 @@ test('sourced facts and glosses are well formed', () => {
 test('replay rebuilds cards and introductions; levels follow stability and drop after a miss', () => {
   const t0 = Date.UTC(2026, 0, 1);
   const events = [
-    event('engagement', introActivity('putamen'), 'putamen', t0),
-    event('attempt', attemptActivity(1), 'putamen', t0 + 1000, 1),
-    event('attempt', attemptActivity(2), 'putamen', t0 + 4 * DAY, 1),
-    event('attempt', attemptActivity(3), 'putamen', t0 + 15 * DAY, 1),
-    event('engagement', introActivity('caudate-nucleus'), 'caudate-nucleus', t0),
-    event('attempt', 'other-view/x', 'thalamus', t0, 1),
+    event('intro', 'putamen', t0),
+    event('review', 'putamen', t0 + 1000, 1),
+    event('review', 'putamen', t0 + 4 * DAY, 1),
+    event('review', 'putamen', t0 + 15 * DAY, 1),
+    event('intro', 'caudate-nucleus', t0),
   ];
-  const progress = replay(events, factIds);
+  const progress = replay(events);
   assert.deepEqual([...progress.introduced].sort(), ['caudate-nucleus', 'putamen']);
   assert.equal(ladderLevel(progress, 'caudate-nucleus'), 1);
   const high = ladderLevel(progress, 'putamen');
   assert.ok(high >= 3, `level ${high}`);
-  const missed = replay([...events, event('attempt', attemptActivity(high), 'putamen', t0 + 40 * DAY, 0)], factIds);
+  const missed = replay([...events, event('review', 'putamen', t0 + 40 * DAY, 0)]);
   assert.ok(ladderLevel(missed, 'putamen') < high);
 });
 
@@ -157,11 +153,11 @@ const never = () => 0.99;
 const flow = { hasFacts: () => false, available: () => true };
 /** Introduces `ids` at `at`, each answered `score` a moment later. */
 const learned = (ids, at, score = 1) => ids.flatMap(id => [
-  event('engagement', introActivity(id), id, at), event('attempt', attemptActivity(1), id, at + 1000, score),
+  event('intro', id, at), event('review', id, at + 1000, score),
 ]);
 
 test('the flow starts with a batch of up to three related regions, those with facts first', () => {
-  const progress = replay([], factIds);
+  const progress = replay([]);
   const hasFacts = id => id === lesson.groups[0].regions[2];
   const step = pickStep(progress, lesson.groups, { hasFacts, available: () => true, random: never });
   assert.equal(step.kind, 'intro');
@@ -174,17 +170,17 @@ test('no new batch while an introduced region is unanswered or more than three a
   const t0 = Date.UTC(2026, 0, 1);
   const first = lesson.groups[0].regions.slice(0, 3);
   // Introduced but never answered: practised before anything new.
-  const fresh = replay(first.map(id => event('engagement', introActivity(id), id, t0)), factIds);
+  const fresh = replay(first.map(id => event('intro', id, t0)));
   const step = pickStep(fresh, lesson.groups, { ...flow, random: always, now: new Date(t0 + 1000) });
   assert.equal(step.kind, 'question');
   assert.ok(first.includes(step.region));
   // Four regions due a month later: practice only.
   const four = [...first, lesson.groups[1].regions[0]];
-  const due = replay(learned(four, t0), factIds);
+  const due = replay(learned(four, t0));
   const later = { ...flow, random: always, now: new Date(t0 + 30 * DAY) };
   assert.equal(pickStep(due, lesson.groups, later).kind, 'question');
   // Three due: a batch may come, by chance.
-  const three = replay(learned(first, t0), factIds);
+  const three = replay(learned(first, t0));
   assert.equal(pickStep(three, lesson.groups, later).kind, 'intro');
   assert.equal(pickStep(three, lesson.groups, { ...later, random: never }).kind, 'question');
 });
@@ -193,16 +189,16 @@ test('practice takes the most overdue region, skips the last ones asked, and nev
   const t0 = Date.UTC(2026, 0, 1);
   const [a, b, c] = lesson.groups[0].regions;
   const events = [...learned([a], t0), ...learned([b], t0 + 5 * DAY), ...learned([c], t0 + 9 * DAY)];
-  const progress = replay(events, factIds);
+  const progress = replay(events);
   const options = { ...flow, random: never, now: new Date(t0 + 60 * DAY) };
   assert.deepEqual(pickStep(progress, lesson.groups, options), { kind: 'question', region: a });
   assert.deepEqual(pickStep(progress, lesson.groups, { ...options, recent: [a] }), { kind: 'question', region: b });
   // A miss comes back once FSRS has it due again, minutes later.
-  const missed = replay([...events, event('attempt', attemptActivity(1), c, t0 + 60 * DAY, 0)], factIds);
+  const missed = replay([...events, event('review', c, t0 + 60 * DAY, 0)]);
   const soon = pickStep(missed, lesson.groups, { ...options, now: new Date(t0 + 60 * DAY + 15 * 60_000), recent: [a, b] });
   assert.deepEqual(soon, { kind: 'question', region: c });
   // Nothing due and nothing new: the least-remembered region, not one just asked.
-  const all = replay(learned([a, b, c], t0), factIds);
+  const all = replay(learned([a, b, c], t0));
   const quiet = pickStep(all, [{ regions: [a, b, c] }], { ...flow, random: never, now: new Date(t0 + 1000), recent: [a] });
   assert.equal(quiet.kind, 'question');
   assert.notEqual(quiet.region, a);

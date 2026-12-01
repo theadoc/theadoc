@@ -1,15 +1,14 @@
 title: Flags Practice
 description: Identify flags of the world and review the ones you miss.
 tags: [geography, flags, countries]
-type: attempt
-patterns: [multiple-choice, spaced-repetition, dataset-slot]
 previewReady: "#answers button:enabled"
 images: true
-libraries: [vizint/events, vizint/srs]
+libraries: [vizint/srs]
 datasets:
   flags:
     kind: flag-deck
     label: Flags
     options: [world-flags]
-collapseExercises: true
-learningModule: content.mjs
+exercises:
+  - id: identify-flag
+    title: "Identify the flag"

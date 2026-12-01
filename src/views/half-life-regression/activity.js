@@ -1,5 +1,5 @@
 import katex from 'katex';
-import { engage } from 'vizint';
+import { context, rememberTags } from 'vizint';
 
 const left = 56;
 const right = 620;
@@ -148,7 +148,7 @@ function draw() {
 
 function changed() {
   draw();
-  engage();
+  rememberTags(context.tags, { signal: 'practiced', weight: 0.3 });
 }
 
 /** @param {PointerEvent} event */

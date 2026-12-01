@@ -1,4 +1,3 @@
-import { learningEvents } from 'vizint/events';
 import { review } from 'vizint/srs';
 
 /**
@@ -15,7 +14,7 @@ import { review } from 'vizint/srs';
  *   type: string, country?: string, countries?: string[], zoom?: number, panIndex?: number,
  *   distractor?: string, groupId?: string,
  * }} Exercise
- * @typedef {import('vizint/events').Event} Event
+ * @typedef {import('vizint').ProgressEntry} Event
  * @typedef {{ countries: Map<string, Card>, instances: Map<string, Card>, groups: Map<string, string>, events: Event[] }} Progress
  */
 
@@ -36,28 +35,22 @@ export const activityFor = ({ type, panIndex, groupId }) =>
 
 /**
  * @param {Event[]} records
- * @param {string} app
- * @param {Map<string, { id: string }>} facts Fact records by country code.
  * @returns {Progress}
  */
-export function replay(records, app, facts) {
-  const codes = new Map([...facts].map(([code, fact]) => [fact.id, code]));
+export function replay(records) {
   /** @type {Map<string, Card>} */
   const countries = new Map();
   /** @type {Map<string, Card>} */
   const instances = new Map();
   /** @type {Map<string, string>} */
   const groups = new Map();
-  const events = learningEvents(records, { app, activity: 'world-map/', scored: score => score === 0 || score === 1 })
-    .filter(event => event.targets.some(target => target.kind === 'fact' && codes.has(target.id)));
-  for (const event of events) {
-    const fact = /** @type {{ id: string }} */ (event.targets.find(target => target.kind === 'fact' && codes.has(target.id)));
-    const code = /** @type {string} */ (codes.get(fact.id));
-    const date = new Date(event.occurredAtMs);
-    const score = /** @type {number} */ (event.score);
+  const events = records.filter(({ data }) => data.score === 0 || data.score === 1);
+  for (const { at, data } of events) {
+    const { country: code, score, activity } = data;
+    const date = new Date(at);
     review(countries, code, date, score);
-    review(instances, `${code}/${event.origin.activity}`, date, score);
-    const [, type, groupId] = event.origin.activity.split('/');
+    review(instances, `${code}/${activity}`, date, score);
+    const [, type, groupId] = activity.split('/');
     if (type === 'group-sequence') groups.set(groupId, day(date));
   }
   return { countries, instances, groups, events };

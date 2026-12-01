@@ -1,4 +1,4 @@
-import { engage } from 'vizint';
+import { context, rememberTags } from 'vizint';
 
 const inputs = [...document.querySelectorAll('input')];
 const bars = document.querySelectorAll(/** @type {'div'} */ ('div.share'));
@@ -62,11 +62,11 @@ function update() {
 
 buttons.forEach((button, index) => button.addEventListener('click', () => {
   inputs.forEach((input, cell) => { input.value = String(presets[index][cell]); });
-  engage();
+  rememberTags(context.tags, { signal: 'practiced', weight: 0.3 });
   update();
 }));
 main.addEventListener('input', () => {
-  engage();
+  rememberTags(context.tags, { signal: 'practiced', weight: 0.3 });
   update();
 });
 update();

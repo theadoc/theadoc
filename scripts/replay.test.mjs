@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { learningEvents } from 'vizint/events';
 import { isDue, PASS, retrievability, review } from 'vizint/srs';
 
 // Every spaced-repetition view replays its history through these helpers on
@@ -8,31 +7,11 @@ import { isDue, PASS, retrievability, review } from 'vizint/srs';
 // purpose, knowing that every learner's due dates move with them.
 
 const day = (/** @type {number} */ d) => new Date(Date.UTC(2026, 0, d, 12));
-let serial = 0;
-/** @param {number} d @param {string} activity @param {number | undefined} score */
-const event = (d, activity, score, { id = `e${++serial}`, type = 'attempt', app = 'app' } = {}) => ({
-  id, kind: 'learning-event', type, occurredAtMs: day(d).getTime(), score, origin: { app, activity }, targets: [],
-});
-
 /** @param {Map<string, import('vizint/srs').Card>} cards @param {string} key */
 const summary = (cards, key) => {
   const card = /** @type {import('vizint/srs').Card} */ (cards.get(key));
   return { due: card.due.toISOString(), stability: +card.stability.toFixed(4), difficulty: +card.difficulty.toFixed(4), reps: card.reps };
 };
-
-test('learning events are filtered, deduplicated by id (last copy wins) and ordered by time, then id', () => {
-  const records = [
-    event(3, 'view/a', 1, { id: 'b' }), event(3, 'view/a', 1, { id: 'a' }), event(1, 'view/a', 0, { id: 'b' }),
-    event(2, 'view/a', undefined, { id: 'unscored' }), event(2, 'view/a', NaN, { id: 'nan' }),
-    event(2, 'view/stop/1', undefined, { id: 'look', type: 'engagement' }),
-    event(2, 'other/a', 1, { id: 'elsewhere' }), event(2, 'view/a', 1, { id: 'foreign', app: 'other' }),
-  ];
-  assert.deepEqual(learningEvents(records, { activity: 'view/', app: 'app' }).map(item => item.id), ['b', 'a']);
-  assert.deepEqual(learningEvents(records, { activity: 'view/', types: ['engagement', 'attempt'] }).map(item => item.id),
-    ['b', 'foreign', 'look', 'a']);
-  assert.deepEqual(learningEvents(records, { activity: 'view/', app: 'app', scored: score => score === 0 || score === 1 })
-    .map(item => item.id), ['b', 'a']);
-});
 
 test('reviews pin FSRS card states for a fixed history', () => {
   /** @type {Map<string, import('vizint/srs').Card>} */

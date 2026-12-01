@@ -1,4 +1,4 @@
-import { engage } from 'vizint';
+import { context, rememberTags } from 'vizint';
 
 /** @typedef {[x: number, y: number]} Point */
 
@@ -108,7 +108,7 @@ handles.forEach((handle, index) => {
     if (!drag.moved && Math.hypot(dx, dy) < 4) return;
     const [x, y] = drag.original;
     drag.moved = move(index, x + dx, y + dy) || drag.moved;
-    if (drag.moved) engage();
+    if (drag.moved) rememberTags(context.tags, { signal: 'practiced', weight: 0.3 });
   });
   handle.addEventListener('lostpointercapture', (event) => {
     if (drag?.id === event.pointerId) drag = undefined;
@@ -118,7 +118,7 @@ handles.forEach((handle, index) => {
     if (!Array.isArray(offset)) return;
     event.preventDefault();
     const [x, y] = points[index];
-    if (move(index, x + offset[0], y + offset[1])) engage();
+    if (move(index, x + offset[0], y + offset[1])) rememberTags(context.tags, { signal: 'practiced', weight: 0.3 });
   });
 });
 

@@ -1,6 +1,6 @@
 import * as tagGuest from './tag-guest.mjs';
 import { compareSamples, expiredTag, isTagKey, tagKey } from './tags.mjs';
-import { entries, recordKey, Replica, request, signIn } from './olymp/client.js';
+import { entries, Replica, request, signIn } from './olymp/client.js';
 import { browserStore, remembered } from './olymp/browser.js';
 import * as guest from './guest.mjs';
 
@@ -34,21 +34,22 @@ export async function logout() {
   location.reload();
 }
 
-export async function saveObservation(event, targets) {
+const progressPrefix = view => 'vizint/progress/' + JSON.stringify(view) + '/';
+
+export async function saveProgress(entry) {
   return profileLock(async () => {
     if ((await remembered.read())?.token !== session?.token) throw Error('The active profile changed.');
-    if (!replica) return guest.saveObservation(event, targets);
-    await replica.writeBatch(groups => {
-      const existing = new Set(groups.filter(g => g.versions.some(v => !v.deleted)).map(g => g.key));
-      return [...targets, event].filter(value => !existing.has(recordKey(value)))
-        .map(value => ({ key: recordKey(value), value }));
-    });
+    if (!replica) return guest.saveProgress(entry);
+    const key = progressPrefix(entry.view) + entry.id;
+    await replica.writeBatch(groups => groups.some(group => group.key === key)
+      ? [] : [{ key, value: entry }]);
   });
 }
 
-export async function readRecords() {
-  if (!replica) return guest.readRecords();
-  return entries(await replica.records()).flatMap(g => g.versions.filter(v => !v.deleted).map(v => v.value));
+export async function readProgress(view) {
+  if (!replica) return guest.readProgress(view);
+  return entries(await replica.records()).filter(group => group.key.startsWith(progressPrefix(view)))
+    .flatMap(group => group.versions.filter(version => !version.deleted).map(version => version.value));
 }
 
 export async function readTags() {

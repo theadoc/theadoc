@@ -1,24 +1,4 @@
 title: Area under the curve
 description: Adjust a rectangle approximation to explore the area under y = x².
 tags: [mathematics, calculus, geometry, integration]
-type: engagement
 previewReady: "#area[d]"
-patterns: [svg-plot, range-slider, live-readout]
-learning:
-  records:
-    - kind: topic
-      name: Definite Integrals
-    - kind: fact
-      key: definite-integrals/rectangle-approximation
-      statement: For a continuous curve above the x-axis, the combined area of
-        equal-width rectangles approaches the area under the curve as the
-        rectangles get narrower.
-  topicLinks:
-    - subject: {kind: topic, name: Definite Integrals}
-      relation: within
-      object: {kind: topic, name: Mathematics}
-  topics:
-    - target: {kind: topic, name: Definite Integrals}
-      weight: 1
-  teaches:
-    - target: {kind: fact, key: definite-integrals/rectangle-approximation}

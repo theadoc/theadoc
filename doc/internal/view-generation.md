@@ -49,7 +49,7 @@ The result is one tier:
 
 A custom-brief draft counts as accepted when it starts and type-checks.
 Review a draft's code, visuals and teaching content before copying it into
-`src/views/<slug>/`. Add learning metadata, then run `npm run check:views`
+`src/views/<slug>/`. Add a description and tags, then run `npm run check:views`
 and `mise run build` before publishing.
 
 `node scripts/activity-codemod.mjs --report` re-checks every saved draft with the current
@@ -79,17 +79,11 @@ Example views:
 
 - `fixed` always injects the `squared-errors` view.
 - `retrieved` ranks views by term overlap and, when available, embedding
-  similarity, over each view's title, intro, topics and `patterns`. A
+  similarity, over each view's title, description and tags. A
   fixture's own view is never retrieved.
 
-Only standalone engagement views are candidates. One reference of at most
-6,000 characters of HTML and JavaScript goes into the prompt. Tag new views
-with `patterns` in `view.yml` so retrieval can match techniques, not only
-topics:
-
-```yaml
-patterns: [svg-plot, drag-handles, keyboard-handles, range-slider]
-```
+Only views without dataset dependencies are candidates. One reference of at most
+6,000 characters of HTML and JavaScript goes into the prompt.
 
 Write a spec and run it, or let the CLI build one from flags:
 
@@ -210,7 +204,7 @@ libraries: [three]
 
 The build bundles the imports and inlines the result. The bundle supports
 static imports from the declared package entry points, the `vizint` runtime
-(for example `engage()`, see `doc/view-folders.md`), and modules in the view's
+(for example `rememberTags()`, see `doc/view-folders.md`), and modules in the view's
 own folder. Keep assets and data offline, and handle missing browser
 capabilities such as WebGL 2 in the activity.
 

@@ -2,13 +2,11 @@ import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import { readdir, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
-import { entries, topics } from '../src/catalog.mjs';
-import { readFileSync } from 'node:fs';
-import { buildLearningGraph } from './learning-graph.mjs';
+import { entries } from '../src/catalog.mjs';
+import { exerciseAnchor } from './learning-pages.mjs';
 import { viewFragment } from '../src/shared/view-url.mjs';
 import { server } from './serve.mjs';
 
-const graph = buildLearningGraph(entries, JSON.parse(readFileSync(new URL('../vendor/thia-gestalts/common/v3.json', import.meta.url))), topics);
 
 const refresh = process.argv.includes('--all');
 const width = 768;
@@ -18,9 +16,8 @@ const build = () => execFileSync(process.execPath, [process.env.npm_execpath, 'r
   stdio: 'inherit',
 });
 
-async function capturePreview(page, origin, { slug, previewReady, previewHash = '' }, folder) {
-  const exercises = graph.eventEntries.find(entry => entry.slug === slug).exercises;
-  const response = await page.goto(new URL(`${slug}/view.html${viewFragment(exercises, previewHash)}`, origin).href);
+async function capturePreview(page, origin, { slug, previewReady, previewHash = '', exercises }, folder) {
+  const response = await page.goto(new URL(`${slug}/view.html${viewFragment(exercises.map(exercise => ({ ...exercise, anchor: exerciseAnchor(exercise) })), previewHash)}`, origin).href);
   if (!response?.ok()) throw new Error(`Could not load ${slug}.`);
   await page.locator(previewReady ?? 'body').first().waitFor();
   const screenshot = await page.screenshot({ animations: 'disabled' });

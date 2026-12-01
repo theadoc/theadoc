@@ -10,8 +10,6 @@ REPO = TATOEBA.parents[1]
 WORK = TATOEBA / "work"
 ADAPTERS = TATOEBA / "adapters"
 DATASETS = REPO / "src" / "datasets"
-COMMON_SCHEMA = REPO / "vendor" / "thia-gestalts" / "common" / "v3.json"
-APP = "example.thia.vizint"
 
 OPEN_UPOS = ("NOUN", "VERB", "ADJ", "ADV")
 BAND_CUTS = (500, 1000, 2000, 3000, 5000)

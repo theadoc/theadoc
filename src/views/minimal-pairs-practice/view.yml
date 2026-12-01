@@ -1,18 +1,14 @@
 order: 20
 tags: [languages, phonetics, pronunciation]
-type: attempt
-patterns: [audio, multiple-choice, dataset-slot]
 title: Minimal pairs practice
 description: Listen to Vietnamese or Mandarin speech and choose the spelling with the
   tone you heard.
 media: true
-libraries: [vizint/events]
 datasets:
   speech:
     kind: tone-speech
     label: Language
     options: [vie-fpt-speech, cmn-aishell-speech]
-collapseExercises: true
 previewReady: "#answers button:not(:disabled)"
 previewHash: "#exercise-vie"
-learningModule: content.mjs
+exerciseModule: exercises.mjs

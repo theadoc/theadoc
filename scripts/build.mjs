@@ -1,34 +1,16 @@
 import { activityFrame } from './activity-frame.mjs';
 import { bundleActivity, libraryStyles } from './activity-libraries.mjs';
 import { datasetStore } from './datasets.mjs';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { app, entries, topics } from '../src/catalog.mjs';
+import { entries } from '../src/catalog.mjs';
 import { readActivityScript } from './activity-script.mjs';
-import { buildLearningGraph, exerciseAnchor } from './learning-graph.mjs';
-import { escapeHTML, writeLearningPages } from './learning-pages.mjs';
+import { escapeHTML, exerciseAnchor, writeLearningPages } from './learning-pages.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
 const output = new URL('dist/', root);
-const vendor = 'vendor/thia-gestalts/';
-const pin = JSON.parse(await read(vendor + 'pin.json'));
 const lucide = import.meta.resolve('lucide-static/package.json');
-
-for (const [path, expected] of Object.entries(pin.sha256)) {
-  const contents = await readFile(new URL(vendor + path, root));
-  if (createHash('sha256').update(contents).digest('hex') !== expected) {
-    throw new Error(`Pinned schema changed: ${path}`);
-  }
-}
-for (const [path, expected] of Object.entries(JSON.parse(await read('vendor/unicode/pin.json')).sha256)) {
-  if (createHash('sha256').update(await readFile(new URL('vendor/unicode/' + path, root))).digest('hex') !== expected) {
-    throw new Error(`Pinned Unicode data changed: ${path}`);
-  }
-}
-
-const graph = buildLearningGraph(entries, JSON.parse(await read(vendor + 'common/v3.json')), topics);
 
 function icon(name) {
   const svg = readFileSync(new URL(`icons/${name}.svg`, lucide), 'utf8');
@@ -110,23 +92,13 @@ await rm(output, { recursive: true, force: true });
 await mkdir(output);
 await import('./olymp.mjs');
 await cp(new URL('src/shared/', root), output, { recursive: true });
-// Bulk targets travel as one hashed file per exercise next to the view's page.
-// The host loads a file when an event first names one of its targets.
-for (const item of graph.eventEntries) {
-  item.bulk = await Promise.all(item.bulk.map(async ({ exercise, prefix, records }) => {
-    const bytes = Buffer.from(JSON.stringify(records));
-    const sha256 = createHash('sha256').update(bytes).digest('hex');
-    const path = `${item.slug}/targets/${exercise}.${sha256.slice(0, 16)}.json`;
-    await mkdir(new URL(`${item.slug}/targets/`, output), { recursive: true });
-    await writeFile(new URL(path, output), bytes);
-    return { exercise, prefix, path, sha256, count: records.length };
-  }));
-}
-await writeFile(new URL('catalog.mjs', output),
-  `export const app = ${JSON.stringify(app)};\nexport const entries = ${JSON.stringify(graph.eventEntries)};\n`);
-await cp(new URL(vendor, root), new URL('schemas/', output), { recursive: true });
+const hostEntries = entries.map(({ slug, exercises, datasets }) => ({
+  slug, defaultSlots: Object.fromEntries(Object.entries(datasets).map(([name, slot]) => [name, slot.options[0]])),
+  exercises: exercises.map(exercise => ({ ...exercise, anchor: exerciseAnchor(exercise) })),
+}));
+await writeFile(new URL('catalog.mjs', output), `export const entries = ${JSON.stringify(hostEntries)};\n`);
 await cp(new URL('LICENSE', lucide), new URL('lucide-license.txt', output));
-await writeLearningPages({ output, page, entries, graph });
+await writeLearningPages({ output, page, entries });
 
 // Every pack is published once under its hash. Small ones also travel inside
 // the views that use them, up to a per-view budget.
@@ -180,22 +152,16 @@ function tagLinks(tags = [], label = 'Activity tags') {
   ).join('')}</ul>`;
 }
 
-const events = new Map(graph.eventEntries.map(item => [item.slug, item]));
 for (const entry of entries) {
-  const { slug, activity, title, description, source, sizing, learning, type } = entry;
-  const exercises = learning?.exercises ?? [];
-  const activeExercise = type === 'attempt' && exercises.length === 1 ? exercises[0] : undefined;
+  const { slug, title, description, source, sizing, exercises } = entry;
+  const activeExercise = exercises.length === 1 && !exercises[0].dataset ? exercises[0] : undefined;
   const markup = await read(`src/views/${slug}/activity.html`);
   const { parts, source: script } = await readActivityScript(entry);
   const code = await bundleActivity({ filename: parts.at(-1).file, source: script, libraries: entry.libraries ?? [] });
   const styles = await read(`src/views/${slug}/activity.css`);
   const common = await read('src/frame.css');
   const data = await viewDatasets(entry);
-  const { targets, defaults, bulk } = events.get(slug);
-  const context = {
-    protocol: 1, app, activity, type, targets, defaults, datasets: data.slots,
-    ...(bulk.length ? { bulk: bulk.map(({ prefix }) => prefix) } : {}),
-  };
+  const context = { slug, tags: entry.tags ?? [], datasets: data.slots };
   const connect = data.remote ? ["'self'", ...(publicOrigin ? [new URL(publicOrigin).origin] : [])] : [];
   const path = new URL(`${slug}/`, output);
   await mkdir(path, { recursive: true });
@@ -268,4 +234,4 @@ await writeFile(new URL('index.html', output), page('Vizint', '', `
     </article>`).join('')}
   </div>`));
 
-console.log(`Built ${entries.length} entries for ${app} with schemas pinned to ${pin.commit}.`);
+console.log(`Built ${entries.length} views.`);

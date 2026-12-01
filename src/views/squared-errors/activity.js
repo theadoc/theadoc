@@ -1,4 +1,4 @@
-import { engage } from 'vizint';
+import { context, rememberTags } from 'vizint';
 
 const baseline = 198;
 const units = 16;
@@ -31,5 +31,5 @@ function draw() {
   });
 }
 
-bindVerticalPointDrag(plot, handles, values, units, draw, engage);
+bindVerticalPointDrag(plot, handles, values, units, draw, () => rememberTags(context.tags, { signal: 'practiced', weight: 0.3 }));
 draw();

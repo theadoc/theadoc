@@ -1,8 +1,8 @@
-import { attempt, context, engage, history, historyReady, slot, state, target } from 'vizint';
+import { progress as store, historyReady, slot, state } from 'vizint';
 import { createFollower } from './callout.mjs';
 import { decodeMesh } from './atlas.mjs';
 import { addConfusion, family, indexAtlas, locationLine, makeQuestion, nameOf } from './questions.mjs';
-import { attemptActivity, factKey, introActivity, ladderLevel, pickStep, replay } from './scheduler.mjs';
+import { ladderLevel, pickStep, replay } from './scheduler.mjs';
 import { renderSlice } from './slices.mjs';
 import { COLORS, createViewer, hasWebGL } from './viewer.mjs';
 
@@ -50,7 +50,6 @@ let atlasPack;
 /** @type {ReturnType<typeof createViewer> | null} */
 let viewer = null;
 /** @type {Map<string, string>} */
-const factIds = new Map();
 /** Regions whose facts the build declared. */
 const declared = new Set();
 /** The last regions asked, so the same one does not come twice in a row. @type {string[]} */
@@ -60,7 +59,7 @@ let pickHandler = null;
 /** @type {ReturnType<typeof setTimeout> | undefined} */
 let advanceTimer;
 
-const progress = () => replay(/** @type {any} */ (history()), factIds);
+const progress = () => replay(store.read());
 const expand = (/** @type {string} */ id) => regions.get(id)?.members ?? [id];
 const label = (/** @type {string} */ id) => regions.get(id)?.label ?? id;
 const hasFacts = (/** @type {string} */ id) => Boolean(lesson.facts[id]?.length);
@@ -257,7 +256,7 @@ function introduce(batch, i = 0) {
   clearStage();
   const id = batch[i];
   const region = /** @type {Region} */ (regions.get(id));
-  engage({ activity: introActivity(id), targets: [target('fact', factKey(id))] });
+  store.append({ region: id, phase: 'intro' });
   ui.calloutName.textContent = region.label;
   ui.calloutCore.textContent = coreOf(id) ? sentence(coreOf(id)) : '';
   ui.calloutWhere.textContent = locationLine(atlas, id, progress().introduced, anchors);
@@ -372,7 +371,7 @@ function ask(id, forced) {
   const grade = (right, wrongId) => {
     if (graded) return;
     graded = true;
-    attempt({ score: right ? 1 : 0, targets: [target('fact', factKey(id))], activity: attemptActivity(question.level) });
+    store.append({ region: id, phase: 'review', score: Number(right) });
     if (!right && wrongId) state.set('confusions', addConfusion(state.get('confusions') ?? {}, id, wrongId));
   };
   const solve = () => {
@@ -482,13 +481,7 @@ async function start() {
   anchors = data.anchors;
   regions = new Map(data.regions.map((/** @type {Region} */ r) => [r.id, r]));
   atlas = indexAtlas(data.regions, lesson.groups, lesson.glosses);
-  for (const record of context.targets) {
-    const prefix = `key:${context.app}:brain-atlas/`;
-    if (record.kind === 'fact' && record.id.startsWith(prefix)) {
-      factIds.set(record.id, record.id.slice(prefix.length));
-      declared.add(record.id.slice(prefix.length));
-    }
-  }
+  for (const group of lesson.groups) for (const region of group.regions) declared.add(region);
   if (hasWebGL()) {
     try {
       const mesh = decodeMesh(await atlasPack.bytes(data.mesh.file));

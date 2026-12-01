@@ -3,37 +3,3 @@ sharedScript: src/vertical-point-drag.js
 title: Squared errors
 description: Drag points to see how each vertical gap from the truth becomes the side of a square.
 tags: [mathematics, statistics, squared error]
-type: engagement
-patterns: [svg-plot, drag-handles, keyboard-handles, live-readout, shared-drag-helper]
-learning:
-  records:
-    - kind: topic
-      name: Squared Error
-    - kind: fact
-      key: squared-error/definition
-      statement: An individual squared error is the square of the difference between
-        the observed and reference values.
-    - kind: question
-      id: 96cf56b2-3154-45db-845c-e8ae9ea24a3c
-      text: How do you calculate the squared error for one observation?
-  topicLinks:
-    - subject:
-        kind: topic
-        name: squared error
-      relation: within
-      object:
-        kind: topic
-        name: statistics
-  topics:
-    - target:
-        kind: topic
-        name: squared error
-      weight: 1
-  teaches:
-    - target:
-        kind: fact
-        key: squared-error/definition
-  answers:
-    - target:
-        kind: question
-        id: 96cf56b2-3154-45db-845c-e8ae9ea24a3c

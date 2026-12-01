@@ -1,4 +1,4 @@
-import { engage } from 'vizint';
+import { context, rememberTags } from 'vizint';
 
 const limit = /** @type {HTMLInputElement} */ (document.querySelector('#limit'));
 const count = /** @type {HTMLInputElement} */ (document.querySelector('#count'));
@@ -54,7 +54,7 @@ function draw() {
 for (const control of [limit, count]) {
   control.addEventListener('input', () => {
     draw();
-    engage();
+    rememberTags(context.tags, { signal: 'practiced', weight: 0.3 });
   });
 }
 curve.setAttribute('d', `M ${origin} ${curveTo(Number(limit.max))}`);

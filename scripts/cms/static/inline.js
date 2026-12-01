@@ -63,21 +63,7 @@ async function save(el) {
   if (same(value, old) || el.dataset.state === 'saving') return;
   el.dataset.state = 'saving';
   const body = { ...target(el), value, old };
-  let result;
-  if (el.dataset.rename) {
-    result = await post('/api/rename', { ...body, kind: el.dataset.rename });
-    if (result.confirm) {
-      const where = result.confirm.map(item => `  ${item.file}: ${item.count}`).join('\n');
-      if (!confirm(`Rename “${old}” to “${value}” in every reference?\n\n${where}`)) {
-        el.dataset.state = '';
-        display(el, old);
-        return;
-      }
-      result = await post('/api/rename', { ...body, kind: el.dataset.rename, confirm: true });
-    }
-  } else {
-    result = await post('/api/set', body);
-  }
+  const result = await post('/api/set', body);
   if (!result.ok) {
     el.dataset.state = 'error';
     el.title = result.error;
@@ -88,9 +74,8 @@ async function save(el) {
   el.dataset.state = 'saved';
   el.title = '';
   showCheck(result.check);
-  say(result.renamed > 1 ? `Renamed ${result.renamed} references` : 'Saved');
+  say('Saved');
   setTimeout(() => { if (el.dataset.state === 'saved') el.dataset.state = ''; }, 1200);
-  if (result.renamed > 1) location.reload();
 }
 
 function grow(el) {

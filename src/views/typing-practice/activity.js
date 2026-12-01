@@ -1,4 +1,4 @@
-import { attempt, engage, historyReady, recentTags, rememberTags, state } from 'vizint';
+import { historyReady, recentTags, rememberTags, state } from 'vizint';
 import { wordToKeystrokes } from './keystrokes.ts';
 import words from './words.mjs';
 
@@ -122,7 +122,6 @@ function tick() {
 
 /** @param {boolean} provisional */
 function update(provisional) {
-  engage();
   const now = performance.now();
   if (now >= lastInput + idleMs) pause(now);
   lastInput = now;
@@ -140,12 +139,10 @@ function update(provisional) {
   totalChars += target.length;
   correctChars += correct;
   completedWords += lines[line % lines.length].length;
-  const score = correct / target.length;
   rememberTags(lines[line % lines.length].map(([prompt]) => prompt), { signal: 'practiced', weight: 1 });
   line++;
   input.value = '';
   renderLines();
-  attempt({ score });
   tick();
 }
 

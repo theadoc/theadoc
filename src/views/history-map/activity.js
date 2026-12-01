@@ -2,14 +2,14 @@ import {
   easeCubicInOut, geoArea, geoCircle, geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath,
   pointers, select, timer, zoom, zoomIdentity,
 } from 'd3';
-import { attempt, context, datasetPicker, datasetSession, engage, history, loadProblem, recentTags, slot, state, target } from 'vizint';
+import { progress as store, datasetPicker, datasetSession, loadProblem, recentTags, slot, state } from 'vizint';
 import {
   closedDashes, distanceKm, EARTH_KM, labelPoint, prepare, resolvePath, ringAt, smooth, SPLIT_YEARS,
   toleranceScore, visibleAt,
 } from './geometry.mjs';
 import { placeCallout, towards } from './callout.mjs';
 import { PASS } from 'vizint/srs';
-import { activityFor, lessonItems, nextItem, replay, SESSION_LENGTH, stopActivity } from './scheduler.mjs';
+import { lessonItems, nextItem, replay, SESSION_LENGTH } from './scheduler.mjs';
 
 /**
  * @typedef {import('./scheduler.mjs').Item} Item
@@ -54,7 +54,6 @@ const ui = {
 
 const lessons = slot('lesson');
 node('picker').append(datasetPicker(lessons));
-const topicRecord = (/** @type {string} */ name) => target('topic', name);
 
 const MAX_ZOOM = 40;
 const MIN_DOT_PX = 5;
@@ -98,9 +97,6 @@ let sessionCount = 0;
 let sessionCorrect = 0;
 /** @type {Item | undefined} */
 let lastItem;
-/** @type {Map<string, string>} */
-let factIds = new Map();
-
 const projection = geoOrthographic().clipAngle(90).precision(0.4);
 const context2d = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
 let width = 0;
@@ -580,7 +576,7 @@ function renderLayers() {
 
 /** Facts an entity's stop introduces. @param {string} id */
 function factsOf(id) {
-  return items.filter(item => item.entity === id).map(item => target('fact', item.fact));
+  return items.filter(item => item.entity === id).map(item => item.fact);
 }
 
 /** @param {number} index @param {boolean} [animate] */
@@ -616,7 +612,7 @@ function showStop(index, animate = true) {
     : { lon: /** @type {[number, number]} */ (stop.camera.center)[0], lat: /** @type {[number, number]} */ (stop.camera.center)[1], k: /** @type {number} */ (stop.camera.zoom) };
   if (animate) flyTo(view, stop.time);
   else { camera = view; time = stop.time; setZoom(camera.k); syncTimeline(); draw(); }
-  engage({ activity: stopActivity(lessonId, index), targets: [topicRecord(lesson.topic), ...new Set(stop.focus.flatMap(factsOf))] });
+  store.append({ lesson: lessonId, keys: [...new Set(stop.focus.flatMap(factsOf))] });
 }
 
 ui.prev.addEventListener('click', () => showStop(Math.max(0, stopIndex - 1)));
@@ -665,7 +661,7 @@ function practiceTime(id) {
 }
 
 const shuffle = (/** @type {string[]} */ list) => list.map(value => [Math.random(), value]).sort((a, b) => Number(a[0]) - Number(b[0])).map(pair => /** @type {string} */ (pair[1]));
-const progress = () => replay(/** @type {any[]} */ (history()), lessonId, factIds);
+const progress = () => replay(store.read(), lessonId);
 
 function ask() {
   if (!lesson) return;
@@ -743,7 +739,7 @@ function finish(correct, score, feedback, details = {}) {
   if (!question || !lesson) return;
   const { item } = question;
   question.answered = { correct, score, ...details };
-  attempt({ score, targets: [target('fact', item.fact)], activity: activityFor(lessonId, item) });
+  store.append({ lesson: lessonId, score, keys: [item.fact], exercise: item.type });
   sessionCount++;
   if (correct) sessionCorrect++;
   ui.prompt.textContent = feedback;
@@ -823,8 +819,7 @@ datasetSession({
     }
     capitals = data.points ?? [];
     recentCountries = data.practiced.map(({ tag }) => countryKey(tag));
-    items = lessonItems(lessonId, lesson).filter(item => context.targets.some(record => record.id === `key:${context.app}:${item.fact}`));
-    factIds = new Map(items.map(item => [target('fact', item.fact).id, item.fact]));
+    items = lessonItems(lessonId, lesson);
     renderLayers();
     buildTimeline();
     const saved = Number(scoped.get('stop'));

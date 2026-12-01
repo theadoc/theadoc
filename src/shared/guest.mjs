@@ -1,12 +1,12 @@
-const storeName = 'records';
+const storeName = 'entries';
 let opening;
 
 function database() {
   if (!opening) {
     opening = new Promise((resolve, reject) => {
-      const request = indexedDB.open('vizint-learner', 1);
+      const request = indexedDB.open('vizint-progress', 1);
       request.onupgradeneeded = () => {
-        request.result.createObjectStore(storeName, { keyPath: ['kind', 'id'] });
+        request.result.createObjectStore(storeName, { keyPath: ['view', 'id'] });
       };
       request.onsuccess = () => {
         const db = request.result;
@@ -25,22 +25,22 @@ function database() {
   return opening;
 }
 
-export async function saveObservation(event, targets) {
+export async function saveProgress(entry) {
   const db = await database();
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(storeName, 'readwrite');
     transaction.oncomplete = () => resolve();
     transaction.onabort = () => reject(transaction.error);
     const store = transaction.objectStore(storeName);
-    for (const target of targets) store.put(target);
-    store.put(event);
+    const existing = store.get([entry.view, entry.id]);
+    existing.onsuccess = () => { if (!existing.result) store.add(entry); };
   });
 }
 
-export async function readRecords() {
+export async function readProgress(view) {
   const db = await database();
   return new Promise((resolve, reject) => {
-    const request = db.transaction(storeName).objectStore(storeName).getAll();
+    const request = db.transaction(storeName).objectStore(storeName).getAll(IDBKeyRange.bound([view], [view, []]));
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });

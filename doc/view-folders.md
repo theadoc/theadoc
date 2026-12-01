@@ -20,7 +20,7 @@ The build bundles all of these into the page, so a built `view.html` stays one s
 Code that several views need, but that is not part of the runtime's contract with a host, lives in `src/lib/<name>/` and is imported as `vizint/<name>`. A view declares it in `libraries` like a package:
 
 ```yaml
-libraries: [d3, vizint/events, vizint/srs]
+libraries: [d3, vizint/srs]
 ```
 
 - `scripts/activity-libraries.mjs` registers each library with a summary and the packages it `requires`. `package.json` exports it as `vizint/<name>`, so Node tests import it by the same name.
@@ -29,33 +29,33 @@ libraries: [d3, vizint/events, vizint/srs]
 - Shared libraries are offered to checked-in views, not to view generation.
 - A library that rebuilds learner state from history, like `vizint/srs`, changes every learner's schedule when it changes. Pin its behaviour with tests on fixed histories, as `scripts/replay.test.mjs` does.
 
-- `vizint/events`: `learningEvents` filters a view's learning events, keeps each id once and orders them for replay.
 - `vizint/srs`: `review` and `PASS` update FSRS cards from attempt scores, `isDue` and `retrievability` read them.
 
-## The `vizint` runtime
+## Progress and tags
 
-```js
-import { attempt, engage, history, historyReady, slot, datasetPicker, datasetSession, loadProblem, state, target } from 'vizint';
-```
+`progress.append(data)` stores a JSON object owned by the view. For example, World Map stores the country code, review mode, and score. `progress.read()` returns this view’s entries as `{ id, at, data }`, sorted by time and ID. Use `await historyReady()` before replaying a hosted view. Standalone views use local storage where available and in-memory progress otherwise.
 
-- `engage({ targets?, activity? })` records one engagement per page load and activity. Call it on the learner's first meaningful interaction. Pass a refined `activity`, such as `history-map/mongol-empire/stop/3`, and `targets` to record each step of a guided tour once.
-- `attempt({ score, targets?, activity? })` records a graded attempt with a score from 0 to 1. Without `targets` it uses the view's defaults: the assessed targets and topics of its single exercise. `activity` refines the activity ID, for example `world-map/find-on-world-map`.
-- `target(kind, keyOrName)` looks up a target the view declares: facts and skills by key, topics by name. Views never build IDs themselves.
-- `history()` returns this view's past events, oldest first. It starts with whatever a host supplied and always includes the view's own observations. `await historyReady()` waits briefly for a host's history before the first exercise is scheduled. It returns at once when there is no host.
-- `state.get(key)` and `state.set(key, value)` keep small preferences. They are stored in `localStorage` where the view may use it, in memory otherwise, and in the host when one is present.
-- `datasetSession(…)` runs a dataset view's load-and-start cycle, and `loadProblem(status, fallback)` shows a failed load. See [Datasets](#datasets).
+`rememberTags(tags, { signal, weight })` sends plain-text labels to the learner’s shared pool. `await recentTags({ signal, limit })` returns scored labels from other views. See [Tag discovery and recent activity](learning-search.md). Cross-references should affect presentation or selection. The view owns review evidence and scoring.
 
-When a view is embedded, the runtime posts `hello`, `observation`, `state` and `height` messages to its parent, and accepts `history` from it. The site host (`src/shared/host.mjs`) is the same for every view. It stores observations whose targets the view declares, replies with history and stored state, and never grades.
+`state.get(key)` and `state.set(key, value)` keep preferences. The host scopes progress and preferences to the current view and profile. Olymp sync uses Vizint’s own keys. Guest progress starts in a fresh IndexedDB store.
 
 ## Manifest
 
-A manifest requires `title`, `intro`, and `type` (`engagement` or `attempt`). Add learning links to satisfy graph validation. Use `modelTextures: true` for views that decode embedded glTF textures from blob URLs. Use `activity` to retain a stable activity ID when it differs from the slug, and `order` to control homepage placement. Unordered views follow ordered views. Slugs break ties. `media: true` allows audio and video from blob URLs.
+A manifest requires a `title` and one-sentence `description`. Add plain-text `tags` for search and browsing:
 
-Define learning records under `learning.records` or an exercise's `records`. Reference topics by name, facts and skills by key, questions by UUID, and views by activity ID. Put data-derived learning in a colocated `content.mjs` default export and declare `learningModule: content.mjs` in the manifest. The module receives `(app, { datasets })`, with the datasets of each slot, so learning targets can come from the same data the view shows. An exercise in `content.mjs` may name `dataset: { slot, id }`, so that its page link opens the view on that dataset.
+```yaml
+title: Rounding to the nearest tenth
+description: Use the hundredths digit to choose the value rounded to one decimal place.
+tags: [mathematics, arithmetic, rounding]
+exercises:
+  - id: nearest-tenth
+    title: Round to the nearest tenth
+    tags: [decimals]
+```
 
-An exercise in `content.mjs` may also declare bulk targets: `bulk: { prefix, records }`, where `prefix` is a full key prefix ending in `/`, such as `key:<app>:word/ita/`, and `records` lists facts or skills under it. Use this for thousands of targets, such as one fact per word of a language. Bulk targets are checked like other records, but they stay out of the learning graph, its pages and search. The build writes each set to a hashed file `dist/<slug>/targets/<exercise>.<hash>.json`. The page carries only the prefixes, so `target()` accepts any NFC key under a prefix without loading the list. The host loads the file when an event first names one of its targets, verifies the hash and drops events that name targets missing from it.
+A view may define exercises in the manifest or generate them with a default export from `exercises.mjs` and `exerciseModule: exercises.mjs`. The module receives the dataset options keyed by slot. An exercise can include `dataset: { slot, id }` to select that dataset from its page link.
 
-A view may report events for any record it declares or links. An attempt view needs at least one exercise that assesses something.
+Use `order` for homepage placement, `media: true` for audio and video from blob URLs, and `modelTextures: true` for views that decode embedded glTF textures from blob URLs.
 
 ## Datasets
 
@@ -91,37 +91,10 @@ datasetSession({
 
 `slot(name)` stays available for slots the session does not load, such as a slot whose dataset follows from another one.
 
-Topic IDs follow the Gestalt identity algorithm through `nameId` in `src/name-id.mjs`, so a topic named in vizint matches the same name in other Thia apps. Content modules use it rather than deriving IDs themselves.
-
-## Topic links
-
-Say how topics relate where the relation is motivated, rather than in a global taxonomy. A view can assert links in `learning.topicLinks`:
-
-```yaml
-topicLinks:
-  - subject: {kind: topic, name: mean squared error}
-    relation: within
-    object: {kind: topic, name: statistics}
-```
-
-`within` points from a narrower topic to a broader one. A topic can sit within several broader topics, and cycles are tolerated. `related` is symmetric. These are vizint's assertions, so other apps and learners can add or disagree with them.
-
-A topic that deserves its own page, such as one that gathers several views, gets a folder at `src/topics/<slug>/topic.yml`. The folder declares the topic record and its outgoing links:
-
-```yaml
-name: Statistics
-intro: Ways to describe data and measure how well a model fits it.
-links:
-  - relation: within
-    target: {kind: topic, name: mathematics}
-```
-
-Topic pages list broader, narrower and related topics, and also the views reached through narrower topics.
-
 ## Checks
 
-- `npm run check:views` validates manifests, learning links, and activity scripts.
-- `npm run check:standalone` builds the site. It then checks that every `view.html` runs without a host and that a copied view works offline on its inline data. It also checks that the site host stores only declared targets.
+- `npm run check:views` validates manifests and activity scripts.
+- `npm run check:standalone` builds the site. It then checks that every `view.html` runs without a host and that a copied view works offline on its inline data. It also checks that the site host isolates progress by view and rejects invalid messages.
 
 Planned and considered changes to dataset loading, scheduling and shared libraries are in [views-future.md](views-future.md).
 

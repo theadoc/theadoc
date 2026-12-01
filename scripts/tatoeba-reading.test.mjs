@@ -1,42 +1,35 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { flemmaOf, Model, replay } from '../src/views/tatoeba-reading/learner.mjs';
+import { resolveFlemma, Model, replay } from '../src/views/tatoeba-reading/learner.mjs';
 import { pick, predictions } from '../src/views/tatoeba-reading/scheduler.mjs';
 
-const app = 'example.thia.vizint';
-const prefix = `key:${app}:word/ita/`;
 const flemmas = ['casa', 'essere', 'gatto', 'il', 'mangiare', 'nuovo'];
 const index = new Map(flemmas.map((flemma, i) => [flemma, i]));
-const scope = { app, language: 'ita', prefix, aliases: { cassa: 'casa' }, index };
+const scope = { language: 'ita', aliases: { cassa: 'casa' }, index };
 const ranks = [50, 2, 600, 1, 400, 900];
 let counter = 0;
 
 /** @param {string} flemma @param {number} score @param {number} at @param {number} [sid] */
 function event(flemma, score, at, sid = 1) {
   return {
-    kind: 'learning-event', id: `e${String(++counter).padStart(4, '0')}`, type: 'attempt', occurredAtMs: at, score,
-    origin: { app, activity: `tatoeba-reading/ita/sentence/${sid}` },
-    targets: [{ kind: 'fact', id: `${prefix}${flemma}/recognize` }],
+    id: `e${++counter}`, at, data: { language: 'ita', sid, words: [{ word: flemma, score }] },
   };
 }
 
-test('fact ids map to flemmas through aliases', () => {
-  assert.equal(flemmaOf(scope, `${prefix}casa/recognize`), 'casa');
-  assert.equal(flemmaOf(scope, `${prefix}cassa/recognize`), 'casa');
-  assert.equal(flemmaOf(scope, `key:${app}:word/vie/casa/recognize`), undefined);
+test('flemmas resolve through parsing aliases', () => {
+  assert.equal(resolveFlemma(scope, 'casa'), 'casa');
+  assert.equal(resolveFlemma(scope, 'cassa'), 'casa');
 });
 
-test('replay is deterministic and ignores other apps, languages and duplicates', () => {
+test('replay keeps language-specific word and sentence progress', () => {
   const day = 86400000;
   const events = [event('casa', 1, 0), event('cassa', 0, day), event('gatto', 1, 2 * day, 7)];
-  const foreign = { ...event('casa', 0, 3 * day), origin: { app: 'org.other', activity: 'tatoeba-reading/ita/sentence/1' } };
-  const other = { ...event('casa', 0, 3 * day), origin: { app, activity: 'tatoeba-reading/vie/sentence/1' } };
-  const a = replay([...events, events[0], foreign, other], scope);
-  const b = replay([...events].reverse(), scope);
-  assert.deepEqual([...a.cards.keys()].sort(), [0, 2]);
-  assert.equal(a.cards.get(0)?.reps, 2, 'the aliased key counts for its new flemma');
-  assert.deepEqual(a.cards.get(0), b.cards.get(0));
-  assert.equal(a.seen.get(7), 2 * day);
+  const other = { id: 'foreign', at: 3 * day, data: { language: 'vie', sid: 1, words: [{ word: 'casa', score: 0 }] } };
+  const progress = replay([...events, other], scope);
+  assert.deepEqual([...progress.cards.keys()].sort(), [0, 2]);
+  assert.equal(progress.cards.get(0)?.reps, 2);
+  assert.equal(progress.seen.get(7), 2 * day);
+  assert.equal(progress.sentences, 3);
 });
 
 test('the prior falls with rank around the placement level', () => {

@@ -4,7 +4,7 @@ A static website with the goal of covering a wide, wide range of fields with int
 
 ## Structure
 
-- Based on thia projects gestalt shapes, as vendored in this project
+- Views own progress; flat tags support discovery and cross-references
 - Optional sign-in and sync via the thia-olymp dependency
 
 ## Access

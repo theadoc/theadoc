@@ -1,5 +1,4 @@
-import { attempt, context, datasetPicker, datasetSession, history, loadProblem, slot, target } from 'vizint';
-import { learningEvents } from 'vizint/events';
+import { datasetPicker, datasetSession, loadProblem, slot, progress } from 'vizint';
 import { buildCatalog, languages } from './languages.mjs';
 import { selectRound } from './scheduler.mjs';
 
@@ -146,9 +145,9 @@ function answerButton(label, choice, index) {
 }
 
 function nextRound() {
-  const events = learningEvents(history(), { app: context.app, activity: `${context.activity}/${code}/` });
+  const events = progress.read().filter(({ data }) => data.language === code).map(({ data }) => data);
   const selected = selectRound(catalog, hidden, round?.clip.filename,
-    /** @type {Set<string>} */ (usedWords.get(code)), events, `${context.activity}/${code}`);
+    /** @type {Set<string>} */ (usedWords.get(code)), events);
   if (!selected) {
     showStatus('No practice clips left for this language. Hidden clips stay excluded.');
     return;
@@ -183,11 +182,7 @@ function choose(choice) {
   if (current.firstAnswer) {
     current.firstAnswer = false;
     const { candidate } = current;
-    attempt({
-      score: Number(correct),
-      targets: [target('skill', `${context.activity}/${code}/${candidate.pair}`), target('topic', `${languages[code].name} tones`)],
-      activity: `${context.activity}/${code}/${candidate.correct}/${candidate.distractor}`,
-    });
+    progress.append({ language: code, correct: candidate.correct, distractor: candidate.distractor, score: Number(correct) });
   }
   if (correct) {
     current.complete = true;

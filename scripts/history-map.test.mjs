@@ -8,7 +8,7 @@ import {
 } from '../src/views/history-map/geometry.mjs';
 import { nearestTo, placeCallout, towards } from '../src/views/history-map/callout.mjs';
 import { CORE_MAX, normalizeLesson } from '../src/views/history-map/lesson.mjs';
-import { identityKey, lessonItems, nextItem, replay, stopActivity, whenKey } from '../src/views/history-map/scheduler.mjs';
+import { identityKey, lessonItems, nextItem, replay, whenKey } from '../src/views/history-map/scheduler.mjs';
 
 const raw = parse(await readFile(new URL('../src/datasets/mongol-empire/lesson.yml', import.meta.url), 'utf8'));
 const lesson = normalizeLesson(raw);
@@ -106,15 +106,14 @@ test('labels sit inside concave shapes, dashes fit closed paths, distances are s
 test('practice schedules explored facts, recognition first', () => {
   const items = lessonItems('mongol-empire', lesson);
   assert.ok(items.some(item => item.type === 'when' && item.fact === whenKey('mongol-empire', 'mongol-empire', 1227)));
-  const ids = new Map(items.map(item => [`key:app:${item.fact}`, item.fact]));
-  const event = (type, activity, fact, extra = {}) => ({
-    kind: 'learning-event', id: crypto.randomUUID(), type, occurredAtMs: Date.now() - 1000,
-    origin: { app: 'app', activity }, targets: [{ kind: 'fact', id: `key:app:${fact}` }], ...extra,
+  const event = (key, extra = {}) => ({
+    id: crypto.randomUUID(), at: Date.now() - 1000,
+    data: { lesson: 'mongol-empire', keys: [key], ...extra },
   });
   const horde = identityKey('mongol-empire', 'golden-horde');
-  const empty = replay([], 'mongol-empire', ids);
+  const empty = replay([], 'mongol-empire');
   assert.equal(nextItem(items, empty, { exploredOnly: true }), undefined);
-  const explored = replay([event('engagement', stopActivity('mongol-empire', 7), horde)], 'mongol-empire', ids);
+  const explored = replay([event(horde)], 'mongol-empire');
   assert.deepEqual([...explored.explored], [horde]);
   for (let i = 0; i < 20; i++) {
     const item = nextItem(items, explored, { exploredOnly: true });
@@ -122,9 +121,9 @@ test('practice schedules explored facts, recognition first', () => {
     assert.ok(['identify', 'locate'].includes(item.type));
   }
   const practised = replay([
-    event('engagement', stopActivity('mongol-empire', 7), horde),
-    event('attempt', 'history-map/mongol-empire/identify', horde, { score: 1 }),
-  ], 'mongol-empire', ids);
+    event(horde),
+    event(horde, { score: 1, exercise: 'identify' }),
+  ], 'mongol-empire');
   assert.ok(practised.facts.has(horde));
   assert.ok(practised.instances.has('identify/golden-horde/'));
   const other = nextItem(items, practised, { exploredOnly: false, last: { entity: 'golden-horde' } });

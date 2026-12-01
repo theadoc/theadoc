@@ -101,8 +101,8 @@ test('bundler rejects undeclared imports and paths outside the view folder', asy
     /Activity import .* is unavailable/);
   await assert.rejects(bundleActivity({ filename, source: "import '../private.js';", libraries: [] }),
     /outside its view folder/);
-  const code = await bundleActivity({ filename, source: "import { engage } from 'vizint';\nengage();", libraries: [] });
-  assert.match(code, /learning-event/);
+  const code = await bundleActivity({ filename, source: "import { rememberTags } from 'vizint';\nrememberTags(['example'], { signal: 'practiced', weight: 1 });", libraries: [] });
+  assert.match(code, /remember-tags/);
 });
 
 test('local runner with a mock Ollama server', async t => {
@@ -332,7 +332,7 @@ test('authoring checks the captured draft without a codemod', async t => {
   t.after(() => rm(folder, { recursive: true, force: true }));
   const checker = fileURLToPath(new URL('./authoring-check.mjs', import.meta.url));
   const files = {
-    'view.yml': 'title: Example\ndescription: Try it\ntype: engagement\n',
+    'view.yml': 'title: Example\ndescription: Try it\n',
     'activity.html': '<output id="number"></output>',
     'activity.css': 'output { display: block; }',
     '_frame.css': '',

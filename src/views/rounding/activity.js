@@ -1,4 +1,4 @@
-import { attempt } from 'vizint';
+import { context, rememberTags } from 'vizint';
 import { newQuestion } from './questions.mjs';
 
 const questionPrompt = /** @type {HTMLParagraphElement} */ (document.querySelector('#prompt'));
@@ -16,7 +16,7 @@ function answer(choice) {
   options.children[choice].setAttribute('aria-pressed', 'true');
   const correct = choice === question.correct;
   feedback.textContent = correct ? 'Correct.' : `The answer is ${question.options[question.correct]}.`;
-  attempt({ score: Number(correct) });
+  rememberTags(context.tags, { signal: correct ? 'practiced' : 'struggled', weight: 1 });
   next.hidden = false;
 }
 

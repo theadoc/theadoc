@@ -14,13 +14,12 @@ const stopwords = new Set(('the and for with that this from into when then than 
 const words = text => (text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])
   .filter(word => word.length > 2 && !stopwords.has(word));
 
-/** Views a generated activity can imitate: engagements without datasets. */
+/** Views a generated activity can imitate: activities without datasets. */
 export function exampleCandidates(catalog = entries) {
-  return catalog.filter(entry => entry.type === 'engagement' && !Object.keys(entry.datasets ?? {}).length).map(entry => {
-    const patterns = entry.patterns ?? [];
+  return catalog.filter(entry => !Object.keys(entry.datasets ?? {}).length).map(entry => {
     return {
-      id: entry.slug, label: entry.title, entry, patterns,
-      text: [entry.title, entry.description, ...(entry.tags ?? []), 'techniques: ' + patterns.join(', ')].join('\n'),
+      id: entry.slug, label: entry.title, entry,
+      text: [entry.title, entry.description, ...(entry.tags ?? [])].join('\n'),
     };
   });
 }
@@ -28,7 +27,7 @@ export function exampleCandidates(catalog = entries) {
 function overlapRanking(items, brief) {
   const query = new Set(words(brief));
   return items.map(item => {
-    const vocabulary = words(item.text + ' ' + item.patterns.join(' ').replaceAll('-', ' '));
+    const vocabulary = words(item.text);
     const score = [...query].filter(term => vocabulary.some(word => word.startsWith(term) || term.startsWith(word))).length;
     return { item, score };
   }).filter(({ score }) => score > 0).sort((a, b) => b.score - a.score || a.item.id.localeCompare(b.item.id))

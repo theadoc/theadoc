@@ -16,7 +16,7 @@ These are the things left out of the MVP described in [history-maps.md](history-
 
 ## Explore
 
-- **Perspectives for contested content.** Several attributed versions of a shape or number as `claim` records with `entity` attribution, plus a toggle. claim and entity are vendored but not yet accepted by the learning graph.
+- **Perspectives for contested content.** Several attributed versions of a shape or number with source attribution, plus a toggle.
 - **User annotations.** Points, lines and polygons with labels drawn by the learner and synced through Olymp. They stay out of practice at first.
 - **More reference layers.** Modern borders (Natural Earth admin-0, coloured by attribute for topics such as suffrage), modern rivers with labels, and a scale bar.
 - **Span bars on the timeline**, and a non-linear time axis for lessons that span deep time.
@@ -35,7 +35,6 @@ These are the things left out of the MVP described in [history-maps.md](history-
 
 - **Generation from sources.** An LLM drafts lessons from retrieved source text instead of from memory. An eval checks that every entity cites a source that supports its dates. Drafts stay `reviewed: false` until a person checks them.
 - **Revision pinning.** A script fetches current Wikipedia revision ids and archive snapshots, then reports links whose revision has since changed.
-- **Gestalts.** Publish lesson artifacts beyond vizint, and accept `claim` and `entity` in the learning graph.
 
 ## Lessons
 

@@ -6,7 +6,7 @@ description = "Build, then serve the site, eval dashboard and MCP endpoint (prin
 run = "scripts/dev.sh"
 
 [tasks.cms]
-description = "Serve the content admin for inline edits to view, topic and dataset YAML"
+description = "Serve the content admin for inline edits to view and dataset YAML"
 run = "uv run --project scripts/cms --locked python scripts/cms/cms.py"
 
 [tasks.setup]

@@ -1,18 +1,25 @@
 order: 10
 title: World Map
 tags: [geography, countries, maps]
-type: attempt
-patterns: [map, d3-geo, click-targets, spaced-repetition, dataset-slot]
 previewReady: "#answers button"
 description: Find and identify countries.
 sizing: viewport
-libraries: [d3, vizint/events, vizint/srs]
+libraries: [d3, vizint/srs]
 datasets:
   map:
     kind: country-map
     label: Map
     options: [world-countries, africa-countries]
-collapseExercises: true
 source: Map geometry from Natural Earth.
-learningModule: content.mjs
 media: false
+exercises:
+  - id: find-in-neighborhood
+    title: "Find a country in its neighborhood"
+  - id: find-on-world-map
+    title: "Find a country on the map"
+  - id: identify-country
+    title: "Identify the highlighted country"
+  - id: group-sequence
+    title: "Identify countries in a regional group"
+  - id: distractor-choice
+    title: "Distinguish neighboring countries"

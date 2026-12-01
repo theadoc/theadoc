@@ -1,4 +1,3 @@
-import { learningEvents } from 'vizint/events';
 import { isDue, retrievability, review } from 'vizint/srs';
 
 /**
@@ -8,17 +7,13 @@ import { isDue, retrievability, review } from 'vizint/srs';
  * placement level K: rank K is a coin flip.
  *
  * @typedef {import('vizint/srs').Card} Card
- * @typedef {import('vizint/events').Event} Event
- * @typedef {{ app: string, language: string, prefix: string, aliases: Record<string, string>,
+ * @typedef {import('vizint').ProgressEntry} Event
+ * @typedef {{ language: string, aliases: Record<string, string>,
  *   index: Map<string, number> }} Scope
  */
 
-const SUFFIX = '/recognize';
-
-/** The flemma a fact id names, after following aliases of older parses. @param {Scope} scope @param {string} id */
-export function flemmaOf({ prefix, aliases }, id) {
-  if (!id.startsWith(prefix) || !id.endsWith(SUFFIX)) return undefined;
-  let flemma = id.slice(prefix.length, -SUFFIX.length);
+/** @param {Pick<Scope, 'aliases'>} scope @param {string} flemma */
+export function resolveFlemma({ aliases }, flemma) {
   for (let hops = 0; hops < 8 && Object.hasOwn(aliases, flemma); hops++) flemma = aliases[flemma];
   return flemma;
 }
@@ -29,22 +24,19 @@ export function flemmaOf({ prefix, aliases }, id) {
  * @param {Scope} scope
  */
 export function replay(records, scope) {
-  const activity = `tatoeba-reading/${scope.language}/`;
   /** @type {Map<number, Card>} */
   const cards = new Map();
   /** @type {Map<number, number>} sentence id → last time read */
   const seen = new Map();
   let sentences = 0;
-  for (const event of learningEvents(records, { app: scope.app, activity })) {
-    const sid = Number(event.origin.activity.split('/').at(-1));
-    if (Number.isFinite(sid)) seen.set(sid, event.occurredAtMs);
-    const date = new Date(event.occurredAtMs);
-    for (const target of event.targets) {
-      if (target.kind === 'skill') sentences += 1;
-      if (target.kind !== 'fact') continue;
-      const flemma = flemmaOf(scope, target.id);
-      const index = flemma === undefined ? undefined : scope.index.get(flemma);
-      if (index !== undefined) review(cards, index, date, /** @type {number} */ (event.score));
+  for (const { at, data } of records) {
+    if (data.language !== scope.language) continue;
+    seen.set(data.sid, at);
+    sentences += 1;
+    const date = new Date(at);
+    for (const { word, score } of data.words) {
+      const index = scope.index.get(resolveFlemma(scope, word));
+      if (index !== undefined) review(cards, index, date, score);
     }
   }
   return { cards, seen, sentences };

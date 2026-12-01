@@ -1,35 +1,26 @@
-import { learningEvents } from 'vizint/events';
 import { isDue, review } from 'vizint/srs';
 
 /** @typedef {{code: string, name: string, path: string, lookalikes: string[], distractors: string[]}} Flag */
 /** @typedef {import('vizint/srs').Card} Card */
-/** @typedef {import('vizint/events').Event} Event */
-
-/** @param {string} code */
-export const factKey = code => 'flags-practice/country/' + code.toLowerCase();
+/** @typedef {import('vizint').ProgressEntry} Event */
 
 /**
  * @param {Event[]} events
- * @param {string} app
- * @param {Map<string, string>} codesByFact
  */
-export function replay(events, app, codesByFact) {
+export function replay(events) {
   /** @type {Map<string, Card>} */
   const cards = new Map();
   /** @type {Map<string, number>} */
   const scores = new Map();
-  for (const event of learningEvents(events, {
-    app, activity: 'flags-practice/', scored: score => score === 0 || score === 1,
-  })) {
-    const fact = event.targets.find(item => item.kind === 'fact' && codesByFact.has(item.id));
-    if (!fact || event.score === undefined) continue;
-    const code = /** @type {string} */ (codesByFact.get(fact.id));
-    const date = new Date(event.occurredAtMs);
+  for (const { at, data } of events) {
+    const { country: code, score } = data;
+    if (score !== 0 && score !== 1) continue;
+    const date = new Date(at);
     const wasStruggling = scores.get(code) !== 1;
-    review(cards, code, date, event.score);
+    review(cards, code, date, score);
     const card = cards.get(code);
-    if (card && wasStruggling !== (event.score === 0)) card.due = date;
-    scores.set(code, event.score);
+    if (card && wasStruggling !== (score === 0)) card.due = date;
+    scores.set(code, score);
   }
   return cards;
 }

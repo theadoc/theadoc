@@ -1,7 +1,0 @@
-name: Neuroanatomy
-intro: The structures of the brain and nervous system and where they lie.
-links:
-  - relation: within
-    target:
-      kind: topic
-      name: neuroscience

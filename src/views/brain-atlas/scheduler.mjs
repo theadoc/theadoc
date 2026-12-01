@@ -1,9 +1,8 @@
-import { learningEvents } from 'vizint/events';
 import { isDue, PASS, retrievability as recall, review } from 'vizint/srs';
 
 /**
  * @typedef {import('vizint/srs').Card} Card
- * @typedef {import('vizint/events').Event} Event
+ * @typedef {import('vizint').ProgressEntry} Event
  * @typedef {{ cards: Map<string, Card>, introduced: Set<string>, lastScore: Map<string, number> }} Progress
  * @typedef {{ kind: 'intro', regions: string[] } | { kind: 'question', region: string }} Step
  */
@@ -15,35 +14,23 @@ export const MAX_DUE_FOR_INTRO = 3;
 /** The chance of a batch whenever one is allowed; otherwise the step is practice. */
 export const INTRO_CHANCE = 0.4;
 
-export const factKey = (/** @type {string} */ region) => `brain-atlas/${region}`;
-export const introActivity = (/** @type {string} */ region) => `brain-atlas/intro/${region}`;
-export const attemptActivity = (/** @type {number} */ level) => `brain-atlas/level-${level}`;
-
 /**
- * Rebuilds scheduling state from this view's events. Fact ids in events are full
- * record ids, so `ids` maps them back to region ids.
- * @param {Event[]} events @param {Map<string, string>} ids full fact id → region id
+ * Rebuilds scheduling state from region reviews and introductions.
+ * @param {Event[]} events
  * @returns {Progress}
  */
-export function replay(events, ids) {
+export function replay(events) {
   /** @type {Map<string, Card>} */
   const cards = new Map();
   /** @type {Set<string>} */
   const introduced = new Set();
   /** @type {Map<string, number>} */
   const lastScore = new Map();
-  for (const event of learningEvents(events, { activity: 'brain-atlas/', types: ['engagement', 'attempt'] })) {
-    const regions = event.targets.filter(target => target.kind === 'fact' && ids.has(target.id))
-      .map(target => /** @type {string} */ (ids.get(target.id)));
-    if (event.type === 'engagement') {
-      if (event.origin.activity.startsWith('brain-atlas/intro/')) for (const region of regions) introduced.add(region);
-      continue;
-    }
-    const date = new Date(event.occurredAtMs);
-    const score = /** @type {number} */ (event.score);
-    for (const region of regions) {
-      introduced.add(region);
-      review(cards, region, date, score);
+  for (const { at, data } of events) {
+    const { region, phase, score } = data;
+    introduced.add(region);
+    if (phase === 'review') {
+      review(cards, region, new Date(at), score);
       lastScore.set(region, score);
     }
   }

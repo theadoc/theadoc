@@ -1,4 +1,4 @@
-import { engage } from 'vizint';
+import { context, rememberTags } from 'vizint';
 
 const positiveScores = [94, 88, 81, 72, 64, 56, 43, 31];
 const negativeScores = [76, 53, 47, 36, 25, 18, 11, 5];
@@ -52,6 +52,6 @@ function updateThreshold() {
 
 threshold.addEventListener('input', () => {
   updateThreshold();
-  engage();
+  rememberTags(context.tags, { signal: 'practiced', weight: 0.3 });
 });
 updateThreshold();

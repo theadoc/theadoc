@@ -17,16 +17,15 @@ def test_flemmas_normalize_per_script():
     assert normalize.flemma("arab", "مدرسة", "NOUN") == normalize.flemma("arab", "مدرسه", "NOUN")
     assert normalize.flemma("arab", "على", "ADP") == "علي"
     assert normalize.flemma("latn", "Học sinh", "NOUN") == "học_sinh"
-    assert normalize.keyable("vie", normalize.flemma("latn", "học sinh", "NOUN"))
+    assert normalize.keyable(normalize.flemma("latn", "học sinh", "NOUN"))
 
 
-def test_keyable_follows_the_common_v3_grammar():
-    assert normalize.keyable("ita", "perché")
-    assert normalize.keyable("arz", "عامل")
-    assert normalize.keyable("fas", "می‌خواهم")
+def test_vocabulary_keys_exclude_spacing_and_invisible_controls():
+    assert normalize.keyable("perché")
+    assert normalize.keyable("عامل")
+    assert normalize.keyable("می‌خواهم")
     for bad in ("", "a/b", "per ché", "x‮y", "..", "a:b", "perché"):
-        assert not normalize.keyable("ita", bad), bad
-    assert normalize.fact_id("ita", "casa") == f"key:{config.APP}:word/ita/casa/recognize"
+        assert not normalize.keyable(bad), bad
 
 
 def test_spans_keep_given_offsets_and_find_the_rest():
@@ -109,7 +108,7 @@ def test_written_datasets_match_the_declared_shapes():
         meta = json.loads(next(line for line in (folder / "dataset.yml").read_text().splitlines()
                                if line.startswith("meta: "))[6:])
         flemmas = json.loads((folder / "files" / "flemmas.json").read_text())
-        assert all(len(row) == 2 and normalize.keyable(meta["language"], row[0]) for row in flemmas)
+        assert all(len(row) == 2 and normalize.keyable(row[0]) for row in flemmas)
         width = len(meta["tokenFields"])
         for band_file in (folder / "files" / "bands").glob("band-*.json"):
             for row in json.loads(band_file.read_text()):

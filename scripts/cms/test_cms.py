@@ -1,6 +1,5 @@
 import difflib
 import shutil
-import uuid
 from pathlib import Path
 
 import pytest
@@ -38,7 +37,7 @@ def changed_lines(before, after):
 
 
 def test_pages_render(client):
-    for url in ["/", "/views/rounding", "/views/cohens-kappa", "/views/world-map", "/topics", "/datasets"]:
+    for url in ["/", "/views/rounding", "/views/cohens-kappa", "/views/world-map", "/datasets"]:
         assert client.get(url).status_code == 200, url
     overview = client.get("/").get_data(as_text=True)
     assert all(f'href="/views/{slug}"' in overview for slug in cms.folders("view"))
@@ -70,57 +69,11 @@ def test_optional_field_is_removed_when_cleared(client):
     assert "source" not in load(view(client, "rounding"))
 
 
-def test_append_question_and_link_it(client):
-    question = str(uuid.uuid4())
-    response = post(client, "/api/append", file="view", slug="cohens-kappa", path=["learning", "records"],
-                    item={"kind": "question", "id": question, "text": "What does κ = 0 mean?"})
-    assert response.json["ok"]
-    response = post(client, "/api/append", file="view", slug="cohens-kappa", path=["learning", "answers"],
-                    item={"target": {"kind": "question", "id": question}})
+def test_edit_exercise_tags(client):
+    response = post(client, "/api/set", file="view", slug="rounding", path=["exercises", 0, "tags"],
+                    value=["decimals"], old=None)
     assert response.json["check"]["ok"]
-    entry = next(e for e in cms.catalog()["entries"] if e["slug"] == "cohens-kappa")
-    assert any(r.get("text") == "What does κ = 0 mean?" for r in entry["learning"]["records"])
-
-
-def test_deleting_the_last_item_removes_the_list(client):
-    data = load(view(client, "rounding"))
-    old = data["learning"]["answers"][0]
-    assert post(client, "/api/delete", file="view", slug="rounding", path=["learning", "answers", 0], old=old).json["ok"]
-    assert "answers" not in load(view(client, "rounding"))["learning"]
-
-
-def test_rename_topic_everywhere(client):
-    body = dict(file="view", slug="cohens-kappa", path=["learning", "records", 0, "name"], kind="topic",
-                old="Cohen’s kappa", value="Cohen’s κ")
-    first = post(client, "/api/rename", **body).json
-    assert first["confirm"] == [{"file": "views/cohens-kappa", "count": 3}]
-    assert "Cohen’s kappa" in view(client, "cohens-kappa")
-    done = post(client, "/api/rename", **body, confirm=True).json
-    assert done["ok"] and done["renamed"] == 3 and done["check"]["ok"]
-    assert "name: Cohen’s kappa" not in view(client, "cohens-kappa")
-
-
-def test_rename_topic_page_updates_links_in_views(client):
-    body = dict(file="topic", slug="statistics", path=["name"], kind="topic", old="Statistics", value="Statistics and data")
-    files = {item["file"] for item in post(client, "/api/rename", **body).json["confirm"]}
-    assert {"topics/statistics", "views/cohens-kappa", "views/mse"} <= files
-    assert post(client, "/api/rename", **body, confirm=True).json["check"]["ok"]
-    assert "name: statistics}" not in view(client, "cohens-kappa")
-
-
-def test_case_only_rename_touches_one_field(client):
-    before = view(client, "rounding")
-    body = dict(file="view", slug="rounding", path=["learning", "records", 0, "name"], kind="topic",
-                old="Rounding", value="rounding")
-    assert post(client, "/api/rename", **body).json["ok"]
-    assert len(changed_lines(before, view(client, "rounding"))) == 2
-
-
-def test_rename_fact_key(client):
-    body = dict(file="view", slug="rounding", path=["learning", "records", 2, "key"], kind="fact",
-                old="rounding/hundredths-digit", value="rounding/look-at-hundredths")
-    assert post(client, "/api/rename", **body, confirm=True).json["renamed"] == 2
-    assert "hundredths-digit" not in view(client, "rounding")
+    assert load(view(client, "rounding"))["exercises"][0]["tags"] == ["decimals"]
 
 
 def test_dataset_credit(client, tmp_path):
@@ -143,7 +96,7 @@ def test_requests_are_checked(client):
 
 
 def test_every_manifest_round_trips():
-    for path in [*REPO.glob("src/views/*/view.yml"), *REPO.glob("src/topics/*/topic.yml")]:
+    for path in [*REPO.glob("src/views/*/view.yml")]:
         text = path.read_text(encoding="utf8")
         doc = Document(text)
         for key, value in list(doc.data.items()):

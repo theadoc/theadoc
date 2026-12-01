@@ -1,11 +1,11 @@
-import { attempt, context, datasetPicker, datasetSession, history, loadProblem, recentTags, rememberTags, slot, target } from 'vizint';
+import { progress as store, datasetPicker, datasetSession, loadProblem, recentTags, rememberTags, slot } from 'vizint';
 import { Model, replay } from './learner.mjs';
 import { flemmasOf, pick } from './scheduler.mjs';
 
 /**
  * @typedef {import('./scheduler.mjs').Sentence} Sentence
  * @typedef {import('./scheduler.mjs').Choice} Choice
- * @typedef {{ language: string, name: string, dir: string, mode: string, factPrefix: string, skill: string,
+ * @typedef {{ language: string, name: string, dir: string, mode: string,
  *   learners: string[], bands: { band: number, sentences: number, maxRank: number | null }[] }} Meta
  * @typedef {[string, number, string, string]} Translation text, sentence id, via, owner
  * @typedef {{
@@ -56,12 +56,12 @@ function setStatus(text = '') {
 
 function scope() {
   if (!data) throw new Error('No language loaded');
-  return { app: context.app, language: data.meta.language, prefix: data.meta.factPrefix, aliases: data.aliases, index: data.index };
+  return { language: data.meta.language, aliases: data.aliases, index: data.index };
 }
 
 function model() {
   if (!data) throw new Error('No language loaded');
-  return new Model(replay(history(), scope()), data.ranks, Number(scoped?.get('placement') ?? 0));
+  return new Model(replay(store.read(), scope()), data.ranks, Number(scoped?.get('placement') ?? 0));
 }
 
 // Bands hold sentences by their rarest word. A learner needs the bands up to a
@@ -293,21 +293,13 @@ function toggle(word) {
 function grade(score) {
   if (!current || !revealed || !data) return;
   const { meta, flemmas } = data;
-  const activity = `tatoeba-reading/${meta.language}/sentence/${current.sentence.sid}`;
   if (meta.language === 'vie' && unknown.size) {
     rememberTags([...unknown].map(index => flemmas[index][0].replaceAll('_', ' ')), { signal: 'struggled', weight: 1 });
   }
-  // Missed with nothing marked says nothing about single words.
-  if (unknown.size || score > 0) {
-    for (const index of flemmasOf(current.sentence)) {
-      attempt({
-        score: unknown.has(index) ? 0 : 1, activity,
-        targets: [target('fact', `word/${meta.language}/${flemmas[index][0]}/recognize`)],
-      });
-    }
-  }
-  const event = attempt({ score, activity, targets: [target('skill', meta.skill)] });
-  // Predictions go to a side log, since learning events allow no extra fields.
+  const words = unknown.size || score > 0
+    ? flemmasOf(current.sentence).map(index => ({ word: flemmas[index][0], score: Number(!unknown.has(index)) }))
+    : [];
+  const event = store.append({ language: meta.language, sid: current.sentence.sid, score, words });
   const log = /** @type {unknown[]} */ (scoped?.get('predictions') ?? []);
   log.push({ event: event.id, pAllKnown: round(current.pAllKnown), pUnderstood: round(current.pUnderstood),
     nNew: current.nNew, unknown: unknown.size, score });

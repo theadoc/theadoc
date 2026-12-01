@@ -29,7 +29,6 @@ export const activityLibraries = {
 // as `vizint/<name>` and bundled into each view that declares them. Each may
 // import the runtime, files in its own folder and the packages it requires.
 export const sharedLibraries = Object.fromEntries(Object.entries({
-  events: { summary: 'A view\'s learning events, filtered, deduplicated and ordered for replay.', requires: [] },
   srs: { summary: 'FSRS card reviews shared by spaced-repetition views.', requires: ['ts-fsrs'] },
 }).map(([name, entry]) => {
   const target = manifest.exports?.[`./${name}`];

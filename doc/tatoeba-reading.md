@@ -108,21 +108,15 @@ The gold labels include no naturalness or translation-quality flags. These remai
 
 ## Learner model and events
 
-The view replays `history()`, so the model must run in the browser:
+The view replays its own progress, so the model must run in the browser:
 
 - one `ts-fsrs` card per flemma
 - retrievability as the probability that the learner knows it
 - a prior from frequency rank and a placement level for flemmas not yet seen
 
-The events per sentence:
+Each review stores its language, sentence ID, self-grade, and individual word scores. A marked unknown word scores zero and other words score one. A missed sentence with no words marked produces only a sentence score.
 
-- **One `attempt` per flemma:** score 0 if the learner tapped it as unknown, 1 if not. When the sentence is graded as missed and nothing is tapped, no per-flemma events are written, because there is no evidence per word.
-- **One `attempt` on a comprehension skill** with the self-grade.
-- The activity is `tatoeba-reading/<lang>/sentence/<sid>`.
-
-One attempt over all flemmas of a sentence would put the credit-assignment problem into shared data.
-
-The product of flemma retrievabilities caps the predicted chance of understanding a sentence with one new word at that word's probability, which is about 0.4. That conflicts with an i+1 target near 85–90%. "All words known" and "understood" need separate predictions, calibrated from logs. The prototype keeps predictions in a side log because gestalt events allow no extra fields.
+The product of flemma retrievabilities caps the predicted chance of understanding a sentence with one new word at that word's probability, which is about 0.4. That conflicts with an i+1 target near 85–90%. "All words known" and "understood" need separate predictions, calibrated from logs. The prototype keeps predictions in a side log.
 
 ## Pipeline for vizint
 
@@ -144,20 +138,14 @@ The product of flemma retrievabilities caps the predicted chance of understandin
 
 ## Decisions
 
-1. **Flemma keys.** Decided: `common/v3` in thia-gestalts allows Unicode in local key segments. A segment may hold any characters except `/` and `:`, controls, spaces, invisible format characters and bidi controls. ZWJ and ZWNJ stay allowed, and `.` and `..` are not segments. The key must be NFC, which validators check beside the pattern. Keys are not case-folded. vizint vendors it.
-   - fact: `key:example.thia.vizint:word/<lang>/<flemma>/recognize`. The key belongs to the app, not the view, so a later production view can add `…/produce`.
-   - skill: `key:example.thia.vizint:reading/<lang>/sentence-comprehension`
-   - activity: `tatoeba-reading/<lang>/sentence/<sid>`
-   - A flemma that cannot be a key segment is treated as a free token.
-   - `tatoeba alias` builds the alias table from two parses. The view follows it when it replays history.
-2. **Declared targets.** Decided: declared per exercise as *bulk targets* (`bulk: { prefix, records }` in `content.mjs`). They are validated like other records but stay out of the learning graph, its pages, search and the inline page. The build writes one hashed file per exercise. The view builds references from the prefix alone. The host loads the file on first use, verifies its hash, and drops events naming keys missing from it. See `doc/view-folders.md`.
-3. **Thresholds per flow.** Decided as the default rule in `scripts/tatoeba/core/tatoeba/report.py`, which a language row can override:
+1. **Flemma keys.** Word keys are NFC-normalized and local to the reading view. `tatoeba alias` links keys across parses. Unkeyable forms are treated as free tokens.
+2. **Thresholds per flow.** Decided as the default rule in `scripts/tatoeba/core/tatoeba/report.py`, which a language row can override:
    - `i+1` when the depth at K = 500 is at least 200 of 500
    - otherwise `small-corpus` with at least 500 usable sentences
    - otherwise no dataset
 
    Small-corpus mode orders the whole corpus by worth and fewest unknown words, and shows word glosses on tap.
-4. **Licences.** Settled from the licence files of the installed tools. This is a reasoned position, not legal advice.
+3. **Licences.** Settled from the licence files of the installed tools. This is a reasoned position, not legal advice.
 
    | Input | Licence | Shipped | Not shipped |
    |---|---|---|---|

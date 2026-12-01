@@ -1,4 +1,4 @@
-import { attempt, datasetSession, engage, historyReady, loadProblem, slot, state, target } from 'vizint';
+import { context, rememberTags, datasetSession, historyReady, loadProblem, slot, state } from 'vizint';
 import { BoardScene } from './boardScene';
 import { createRelationshipIndex, planRound } from './tasks';
 import { loadLearningSnapshot, recordCompletedRound } from './learningStore';
@@ -134,8 +134,7 @@ function handleTaskCompleted() {
   }
   prompt?.classList.add('success');
   recordCompletedRound(active.code, activeTask, difficulty, wrong ? 'wrong' : 'correct');
-  const skill = target('skill', `tprboard/${active.code}/follow-instructions`);
-  attempt({ score: wrong ? 0 : 1, targets: [skill], activity: `tprboard/${active.code}` });
+  rememberTags(context.tags, { signal: wrong ? 'struggled' : 'practiced', weight: 0.6 });
   nextRound = window.setTimeout(() => {
     void startRound(active).catch(error => {
       if (!active.signal.aborted) {
@@ -245,7 +244,6 @@ async function initialize() {
   board.addEventListener('pointerdown', () => {
     if (!practice || !round) return;
     const { code } = practice;
-    engage({ activity: `tprboard/${code}`, targets: [target('skill', `tprboard/${code}/follow-instructions`)] });
   });
 
   await historyReady();

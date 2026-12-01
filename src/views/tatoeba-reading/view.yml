@@ -1,10 +1,8 @@
 order: 30
 tags: [languages, reading, vocabulary]
-type: attempt
-patterns: [reading, spaced-repetition, dataset-slot, self-grading]
 title: Sentence reading
 description: Read Tatoeba sentences and mark unfamiliar words so they can come back in later sentences.
-libraries: [vizint/events, vizint/srs]
+libraries: [vizint/srs]
 datasets:
   target:
     kind: tatoeba-target
@@ -14,9 +12,8 @@ datasets:
     kind: tatoeba-gloss
     label: Translations
     options: [tatoeba-gloss-eng, tatoeba-gloss-deu]
-collapseExercises: true
 sizing: viewport
 previewReady: "#placement:not([hidden]) button, #sentence:not(:empty)"
 source: Sentences and translations from Tatoeba (CC BY 2.0 FR), credited per sentence.
-learningModule: content.mjs
+exerciseModule: exercises.mjs
 media: false

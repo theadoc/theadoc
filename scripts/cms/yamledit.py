@@ -107,7 +107,7 @@ def _next_line(text, index):
 # --- rendering ------------------------------------------------------------------------------------
 
 def _rt(value, flow=False):
-    """Convert plain data to ruamel containers: scalar lists stay inline, like `patterns: [a, b]`."""
+    """Convert plain data to ruamel containers: scalar lists stay inline, like `tags: [a, b]`."""
     if isinstance(value, dict):
         result = CommentedMap((k, _rt(v, flow)) for k, v in value.items())
         if flow:
@@ -277,47 +277,3 @@ def _line_start_column(text, item):
     """Column of the dash in front of a block sequence item."""
     dash = text.rfind("-", 0, item.start_mark.index)
     return dash - _line_start(text, dash)
-
-
-# --- references ----------------------------------------------------------------------------------
-
-_space = re.compile(r"[\t-\r \x85\xa0  -     　]+")
-
-
-def name_key(name):
-    """Same identity as nameId in src/name-id.mjs: NFC, collapsed white space, full case folding."""
-    import unicodedata
-    normalized = _space.sub(" ", unicodedata.normalize("NFC", name)).strip(" ")
-    return unicodedata.normalize("NFC", normalized.casefold())
-
-
-def references(text, kind, field, match):
-    """Scalar nodes for `field` in every mapping with `kind: <kind>` whose value satisfies match."""
-    found = []
-
-    def walk(node, parent_flow=False):
-        if isinstance(node, MappingNode):
-            pairs = {k.value: v for k, v in node.value if isinstance(k, ScalarNode)}
-            target = pairs.get(field)
-            kind_node = pairs.get("kind")
-            if (isinstance(kind_node, ScalarNode) and kind_node.value in kind and isinstance(target, ScalarNode)
-                    and match(target.value)):
-                found.append((target, bool(node.flow_style)))
-            for _, value in node.value:
-                walk(value)
-        elif isinstance(node, SequenceNode):
-            for item in node.value:
-                walk(item)
-
-    root = _yaml().compose(text)
-    if root is not None:
-        walk(root)
-    return found, root
-
-
-def replace_scalars(text, nodes, value):
-    """Replace each (node, flow) scalar with value, keeping everything else."""
-    for node, flow in sorted(nodes, key=lambda pair: -pair[0].start_mark.index):
-        rendered = render_flow_scalar(value) if flow else _dump(CommentedMap([("k", value)]), 10_000)[3:]
-        text = text[:node.start_mark.index] + rendered + text[node.end_mark.index:]
-    return text
