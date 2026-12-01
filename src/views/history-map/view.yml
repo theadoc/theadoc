@@ -20,3 +20,7 @@ datasets:
     options: [world-capitals]
 source: Base map from Natural Earth. Lesson texts cite pinned Wikipedia revisions.
 media: false
+setup: screen
+howTo: panel
+settings: inline
+previewHash: "#lesson=mongol-empire"

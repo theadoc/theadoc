@@ -1,12 +1,13 @@
 <main>
   <div id="dataset">
+    <button type="button" data-vizint-open-setup aria-controls="vizint-setup">Change language</button>
     <button type="button" id="open-license" aria-haspopup="dialog">Dataset notice</button>
   </div>
   <p id="status" role="status">Loading practice clips…</p>
   <section id="practice" aria-label="Listening exercise" hidden>
     <div class="player">
       <div class="player-heading">
-        <p id="prompt" tabindex="-1">Which spelling matches the audio?</p>
+        <p id="prompt" tabindex="-1" data-vizint-how-to-inline>Which spelling matches the audio?</p>
         <div class="controls">
           <button type="button" id="replay">Replay <kbd aria-hidden="true">Space</kbd></button>
           <button type="button" id="hide-clip">Hide clip</button>
@@ -28,3 +29,14 @@
     </div>
   </dialog>
 </main>
+
+<dialog id="vizint-setup" data-vizint-setup aria-labelledby="vizint-setup-title">
+  <h2 id="vizint-setup-title">Choose a language</h2>
+  <button type="button" data-vizint-resume hidden>Resume</button>
+  <button type="button" data-vizint-change hidden>Change</button>
+  <form>
+    <label>Speech <select required></select></label>
+    <button type="submit">Start</button>
+  </form>
+  <button type="button" data-vizint-close hidden>Cancel</button>
+</dialog>

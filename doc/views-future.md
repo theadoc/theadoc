@@ -4,20 +4,7 @@ Options for how views load datasets and schedule practice, beyond the dataset se
 
 ## Datasets
 
-- **Declared slot roles.** Some slots are context for another slot, and code is the only place that says so:
-  - history-map loads `base` and `reference` as optional context. Its picker shows only `lesson`.
-  - tatoeba-reading's `gloss` follows the language: `load()` calls `glosses.select(…)` from the language's `meta.learners`, and the view hides the gloss picker's label. The remembered `slot:gloss` choice is overwritten every time. A learner can't choose German for Italian even if both translations exist.
-
-  A role in `view.yml` would let the runtime and picker handle both cases:
-
-  ```yaml
-  datasets:
-    target: { kind: tatoeba-target, role: primary }
-    gloss:  { kind: tatoeba-gloss, role: derived, follows: target, match: meta.learners }
-    base:   { kind: physical-map, role: context, optional: true }
-  ```
-
-  The session would then load context slots as optional and pick derived slots by themselves, and the picker would know what to show. This changes the view.yml schema, `check:views` and `datasetPicker`. Do it when a third case appears, or when a language gets translations into two learner languages.
+- **Declared slot roles.** History Map loads `base` and `reference` as optional context. Sentence Reading filters translation choices using the selected target’s `learners` metadata and loads the pair together. Consider declaring optional context or dataset dependencies in `view.yml` if more views need this behavior, while keeping compatible choices available to learners.
 - **brain-atlas on a dataset session.** brain-atlas still loads its two slots directly, once, with no error notice. Both slots have one option, so nothing changes at runtime. Port it when a slot gets a second option. Building the WebGL viewer then has to survive a reload: create it once and give it new data on each load.
 - **Offline use.** `loadProblem` already opens a pack file when the data is not reachable. The rest of an offline flow is a way to download the packs a view uses.
 

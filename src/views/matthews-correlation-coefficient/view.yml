@@ -2,3 +2,6 @@ title: Matthews correlation coefficient
 description: Edit a confusion matrix to compare Matthews correlation coefficient and accuracy.
 tags: [mathematics, statistics, classification]
 previewReady: '#mcc'
+setup: none
+howTo: inline
+settings: none

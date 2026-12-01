@@ -1,3 +1,4 @@
+import { validateInteractionMarkup } from '../src/view-interactions.mjs';
 import { Script } from 'node:vm';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -79,6 +80,14 @@ async function checkBrowser(draft, folder, browser, fixture, checks, diagnostics
 
 export async function checkDraft(draft, folder, browser, fixture, result, deadline, { codemod = true } = {}) {
   const { checks, diagnostics } = result;
+  if (['setup', 'howTo', 'settings'].some(field => field in draft)) {
+    try {
+      validateInteractionMarkup(draft, draft.markup);
+    } catch (error) {
+      diagnostics.push(error.message);
+      return error.message;
+    }
+  }
   const filename = join(folder, 'activity.js');
   const libraries = draft.libraries ?? [];
   const fixed = codemod && fixActivity({ markup: draft.markup, code: draft.code, libraries }, filename);

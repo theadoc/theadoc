@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { validateInteractionMarkup } from '../src/view-interactions.mjs';
 import { activityProgram } from './activity-program.mjs';
 import { bundleActivity } from './activity-libraries.mjs';
 import { Script } from 'node:vm';
@@ -8,6 +10,12 @@ import { readActivityScript } from './activity-script.mjs';
 
 const diagnostics = [];
 for (const entry of entries) {
+  try {
+    validateInteractionMarkup(entry, await readFile(new URL(`../src/views/${entry.slug}/activity.html`, import.meta.url), "utf8"));
+  } catch (error) {
+    console.error(`${entry.slug}: ${error.message}`);
+    process.exitCode = 1;
+  }
   const { parts, source } = await readActivityScript(entry);
   const filename = parts.at(-1).file;
   const program = activityProgram(filename, source, entry.libraries);

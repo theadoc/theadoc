@@ -30,7 +30,9 @@ function viewUrl() {
   for (const [key, value] of Object.entries(readState())) {
     if (key.startsWith('slot:') && typeof value === 'string') slots.set(key.slice(5), value);
   }
-  return slots.size ? 'view.html#' + slots : 'view.html';
+  if (!slots.size) return 'view.html';
+  slots.set('_vizintSaved', '1');
+  return 'view.html#' + slots;
 }
 
 const shell = document.querySelector('#activity-shell');

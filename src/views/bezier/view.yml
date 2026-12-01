@@ -4,3 +4,6 @@ description: Move the control points of a Bézier curve and see where repeated i
 tags: [mathematics, geometry, curves]
 source: Inspired by “How a Bézier curve is drawn” in the Gestalts visualization
   examples.
+setup: none
+howTo: inline
+settings: none

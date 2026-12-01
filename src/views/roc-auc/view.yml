@@ -2,3 +2,6 @@ title: Area under the ROC curve (AUC)
 description: Move a classifier’s decision threshold to see the trade-off between true and false positives.
 tags: [mathematics, statistics, classification]
 previewReady: "#roc-curve[d]"
+setup: none
+howTo: inline
+settings: none

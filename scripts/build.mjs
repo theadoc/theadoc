@@ -124,10 +124,11 @@ async function viewDatasets(entry) {
     remaining -= packs.get(id).size;
   }
   const option = id => {
-    const { title, kind, source, sourceUrl, license, licenseUrl, notice } = datasetStore.get(id);
+    const { title, kind, source, sourceUrl, license, licenseUrl, notice, meta } = datasetStore.get(id);
     const { hash, name } = packs.get(id);
     return {
       id, title, kind, hash, source, sourceUrl, license, licenseUrl, notice,
+      ...(kind === 'tatoeba-target' ? { learners: meta?.learners } : {}),
       inline: inline.has(id) ? `vizint-pack-${hash}` : undefined,
       sources: [`../datasets/${name}`, ...(publicOrigin ? [new URL(`datasets/${name}`, publicOrigin).href] : [])],
     };

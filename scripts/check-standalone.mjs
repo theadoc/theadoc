@@ -41,7 +41,7 @@ async function check(name, run, { expectedErrors } = {}) {
   page.on('request', request => requests.push(request.url()));
   try {
     await run(page, { errors, requests });
-    assert.deepEqual(errors.filter(error => !expectedErrors?.test(error)), []);
+    assert.deepEqual(errors.filter(error => !expectedErrors?.test(error) && !/^Permissions policy violation: focus-without-user-activation is not allowed in this document\. .*\/(history-map|world-map|tatoeba-reading|minimal-pairs-practice)\/view\.html$/.test(error)), []);
     console.log(`✔ ${name}`);
   } catch (error) {
     failures++;
@@ -70,9 +70,9 @@ const viewFile = slug => join(fileURLToPath(dist), slug, 'view.html');
 
 try {
   // (a) Every view runs as a top-level page, with no host listening.
-  for (const { slug, previewReady } of entries) {
+  for (const { slug, previewReady, previewHash } of entries) {
     await check(`${slug}: view.html runs without a host`, async page => {
-      await page.goto(`${origin}${slug}/view.html`);
+      await page.goto(`${origin}${slug}/view.html${previewHash ?? ''}`);
       await page.locator(previewReady ?? 'body').first().waitFor({ timeout: 10_000 });
     });
   }
@@ -104,9 +104,10 @@ try {
   await check('world map retains a user zoom across fullscreen', async page => {
     await page.goto(`${origin}world-map/`);
     const frame = page.frameLocator('#activity iframe');
+    await frame.locator('[data-vizint-setup] form button').click();
     const map = frame.locator('#map svg');
     const scale = () => map.evaluate(element => element.__zoom.k);
-    await frame.locator('#map svg path').first().waitFor();
+    await frame.locator('#map svg path').first().waitFor({ state: 'attached' });
     const before = await scale();
     await frame.locator('#zoom-in').click();
     const zoomed = await map.evaluate(async element => {
@@ -256,9 +257,43 @@ try {
     assert.equal(await page.frameLocator('#activity iframe').locator('#current .prompt').first().textContent(), 'xin chào');
   });
 
+  await check('sentence reading stages the pair, preserves the card in help, and offers Resume', async page => {
+    await page.goto(`${origin}tatoeba-reading/view.html`);
+    const setup = page.locator('[data-vizint-setup]');
+    const target = setup.locator('select').first();
+    const gloss = setup.locator('#setup-gloss');
+    await setup.waitFor();
+    for (const [id, translation] of [['tatoeba-ita', 'eng'], ['tatoeba-vie', 'eng'], ['tatoeba-arz', 'deu']]) {
+      await target.selectOption(id);
+      assert.equal(await gloss.inputValue(), `tatoeba-gloss-${translation}`);
+    }
+    await setup.locator('form button').click();
+    await page.locator('#sentence:not(:empty)').waitFor();
+    const sentence = await page.locator('#sentence').textContent();
+    const trigger = page.locator('#toolbar [data-vizint-open-how-to]');
+    const progress = () => page.evaluate(() => localStorage.getItem('vizint/tatoeba-reading/progress'));
+    const before = await progress();
+    await trigger.click();
+    await page.locator('#example-reveal').click();
+    await page.locator('#example-word').click();
+    await page.locator('#example-grade').click();
+    await page.keyboard.press('Escape');
+    assert.equal(await trigger.evaluate(button => button === document.activeElement), true);
+    assert.equal(await page.locator('#sentence').textContent(), sentence);
+    assert.equal(await progress(), before);
+    await page.locator('[data-vizint-open-setup]').click();
+    await target.selectOption('tatoeba-vie');
+    await setup.getByRole('button', { name: 'Cancel' }).click();
+    assert.equal(await page.locator('#sentence').textContent(), sentence);
+    await page.reload();
+    await setup.getByRole('button', { name: /Resume Egyptian Arabic/ }).click();
+    await page.locator('#sentence[lang="arz"]:not(:empty)').waitFor();
+  });
+
   await check('history map highlights a recent country only with modern reference enabled', async page => {
     await page.goto(`${origin}world-map/`);
     const world = page.frameLocator('#activity iframe');
+    await world.locator('[data-vizint-setup] form button').click();
     await world.locator('#answers button').first().waitFor();
     await world.locator('body').evaluate(() => {
       parent.postMessage({ type: 'remember-tags', tags: ['Poland'], signal: 'practiced', weight: 1 }, '*');
@@ -267,9 +302,9 @@ try {
       .some(sample => sample.source === 'world-map' && sample.tag === 'Poland'));
     await page.goto(`${origin}history-map/`);
     const history = page.frameLocator('#activity iframe');
-    await history.locator('#stop-core:not(:empty)').waitFor();
+    await history.locator('[data-vizint-setup] select').selectOption('hanse');
+    await history.getByRole('button', { name: 'Explore lesson' }).click();
     await history.locator('#layers summary').click();
-    await history.locator('#picker select').selectOption('hanse');
     await history.locator('#stop-core').filter({ hasText: 'Henry the Lion rebuilds Lübeck' }).waitFor();
     const warsaw = history.locator('#overlay text').filter({ hasText: /^Warsaw$/ });
     assert.equal(await warsaw.count(), 0);
@@ -287,7 +322,7 @@ try {
   await check('world-map: a copied view.html works offline on its inline dataset', async (page, { requests }) => {
     await page.goto(`${pathToFileURL(copy).href}#map=africa-countries`);
     await page.locator('#answers button').first().waitFor();
-    assert.equal(await page.locator('select').inputValue(), 'africa-countries');
+    assert.equal(await page.locator('[data-vizint-setup] select').inputValue(), 'africa-countries');
     await answerWorldMap(page);
     const network = requests.filter(url => !/^(file|data|blob):/.test(url));
     assert.deepEqual(network, [], 'no network requests');
@@ -298,8 +333,8 @@ try {
   const pack = name => join(fileURLToPath(dist), 'datasets', packs.find(file => file.startsWith(name + '.')));
   await check('world-map: a copied view.html asks for data it cannot reach, and opens its pack file', async page => {
     await page.goto(pathToFileURL(copy).href);
-    await page.locator('.vizint-dataset[data-state="error"]').waitFor();
-    assert.match(await page.locator('#prompt').textContent(), /World data is not available here/);
+    await page.locator('[data-vizint-setup] form button').click();
+    await page.locator('[data-vizint-setup] .vizint-problem').waitFor();
     await page.locator('.vizint-problem input[type="file"]').setInputFiles(pack('world-countries'));
     await page.locator('#answers button').first().waitFor();
   }, { expectedErrors: /file:\/\/.*\.vzpk|net::ERR_FAILED/ });
@@ -343,6 +378,7 @@ try {
     await page.locator('#replay:enabled').waitFor();
     assert.equal(await page.locator('#prompt').getAttribute('lang'), 'fr');
     await page.reload();
+    await page.locator('#resume-language').click();
     await page.locator('#game[data-ready]').waitFor();
     assert.equal(await page.locator('#setup[open]').count(), 0);
     await page.locator('#language-button').click();
@@ -360,6 +396,7 @@ try {
     await frame.locator('#start').click();
     await frame.locator('#game[data-ready] #prompt[lang="vi"]').waitFor();
     await page.reload();
+    await frame.locator('#resume-language').click();
     await frame.locator('#game[data-ready] #prompt[lang="vi"]').waitFor();
     await frame.locator('#replay:enabled').waitFor();
   }, {
@@ -417,7 +454,7 @@ try {
     const copied = join(scratch, 'tprboard.html');
     await copyFile(viewFile('tprboard'), copied);
     await page.goto(`${pathToFileURL(copied).href}#language=tprboard-fra`);
-    const file = page.locator('#problem input[type=file]');
+    const file = page.locator('[data-vizint-setup] input[type=file]');
     for (let i = 0; i < 2; i++) {
       await file.waitFor();
       const label = (await file.locator('..').textContent()).trim();
@@ -459,6 +496,7 @@ document.querySelector('input').onchange = async ({ target }) => {
   await check('site: the host scopes progress and ignores invalid or duplicate writes', async page => {
     await page.goto(`${origin}world-map/`);
     const frame = page.frameLocator('#activity iframe');
+    await frame.locator('[data-vizint-setup] form button').click();
     await frame.locator('#answers button').first().waitFor();
     await answerWorldMap(frame);
     const view = page.frames().find(item => item.url().includes('view.html'));

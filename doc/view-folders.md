@@ -98,3 +98,11 @@ Planned and considered changes to dataset loading, scheduling and shared librari
 Content views use ordinary document flow. The compiled document reports its body border-box height to an embedding host, including body padding. Keep content height intrinsic and allow scrolling in a bounded viewport.
 
 Use `sizing: viewport` for maps, boards, and other layouts that take their height from the host. Size the stage to its available space, observe the drawing container when rendering depends on pixel dimensions, and preserve learner state as the viewport changes. Both modes also run standalone.
+
+## Setup, help, and settings
+
+Declare all three fields in every view manifest. Use `setup: screen` when learners choose the material or complete a prerequisite before entry. Use `howTo: inline` for instructions beside the activity, or `howTo: panel` for reopenable help. Use `settings: inline` or `settings: panel` for preferences learners can change during an activity. Declare `none` for each surface the view does not need.
+
+Mark inline content with `data-vizint-how-to-inline` or `data-vizint-settings-inline`. For dialogs use `data-vizint-setup`, `data-vizint-how-to` or `data-vizint-settings` with a corresponding `data-vizint-open-*` button. Triggers reference the dialog ID through `aria-controls`. Provide a submit action in setup. Use `activityPanel` for reopenable help and `datasetSetup` for a staged dataset picker. Interactive instruction examples keep their state and progress writes separate from practice.
+
+Give returning learners a Resume action, and preserve explicit dataset links. Preview capture can use `previewHash` to show the running activity. Test the fresh setup separately.

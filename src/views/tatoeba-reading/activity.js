@@ -1,4 +1,6 @@
-import { progress as store, datasetPicker, datasetSession, loadProblem, recentTags, rememberTags, slot } from 'vizint';
+import { translationChoices } from './languages.mjs';
+import { activityPanel, datasetSetup } from 'vizint';
+import { progress as store, datasetPicker, datasetSession, loadProblem, recentTags, rememberTags, slot, state } from 'vizint';
 import { Model, replay } from './learner.mjs';
 import { flemmasOf, pick } from './scheduler.mjs';
 
@@ -24,7 +26,8 @@ const card = node('card');
 const answer = node('answer');
 const revealButton = /** @type {HTMLButtonElement} */ (node('reveal'));
 const grades = node('grades');
-const placement = node('placement');
+const placement = /** @type {HTMLDialogElement} */ (node('placement'));
+node('cancel-placement').onclick = () => placement.close();
 const changeLevel = node('change-level');
 const glossNode = node('gloss');
 
@@ -35,7 +38,7 @@ const VIA = /** @type {Record<string, string>} */ ({ eng: 'English', deu: 'Germa
 // The translations follow the language: each language names the learner
 // languages it has translations into, and the first available one is used.
 const glosses = slot('gloss');
-node('picker').append(datasetPicker('target'));
+node('picker').append(datasetPicker('target', { selectable: false }));
 node('gloss-credit').append(datasetPicker(glosses));
 node('gloss-credit').querySelector('label')?.setAttribute('hidden', '');
 
@@ -112,12 +115,13 @@ async function loadBands(bands) {
 }
 
 // Loads the selected language and its translations, then schedules.
-const session = datasetSession({
+const begin = () => datasetSession({
   slots: { target: 'required' },
   async load({ target: loaded }) {
     const pack = /** @type {import('vizint').Pack} */ (loaded);
     const meta = /** @type {Meta} */ (pack.meta);
-    const learner = meta.learners.find(code => glosses.options.some(option => option.id === `tatoeba-gloss-${code}`));
+    const learner = meta.learners.find(code => glosses.current === `tatoeba-gloss-${code}`)
+      ?? meta.learners.find(code => glosses.options.some(option => option.id === `tatoeba-gloss-${code}`));
     if (!learner) throw new Error(`No translations for ${meta.name}`);
     glosses.select(`tatoeba-gloss-${learner}`);
     /** @type {[import('vizint').Pack, [string, string][], { rank: number[] }, Record<string, string>]} */
@@ -131,18 +135,43 @@ const session = datasetSession({
     });
   },
   scope: language => language.meta.language,
-  async start(language, state) {
+  async start(language, state, signal) {
     data = language;
     scoped = state;
     sentenceNode.dir = language.meta.dir;
     sentenceNode.lang = language.meta.language;
+    const previous = pendingCard;
+    pendingCard = undefined;
+    if (previous?.language === language.meta.language) {
+      await loadBands(neededBands(model()));
+      if (signal.aborted) return;
+      if (language.translations.has(previous.card.sentence.sid)) {
+        current = previous.card;
+        present(current.sentence);
+        if (previous.revealed) {
+          reveal();
+          unknown = previous.unknown;
+          for (const word of sentenceNode.querySelectorAll('.word')) {
+            const indexes = /** @type {HTMLElement} */ (word).dataset.flemmas?.split(',') ?? [];
+            const marked = indexes.some(index => unknown.has(Number(index)));
+            word.classList.toggle('unknown', marked);
+            word.setAttribute('aria-pressed', String(marked));
+          }
+        }
+        return;
+      }
+      await next();
+      if (!signal.aborted && current) setStatus('This sentence has a translation in the selected language. The previous sentence did not.');
+      return;
+    }
     if (state.get('placement') === undefined && language.meta.mode !== 'small-corpus') askPlacement();
     else await next();
   },
   onStatus(status) {
     if (status.state === 'loading') {
       data = current = undefined;
-      card.hidden = placement.hidden = revealButton.hidden = grades.hidden = changeLevel.hidden = true;
+      placement.close();
+      card.hidden = revealButton.hidden = grades.hidden = changeLevel.hidden = true;
       setStatus('Loading…');
     } else if (status.state === 'error') {
       statusNode.replaceChildren(loadProblem(status, `Could not load the ${slot('target').option().title}.`));
@@ -150,10 +179,10 @@ const session = datasetSession({
   },
 });
 
-function askPlacement() {
+function askPlacement(required = true) {
   if (!data) return;
   const meta = data.meta;
-  card.hidden = revealButton.hidden = grades.hidden = changeLevel.hidden = true;
+  if (required) card.hidden = revealButton.hidden = grades.hidden = changeLevel.hidden = true;
   node('placement-language').textContent = meta.name;
   node('placement-options').replaceChildren(...LEVELS.map(([known, label]) => {
     const button = document.createElement('button');
@@ -161,24 +190,26 @@ function askPlacement() {
     button.textContent = /** @type {string} */ (label);
     button.onclick = () => {
       scoped?.set('placement', known);
-      placement.hidden = true;
+      placement.close();
       void next();
     };
     return button;
   }));
-  placement.hidden = false;
+  node('cancel-placement').hidden = required;
+  placement.oncancel = event => { if (required) event.preventDefault(); };
+  if (!placement.open) placement.showModal();
   setStatus();
 }
 
 async function next() {
   if (!data) return;
-  const { signal } = session;
+  const signal = session?.signal;
   const learner = model();
   const [, practiced] = await Promise.all([
     loadBands(neededBands(learner)),
     data.meta.language === 'vie' ? recentTags({ signal: 'practiced' }) : [],
   ]);
-  if (signal.aborted || !data) return;
+  if (signal?.aborted || !data) return;
   current = pick(learner, data.sentences, data.byFlemma, { mode: data.meta.mode, practiced });
   progress(learner);
   if (!current) {
@@ -325,8 +356,9 @@ revealButton.addEventListener('click', reveal);
 for (const button of grades.querySelectorAll('button')) {
   button.addEventListener('click', () => grade(Number(/** @type {HTMLElement} */ (button).dataset.grade)));
 }
-changeLevel.addEventListener('click', askPlacement);
+changeLevel.addEventListener('click', () => askPlacement(false));
 document.addEventListener('keydown', event => {
+  if (document.querySelector('dialog[open]')) return;
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   const onWord = /** @type {HTMLElement} */ (event.target).closest?.('.word');
   // Buttons and words handle Space and Enter themselves.
@@ -338,3 +370,50 @@ document.addEventListener('keydown', event => {
     grade([0, 0.5, 1][Number(event.key) - 1]);
   }
 });
+
+const help = /** @type {HTMLDialogElement} */ (document.querySelector('[data-vizint-how-to]'));
+const exampleAnswer = node('example-answer');
+const exampleWord = node('example-word');
+const exampleStatus = node('example-status');
+for (const trigger of document.querySelectorAll('[data-vizint-open-how-to]')) {
+  activityPanel(help, /** @type {HTMLElement} */ (trigger));
+}
+node('example-reveal').onclick = () => { exampleAnswer.hidden = false; };
+exampleWord.onclick = () => exampleWord.setAttribute('aria-pressed', String(exampleWord.getAttribute('aria-pressed') !== 'true'));
+node('example-grade').onclick = () => { exampleStatus.textContent = 'In practice, your rating and marked words guide the next sentences.'; };
+help.addEventListener('close', () => {
+  exampleAnswer.hidden = true;
+  exampleWord.setAttribute('aria-pressed', 'false');
+  exampleStatus.textContent = '';
+});
+
+/** @type {ReturnType<typeof begin> | undefined} */
+let session;
+const translation = /** @type {HTMLSelectElement} */ (node('setup-gloss'));
+let activeTarget = '';
+let activeGloss = '';
+/** @type {{language: string, card: NonNullable<typeof current>, revealed: boolean, unknown: Set<number>} | undefined} */
+let pendingCard;
+void datasetSetup('target', () => {
+  const changedGloss = activeGloss !== glosses.current;
+  const target = slot('target').current;
+  if (!session) session = begin();
+  else if (activeTarget === target && changedGloss) {
+    if (data && current) pendingCard = { language: data.meta.language, card: current, revealed, unknown };
+    void session.reload();
+  }
+  activeTarget = target;
+  activeGloss = glosses.current;
+  state.set('gloss-for:' + target, activeGloss);
+}, (id, linked, restoring) => {
+  const requested = linked ? new URLSearchParams(location.hash.slice(1)).get('gloss') : null;
+  const previous = restoring ? state.get('gloss-for:' + id) : translation.value;
+  const learners = slot('target').option(id).learners ?? [];
+  const { options, selected } = translationChoices(learners, glosses.options, [requested ?? '', previous ?? '', glosses.current]);
+  translation.replaceChildren(...options.map(option => new Option(VIA[option.id.slice('tatoeba-gloss-'.length)] ?? option.title, option.id)));
+  if (selected) translation.value = selected;
+  const compatible = !requested || options.some(option => option.id === requested);
+  node('pair-status').textContent = !options.length ? 'No translations are available for this language.'
+    : compatible ? '' : 'The linked translation language is unavailable. Choose from the available languages.';
+  return compatible;
+}, () => [{ slot: glosses, id: translation.value }]);

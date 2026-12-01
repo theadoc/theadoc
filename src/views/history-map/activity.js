@@ -1,3 +1,5 @@
+import { activityPanel } from 'vizint';
+import { datasetSetup } from 'vizint';
 import {
   easeCubicInOut, geoArea, geoCircle, geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath,
   pointers, select, timer, zoom, zoomIdentity,
@@ -53,7 +55,7 @@ const ui = {
 };
 
 const lessons = slot('lesson');
-node('picker').append(datasetPicker(lessons));
+node('picker').append(datasetPicker(lessons, { selectable: false }));
 
 const MAX_ZOOM = 40;
 const MIN_DOT_PX = 5;
@@ -619,7 +621,7 @@ ui.prev.addEventListener('click', () => showStop(Math.max(0, stopIndex - 1)));
 ui.next.addEventListener('click', () => showStop(Math.min((lesson?.stops.length ?? 1) - 1, stopIndex + 1)));
 ui.back.addEventListener('click', () => showStop(stopIndex));
 addEventListener('keydown', event => {
-  if (mode !== 'explore' || event.target instanceof HTMLInputElement) return;
+  if (document.querySelector('dialog[open]') || mode !== 'explore' || event.target instanceof HTMLInputElement) return;
   if (event.key === 'ArrowRight') ui.next.click();
   if (event.key === 'ArrowLeft') ui.prev.click();
 });
@@ -634,6 +636,7 @@ function setMode(next) {
   ui.explore.hidden = next !== 'explore';
   ui.practice.hidden = next !== 'practice';
   ui.ticks.hidden = next !== 'explore';
+  if (!lesson) return;
   if (next === 'explore') {
     question = undefined;
     showStop(stopIndex);
@@ -647,7 +650,6 @@ ui.modePractice.addEventListener('click', () => setMode('practice'));
 ui.exploredOnly.checked = state.get('explored-only') !== false;
 ui.exploredOnly.addEventListener('change', () => {
   state.set('explored-only', ui.exploredOnly.checked);
-  if (mode === 'practice' && !question?.answered) ask();
 });
 
 /** The moment an exercise shows an entity: its own shape once any split has settled. @param {string} id */
@@ -797,7 +799,7 @@ ui.continue.addEventListener('click', () => ask());
 
 // The base map and reference layer are context: without them, a copied view
 // still shows the lesson on a plain globe.
-datasetSession({
+const begin = () => datasetSession({
   slots: { lesson: 'required', base: 'optional', reference: 'optional' },
   async load({ lesson: lessonPack, base, reference }) {
     const optional = (/** @type {Promise<any> | undefined} */ pending) => pending?.catch(error => { console.warn(error); return undefined; });
@@ -836,3 +838,12 @@ datasetSession({
     }
   },
 });
+
+/** @type {ReturnType<typeof begin> | undefined} */
+let session;
+void datasetSetup('lesson', choice => {
+  if (choice === 'practice' || choice === 'explore') setMode(choice);
+  session ??= begin();
+});
+
+activityPanel(/** @type {HTMLDialogElement} */ (document.querySelector('[data-vizint-how-to]')), /** @type {HTMLElement} */ (document.querySelector('[data-vizint-open-how-to]')));

@@ -1,3 +1,4 @@
+import { interactionModes, validateInteractionMarkup } from '../src/view-interactions.mjs';
 import { parseArgs } from 'node:util';
 import { createHash, randomInt, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -26,9 +27,13 @@ const baseOptions = { num_ctx: 8192, num_predict: 4096 };
 const endpoint = process.env.VIZINT_OLLAMA_URL ?? 'http://localhost:11434';
 const runIdPattern = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}\.\d{3}Z-[a-f0-9]{8}$/;
 
+const interactionFields = Object.keys(interactionModes);
+const interactions = value => Object.fromEntries(interactionFields.map(field => [field, value?.[field]]));
+
 const activitySchema = {
-  type: 'object', required: ['title', 'intro', 'markup', 'styles', 'code', 'libraries'], additionalProperties: false,
+  type: 'object', required: ['title', 'intro', 'markup', 'styles', 'code', 'libraries', ...interactionFields], additionalProperties: false,
   properties: {
+    ...Object.fromEntries(Object.entries(interactionModes).map(([field, values]) => [field, { type: 'string', enum: values }])),
     ...Object.fromEntries(['title', 'intro', 'markup', 'styles', 'code'].map(key => [key, { type: 'string' }])),
     libraries: { type: 'array', items: { type: 'string', enum: Object.keys(activityLibraries) } },
   },
@@ -140,7 +145,7 @@ function systemPrompt({ format, allowLibraries, reference, example }) {
   ] : ['Use plain browser JavaScript without imports. libraries is an empty list.'];
   const reply = format === 'fenced' ? [
     'Reply with exactly four fenced code blocks in this order and nothing else:',
-    '```json\n{"title": "Short title", "intro": "One sentence for the learner.", "libraries": []}\n```',
+    '```json\n{"title": "Short title", "intro": "One sentence for the learner.", "libraries": [], "setup": "none", "howTo": "none", "settings": "none"}\n```',
     '```html\n<!-- the activity markup fragment -->\n```', '```css\n/* the activity styles */\n```',
     '```js\n// the activity script\n```',
     ...(allowLibraries ? [`If a needed library has no supplied reference, reply with only a json block:\n${libraryRequestExample}`] : []),
@@ -151,6 +156,7 @@ function systemPrompt({ format, allowLibraries, reference, example }) {
   return [
     [
       'Create a small accessible educational activity that runs offline in a sandboxed iframe.',
+      'Declare setup (none or screen), howTo and settings (none, inline or panel). For inline controls use data-vizint-how-to-inline or data-vizint-settings-inline. For a screen or panel use a dialog marked data-vizint-setup, data-vizint-how-to or data-vizint-settings with a matching data-vizint-open-* button and aria-controls pointing to its id. Include a button with type="submit" inside the setup dialog.',
       'Write an HTML fragment, plain CSS, and browser JavaScript. Connect each control to an observable change.',
       'Keep it compact: one focused visual, the essential controls, short CSS, and no explanatory prose blocks.',
       'Use SVG, canvas, or HTML as appropriate. Use no URLs, external resources, network calls, or package globals.',
@@ -163,7 +169,7 @@ function systemPrompt({ format, allowLibraries, reference, example }) {
 
 function renderDraft(draft, format) {
   if (format === 'json') return JSON.stringify(draft);
-  const header = JSON.stringify({ title: draft.title, intro: draft.intro, libraries: draft.libraries ?? [] });
+  const header = JSON.stringify({ ...interactions(draft), title: draft.title, intro: draft.intro, libraries: draft.libraries ?? [] });
   return [['json', header], ['html', draft.markup], ['css', draft.styles], ['js', draft.code]]
     .map(([language, body]) => `\`\`\`${language}\n${body}\n\`\`\``).join('\n');
 }
@@ -237,7 +243,7 @@ export function parseFenced(content) {
   if (meta && typeof meta === 'object' && Object.hasOwn(meta, 'libraryRequest')) return meta;
   const body = (...names) => blocks.find(block => names.includes(block.language))?.body;
   return {
-    title: meta?.title, intro: meta?.intro, libraries: meta?.libraries ?? [],
+    ...interactions(meta), title: meta?.title, intro: meta?.intro, libraries: meta?.libraries ?? [],
     markup: body('html'), styles: body('css') ?? '', code: body('js', 'javascript', 'mjs'),
   };
 }
@@ -254,7 +260,8 @@ function parseDraft(draft) {
   for (const [, name] of draft.code.matchAll(/^\s*import\b[^'"]*['"]([^'"]+)['"]/gm)) {
     if (Object.hasOwn(activityLibraries, name) && !libraries.includes(name)) libraries.push(name);
   }
-  return { title: draft.title, intro: draft.intro, markup: draft.markup, styles: draft.styles ?? '', code: draft.code, libraries };
+  validateInteractionMarkup(draft, draft.markup);
+  return { ...interactions(draft), title: draft.title, intro: draft.intro, markup: draft.markup, styles: draft.styles ?? '', code: draft.code, libraries };
 }
 
 function parseLibraryRequest(value) {
@@ -275,7 +282,7 @@ async function writeDraft(folder, draft) {
   await Promise.all([
     ...Object.entries(activityFiles).map(([key, file]) => writeFile(join(folder, file), draft[key])),
     writeFile(join(folder, 'view.yml'), stringify({
-      title: draft.title, description: draft.intro, tags: [],
+      title: draft.title, description: draft.intro, tags: [], ...interactions(draft),
       ...(draft.libraries?.length && { libraries: draft.libraries }),
     })),
   ]);
@@ -287,7 +294,7 @@ async function readView(slug) {
   const folder = new URL(`../src/views/${slug}/`, import.meta.url);
   const read = file => readFile(new URL(file, folder), 'utf8');
   return {
-    title: entry.title, intro: entry.description, markup: await read('activity.html'), styles: await read('activity.css'),
+    ...interactions(entry), title: entry.title, intro: entry.description, markup: await read('activity.html'), styles: await read('activity.css'),
     code: (await readActivityScript(entry)).source, libraries: entry.libraries ?? [],
   };
 }

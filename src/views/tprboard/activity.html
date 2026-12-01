@@ -1,11 +1,13 @@
 <main id="game">
   <header class="toolbar">
+    <button type="button" data-vizint-open-how-to aria-controls="vizint-how-to">How to use</button>
+
     <div class="streak-track" aria-hidden="true"><span id="current-fill"></span><span id="record-fill"></span></div>
     <div id="streak" aria-label="Current streak: 0" title="Current streak: 0">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><path d="M12 22c4 0 7-3 7-7 0-3-2-5-3-6 0 3-2 4-2 4 0-5-3-9-5-11 0 6-4 8-4 13 0 4 3 7 7 7Z"/></svg>
       <span id="streak-count">0</span>
     </div>
-    <button id="language-button" type="button">Language</button>
+    <button data-vizint-open-setup aria-controls="setup" id="language-button" type="button">Language</button>
   </header>
   <section class="instruction">
     <h1 id="prompt" dir="auto" aria-live="polite">Loading…</h1>
@@ -16,9 +18,17 @@
   <div id="problem"></div>
   <div id="board" aria-label="3D practice board"></div>
 </main>
-<dialog id="setup" aria-labelledby="setup-title">
+<dialog data-vizint-setup id="setup" aria-labelledby="setup-title">
   <h2 id="setup-title">Which language do you want to practice?</h2>
-  <p id="selected-language">Choose a language to start playing.</p>
-  <div id="languages"></div>
-  <div class="dialog-actions"><button id="start" type="button" disabled>Start</button></div>
+  <button type="button" id="resume-language" data-vizint-resume hidden>Resume</button>
+  <button type="button" data-vizint-change hidden>Change</button>
+  <form>
+    <p id="selected-language"></p>
+    <select hidden aria-label="Language"></select>
+    <div id="languages"></div>
+    <div class="dialog-actions"><button id="start" type="submit">Start</button></div>
+  </form>
+  <button type="button" data-vizint-close hidden>Cancel</button>
 </dialog>
+
+<dialog id="vizint-how-to" data-vizint-how-to aria-labelledby="vizint-how-to-title"><h2 id="vizint-how-to-title">How to use</h2><p>Listen to the instruction, then drag the matching piece to the requested position. Use Replay to hear the instruction again.</p><button type="button" data-vizint-close>Close</button></dialog>

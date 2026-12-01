@@ -271,3 +271,5 @@ and Codex log folders, and stores nothing.
 Use the comparison filters to see how settings behave in your everyday
 workload. Its pass rates describe observed revisions with recorded checks.
 A difference in workload can explain a difference between models or tools.
+
+Every generated response declares `setup`, `howTo` and `settings`. Use the same values and markup conventions as checked-in views. The runner validates them before writing the manifest. See [View folders](../view-folders.md#setup-help-and-settings).

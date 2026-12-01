@@ -12,3 +12,4 @@ export { datasetSession, loadProblem, scopedState } from './session.js';
  * @typedef {import('./session.js').SessionStatus} SessionStatus
  */
 export { DatasetError, Pack } from './pack.js';
+export { activityPanel, datasetSetup } from './activity-controls.js';

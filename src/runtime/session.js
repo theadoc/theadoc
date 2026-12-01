@@ -12,7 +12,7 @@ import { historyReady, state } from './view.js';
  * @typedef {import('./datasets.js').DatasetSlot} DatasetSlot
  * @typedef {{ get: (key: string) => any, set: (key: string, value: unknown) => void }} ScopedState
  * @typedef {{ state: 'loading' } | { state: 'ready' }
- *   | { state: 'error', error: Error, slot: DatasetSlot, retry: () => void }} SessionStatus
+ *   | { state: 'error', error: Error, slot: DatasetSlot, id?: string, retry: () => void }} SessionStatus
  */
 
 /**
@@ -98,7 +98,7 @@ export function datasetSession({ slots, load, start, scope, onStatus = () => {} 
  * @param {Extract<SessionStatus, { state: 'error' }>} status
  * @param {string} fallback what to say when the failure is not about the data
  */
-export function loadProblem({ error, slot: failed, retry }, fallback) {
+export function loadProblem({ error, slot: failed, id, retry }, fallback) {
   // Spans, so the notice fits in the paragraph where a view shows its status.
   const root = document.createElement('span');
   root.className = 'vizint-problem';
@@ -118,11 +118,11 @@ export function loadProblem({ error, slot: failed, retry }, fallback) {
     input.onchange = () => {
       const file = input.files?.[0];
       if (!file) return;
-      failed.loadFile(file).catch(problem => {
+      failed.loadFile(file, id).then(() => { if (id) retry(); }).catch(problem => {
         message.textContent = problem instanceof Error ? problem.message : String(problem);
       });
     };
-    label.append(`Open the ${failed.option().title} file `, input);
+    label.append(`Open the ${failed.option(id).title} file `, input);
     root.append(label);
   }
   return root;

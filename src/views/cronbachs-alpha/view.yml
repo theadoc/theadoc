@@ -2,3 +2,6 @@ title: Cronbach’s alpha
 description: Change survey responses or reverse-score an item to see how Cronbach’s alpha responds.
 tags: [mathematics, statistics, reliability]
 previewReady: '#responses select'
+setup: none
+howTo: inline
+settings: none

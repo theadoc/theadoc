@@ -1,3 +1,4 @@
+import { datasetSetup } from 'vizint';
 import { datasetPicker, datasetSession, loadProblem, slot, progress } from 'vizint';
 import { buildCatalog, languages } from './languages.mjs';
 import { selectRound } from './scheduler.mjs';
@@ -28,7 +29,7 @@ const licenseLink = /** @type {HTMLAnchorElement} */ (element('#license-link'));
 const answerButtons = () => /** @type {HTMLButtonElement[]} */ ([...answers.children]);
 
 const speech = slot('speech');
-element('#dataset').prepend(datasetPicker(speech));
+element('#dataset').prepend(datasetPicker(speech, { selectable: false }));
 /** @type {Map<string, Set<string>>} */
 const usedWords = new Map();
 /** @type {import('vizint').Pack | undefined} */
@@ -205,6 +206,7 @@ hide.onclick = () => {
 };
 
 addEventListener('keydown', event => {
+  if (document.querySelector('dialog[open]')) return;
   const origin = /** @type {Element | null} */ (event.target);
   if (!round || license.open || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.code === 'Space' && !origin?.closest?.('button, audio, a, input, select, textarea, [contenteditable]')) {
@@ -218,7 +220,7 @@ addEventListener('keydown', event => {
   }
 });
 
-datasetSession({
+const begin = () => datasetSession({
   slots: { speech: 'required' },
   async load({ speech: loaded }) {
     const pack = /** @type {import('vizint').Pack} */ (loaded);
@@ -246,3 +248,7 @@ datasetSession({
     }
   },
 });
+
+/** @type {ReturnType<typeof begin> | undefined} */
+let session;
+void datasetSetup('speech', choice => { session ??= begin(); });

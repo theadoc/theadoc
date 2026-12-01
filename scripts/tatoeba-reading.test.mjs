@@ -93,3 +93,18 @@ test('recent vocabulary boosts eligible whole-phrase matches with accents intact
   assert.equal(pick(model, sentences, new Map(), options)?.sentence.sid, 3);
   assert.equal(pick(model, sentences, new Map(), { ...options, exclude: new Set([3]) })?.sentence.sid, 1);
 });
+
+test('translation choices preserve a compatible preference when two packs are available', async () => {
+  const { translationChoices } = await import('../src/views/tatoeba-reading/languages.mjs');
+  const english = { id: 'tatoeba-gloss-eng' };
+  const german = { id: 'tatoeba-gloss-deu' };
+  assert.deepEqual(translationChoices(['eng', 'deu'], [english, german], [german.id]), {
+    options: [english, german], selected: german.id,
+  });
+  assert.deepEqual(translationChoices(['eng'], [english, german], [german.id]), {
+    options: [english], selected: english.id,
+  });
+  assert.deepEqual(translationChoices(['fra'], [english, german], []), {
+    options: [], selected: undefined,
+  });
+});

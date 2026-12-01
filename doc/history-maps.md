@@ -65,7 +65,7 @@ Each stop reads in three tiers:
 
 1. **Core, on the map.** The year and the `core` line sit in a callout with a leader line to the first `focus` entity. The callout keeps clear of the toolbar, the panel and other labels. The panel repeats the same year and line as its heading, so the map and the panel name the same fact.
 2. **Context, in the panel.** `text`, short and muted.
-3. **Go deeper, closed by default.** `more` and the sources. Housekeeping stays out of the panel: the draft notice, the lesson picker and the dataset credits live under "Layers & sources".
+3. **Go deeper, closed by default.** `more` and the sources. Housekeeping stays out of the panel: the draft notice and dataset credits live under “Layers & sources”. Choose a lesson in setup and switch via **Change lesson**.
 
 Write the `core` line as the one thing a learner should link to that shape and year. Dates and numbers that only add colour go in `more`.
 

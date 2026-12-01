@@ -5,11 +5,14 @@
     <div id="callout" aria-hidden="true" hidden><b id="callout-year"></b><span id="callout-text"></span></div>
   </div>
   <header id="toolbar">
+    <button type="button" data-vizint-open-how-to aria-controls="vizint-how-to">How to use</button>
+
+    <button type="button" data-vizint-open-setup aria-controls="vizint-setup">Change lesson</button>
     <div class="modes" role="tablist" aria-label="Mode">
       <button id="mode-explore" type="button" role="tab" aria-selected="true">Explore</button>
       <button id="mode-practice" type="button" role="tab" aria-selected="false">Practice</button>
     </div>
-    <details id="layers">
+    <details id="layers" data-vizint-settings-inline>
       <summary>Layers &amp; sources</summary>
       <div id="layer-list"></div>
       <div id="about">
@@ -63,3 +66,18 @@
     </div>
   </footer>
 </section>
+
+<dialog id="vizint-setup" data-vizint-setup aria-labelledby="vizint-setup-title">
+  <h2 id="vizint-setup-title">Choose a lesson</h2>
+  <p>Follow a historical period on the globe, or practise its places, regions, and dates.</p>
+  <button type="button" data-vizint-resume hidden>Resume</button>
+  <button type="button" data-vizint-change hidden>Change</button>
+  <form>
+    <label>Lesson <select required></select></label>
+    <button type="submit" value="explore">Explore lesson</button>
+    <button type="submit" value="practice">Start practice</button>
+  </form>
+  <button type="button" data-vizint-close hidden>Cancel</button>
+</dialog>
+
+<dialog id="vizint-how-to" data-vizint-how-to aria-labelledby="vizint-how-to-title"><h2 id="vizint-how-to-title">How to use</h2><p>Explore with the timeline. In practice, click the globe for a place, choose a region, or adjust the timeline for a date.</p><button type="button" data-vizint-close>Close</button></dialog>

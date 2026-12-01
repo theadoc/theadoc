@@ -1,3 +1,4 @@
+import { activityPanel, datasetSetup } from 'vizint';
 import { context, rememberTags, datasetSession, historyReady, loadProblem, slot, state } from 'vizint';
 import { BoardScene } from './boardScene';
 import { createRelationshipIndex, planRound } from './tasks';
@@ -8,7 +9,6 @@ const setup = /** @type {HTMLDialogElement} */ (document.querySelector('#setup')
 const board = /** @type {HTMLDivElement} */ (document.querySelector('#board'));
 const prompt = document.querySelector('#prompt');
 const problem = document.querySelector('#problem');
-const start = /** @type {HTMLButtonElement} */ (document.querySelector('#start'));
 const replay = /** @type {HTMLButtonElement} */ (document.querySelector('#replay'));
 const languageButton = /** @type {HTMLButtonElement} */ (document.querySelector('#language-button'));
 const audio = new Audio();
@@ -17,7 +17,6 @@ const localeTags = new Map([
   ['fra', 'fr'], ['deu', 'de'], ['ita', 'it'], ['arb', 'ar'], ['tur', 'tr'], ['vie', 'vi'],
 ]);
 
-let selected = '';
 let streak = { current: 0, best: 0, baseline: 0 };
 /** @type {import('vizint').Pack | undefined} */
 let modelPack;
@@ -147,14 +146,14 @@ function handleTaskCompleted() {
 
 /** @param {string} id */
 function selectLanguage(id) {
-  selected = id;
+  const picker = /** @type {HTMLSelectElement} */ (setup.querySelector('select'));
+  picker.value = id;
   const option = languages.option(id);
   const label = document.querySelector('#selected-language');
   if (label) label.textContent = `Current: ${option.title}`;
   for (const button of document.querySelectorAll('#languages button')) {
     button.setAttribute('aria-pressed', String(button.getAttribute('data-language') === id));
   }
-  start.disabled = false;
 }
 
 /** @param {string} id */
@@ -231,46 +230,13 @@ async function initialize() {
     document.querySelector('#languages')?.append(button);
   }
 
-  start.onclick = () => {
-    if (!selected) return;
-    setup.close();
-    begin(selected);
-  };
-  setup.addEventListener('cancel', event => { if (!session) event.preventDefault(); });
-  languageButton.onclick = () => {
-    if (session) selectLanguage(languages.current);
-    setup.showModal();
-  };
-  board.addEventListener('pointerdown', () => {
-    if (!practice || !round) return;
-    const { code } = practice;
-  });
-
   await historyReady();
   if (destroyed) return;
   streak = state.get('streak') ?? streak;
   renderStreak();
-  const saved = state.get('slot:language');
-  const linked = linkedLanguage();
-  const id = [linked, saved].find(value => languages.options.some(option => option.id === value));
-  if (id) begin(id);
-  else {
-    showPrompt('Choose a language to begin.');
-    setup.showModal();
-  }
+  await datasetSetup('language', () => begin(languages.current), selectLanguage,
+    () => [{ slot: slot('models'), id: slot('models').current }]);
 }
-
-function linkedLanguage() {
-  const id = new URLSearchParams(location.hash.slice(1)).get('language');
-  return languages.options.find(option => option.id === id)?.id;
-}
-
-addEventListener('hashchange', () => {
-  const id = linkedLanguage();
-  if (!id || session || !scene || destroyed) return;
-  if (setup.open) setup.close();
-  begin(id);
-});
 
 let destroyed = false;
 addEventListener('pagehide', event => {
@@ -283,3 +249,5 @@ addEventListener('pagehide', event => {
   practice = undefined;
 });
 void initialize();
+
+activityPanel(/** @type {HTMLDialogElement} */ (document.querySelector('[data-vizint-how-to]')), /** @type {HTMLElement} */ (document.querySelector('[data-vizint-open-how-to]')));

@@ -1,9 +1,10 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { parse } from 'yaml';
+import { validateInteractions } from './view-interactions.mjs';
 import { validateLibraries, viewLibraries } from '../scripts/activity-libraries.mjs';
 import { datasets } from '../scripts/datasets.mjs';
 
-const fields = 'order title description tags sizing source sharedScript libraries previewReady previewHash media modelTextures images datasets'.split(' ');
+const fields = 'order title description tags sizing source sharedScript libraries previewReady previewHash media modelTextures images datasets setup howTo settings'.split(' ');
 const segment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function exactFields(value, allowed, what) {
@@ -56,6 +57,7 @@ export async function loadCatalog(root = new URL('views/', import.meta.url)) {
       for (const field of ['title', 'description']) {
         if (typeof data[field] !== 'string' || !data[field].trim()) throw new Error(`Expected a nonempty ${field}`);
       }
+      validateInteractions(data);
       if ('tags' in data) validateTags(data.tags);
       if ('sizing' in data && data.sizing !== 'viewport') throw new Error('Expected sizing: viewport');
       for (const file of ['activity.html', 'activity.css', 'activity.js']) requirePath(file);

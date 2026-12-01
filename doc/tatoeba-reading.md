@@ -1,6 +1,6 @@
 # Tatoeba reading: spike findings and design
 
-A planned view for sentence-level reading practice in any language that Tatoeba covers well enough. This document records what a spike found and the design that follows from it. It also lists the decisions that are needed before implementation.
+Sentence Reading asks learners to choose a target and a compatible translation language before practice. Help includes an example card that can be tried without recording progress. This document records the corpus spike and the design behind the view.
 
 The spike ran outside this repository in `~/SCRIPTS/152_tatoeba_tests` against the Tatoeba export of 2026-11-28. It covered three pairs, each written as target language → learner language. They were chosen for volume, sparseness and a middle case:
 

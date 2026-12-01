@@ -12,3 +12,7 @@ datasets:
     options: [world-countries, africa-countries]
 source: Map geometry from Natural Earth.
 media: false
+setup: screen
+howTo: inline
+settings: none
+previewHash: "#map=world-countries"

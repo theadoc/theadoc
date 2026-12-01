@@ -14,7 +14,7 @@
     <div class="grid grid-cols-[9rem_1fr] items-start gap-x-3 gap-y-1">
       {% for key, type in [('title', 'text'), ('description', 'textarea'), ('tags', 'list'), ('source', 'textarea'), ('order', 'number'),
                            ('libraries', 'list'), ('previewReady', 'text'), ('previewHash', 'text'),
-                           ('media', 'bool')] %}
+                           ('setup', 'text'), ('howTo', 'text'), ('settings', 'text'), ('media', 'bool')] %}
         <label class="pt-1 text-slate-500">{{ 'credit (source)' if key == 'source' else key }}</label>
         <div>{{ field('view', slug, [key], data.get(key), type, placeholder='–') }}</div>
       {% endfor %}

@@ -27,7 +27,7 @@ kbd { font-size: .75em; color: var(--muted); border: 1px solid var(--border); bo
 #actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
 #grades { display: flex; gap: .6rem; flex-wrap: wrap; }
 #change-level { margin-inline-start: auto; font-size: .85rem; }
-#placement { flex: 1; display: grid; align-content: center; gap: .6rem; }
+#placement[open] { flex: 1; display: grid; align-content: center; gap: .6rem; }
 #placement h2 { margin: 0; font-size: 1.3rem; }
 #placement p { margin: 0; color: var(--muted); }
 #placement-options { display: flex; flex-wrap: wrap; gap: .5rem; }

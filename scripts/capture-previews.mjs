@@ -6,7 +6,11 @@ import { entries } from '../src/catalog.mjs';
 import { server } from './serve.mjs';
 
 
-const refresh = process.argv.includes('--all');
+const selected = new Set(process.argv.slice(2).filter(arg => !arg.startsWith('-')));
+for (const slug of selected) {
+  if (!entries.some(entry => entry.slug === slug)) throw new Error(`Unknown view ${slug}`);
+}
+const refresh = process.argv.includes('--all') || selected.size > 0;
 const width = 768;
 const height = 464;
 const build = () => execFileSync(process.execPath, [process.env.npm_execpath, 'run', 'build'], {
@@ -29,6 +33,7 @@ async function capturePreview(page, origin, { slug, previewReady, previewHash = 
 
 const pending = [];
 for (const entry of entries) {
+  if (selected.size && !selected.has(entry.slug)) continue;
   const folder = new URL(`../src/views/${entry.slug}/`, import.meta.url);
   if (refresh || !(await readdir(folder)).includes('preview.png')) pending.push({ entry, folder });
 }

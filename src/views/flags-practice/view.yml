@@ -9,3 +9,6 @@ datasets:
     kind: flag-deck
     label: Flags
     options: [world-flags]
+setup: none
+howTo: inline
+settings: none

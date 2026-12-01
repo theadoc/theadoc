@@ -123,13 +123,14 @@ export class DatasetSlot {
   /**
    * Uses a pack file the learner provides. The file must hash to one of this
    * slot's options, which then becomes the selection.
-   * @param {Blob} file
+   * @param {Blob} file @param {string} [draftId]
    */
-  async loadFile(file) {
+  async loadFile(file, draftId) {
     const pack = await openPack(blobSource(file));
     const option = this.options.find(item => item.hash === pack.hash);
-    if (!option) throw new DatasetError('integrity', `This file is not one of the ${this.label} datasets.`);
+    if (!option || (draftId && option.id !== draftId)) throw new DatasetError('integrity', `This file is not one of the ${this.label} datasets.`);
     this.#packs.set(option.id, Promise.resolve(pack));
+    if (draftId) return pack;
     if (option.id !== this.current) {
       this.select(option.id);
     } else {
@@ -174,9 +175,9 @@ function credit(text, url) {
 /**
  * A standard control for a slot: a selector when there is a choice, the
  * selected dataset's source and license, and its loading status.
- * @param {string | DatasetSlot} name
+ * @param {string | DatasetSlot} name @param {{selectable?: boolean}} [options]
  */
-export function datasetPicker(name) {
+export function datasetPicker(name, { selectable = true } = {}) {
   const target = typeof name === 'string' ? slot(name) : name;
   const root = document.createElement('div');
   root.className = 'vizint-dataset';
@@ -185,7 +186,7 @@ export function datasetPicker(name) {
   select.append(...target.options.map(option => new Option(option.title, option.id)));
   select.onchange = () => target.select(select.value);
   label.append(target.label + ' ', select);
-  label.hidden = target.options.length < 2;
+  label.hidden = !selectable || target.options.length < 2;
   const source = document.createElement('small');
   source.className = 'vizint-dataset-credit';
   const status = document.createElement('span');

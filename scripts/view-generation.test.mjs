@@ -16,6 +16,7 @@ import { accepted, nextRepair, preferredCandidate, tierOf } from './view-repair-
 const exec = promisify(execFile);
 const runner = fileURLToPath(new URL('./view-generation.mjs', import.meta.url));
 const draft = {
+  setup: 'none', howTo: 'none', settings: 'none',
   title: 'Example activity', intro: 'Try the example', markup: '<p id="report">Waiting</p>',
   styles: 'p { color: black; }', code: 'document.querySelector("#report")?.append(" Ready");', libraries: [],
 };
@@ -23,7 +24,7 @@ const badSyntax = { ...draft, code: 'const value = ;' };
 const typeError = { ...draft, code: '/** @type {number} */\nconst count = "one";\ndocument.body.dataset.count = String(count);' };
 const browserCrash = { ...draft, code: 'throw new Error("repair regression");' };
 const fenced = reply => [
-  ['json', JSON.stringify({ title: reply.title, intro: reply.intro, libraries: reply.libraries ?? [] })],
+  ['json', JSON.stringify({ setup: reply.setup, howTo: reply.howTo, settings: reply.settings, title: reply.title, intro: reply.intro, libraries: reply.libraries ?? [] })],
   ['html', reply.markup], ['css', reply.styles], ['js', reply.code],
 ].map(([language, body]) => `\`\`\`${language}\n${body}\n\`\`\``).join('\n\n');
 

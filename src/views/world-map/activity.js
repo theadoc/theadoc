@@ -1,3 +1,4 @@
+import { datasetSetup } from 'vizint';
 import { geoCentroid, geoMercator, geoPath, select, zoom, zoomIdentity, zoomTransform } from 'd3';
 import { datasetPicker, datasetSession, loadProblem, rememberTags, progress } from 'vizint';
 import { computeCountryMaxDimension, computeGroupProjection, computeMapProjection,
@@ -31,7 +32,7 @@ const controls = {
 const highlight = '#3b82f6';
 const success = '#22c55e';
 
-node('toolbar').append(datasetPicker('map'));
+node('toolbar').append(datasetPicker('map', { selectable: false }));
 
 /** @type {CountryMap | undefined} */
 let geometry;
@@ -240,10 +241,10 @@ function choose(code) {
   rememberTags([countryName(question.country)], { signal: 'practiced', weight: 1 });
   showFeedback('correct');
   advancing = true;
-  const { signal } = session;
+  const signal = session?.signal;
   setTimeout(() => {
     advancing = false;
-    if (!signal.aborted) advance();
+    if (!signal?.aborted) advance();
   }, 600);
 }
 
@@ -310,7 +311,7 @@ function present() {
 }
 
 // Loads the selected map, then schedules from the learner's history.
-const session = datasetSession({
+const begin = () => datasetSession({
   slots: { map: 'required' },
   async load({ map }) {
     const pack = /** @type {import('vizint').Pack} */ (map);
@@ -338,3 +339,7 @@ const session = datasetSession({
     }
   },
 });
+
+/** @type {ReturnType<typeof begin> | undefined} */
+let session;
+void datasetSetup('map', () => { session ??= begin(); });

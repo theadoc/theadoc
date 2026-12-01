@@ -3,3 +3,6 @@ description: Type Vietnamese words and phrases with live feedback and optional T
 tags: [languages, Vietnamese, typing, vocabulary]
 previewReady: "#typing-input:enabled"
 source: Adapted from sam-learns-things and its linguanodon Vietnamese typing exercise.
+setup: none
+howTo: inline
+settings: inline
