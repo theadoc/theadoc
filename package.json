@@ -2,6 +2,10 @@
   "name": "vizint",
   "private": true,
   "type": "module",
+  "exports": {
+    "./events": "./src/lib/events/index.mjs",
+    "./srs": "./src/lib/srs/index.mjs"
+  },
   "scripts": {
     "build": "node scripts/build.mjs && tailwindcss -i src/site.css -o dist/site.css --minify",
     "previews": "node scripts/capture-previews.mjs",

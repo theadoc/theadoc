@@ -5,7 +5,7 @@ patterns: [map, d3-geo, click-targets, spaced-repetition, dataset-slot]
 previewReady: "#answers button"
 intro: Find and identify countries.
 frameHeight: max(28rem, calc(100dvh - 5rem))
-libraries: [d3, ts-fsrs]
+libraries: [d3, vizint/events, vizint/srs]
 datasets:
   map:
     kind: country-map

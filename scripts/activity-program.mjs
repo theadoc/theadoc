@@ -1,6 +1,7 @@
 import ts from 'typescript';
 import { dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sharedLibraries, sharedLibraryOf } from './activity-libraries.mjs';
 
 const runtime = fileURLToPath(new URL('../src/runtime/index.js', import.meta.url));
 // Packages that only provide types, so a view may import types from them.
@@ -20,22 +21,28 @@ const options = {
 };
 
 // The same imports the bundler allows: the runtime, declared libraries, and
-// modules inside the view's own folder.
+// modules inside the view's own folder. A shared library may import the
+// runtime, its own folder and the packages it requires.
 function resolver(filename, libraries, settings, host) {
   const anchor = fileURLToPath(new URL('../package.json', import.meta.url));
-  const folder = dirname(filename) + sep;
-  return (imports, containingFile) => imports.map(name => {
-    if (containingFile !== filename && !containingFile.startsWith(folder)) {
-      return ts.resolveModuleName(name, containingFile, settings, host).resolvedModule;
-    }
-    if (name === 'vizint') return { resolvedFileName: runtime, extension: ts.Extension.Js, isExternalLibraryImport: false };
-    if (name.startsWith('.')) {
-      const resolved = ts.resolveModuleName(name, containingFile, settings, host).resolvedModule;
-      return resolved?.resolvedFileName.startsWith(folder) ? resolved : undefined;
-    }
-    if (!libraries.includes(name) && !typeOnly.includes(name)) return undefined;
-    return ts.resolveModuleName(name, anchor, settings, host).resolvedModule;
-  });
+  const viewFolder = dirname(filename) + sep;
+  const js = (/** @type {string} */ file) => ({ resolvedFileName: file, extension: ts.Extension.Js, isExternalLibraryImport: false });
+  return (imports, containingFile) => {
+    const shared = sharedLibraryOf(containingFile);
+    const scope = containingFile === filename || containingFile.startsWith(viewFolder) ? { folder: viewFolder, allowed: libraries }
+      : shared ? { folder: dirname(shared.entry) + sep, allowed: shared.requires } : undefined;
+    return imports.map(name => {
+      if (!scope) return ts.resolveModuleName(name, containingFile, settings, host).resolvedModule;
+      if (name === 'vizint') return js(runtime);
+      if (name.startsWith('.')) {
+        const resolved = ts.resolveModuleName(name, containingFile, settings, host).resolvedModule;
+        return resolved?.resolvedFileName.startsWith(scope.folder) ? resolved : undefined;
+      }
+      if (!scope.allowed.includes(name) && !typeOnly.includes(name)) return undefined;
+      if (Object.hasOwn(sharedLibraries, name)) return js(sharedLibraries[name].entry);
+      return ts.resolveModuleName(name, anchor, settings, host).resolvedModule;
+    });
+  };
 }
 
 export function activityProgram(filename, source, libraries = []) {

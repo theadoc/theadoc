@@ -1,4 +1,5 @@
-import { attempt, context, datasetPicker, history, historyReady, reportHeight, slot, state, target } from 'vizint';
+import { attempt, context, datasetPicker, datasetSession, history, loadProblem, reportHeight, slot, target } from 'vizint';
+import { learningEvents } from 'vizint/events';
 import { buildCatalog, languages } from './languages.mjs';
 import { selectRound } from './scheduler.mjs';
 
@@ -19,7 +20,6 @@ const replay = /** @type {HTMLButtonElement} */ (element('#replay'));
 const hide = /** @type {HTMLButtonElement} */ (element('#hide-clip'));
 const audioStatus = element('#audio-status');
 const status = element('#status');
-const retry = element('#retry-load');
 const native = element('#native');
 const feedback = element('#feedback');
 const license = /** @type {HTMLDialogElement} */ (element('#license'));
@@ -39,9 +39,10 @@ let code = '';
 let catalog = [];
 /** @type {Set<string>} */
 let hidden = new Set();
+/** @type {import('vizint').ScopedState | undefined} */
+let scoped;
 /** @type {Round | undefined} */
 let round;
-let generation = 0;
 let audioReady = false;
 let audioFailed = false;
 let focusAnswers = false;
@@ -65,13 +66,12 @@ function clearAudio() {
   audioStatus.textContent = '';
 }
 
-/** @param {string} text */
-function showStatus(text, canRetry = false) {
+/** @param {string | Node} content */
+function showStatus(content) {
   round = undefined;
   practice.hidden = true;
   clearAudio();
-  status.textContent = text;
-  retry.hidden = !canRetry;
+  status.replaceChildren(content);
 }
 
 function showAudioError() {
@@ -146,8 +146,7 @@ function answerButton(label, choice, index) {
 }
 
 function nextRound() {
-  const events = history().filter(event => event.type === 'attempt' && event.origin.app === context.app
-    && Number.isFinite(event.score));
+  const events = learningEvents(history(), { app: context.app, activity: `${context.activity}/${code}/` });
   const selected = selectRound(catalog, hidden, round?.clip.filename,
     /** @type {Set<string>} */ (usedWords.get(code)), events, `${context.activity}/${code}`);
   if (!selected) {
@@ -161,7 +160,6 @@ function nextRound() {
   round = { clip, candidate, correct, firstAnswer: true, complete: false };
   practice.hidden = false;
   status.textContent = '';
-  retry.hidden = true;
   feedback.textContent = '';
   clearAudio();
   audioStatus.textContent = 'Loading audio…';
@@ -207,7 +205,7 @@ function choose(choice) {
 hide.onclick = () => {
   if (!round || round.complete) return;
   hidden.add(round.clip.filename);
-  state.set(`hidden/${code}`, [...hidden]);
+  scoped?.set('hidden', [...hidden]);
   nextRound();
 };
 
@@ -225,32 +223,32 @@ addEventListener('keydown', event => {
   }
 });
 
-async function start() {
-  const request = ++generation;
-  showNotice();
-  showStatus('Loading practice clips…');
-  try {
-    const loaded = await speech.load();
-    const clips = await loaded.json('clips.json');
-    await historyReady();
-    if (request !== generation) return;
-    const language = String(loaded.meta.language);
+datasetSession({
+  slots: { speech: 'required' },
+  async load({ speech: loaded }) {
+    const pack = /** @type {import('vizint').Pack} */ (loaded);
+    const language = String(pack.meta.language);
     if (!Object.hasOwn(languages, language)) throw new Error(`Unsupported language ${language}`);
-    pack = loaded;
-    code = language;
-    catalog = buildCatalog(clips, code);
-    const stored = state.get(`hidden/${code}`);
+    return { pack, language, catalog: buildCatalog(await pack.json('clips.json'), language) };
+  },
+  scope: data => data.language,
+  start(data, state) {
+    pack = data.pack;
+    code = data.language;
+    catalog = data.catalog;
+    scoped = state;
+    const stored = state.get('hidden');
     hidden = new Set(Array.isArray(stored) ? stored : []);
     if (!usedWords.has(code)) usedWords.set(code, new Set());
     nextRound();
-  } catch (error) {
-    if (request !== generation) return;
-    const { code: reason, message } = /** @type {{ code?: string, message: string }} */ (error);
-    showStatus(reason === 'needs-file' ? message : 'Could not load practice clips.', true);
-  }
-}
-
-retry.onclick = () => void start();
-speech.onChange(() => void start());
+  },
+  onStatus(status) {
+    if (status.state === 'loading') {
+      showNotice();
+      showStatus('Loading practice clips…');
+    } else if (status.state === 'error') {
+      showStatus(loadProblem(status, 'Could not load practice clips.'));
+    }
+  },
+});
 reportHeight(main, () => main.getBoundingClientRect().height + main.offsetTop * 2);
-void start();

@@ -1,4 +1,4 @@
-import { attempt, context, datasetPicker, history, historyReady, slot, state, target } from 'vizint';
+import { attempt, context, datasetPicker, datasetSession, history, loadProblem, slot, target } from 'vizint';
 import { Model, replay } from './learner.mjs';
 import { flemmasOf, pick } from './scheduler.mjs';
 
@@ -8,6 +8,12 @@ import { flemmasOf, pick } from './scheduler.mjs';
  * @typedef {{ language: string, name: string, dir: string, mode: string, factPrefix: string, skill: string,
  *   learners: string[], bands: { band: number, sentences: number, maxRank: number | null }[] }} Meta
  * @typedef {[string, number, string, string]} Translation text, sentence id, via, owner
+ * @typedef {{
+ *   meta: Meta, flemmas: [string, string][], ranks: number[], aliases: Record<string, string>,
+ *   index: Map<string, number>, sentences: Sentence[], byFlemma: Map<number, number[]>,
+ *   translations: Map<number, Translation[]>, bands: Set<number>, packs: { target: import('vizint').Pack, gloss: import('vizint').Pack },
+ *   learner: string,
+ * }} Language
  */
 
 /** @param {string} id */
@@ -26,18 +32,17 @@ const LEVELS = [[0, 'None yet'], [500, 'About 500'], [1000, 'About 1,000'], [200
 const PREDICTIONS = 2000;
 const VIA = /** @type {Record<string, string>} */ ({ eng: 'English', deu: 'German' });
 
-const targets = slot('target');
+// The translations follow the language: each language names the learner
+// languages it has translations into, and the first available one is used.
 const glosses = slot('gloss');
-node('picker').append(datasetPicker(targets));
+node('picker').append(datasetPicker('target'));
+node('gloss-credit').append(datasetPicker(glosses));
+node('gloss-credit').querySelector('label')?.setAttribute('hidden', '');
 
-let generation = 0;
-/** The loaded language. */
-let data = /** @type {undefined | {
- *   meta: Meta, flemmas: [string, string][], ranks: number[], aliases: Record<string, string>,
- *   index: Map<string, number>, sentences: Sentence[], byFlemma: Map<number, number[]>,
- *   translations: Map<number, Translation[]>, bands: Set<number>, packs: { target: import('vizint').Pack, gloss: import('vizint').Pack },
- *   learner: string,
- * }} */ (undefined);
+/** @type {Language | undefined} The loaded language. */
+let data;
+/** @type {import('vizint').ScopedState | undefined} State of the loaded language. */
+let scoped;
 /** @type {Choice | undefined} */
 let current;
 let revealed = false;
@@ -48,8 +53,6 @@ function setStatus(text = '') {
   statusNode.textContent = text;
 }
 
-/** @param {Meta} meta */
-const placementKey = meta => `placement/${meta.language}`;
 
 function scope() {
   if (!data) throw new Error('No language loaded');
@@ -58,7 +61,7 @@ function scope() {
 
 function model() {
   if (!data) throw new Error('No language loaded');
-  return new Model(replay(history(), scope()), data.ranks, Number(state.get(placementKey(data.meta)) ?? 0));
+  return new Model(replay(history(), scope()), data.ranks, Number(scoped?.get('placement') ?? 0));
 }
 
 // Bands hold sentences by their rarest word. A learner needs the bands up to a
@@ -109,13 +112,10 @@ async function loadBands(bands) {
 }
 
 // Loads the selected language and its translations, then schedules.
-async function start() {
-  const request = ++generation;
-  data = current = undefined;
-  card.hidden = placement.hidden = revealButton.hidden = grades.hidden = changeLevel.hidden = true;
-  setStatus('Loading…');
-  try {
-    const pack = await targets.load();
+const session = datasetSession({
+  slots: { target: 'required' },
+  async load({ target: loaded }) {
+    const pack = /** @type {import('vizint').Pack} */ (loaded);
     const meta = /** @type {Meta} */ (pack.meta);
     const learner = meta.learners.find(code => glosses.options.some(option => option.id === `tatoeba-gloss-${code}`));
     if (!learner) throw new Error(`No translations for ${meta.name}`);
@@ -124,26 +124,31 @@ async function start() {
     const [gloss, flemmas, freq, aliases] = await Promise.all([
       glosses.load(), pack.json('flemmas.json'), pack.json('freq.json'), pack.json('aliases.json'),
     ]);
-    await historyReady();
-    if (request !== generation) return;
-    node('gloss-credit').replaceChildren(datasetPicker(glosses));
-    node('gloss-credit').querySelector('label')?.setAttribute('hidden', '');
-    data = {
+    return /** @type {Language} */ ({
       meta, flemmas, ranks: freq.rank, aliases, index: new Map(flemmas.map(([flemma], index) => [flemma, index])),
       sentences: [], byFlemma: new Map(), translations: new Map(), bands: new Set(),
       packs: { target: pack, gloss }, learner,
-    };
-    sentenceNode.dir = meta.dir;
-    sentenceNode.lang = meta.language;
-    if (state.get(placementKey(meta)) === undefined && meta.mode !== 'small-corpus') {
-      askPlacement();
-      return;
+    });
+  },
+  scope: language => language.meta.language,
+  async start(language, state) {
+    data = language;
+    scoped = state;
+    sentenceNode.dir = language.meta.dir;
+    sentenceNode.lang = language.meta.language;
+    if (state.get('placement') === undefined && language.meta.mode !== 'small-corpus') askPlacement();
+    else await next();
+  },
+  onStatus(status) {
+    if (status.state === 'loading') {
+      data = current = undefined;
+      card.hidden = placement.hidden = revealButton.hidden = grades.hidden = changeLevel.hidden = true;
+      setStatus('Loading…');
+    } else if (status.state === 'error') {
+      statusNode.replaceChildren(loadProblem(status, `Could not load the ${slot('target').option().title}.`));
     }
-    await next();
-  } catch (error) {
-    if (request === generation) setStatus(error instanceof Error ? error.message : String(error));
-  }
-}
+  },
+});
 
 function askPlacement() {
   if (!data) return;
@@ -155,7 +160,7 @@ function askPlacement() {
     button.type = 'button';
     button.textContent = /** @type {string} */ (label);
     button.onclick = () => {
-      state.set(placementKey(meta), known);
+      scoped?.set('placement', known);
       placement.hidden = true;
       void next();
     };
@@ -167,10 +172,10 @@ function askPlacement() {
 
 async function next() {
   if (!data) return;
-  const request = generation;
+  const { signal } = session;
   const learner = model();
   await loadBands(neededBands(learner));
-  if (request !== generation || !data) return;
+  if (signal.aborted || !data) return;
   current = pick(learner, data.sentences, data.byFlemma, { mode: data.meta.mode });
   progress(learner);
   if (!current) {
@@ -297,11 +302,10 @@ function grade(score) {
   }
   const event = attempt({ score, activity, targets: [target('skill', meta.skill)] });
   // Predictions go to a side log, since learning events allow no extra fields.
-  const key = `predictions/${meta.language}`;
-  const log = /** @type {unknown[]} */ (state.get(key) ?? []);
+  const log = /** @type {unknown[]} */ (scoped?.get('predictions') ?? []);
   log.push({ event: event.id, pAllKnown: round(current.pAllKnown), pUnderstood: round(current.pUnderstood),
     nNew: current.nNew, unknown: unknown.size, score });
-  state.set(key, log.slice(-PREDICTIONS));
+  scoped?.set('predictions', log.slice(-PREDICTIONS));
   void next();
 }
 
@@ -336,5 +340,3 @@ document.addEventListener('keydown', event => {
     grade([0, 0.5, 1][Number(event.key) - 1]);
   }
 });
-targets.onChange(() => void start());
-void start();

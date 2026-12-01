@@ -90,10 +90,14 @@ try {
   });
 
   // (c) Without its remote data, the copy says so, and the pack file opens it.
-  await check('world-map: a copied view.html asks for data it cannot reach', async page => {
+  const packs = (await import('node:fs')).readdirSync(new URL('datasets/', dist));
+  const pack = name => join(fileURLToPath(dist), 'datasets', packs.find(file => file.startsWith(name + '.')));
+  await check('world-map: a copied view.html asks for data it cannot reach, and opens its pack file', async page => {
     await page.goto(pathToFileURL(copy).href);
     await page.locator('.vizint-dataset[data-state="error"]').waitFor();
     assert.match(await page.locator('#prompt').textContent(), /World data is not available here/);
+    await page.locator('.vizint-problem input[type="file"]').setInputFiles(pack('world-countries'));
+    await page.locator('#answers button').first().waitFor();
   }, { expectedErrors: /file:\/\/.*\.vzpk|net::ERR_FAILED/ });
   const html = await readFile(viewFile('world-map'), 'utf8');
   const context = JSON.parse(/<script type="application\/json" id="vizint-view">(.*?)<\/script>/s.exec(html)[1]);
@@ -113,8 +117,6 @@ document.querySelector('input').onchange = async ({ target }) => {
   }
 };` }),
   }));
-  const packs = (await import('node:fs')).readdirSync(new URL('datasets/', dist));
-  const pack = name => join(fileURLToPath(dist), 'datasets', packs.find(file => file.startsWith(name + '.')));
   await check('world-map: slot.loadFile opens a pack file and rejects others', async page => {
     await page.goto(pathToFileURL(harness).href);
     await page.locator('input').setInputFiles(pack('vie-fpt-speech'));

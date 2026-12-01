@@ -1,5 +1,5 @@
 import { geoCentroid, geoMercator, geoPath, select, zoom, zoomIdentity } from 'd3';
-import { attempt, context, datasetPicker, history, historyReady, slot, target } from 'vizint';
+import { attempt, context, datasetPicker, datasetSession, history, loadProblem, target } from 'vizint';
 import { computeCountryMaxDimension, computeGroupProjection, computeMapProjection,
   computeMarkerRadius, interpolateScale, toZoomTransform } from './projection.ts';
 import { activityFor, nextExercise, replay } from './scheduler.mjs';
@@ -35,8 +35,7 @@ const success = '#22c55e';
 const topic = target('topic', 'World Map');
 const facts = new Map(context.targets.filter(record => record.kind === 'fact')
   .map(record => [/** @type {string} */ (record.id.split('/').at(-1)).toUpperCase(), record]));
-const maps = slot('map');
-node('toolbar').append(datasetPicker(maps));
+node('toolbar').append(datasetPicker('map'));
 
 /** @type {CountryMap | undefined} */
 let geometry;
@@ -63,7 +62,6 @@ let selected;
 let feedback;
 let groupIndex = 0;
 let groupCount = 0;
-let generation = 0;
 let advancing = false;
 let initial = zoomIdentity;
 let transform = zoomIdentity;
@@ -234,10 +232,10 @@ function choose(code) {
   });
   showFeedback('correct');
   advancing = true;
-  const request = generation;
+  const { signal } = session;
   setTimeout(() => {
     advancing = false;
-    if (request === generation) advance();
+    if (!signal.aborted) advance();
   }, 600);
 }
 
@@ -304,32 +302,31 @@ function present() {
 }
 
 // Loads the selected map, then schedules from the learner's history.
-async function start() {
-  const request = ++generation;
-  question = exercise = undefined;
-  answers.replaceChildren();
-  prompt.textContent = 'Loading…';
-  try {
-    const pack = await maps.load();
+const session = datasetSession({
+  slots: { map: 'required' },
+  async load({ map }) {
+    const pack = /** @type {import('vizint').Pack} */ (map);
     const [geo, content, regions] = await Promise.all(['map.geo.json', 'countries.json', 'groups.json'].map(path => pack.json(path)));
-    await historyReady();
-    if (request !== generation) return;
+    return { geo: /** @type {CountryMap} */ (geo), content, regions, name: typeof pack.meta.mapName === 'string' ? pack.meta.mapName : 'map' };
+  },
+  start({ geo, content, regions, name }) {
     geometry = geo;
-    features = new Map(geo.features.map(/** @param {Country} feature */ feature => [feature.properties.code, feature]));
+    features = new Map(geo.features.map(feature => [feature.properties.code, feature]));
     countries = content;
     groups = regions;
-    mapName = typeof pack.meta.mapName === 'string' ? pack.meta.mapName : 'map';
+    mapName = name;
     drawnWidth = drawnHeight = undefined;
     lastCountry = undefined;
     draw();
     selectNext();
-  } catch (error) {
-    if (request !== generation) return;
-    prompt.textContent = /** @type {{ code?: string }} */ (error).code === 'needs-file'
-      ? /** @type {Error} */ (error).message
-      : 'Could not load the map.';
-  }
-}
-
-maps.onChange(() => void start());
-void start();
+  },
+  onStatus(status) {
+    if (status.state === 'loading') {
+      question = exercise = undefined;
+      answers.replaceChildren();
+      prompt.textContent = 'Loading…';
+    } else if (status.state === 'error') {
+      prompt.replaceChildren(loadProblem(status, 'Could not load the map.'));
+    }
+  },
+});

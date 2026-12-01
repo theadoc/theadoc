@@ -1,22 +1,19 @@
-import { createEmptyCard, fsrs, Rating } from 'ts-fsrs';
+import { learningEvents } from 'vizint/events';
+import { isDue, PASS, retrievability as recall, review } from 'vizint/srs';
 
 /**
- * @typedef {import('ts-fsrs').Card} Card
- * @typedef {{ id: string, kind: string, occurredAtMs: number, type: string, score?: number,
- *   origin: { app: string, activity: string }, targets: { kind: string, id: string }[] }} Event
+ * @typedef {import('vizint/srs').Card} Card
+ * @typedef {import('vizint/events').Event} Event
  * @typedef {{ cards: Map<string, Card>, introduced: Set<string>, lastScore: Map<string, number> }} Progress
  * @typedef {{ kind: 'intro', regions: string[] } | { kind: 'question', region: string }} Step
  */
 
-/** Attempts at or above this score count as recalled for scheduling. */
-export const PASS = 0.5;
 /** New regions are introduced in batches of at most this many, from one curriculum group. */
 export const BATCH_SIZE = 3;
 /** A batch may come only while at most this many regions are due. */
 export const MAX_DUE_FOR_INTRO = 3;
 /** The chance of a batch whenever one is allowed; otherwise the step is practice. */
 export const INTRO_CHANCE = 0.4;
-const scheduler = fsrs();
 
 export const factKey = (/** @type {string} */ region) => `brain-atlas/${region}`;
 export const introActivity = (/** @type {string} */ region) => `brain-atlas/intro/${region}`;
@@ -35,23 +32,19 @@ export function replay(events, ids) {
   const introduced = new Set();
   /** @type {Map<string, number>} */
   const lastScore = new Map();
-  const sorted = [...new Map(events.map(event => [event.id, event])).values()]
-    .filter(event => event.kind === 'learning-event' && event.origin.activity.startsWith('brain-atlas/'))
-    .sort((a, b) => a.occurredAtMs - b.occurredAtMs || a.id.localeCompare(b.id));
-  for (const event of sorted) {
+  for (const event of learningEvents(events, { activity: 'brain-atlas/', types: ['engagement', 'attempt'] })) {
     const regions = event.targets.filter(target => target.kind === 'fact' && ids.has(target.id))
       .map(target => /** @type {string} */ (ids.get(target.id)));
     if (event.type === 'engagement') {
       if (event.origin.activity.startsWith('brain-atlas/intro/')) for (const region of regions) introduced.add(region);
       continue;
     }
-    if (event.type !== 'attempt' || typeof event.score !== 'number') continue;
     const date = new Date(event.occurredAtMs);
-    const rating = event.score >= PASS ? Rating.Good : Rating.Again;
+    const score = /** @type {number} */ (event.score);
     for (const region of regions) {
       introduced.add(region);
-      cards.set(region, scheduler.next(cards.get(region) ?? createEmptyCard(date), date, rating).card);
-      lastScore.set(region, event.score);
+      review(cards, region, date, score);
+      lastScore.set(region, score);
     }
   }
   return { cards, introduced, lastScore };
@@ -75,7 +68,7 @@ export function ladderLevel(progress, region) {
 /** Probability of recall now, or 0 for unseen regions. @param {Progress} progress @param {string} region @param {Date} now */
 export function retrievability(progress, region, now) {
   const card = progress.cards.get(region);
-  return card ? scheduler.get_retrievability(card, now, false) : 0;
+  return card ? recall(card, now) : 0;
 }
 
 /**
@@ -94,7 +87,7 @@ export function retrievability(progress, region, now) {
 export function pickStep(progress, groups, { hasFacts, available, recent = [], now = new Date(), random = Math.random }) {
   const known = [...progress.introduced].filter(region => available(region));
   const due = known.map(region => ({ region, card: progress.cards.get(region) }))
-    .filter(({ card }) => !card || card.due <= now)
+    .filter(({ card }) => !card || isDue(card, now))
     .sort((a, b) => (a.card?.due.getTime() ?? -Infinity) - (b.card?.due.getTime() ?? -Infinity))
     .map(({ region }) => region);
   const unanswered = known.some(region => !progress.cards.has(region));

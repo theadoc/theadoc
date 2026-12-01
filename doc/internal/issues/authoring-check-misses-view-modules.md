@@ -51,3 +51,7 @@ modules a normal pattern, and the capture list didn't follow.
 - Have `scripts/authoring-check.mjs` resolve relative imports against the
   check folder.
 - Add a test with a view that imports a sibling module.
+- Shared libraries (`src/lib/<name>/`, imported as `vizint/<name>`) are not
+  captured either. The checker bundles them from the checkout, so a check
+  passes, but an edit to a library alone changes no revision and is not
+  checked. Capture the libraries a view declares.

@@ -1,19 +1,16 @@
-import { createEmptyCard, fsrs, Rating } from 'ts-fsrs';
+import { learningEvents } from 'vizint/events';
+import { isDue, review } from 'vizint/srs';
 
 /**
- * @typedef {import('ts-fsrs').Card} Card
+ * @typedef {import('vizint/srs').Card} Card
  * @typedef {'identify' | 'locate' | 'place' | 'when'} ExerciseType
  * @typedef {{ type: ExerciseType, entity: string, year?: number, fact: string }} Item
- * @typedef {{ id: string, kind: string, occurredAtMs: number, type: string, score?: number,
- *   origin: { app: string, activity: string }, targets: { kind: string, id: string }[] }} Event
+ * @typedef {import('vizint/events').Event} Event
  * @typedef {{ facts: Map<string, Card>, instances: Map<string, Card>, explored: Set<string> }} Progress
  */
 
-/** Attempts at or above this score count as recalled for scheduling. */
-export const PASS = 0.5;
 export const SESSION_LENGTH = 10;
 const recognition = new Set(['identify', 'locate']);
-const scheduler = fsrs();
 
 /** Fact keys, relative to the app, as `target('fact', key)` expects them. */
 export const identityKey = (/** @type {string} */ lesson, /** @type {string} */ entity) => `history-map/${lesson}/${entity}`;
@@ -49,25 +46,19 @@ export function replay(events, lessonId, ids) {
   /** @type {Set<string>} */
   const explored = new Set();
   const prefix = `history-map/${lessonId}/`;
-  const sorted = [...new Map(events.map(event => [event.id, event])).values()]
-    .filter(event => event.kind === 'learning-event' && event.origin.activity.startsWith(prefix))
-    .sort((a, b) => a.occurredAtMs - b.occurredAtMs || a.id.localeCompare(b.id));
-  for (const event of sorted) {
+  for (const event of learningEvents(events, { activity: prefix, types: ['engagement', 'attempt'] })) {
     const keys = event.targets.filter(target => target.kind === 'fact' && ids.has(target.id)).map(target => /** @type {string} */ (ids.get(target.id)));
     if (event.type === 'engagement') {
       if (event.origin.activity.startsWith(`${prefix}stop/`)) for (const key of keys) explored.add(key);
       continue;
     }
-    if (event.type !== 'attempt' || typeof event.score !== 'number') continue;
     const date = new Date(event.occurredAtMs);
-    const rating = event.score >= PASS ? Rating.Good : Rating.Again;
-    /** @param {Map<string, Card>} cards @param {string} key */
-    const update = (cards, key) => cards.set(key, scheduler.next(cards.get(key) ?? createEmptyCard(date), date, rating).card);
+    const score = /** @type {number} */ (event.score);
     const type = event.origin.activity.slice(prefix.length);
     for (const key of keys) {
-      update(facts, key);
+      review(facts, key, date, score);
       const [, , entity, at] = key.split('/');
-      update(instances, `${type}/${entity}/${at ? at.slice(3) : ''}`);
+      review(instances, `${type}/${entity}/${at ? at.slice(3) : ''}`, date, score);
     }
   }
   return { facts, instances, explored };
@@ -88,7 +79,7 @@ export function nextItem(items, progress, { exploredOnly = false, last, now = ne
   if (!scope.length) return undefined;
   const others = last ? scope.filter(item => item.entity !== last.entity) : scope;
   const pool = others.length ? others : scope;
-  const due = (/** @type {Card | undefined} */ card) => Boolean(card && card.due <= now);
+  const due = (/** @type {Card | undefined} */ card) => isDue(card, now);
   const reviews = pool.filter(item => due(progress.facts.get(item.fact)));
   const unseen = pool.filter(item => !progress.facts.has(item.fact));
   const chosen = reviews.length ? reviews : unseen.length ? unseen : pool;

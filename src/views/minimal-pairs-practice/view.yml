@@ -5,6 +5,7 @@ title: Minimal pairs practice
 intro: Listen to Vietnamese or Mandarin speech and choose the spelling with the
   tone you heard.
 media: true
+libraries: [vizint/events]
 datasets:
   speech:
     kind: tone-speech

@@ -48,7 +48,7 @@ The runtime looks for a pack in this order:
 2. each source URL,
 3. a `needs-file` error.
 
-`slot.loadFile(file)` opens a pack file the learner provides. It accepts only a file whose hash matches one of the slot's options. Offering a download of the pack and a file input is all a future "use this offline" flow needs.
+`slot.loadFile(file)` opens a pack file the learner provides. It accepts only a file whose hash matches one of the slot's options. `loadProblem` offers a file input for this whenever a pack is not reachable, so a copied view can be pointed at its data. A "use this offline" flow still needs a way to download the pack.
 
 Set `VIZINT_PUBLIC_ORIGIN` for production builds. Without it, a copied `view.html` can only use inline packs and files the learner provides.
 

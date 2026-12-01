@@ -5,7 +5,7 @@ title: Sentence reading
 intro: Read real sentences from Tatoeba, check your understanding, and mark the
   words you did not know. Each next sentence brings back due words and at most
   one new one.
-libraries: [ts-fsrs]
+libraries: [vizint/events, vizint/srs]
 datasets:
   target:
     kind: tatoeba-target

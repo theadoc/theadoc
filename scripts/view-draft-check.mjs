@@ -6,7 +6,6 @@ import { fixActivity } from './activity-codemod.mjs';
 import { activityFrame } from './activity-frame.mjs';
 import { activityProgram } from './activity-program.mjs';
 import { bundleActivity, libraryStyles } from './activity-libraries.mjs';
-import { escapeHTML } from './learning-pages.mjs';
 
 const common = await readFile(new URL('../src/frame.css', import.meta.url), 'utf8');
 
@@ -14,6 +13,22 @@ export function remaining(deadline, limit = 300_000) {
   const milliseconds = Math.floor(deadline - performance.now());
   if (milliseconds <= 0) throw new Error('Repair time budget expired');
   return Math.min(limit, milliseconds);
+}
+
+// The draft is served as its own document in a sandboxed frame, as the site
+// embeds a view.html. A sandboxed srcdoc frame crashes the whole browser in
+// Chrome 158, whatever the frame contains.
+const draftOrigin = 'http://draft.invalid/';
+
+/** Routes a host page and the draft under a private origin. Returns the host page URL. */
+async function serveDraft(page, source) {
+  const host = `<!doctype html><style>body{margin:0}iframe{display:block;width:100%;height:520px;border:0}</style>
+    <iframe sandbox="allow-scripts" src="view.html"></iframe>`;
+  await page.route(`${draftOrigin}**`, route => route.fulfill({
+    contentType: 'text/html; charset=utf-8',
+    body: route.request().url() === `${draftOrigin}view.html` ? source : host,
+  }));
+  return draftOrigin;
 }
 
 async function checkBrowser(draft, folder, browser, fixture, checks, diagnostics, deadline) {
@@ -36,8 +51,7 @@ async function checkBrowser(draft, folder, browser, fixture, checks, diagnostics
     const source = activityFrame({ common, libraryStyles: await libraryStyles(draft.libraries), ...draft });
     const frame = page.frameLocator('iframe');
     try {
-      await page.setContent(`<style>body{margin:0}iframe{display:block;width:100%;height:520px;border:0}</style>
-        <iframe sandbox="allow-scripts" srcdoc="${escapeHTML(source)}"></iframe>`);
+      await page.goto(await serveDraft(page, source));
       await frame.locator('body').waitFor();
       await page.locator('iframe').screenshot({ path: join(folder, 'preview.png') });
       if (errors.size) throw new Error([...errors].join('\n'));

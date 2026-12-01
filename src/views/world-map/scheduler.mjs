@@ -1,7 +1,8 @@
-import { createEmptyCard, fsrs, Rating } from 'ts-fsrs';
+import { learningEvents } from 'vizint/events';
+import { review } from 'vizint/srs';
 
 /**
- * @typedef {import('ts-fsrs').Card} Card
+ * @typedef {import('vizint/srs').Card} Card
  * @typedef {{
  *   worldMap?: { enabled: boolean }, neighborhood?: { enabled: boolean, zoom: number },
  *   identifyCountry?: { enabled: boolean },
@@ -14,12 +15,10 @@ import { createEmptyCard, fsrs, Rating } from 'ts-fsrs';
  *   type: string, country?: string, countries?: string[], zoom?: number, panIndex?: number,
  *   distractor?: string, groupId?: string,
  * }} Exercise
- * @typedef {{ id: string, kind: string, occurredAtMs: number, type: string, score?: number,
- *   origin: { app: string, activity: string }, targets: { kind: string, id: string }[] }} Event
+ * @typedef {import('vizint/events').Event} Event
  * @typedef {{ countries: Map<string, Card>, instances: Map<string, Card>, groups: Map<string, string>, events: Event[] }} Progress
  */
 
-const fsrsScheduler = fsrs();
 /** @type {Record<string, 'neighborhood' | 'worldMap' | 'identifyCountry' | 'distractorChoice'>} */
 const modes = {
   'find-in-neighborhood': 'neighborhood',
@@ -49,22 +48,15 @@ export function replay(records, app, facts) {
   const instances = new Map();
   /** @type {Map<string, string>} */
   const groups = new Map();
-  const events = [...new Map(records.filter(event => event.kind === 'learning-event'
-    && event.type === 'attempt' && (event.score === 0 || event.score === 1)
-    && event.origin.app === app && event.origin.activity.startsWith('world-map/')
-    && event.targets.some(target => target.kind === 'fact' && codes.has(target.id)))
-    .map(event => [event.id, event])).values()]
-    .sort((a, b) => a.occurredAtMs - b.occurredAtMs || a.id.localeCompare(b.id));
+  const events = learningEvents(records, { app, activity: 'world-map/', scored: score => score === 0 || score === 1 })
+    .filter(event => event.targets.some(target => target.kind === 'fact' && codes.has(target.id)));
   for (const event of events) {
     const fact = /** @type {{ id: string }} */ (event.targets.find(target => target.kind === 'fact' && codes.has(target.id)));
     const code = /** @type {string} */ (codes.get(fact.id));
     const date = new Date(event.occurredAtMs);
-    const rating = event.score ? Rating.Good : Rating.Again;
-    /** @param {Map<string, Card>} cards @param {string} key */
-    const update = (cards, key) => cards.set(key,
-      fsrsScheduler.next(cards.get(key) ?? createEmptyCard(date), date, rating).card);
-    update(countries, code);
-    update(instances, `${code}/${event.origin.activity}`);
+    const score = /** @type {number} */ (event.score);
+    review(countries, code, date, score);
+    review(instances, `${code}/${event.origin.activity}`, date, score);
     const [, type, groupId] = event.origin.activity.split('/');
     if (type === 'group-sequence') groups.set(groupId, day(date));
   }

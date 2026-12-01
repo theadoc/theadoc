@@ -25,11 +25,29 @@ export const activityLibraries = {
   },
 };
 
+// Vizint's own shared modules: `src/lib/<name>/`, exported by package.json
+// as `vizint/<name>` and bundled into each view that declares them. Each may
+// import the runtime, files in its own folder and the packages it requires.
+export const sharedLibraries = Object.fromEntries(Object.entries({
+  events: { summary: 'A view\'s learning events, filtered, deduplicated and ordered for replay.', requires: [] },
+  srs: { summary: 'FSRS card reviews shared by spaced-repetition views.', requires: ['ts-fsrs'] },
+}).map(([name, entry]) => {
+  const target = manifest.exports?.[`./${name}`];
+  if (typeof target !== 'string') throw new Error(`package.json does not export vizint/${name}`);
+  return [`vizint/${name}`, { ...entry, entry: fileURLToPath(new URL(target, root)) }];
+}));
+
 // Libraries checked-in views may use beyond those offered to generation.
 export const viewLibraries = {
   ...activityLibraries,
   'ts-fsrs': { summary: 'Spaced-repetition scheduling with FSRS.' },
+  ...sharedLibraries,
 };
+
+/** The shared library a file belongs to, if any. @param {string} file */
+export function sharedLibraryOf(file) {
+  return Object.values(sharedLibraries).find(library => file.startsWith(dirname(library.entry) + sep));
+}
 
 /** The runtime every view may import as `vizint`, bundled like a library. */
 export const runtimeEntry = fileURLToPath(new URL('src/runtime/index.js', root));
@@ -88,7 +106,8 @@ export async function libraryStyles(names = []) {
 
 /**
  * Bundles an activity into one script. It may import the `vizint` runtime, its
- * declared libraries, and modules inside its own folder, nothing else.
+ * declared libraries, and modules inside its own folder, nothing else. Shared
+ * libraries follow the same rule within their own folder.
  */
 export async function bundleActivity({ filename, source, libraries = [] }) {
   validateLibraries(libraries, viewLibraries);
@@ -103,18 +122,25 @@ export async function bundleActivity({ filename, source, libraries = [] }) {
         builder.onResolve({ filter: /.*/ }, args => {
           if (args.kind === 'entry-point') return { path: filename, namespace: 'activity-source' };
           if (args.pluginData === 'library') return;
-          if (args.namespace !== 'activity-source' && !args.importer.startsWith(folder)) return;
-          const shown = args.importer.startsWith(folder) ? relative(folder, args.importer) : 'The activity';
+          const shared = sharedLibraryOf(args.importer);
+          const scope = args.namespace === 'activity-source' || args.importer.startsWith(folder)
+            ? { folder, allowed: libraries, kind: 'view', shown: args.importer.startsWith(folder) ? relative(folder, args.importer) : 'The activity' }
+            : shared ? { folder: dirname(shared.entry) + sep, allowed: shared.requires, kind: 'library', shown: relative(resolveDir, args.importer) }
+            : undefined;
+          if (!scope) return;
           if (args.path === 'vizint') return { path: runtimeEntry };
           if (args.path.startsWith('.')) {
-            if (!resolve(args.resolveDir, args.path).startsWith(folder)) {
-              return { errors: [{ text: `${shown} imports "${args.path}" from outside its view folder.` }] };
+            if (!resolve(args.resolveDir, args.path).startsWith(scope.folder)) {
+              return { errors: [{ text: `${scope.shown} imports "${args.path}" from outside its ${scope.kind} folder.` }] };
             }
             return;
           }
-          if (args.kind !== 'import-statement' || !libraries.includes(args.path)) {
-            return { errors: [{ text: `Activity import "${args.path}" is unavailable. Use a static import from a declared library.` }] };
+          if (args.kind !== 'import-statement' || !scope.allowed.includes(args.path)) {
+            return { errors: [{ text: scope.kind === 'view'
+              ? `Activity import "${args.path}" is unavailable. Use a static import from a declared library.`
+              : `${scope.shown} imports "${args.path}", which its library does not require.` }] };
           }
+          if (Object.hasOwn(sharedLibraries, args.path)) return { path: sharedLibraries[args.path].entry };
           return builder.resolve(args.path, { kind: args.kind, resolveDir, pluginData: 'library' });
         });
         builder.onLoad({ filter: /.*/, namespace: 'activity-source' }, () => ({

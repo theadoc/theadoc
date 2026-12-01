@@ -89,6 +89,7 @@ test('topic links are queryable neighbors', () => {
   const { links } = neighbors(index, statistics.id, { relation: 'within' });
   const labels = (direction) => links.filter((link) => link.direction === direction)
     .map(({ from, to }) => (direction === 'in' ? from : to).label).sort();
-  assert.deepEqual(labels('in'), ['Mean Squared Error', 'Squared Error']);
+  // The catalog keeps growing under Statistics, so check known links, not the full list.
+  for (const label of ['Mean Squared Error', 'Squared Error']) assert.ok(labels('in').includes(label), label);
   assert.deepEqual(labels('out'), ['Mathematics']);
 });

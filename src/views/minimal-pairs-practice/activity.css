@@ -15,7 +15,6 @@ button:hover:not(:disabled) { background: #e1e8ff; }
 #open-license:hover:not(:disabled) { background: transparent; }
 #status:empty, #audio-status:empty, #feedback:empty { display: none; }
 #status, #audio-status, #feedback { color: #44536a; font-size: .875rem; }
-#retry-load { justify-self: start; }
 .player {
   padding: clamp(.75rem, 3vw, 1.15rem);
   display: grid;

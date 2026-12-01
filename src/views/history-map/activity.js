@@ -2,13 +2,14 @@ import {
   easeCubicInOut, geoArea, geoCircle, geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath,
   pointers, select, timer, zoom, zoomIdentity,
 } from 'd3';
-import { attempt, context, datasetPicker, engage, history, historyReady, slot, state, target } from 'vizint';
+import { attempt, context, datasetPicker, datasetSession, engage, history, loadProblem, slot, state, target } from 'vizint';
 import {
   closedDashes, distanceKm, EARTH_KM, labelPoint, prepare, resolvePath, ringAt, smooth, SPLIT_YEARS,
   toleranceScore, visibleAt,
 } from './geometry.mjs';
 import { placeCallout, towards } from './callout.mjs';
-import { activityFor, lessonItems, nextItem, PASS, replay, SESSION_LENGTH, stopActivity } from './scheduler.mjs';
+import { PASS } from 'vizint/srs';
+import { activityFor, lessonItems, nextItem, replay, SESSION_LENGTH, stopActivity } from './scheduler.mjs';
 
 /**
  * @typedef {import('./scheduler.mjs').Item} Item
@@ -52,8 +53,6 @@ const ui = {
 };
 
 const lessons = slot('lesson');
-const bases = slot('base');
-const references = slot('reference');
 node('picker').append(datasetPicker(lessons));
 const topicRecord = (/** @type {string} */ name) => target('topic', name);
 
@@ -82,12 +81,13 @@ let mode = 'explore';
 let stopIndex = 0;
 let free = false;
 let moving = false;
-let generation = 0;
 /** @type {Set<string>} */
 // Modern reference places are opt-in, so the history reads first.
 let hiddenLayers = new Set(/** @type {string[]} */ (state.get('hidden-layers') ?? ['reference']));
 /** @type {Item[]} */
 let items = [];
+/** @type {import('vizint').ScopedState | undefined} */
+let lessonState;
 /** @type {Question | undefined} */
 let question;
 let sessionCount = 0;
@@ -582,7 +582,7 @@ function showStop(index, animate = true) {
   stopIndex = index;
   free = false;
   ui.back.hidden = true;
-  state.set(`stop:${lessonId}`, index);
+  lessonState?.set('stop', index);
   ui.stopYear.textContent = formatYear(stop.time);
   ui.stopCount.textContent = `${index + 1} / ${lesson.stops.length}`;
   ui.stopCore.textContent = stop.core;
@@ -791,45 +791,44 @@ ui.continue.addEventListener('click', () => ask());
 
 // --- Loading ----------------------------------------------------------------
 
-async function start() {
-  const request = ++generation;
-  ui.stopCore.textContent = '';
-  ui.stopText.textContent = 'Loading…';
-  try {
-    // The base map and reference layer are context: without them, a copied
-    // view still shows the lesson on a plain globe.
-    const optional = (/** @type {Promise<any>} */ pending) => pending.catch(error => { console.warn(error); return undefined; });
-    const [lessonPack, base, reference] = await Promise.all([lessons.load(), optional(bases.load()), optional(references.load())]);
-    const [data, coarse, points] = await Promise.all([lessonPack.json('lesson.json'),
-      base ? optional(base.json('110m.json')) : undefined, reference ? optional(reference.json('points.json')) : undefined]);
-    await historyReady();
-    if (request !== generation) return;
-    lesson = /** @type {Lesson} */ (data);
-    lessonId = lessons.current;
+// The base map and reference layer are context: without them, a copied view
+// still shows the lesson on a plain globe.
+datasetSession({
+  slots: { lesson: 'required', base: 'optional', reference: 'optional' },
+  async load({ lesson: lessonPack, base, reference }) {
+    const optional = (/** @type {Promise<any> | undefined} */ pending) => pending?.catch(error => { console.warn(error); return undefined; });
+    const [data, coarse, points] = await Promise.all([/** @type {import('vizint').Pack} */ (lessonPack).json('lesson.json'),
+      optional(base?.json('110m.json')), optional(reference?.json('points.json'))]);
+    return { id: lessons.current, lesson: /** @type {Lesson} */ (data), base, coarse, points };
+  },
+  start(data, scoped) {
+    lesson = data.lesson;
+    lessonId = data.id;
+    lessonState = scoped;
     prepared = prepare(lesson.entities);
     labelCache.clear();
     ui.draftNote.hidden = lesson.reviewed;
-    if (base && coarse && basePack !== base) {
-      basePack = base;
+    if (data.base && data.coarse && basePack !== data.base) {
+      basePack = data.base;
       baseLayers.clear();
-      baseLayers.set('110m.json', toShapes(coarse));
+      baseLayers.set('110m.json', toShapes(data.coarse));
     }
-    capitals = points ?? [];
+    capitals = data.points ?? [];
     items = lessonItems(lessonId, lesson).filter(item => context.targets.some(record => record.id === `key:${context.app}:${item.fact}`));
     factIds = new Map(items.map(item => [target('fact', item.fact).id, item.fact]));
     renderLayers();
     buildTimeline();
-    const saved = Number(state.get(`stop:${lessonId}`));
+    const saved = Number(scoped.get('stop'));
     stopIndex = Number.isInteger(saved) && saved >= 0 && saved < lesson.stops.length ? saved : 0;
     if (mode === 'explore') showStop(stopIndex, false);
     else ask();
-  } catch (error) {
-    if (request !== generation) return;
-    ui.stopText.textContent = /** @type {{ code?: string }} */ (error).code === 'needs-file'
-      ? /** @type {Error} */ (error).message : 'Could not load the lesson.';
-    console.error(error);
-  }
-}
-
-lessons.onChange(() => void start());
-void start();
+  },
+  onStatus(status) {
+    if (status.state === 'loading') {
+      ui.stopCore.textContent = '';
+      ui.stopText.textContent = 'Loading…';
+    } else if (status.state === 'error') {
+      ui.stopText.replaceChildren(loadProblem(status, 'Could not load the lesson.'));
+    }
+  },
+});
