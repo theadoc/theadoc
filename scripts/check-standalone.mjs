@@ -109,8 +109,14 @@ try {
     await frame.locator('#map svg path').first().waitFor();
     const before = await scale();
     await frame.locator('#zoom-in').click();
-    await page.waitForTimeout(300);
-    const zoomed = await scale();
+    const zoomed = await map.evaluate(async element => {
+      const deadline = performance.now() + 5000;
+      while (element.__transition && performance.now() < deadline) {
+        await new Promise(resolve => requestAnimationFrame(resolve));
+      }
+      if (element.__transition) throw Error('Map zoom did not settle');
+      return element.__zoom.k;
+    });
     assert.ok(zoomed > before);
     await page.locator('#fullscreen-toggle').click();
     await page.waitForFunction(() => document.fullscreenElement?.id === 'activity-shell');
