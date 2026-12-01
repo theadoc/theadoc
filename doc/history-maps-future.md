@@ -39,6 +39,8 @@ These are the things left out of the MVP described in [history-maps.md](history-
 
 ## Lessons
 
+Written so far: `mongol-empire`, `hanse` and `history-of-computing` (its network stays clear of the antimeridian, so transpacific cables wait for antimeridian support).
+
 Candidates, with what each one tests:
 
 | Lesson | Tests |
@@ -46,9 +48,7 @@ Candidates, with what each one tests:
 | Roman Empire | keyframes, client kingdoms (outline only), roads attached to cities, the Limes as a line, coastline change |
 | Germany over Time | many polygons, enclaves, exclaves, holes, shared borders, sensitive maps (date and status in labels) |
 | Emigration from Germany | flows on a global scale, port points, numbers as attributed ranges |
-| Hanse | networks of points and routes, membership over time |
 | Spread of Islam | rule and religion as separate overlapping layers, fuzzy diffusion, sea routes |
-| History of Computing | dense points, a growing network (ARPANET), undersea cables across the antimeridian |
 | History of Feminism | attributes of modern countries over time; tests whether a map is the right anchor at all |
 | Polynesian navigation, Beringia | antimeridian, tiny islands, deep uncertainty, sea-level change |
 | Black Death | diffusion as dated frontiers |

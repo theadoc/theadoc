@@ -1,0 +1,551 @@
+# The Hanseatic League, 1159–1669. A network lesson: towns and kontore are
+# points, trade routes are lines attached to them, and only two realms are
+# polygons. A town's span is the time it is shown on the map, roughly its
+# Hanseatic period; membership had no fixed dates, so spans are never practised.
+# Shapes are deliberately rough. See doc/history-maps.md.
+title: The Hanseatic League
+topic: Hanseatic League
+domain: [1140, 1680]
+reviewed: false
+layers:
+  towns: Hanseatic towns
+  kontore: Kontore (trading posts abroad)
+  routes: Trade routes
+  realms: Realms
+  events: Wars and treaties
+
+sources:
+  hanse:
+    name: "Wikipedia: Hanseatic League"
+    revision: [Hanseatic_League, 1389007002]
+  lubeck:
+    name: "Wikipedia: Lübeck"
+    revision: [Lübeck, 1388988189]
+  hamburg:
+    name: "Wikipedia: Hamburg"
+    revision: [Hamburg, 1388911481]
+  bremen:
+    name: "Wikipedia: Bremen"
+    revision: [Bremen, 1388183481]
+  cologne:
+    name: "Wikipedia: Cologne"
+    revision: [Cologne, 1388184248]
+  visby:
+    name: "Wikipedia: Visby"
+    revision: [Visby, 1373680216]
+  stralsund:
+    name: "Wikipedia: Stralsund"
+    revision: [Stralsund, 1384083386]
+  gdansk:
+    name: "Wikipedia: Gdańsk"
+    revision: [Gdańsk, 1388709450]
+  riga:
+    name: "Wikipedia: Riga"
+    revision: [Riga, 1388670213]
+  tallinn:
+    name: "Wikipedia: Tallinn"
+    revision: [Tallinn, 1389007263]
+  luneburg:
+    name: "Wikipedia: Lüneburg"
+    revision: [Lüneburg, 1384594583]
+  salt-route:
+    name: "Wikipedia: Old Salt Route"
+    revision: [Old_Salt_Route, 1303161751]
+  kontor:
+    name: "Wikipedia: Kontor"
+    revision: [Kontor, 1379083033]
+  peterhof:
+    name: "Wikipedia: Peterhof (Novgorod)"
+    revision: [Peterhof_(Novgorod), 1378406821]
+  novgorod:
+    name: "Wikipedia: Veliky Novgorod"
+    revision: [Veliky_Novgorod, 1388676490]
+  steelyard:
+    name: "Wikipedia: Steelyard"
+    revision: [Steelyard, 1381788568]
+  bryggen:
+    name: "Wikipedia: Bryggen"
+    revision: [Bryggen, 1375184269]
+  bergen:
+    name: "Wikipedia: Bergen"
+    revision: [Bergen, 1384659163]
+  bruges:
+    name: "Wikipedia: Bruges"
+    revision: [Bruges, 1388553230]
+  diet:
+    name: "Wikipedia: Hanseatic Diet"
+    revision: [Hanseatic_Diet, 1385375888]
+  danish-war:
+    name: "Wikipedia: Danish–Hanseatic War (1361–1370)"
+    revision: [Danish–Hanseatic_War_(1361–1370), 1383638286]
+  stralsund-treaty:
+    name: "Wikipedia: Treaty of Stralsund (1370)"
+    revision: [Treaty_of_Stralsund_(1370), 1368355113]
+  valdemar:
+    name: "Wikipedia: Valdemar IV of Denmark"
+    revision: [Valdemar_IV_of_Denmark, 1368813746]
+  teutonic:
+    name: "Wikipedia: State of the Teutonic Order"
+    revision: [State_of_the_Teutonic_Order, 1387099173]
+  victual:
+    name: "Wikipedia: Victual Brothers"
+    revision: [Victual_Brothers, 1386385395]
+  anglo-hanse:
+    name: "Wikipedia: Anglo-Hanseatic War"
+    revision: [Anglo-Hanseatic_War, 1384360742]
+  utrecht:
+    name: "Wikipedia: Treaty of Utrecht (1474)"
+    revision: [Treaty_of_Utrecht_(1474), 1362593280]
+  cog:
+    name: "Wikipedia: Cog (ship)"
+    revision: [Cog_(ship), 1378030228]
+
+entities:
+  # Towns
+  lubeck:
+    shape: point
+    label: Lübeck
+    color: "#7a2e2e"
+    layer: towns
+    span: [1159, 1680]
+    at: [10.69, 53.87]
+    radius: 4
+    tier: consensus
+    sources: [lubeck, hanse]
+    practice:
+      place: {}
+
+  hamburg:
+    shape: point
+    label: Hamburg
+    color: "#7a2e2e"
+    layer: towns
+    span: [1189, 1680]
+    at: [9.99, 53.55]
+    radius: 5
+    tier: consensus
+    sources: [hamburg, hanse]
+    practice:
+      place: {}
+
+  bremen:
+    shape: point
+    label: Bremen
+    color: "#7a2e2e"
+    layer: towns
+    span: [1260, 1680]
+    at: [8.81, 53.08]
+    radius: 5
+    tier: consensus
+    sources: [bremen, hanse]
+
+  cologne:
+    shape: point
+    label: Cologne
+    color: "#7a2e2e"
+    layer: towns
+    span: [1159, 1680]
+    at: [6.96, 50.94]
+    radius: 5
+    tier: consensus
+    sources: [cologne, hanse]
+    practice:
+      place: {}
+
+  luneburg:
+    shape: point
+    label: Lüneburg
+    color: "#7a2e2e"
+    layer: towns
+    span: [1159, 1680]
+    at: [10.41, 53.25]
+    radius: 4
+    tier: consensus
+    sources: [luneburg, salt-route]
+
+  visby:
+    shape: point
+    label: Visby
+    color: "#7a2e2e"
+    layer: towns
+    span: [1159, 1680]
+    at: [18.29, 57.64]
+    radius: 4
+    tier: consensus
+    sources: [visby, hanse]
+    practice:
+      place: {}
+
+  stralsund:
+    shape: point
+    label: Stralsund
+    color: "#7a2e2e"
+    layer: towns
+    span: [1234, 1680]
+    at: [13.09, 54.31]
+    radius: 4
+    tier: consensus
+    sources: [stralsund, hanse]
+
+  danzig:
+    shape: point
+    label: Danzig (Gdańsk)
+    color: "#7a2e2e"
+    layer: towns
+    span: [1260, 1680]
+    at: [18.65, 54.35]
+    radius: 5
+    tier: consensus
+    sources: [gdansk, hanse]
+    practice:
+      place: {}
+
+  riga:
+    shape: point
+    label: Riga
+    color: "#7a2e2e"
+    layer: towns
+    span: [1201, 1680]
+    at: [24.11, 56.95]
+    radius: 5
+    tier: consensus
+    sources: [riga, hanse]
+    practice:
+      place: {}
+
+  reval:
+    shape: point
+    label: Reval (Tallinn)
+    color: "#7a2e2e"
+    layer: towns
+    span: [1248, 1680]
+    at: [24.75, 59.44]
+    radius: 4
+    tier: consensus
+    sources: [tallinn, hanse]
+
+  # Kontore: the four large trading posts abroad
+  peterhof:
+    shape: point
+    label: Peterhof (Novgorod)
+    color: "#1f5f7a"
+    layer: kontore
+    span: [1200, 1494]
+    at: [31.28, 58.52]
+    radius: 5
+    tier: consensus
+    sources: [peterhof, kontor, novgorod]
+    practice:
+      identify: {distractors: [steelyard, bryggen, bruges-kontor]}
+      locate: {}
+
+  steelyard:
+    shape: point
+    label: Steelyard (London)
+    color: "#1f5f7a"
+    layer: kontore
+    span: [1170, 1598]
+    at: [-0.091, 51.51]
+    radius: 3
+    tier: consensus
+    sources: [steelyard, kontor]
+    practice:
+      identify: {distractors: [peterhof, bryggen, bruges-kontor]}
+      locate: {}
+
+  bryggen:
+    shape: point
+    label: Bryggen (Bergen)
+    color: "#1f5f7a"
+    layer: kontore
+    span: [1350, 1680]
+    at: [5.32, 60.40]
+    radius: 3
+    tier: consensus
+    sources: [bryggen, bergen, kontor]
+    practice:
+      identify: {distractors: [peterhof, steelyard, bruges-kontor]}
+      locate: {}
+
+  bruges-kontor:
+    shape: point
+    label: Kontor of Bruges
+    color: "#1f5f7a"
+    layer: kontore
+    span: [1250, 1520]
+    at: [3.22, 51.21]
+    radius: 5
+    tier: uncertain
+    sources: [bruges, kontor, hanse]
+    practice:
+      identify: {distractors: [peterhof, steelyard, bryggen]}
+      locate: {}
+
+  antwerp:
+    shape: point
+    label: Antwerp
+    color: "#1f5f7a"
+    layer: kontore
+    span: [1520, 1680]
+    at: [4.40, 51.22]
+    radius: 5
+    tier: consensus
+    sources: [hanse]
+
+  # Routes, attached to the towns and kontore they join
+  baltic-route:
+    shape: line
+    label: Baltic route to Novgorod
+    color: "#6b5a8e"
+    layer: routes
+    span: [1200, 1494]
+    path: [lubeck, [13.8, 54.9], visby, [21.5, 58.9], [26.5, 59.9], [29.9, 59.95], [32.2, 59.9], peterhof]
+    tier: uncertain
+    sources: [hanse, peterhof]
+    practice:
+      identify: {distractors: [north-sea-route, bergen-route]}
+
+  north-sea-route:
+    shape: line
+    label: North Sea route to Bruges and London
+    color: "#6b5a8e"
+    layer: routes
+    span: [1250, 1520]
+    path: [hamburg, [8.4, 54.1], [5.5, 53.6], [3.9, 52.3], bruges-kontor, [1.6, 51.4], steelyard]
+    tier: uncertain
+    sources: [hanse, kontor]
+    practice:
+      identify: {distractors: [baltic-route, bergen-route]}
+
+  bergen-route:
+    shape: line
+    label: Route to Bergen
+    color: "#6b5a8e"
+    layer: routes
+    span: [1350, 1680]
+    path: [lubeck, [11.3, 54.6], [12.7, 55.9], [11.6, 57.1], [10.6, 58.0], [7.8, 58.0], [5.0, 59.2], bryggen]
+    tier: uncertain
+    sources: [hanse, bryggen]
+    practice:
+      identify: {distractors: [baltic-route, north-sea-route]}
+
+  salt-road:
+    shape: line
+    label: Old Salt Route
+    color: "#a08a5a"
+    layer: routes
+    span: [1159, 1680]
+    path: [luneburg, [10.6, 53.55], lubeck]
+    tier: consensus
+    sources: [salt-route, luneburg]
+
+  # Realms
+  denmark:
+    shape: polygon
+    label: Kingdom of Denmark
+    color: "#a11d2b"
+    layer: realms
+    span: [1360, 1397]
+    tier: uncertain
+    sources: [valdemar, danish-war]
+    keyframes:
+      1360: [[8.9, 54.3], [8.1, 55.0], [8.1, 56.0], [8.2, 56.8], [8.6, 57.15], [9.9, 57.55], [10.6, 57.75], [10.5, 57.2], [10.9, 56.4], [11.8, 56.1], [12.0, 57.4], [13.3, 57.2], [14.0, 56.6], [16.0, 56.25], [14.3, 55.45], [13.3, 55.35], [12.5, 54.95], [11.9, 54.55], [11.0, 54.65], [10.2, 54.85], [9.8, 54.3]]
+    practice:
+      identify: {distractors: [teutonic-order]}
+      locate: {}
+
+  teutonic-order:
+    shape: polygon
+    label: State of the Teutonic Order
+    color: "#3d4f2a"
+    layer: realms
+    span: [1309, 1525]
+    tier: uncertain
+    sources: [teutonic, hanse]
+    keyframes:
+      1309: [[17.3, 54.75], [18.4, 54.8], [19.5, 54.4], [20.5, 54.95], [21.2, 55.75], [21.6, 55.4], [22.4, 55.0], [22.9, 54.3], [22.6, 53.7], [21.5, 53.35], [20.2, 53.15], [19.2, 53.0], [18.4, 52.9], [17.9, 53.3], [17.4, 53.9]]
+      1454: [[17.3, 54.75], [18.4, 54.8], [19.5, 54.4], [20.5, 54.95], [21.2, 55.75], [21.6, 55.4], [22.4, 55.0], [22.9, 54.3], [22.6, 53.7], [21.5, 53.35], [20.2, 53.15], [19.2, 53.0], [18.4, 52.9], [17.9, 53.3], [17.4, 53.9]]
+      1466: [[19.5, 54.35], [19.9, 54.6], [20.5, 54.95], [21.2, 55.75], [21.6, 55.4], [22.4, 55.0], [22.9, 54.3], [22.6, 53.7], [21.5, 53.35], [20.2, 53.3], [19.6, 53.6], [19.4, 54.0]]
+    practice:
+      identify: {distractors: [denmark]}
+      locate: {}
+      when: {years: [1400, 1466], tolerance: 25}
+
+  # Wars and treaties
+  conquest-visby:
+    shape: point
+    label: Danish conquest of Visby
+    color: "#a11d2b"
+    layer: events
+    span: [1361, 1362]
+    at: [18.35, 57.62]
+    radius: 15
+    tier: consensus
+    sources: [visby, danish-war]
+    practice:
+      when: {years: [1361], tolerance: 5}
+
+  peace-stralsund:
+    shape: point
+    label: Peace of Stralsund
+    color: "#a11d2b"
+    layer: events
+    span: [1370, 1371]
+    at: [13.09, 54.31]
+    radius: 6
+    tier: consensus
+    sources: [stralsund-treaty, danish-war]
+    practice:
+      place: {}
+      when: {years: [1370], tolerance: 5}
+
+  peace-utrecht:
+    shape: point
+    label: Peace of Utrecht
+    color: "#a11d2b"
+    layer: events
+    span: [1474, 1475]
+    at: [5.12, 52.09]
+    radius: 6
+    tier: consensus
+    sources: [utrecht, anglo-hanse, steelyard]
+    practice:
+      place: {}
+      when: {years: [1474], tolerance: 10}
+
+stops:
+  - time: 1159
+    title: Lübeck rebuilt
+    core: Henry the Lion rebuilds Lübeck on the Baltic
+    camera: {center: [10.5, 54.5], zoom: 5}
+    focus: [lubeck, salt-road]
+    text: >-
+      Historians have traditionally dated the beginnings of the Hanse to this rebuilding. Salt
+      from Lüneburg reaches the Baltic through Lübeck.
+    more: >-
+      Count Adolf II of Holstein founded the town in 1143; a fire destroyed it in 1157. More recent
+      scholarship places the Hanse's origins in the merchant communities of the following decades.
+      The league was never formally founded.
+    sources: [lubeck, hanse, salt-route]
+  - time: 1200
+    title: East to Novgorod
+    core: German merchants trade at the Peterhof in Novgorod
+    camera: {fit: [baltic-route]}
+    focus: [peterhof, baltic-route]
+    text: >-
+      Sailing by way of Visby on Gotland, merchants reach Novgorod for furs and wax. The Peterhof is
+      the first of the Hanse's four great kontore.
+    more: >-
+      Gotland merchants had traded at Novgorod before the Germans, at the Gotenhof. A kontor was a
+      self-governing merchants' corporation with its own treasury, seal and rules.
+    sources: [peterhof, kontor, visby]
+  - time: 1241
+    title: Lübeck and Hamburg
+    core: Lübeck and Hamburg form an alliance
+    camera: {center: [10.3, 53.7], zoom: 7}
+    focus: [lubeck, hamburg]
+    text: >-
+      Lübeck on the Baltic and Hamburg near the North Sea agree to protect the trade between them.
+      The alliance is a precursor of the league.
+    sources: [hanse, hamburg]
+  - time: 1356
+    title: A league of towns
+    core: Envoys of the towns meet at Hanseatic diets
+    camera: {fit: [lubeck, cologne, danzig, riga, visby]}
+    focus: [lubeck, cologne, danzig, riga]
+    text: >-
+      Delegates meet irregularly, mostly in Lübeck. Decisions bind only the towns whose envoys
+      agreed to them.
+    more: >-
+      Diets may have met from around 1300 and were formalized in 1356 or 1358. The league had no
+      permanent administration, treasury or army.
+    sources: [hanse, diet]
+  - time: 1360
+    title: Four kontore
+    core: Kontore in Novgorod, Bergen, Bruges and London
+    camera: {fit: [peterhof, bryggen, bruges-kontor, steelyard]}
+    focus: [bryggen, peterhof, steelyard, bruges-kontor, north-sea-route, bergen-route]
+    text: >-
+      Fish comes from Bergen, cloth from Bruges and London, furs and wax from Novgorod. The kontor
+      at Bergen is one of the last to be founded, around 1350.
+    more: The cog, a broad single-masted ship, is the emblematic Hanseatic vessel.
+    sources: [kontor, bryggen, steelyard, cog]
+  - time: 1361
+    title: War with Denmark
+    core: Valdemar IV of Denmark takes Visby
+    camera: {fit: [denmark, visby]}
+    focus: [conquest-visby, denmark]
+    text: >-
+      Valdemar IV conquers Scania, Öland and Gotland, and with them the Hanseatic town of Visby. A
+      Hanseatic counterattack fails in 1362.
+    sources: [danish-war, visby, valdemar]
+  - time: 1370
+    title: Peace of Stralsund
+    core: Denmark yields to the Hanse at Stralsund
+    camera: {fit: [denmark, peace-stralsund]}
+    focus: [peace-stralsund, denmark]
+    text: >-
+      Allied in the Confederation of Cologne, the towns defeat Valdemar. The peace secures free
+      trade in the Baltic, and the league is at the peak of its power.
+    more: >-
+      Denmark waives taxes on German merchants in Scania, home of the Baltic herring trade, and grants
+      the league a veto over candidates for the Danish throne.
+    sources: [stralsund-treaty, danish-war]
+  - time: 1400
+    title: The Teutonic Order
+    core: The Teutonic Order is the only state in the Hanse
+    camera: {fit: [teutonic-order, danzig]}
+    focus: [teutonic-order, danzig]
+    text: >-
+      Its Grand Master is often seen as the head of the Hanse. Danzig and the other Prussian towns
+      lie in the Order's state.
+    more: >-
+      In 1398 the Order takes Gotland from the Victual Brothers, privateers who had raided Baltic
+      shipping since 1392. After a war with its own towns, the Order loses Danzig and the west to
+      Poland in 1466.
+    sources: [teutonic, hanse, victual]
+  - time: 1474
+    title: Peace of Utrecht
+    core: The Hanse wins its London privileges back
+    camera: {fit: [peace-utrecht, steelyard]}
+    focus: [peace-utrecht, steelyard]
+    text: >-
+      After a war with England, the peace confirms the Hanse's privileges and gives the towns the
+      Steelyard in London.
+    sources: [utrecht, anglo-hanse, steelyard]
+  - time: 1494
+    title: Novgorod closed
+    core: Ivan III closes the Peterhof in Novgorod
+    camera: {fit: [baltic-route]}
+    focus: [peterhof]
+    text: >-
+      Ivan III deports the German merchants to Moscow to break the Hanse's hold on Russian trade.
+    more: The kontor reopens in 1514 but never recovers, and lies in ruins by the mid-16th century.
+    sources: [peterhof]
+  - time: 1520
+    title: From Bruges to Antwerp
+    core: The Bruges kontor moves to Antwerp
+    camera: {center: [3.9, 51.3], zoom: 7}
+    focus: [antwerp, bruges-kontor]
+    text: >-
+      Antwerp is now the leading port of the Low Countries. Dutch and English merchants increasingly
+      compete with the Hanse.
+    sources: [hanse, kontor]
+  - time: 1598
+    title: The Steelyard closed
+    core: Elizabeth I closes the Steelyard in London
+    camera: {fit: [steelyard, hamburg]}
+    focus: [steelyard]
+    text: >-
+      The queen suppresses the kontor and revokes its privileges. James I reopens it, but it never
+      regains its old weight.
+    sources: [steelyard]
+  - time: 1669
+    title: The last diet
+    core: The last Hanseatic diet meets in 1669
+    camera: {fit: [lubeck, hamburg, bremen, cologne, danzig]}
+    focus: [lubeck, hamburg, bremen]
+    text: >-
+      Lübeck, Hamburg and Bremen call the meeting, but only a few towns attend. The league never
+      formally dissolves.
+    sources: [hanse]

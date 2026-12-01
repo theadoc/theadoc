@@ -23,6 +23,14 @@ test('the Mongol lesson normalizes, and every entity cites a pinned source', () 
   }
 });
 
+test('every published lesson normalizes with cited, pinned sources', async () => {
+  for (const id of ['hanse', 'history-of-computing']) {
+    const other = normalizeLesson(parse(await readFile(new URL(`../src/datasets/${id}/lesson.yml`, import.meta.url), 'utf8')));
+    assert.ok(other.stops.length >= 10, id);
+    for (const source of Object.values(other.sources)) assert.match(source.primaryUrl, /&oldid=\d+$/, id);
+  }
+});
+
 test('lesson authoring mistakes are rejected', () => {
   const broken = [
     [l => { l.entities['golden-horde'].tier = 'contested'; }, /contested and cannot be practised/],

@@ -10,7 +10,7 @@ datasets:
   lesson:
     kind: history-lesson
     label: Lesson
-    options: [mongol-empire]
+    options: [mongol-empire, hanse, history-of-computing]
   base:
     kind: physical-map
     label: Base map

@@ -1,0 +1,7 @@
+title: The Hanseatic League
+kind: history-lesson
+source: Hand-authored rough shapes and texts, each entity citing pinned Wikipedia revisions
+license: CC BY-SA 4.0
+licenseUrl: https://creativecommons.org/licenses/by-sa/4.0/
+notice: Shapes and routes are deliberately approximate. Texts summarize the cited Wikipedia articles.
+derive: derive.mjs

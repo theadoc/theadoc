@@ -1,0 +1,523 @@
+# History of Computing, 1936–1991. A lesson of dense points: machines,
+# inventions and companies at the places they were made, a growing ARPANET and
+# one transatlantic cable. Lines stay clear of the antimeridian, which the
+# engine cannot cross yet. The ARPANET lines are schematic, not the real
+# circuits. See doc/history-maps.md.
+title: History of Computing
+topic: History of computing
+domain: [1930, 2000]
+reviewed: false
+layers:
+  machines: Machines and inventions
+  network: ARPANET and cables
+  regions: Technology regions
+  software: Software
+
+sources:
+  hardware:
+    name: "Wikipedia: History of computing hardware"
+    revision: [History_of_computing_hardware, 1386933037]
+  turing:
+    name: "Wikipedia: Alan Turing"
+    revision: [Alan_Turing, 1388908966]
+  turing-machine:
+    name: "Wikipedia: Turing machine"
+    revision: [Turing_machine, 1388830154]
+  z3:
+    name: "Wikipedia: Z3 (computer)"
+    revision: [Z3_(computer), 1384446679]
+  zuse:
+    name: "Wikipedia: Konrad Zuse"
+    revision: [Konrad_Zuse, 1387650627]
+  colossus:
+    name: "Wikipedia: Colossus computer"
+    revision: [Colossus_computer, 1386172003]
+  bletchley:
+    name: "Wikipedia: Bletchley Park"
+    revision: [Bletchley_Park, 1386169682]
+  eniac:
+    name: "Wikipedia: ENIAC"
+    revision: [ENIAC, 1387593837]
+  transistor:
+    name: "Wikipedia: History of the transistor"
+    revision: [History_of_the_transistor, 1386501706]
+  bell-labs:
+    name: "Wikipedia: Bell Labs"
+    revision: [Bell_Labs, 1388908020]
+  baby:
+    name: "Wikipedia: Manchester Baby"
+    revision: [Manchester_Baby, 1382289263]
+  mesm:
+    name: "Wikipedia: MESM"
+    revision: [MESM, 1380992745]
+  ic:
+    name: "Wikipedia: Invention of the integrated circuit"
+    revision: [Invention_of_the_integrated_circuit, 1388375077]
+  ti:
+    name: "Wikipedia: Texas Instruments"
+    revision: [Texas_Instruments, 1388483931]
+  fairchild:
+    name: "Wikipedia: Fairchild Semiconductor"
+    revision: [Fairchild_Semiconductor, 1389018906]
+  arpanet:
+    name: "Wikipedia: ARPANET"
+    revision: [ARPANET, 1383418506]
+  silicon-valley:
+    name: "Wikipedia: Silicon Valley"
+    revision: [Silicon_Valley, 1388554879]
+  route-128:
+    name: "Wikipedia: Massachusetts Route 128"
+    revision: [Massachusetts_Route_128, 1388903335]
+  microsoft:
+    name: "Wikipedia: Microsoft"
+    revision: [Microsoft, 1389000642]
+  tat-8:
+    name: "Wikipedia: TAT-8"
+    revision: [TAT-8, 1342099303]
+  internet:
+    name: "Wikipedia: Internet"
+    revision: [Internet, 1388732617]
+  www:
+    name: "Wikipedia: World Wide Web"
+    revision: [World_Wide_Web, 1388884677]
+  cern:
+    name: "Wikipedia: CERN"
+    revision: [CERN, 1386104099]
+  linux:
+    name: "Wikipedia: History of Linux"
+    revision: [History_of_Linux, 1386174833]
+
+entities:
+  # Machines and inventions
+  turing-paper:
+    shape: point
+    label: Turing's paper on computability (Cambridge)
+    color: "#5a4a7a"
+    layer: machines
+    span: [1936, 1937]
+    at: [0.117, 52.205]
+    radius: 3
+    tier: consensus
+    sources: [turing, turing-machine]
+
+  z3:
+    shape: point
+    label: Z3 computer (Berlin)
+    color: "#2f5f8f"
+    layer: machines
+    span: [1941, 1943]
+    at: [13.38, 52.49]
+    radius: 6
+    tier: consensus
+    sources: [z3, zuse]
+    practice:
+      place: {}
+      when: {years: [1941], tolerance: 4}
+
+  colossus:
+    shape: point
+    label: Colossus computer (Bletchley Park)
+    color: "#2f5f8f"
+    layer: machines
+    span: [1944, 1945]
+    at: [-0.741, 51.997]
+    radius: 3
+    tier: consensus
+    sources: [colossus, bletchley]
+    practice:
+      place: {}
+      when: {years: [1944], tolerance: 3}
+
+  eniac:
+    shape: point
+    label: ENIAC (Philadelphia)
+    color: "#2f5f8f"
+    layer: machines
+    span: [1945, 1947]
+    at: [-75.19, 39.952]
+    radius: 3
+    tier: consensus
+    sources: [eniac]
+    practice:
+      place: {}
+      when: {years: [1945], tolerance: 3}
+
+  transistor:
+    shape: point
+    label: First transistor (Bell Labs)
+    color: "#2f5f8f"
+    layer: machines
+    span: [1947, 1948]
+    at: [-74.40, 40.684]
+    radius: 3
+    tier: consensus
+    sources: [transistor, bell-labs]
+    practice:
+      place: {}
+      when: {years: [1947], tolerance: 4}
+
+  manchester-baby:
+    shape: point
+    label: Manchester Baby
+    color: "#2f5f8f"
+    layer: machines
+    span: [1948, 1949]
+    at: [-2.234, 53.467]
+    radius: 3
+    tier: consensus
+    sources: [baby]
+    practice:
+      place: {}
+      when: {years: [1948], tolerance: 3}
+
+  mesm:
+    shape: point
+    label: MESM computer (Kyiv)
+    color: "#2f5f8f"
+    layer: machines
+    span: [1950, 1952]
+    at: [30.45, 50.35]
+    radius: 10
+    tier: consensus
+    sources: [mesm]
+    practice:
+      place: {}
+      when: {years: [1950], tolerance: 4}
+
+  integrated-circuit:
+    shape: point
+    label: First integrated circuit (Dallas)
+    color: "#2f5f8f"
+    layer: machines
+    span: [1958, 1959]
+    at: [-96.75, 32.92]
+    radius: 10
+    tier: consensus
+    sources: [ic, ti]
+    practice:
+      place: {}
+      when: {years: [1958], tolerance: 4}
+
+  # ARPANET and cables
+  ucla:
+    shape: point
+    label: UCLA
+    color: "#b4532a"
+    layer: network
+    span: [1969, 1990]
+    at: [-118.445, 34.069]
+    radius: 3
+    tier: consensus
+    sources: [arpanet]
+
+  sri:
+    shape: point
+    label: SRI (Menlo Park)
+    color: "#b4532a"
+    layer: network
+    span: [1969, 1990]
+    at: [-122.176, 37.457]
+    radius: 3
+    tier: consensus
+    sources: [arpanet]
+
+  ucsb:
+    shape: point
+    label: UC Santa Barbara
+    color: "#b4532a"
+    layer: network
+    span: [1969, 1990]
+    at: [-119.845, 34.414]
+    radius: 3
+    tier: consensus
+    sources: [arpanet]
+
+  utah:
+    shape: point
+    label: University of Utah
+    color: "#b4532a"
+    layer: network
+    span: [1969, 1990]
+    at: [-111.845, 40.765]
+    radius: 3
+    tier: consensus
+    sources: [arpanet]
+
+  bbn:
+    shape: point
+    label: BBN (Cambridge, Massachusetts)
+    color: "#b4532a"
+    layer: network
+    span: [1970, 1990]
+    at: [-71.14, 42.39]
+    radius: 3
+    tier: consensus
+    sources: [arpanet]
+
+  first-link:
+    shape: line
+    label: First ARPANET link
+    color: "#b4532a"
+    layer: network
+    span: [1969, 1990]
+    directed: true
+    path: [ucla, [-120.9, 36.0], sri]
+    tier: consensus
+    sources: [arpanet]
+
+  california-links:
+    shape: line
+    label: ARPANET in California and Utah
+    color: "#b4532a"
+    layer: network
+    span: [1969, 1990]
+    path: [ucsb, [-118.9, 34.3], ucla, [-115.5, 37.0], utah, [-117.0, 39.5], sri]
+    tier: uncertain
+    sources: [arpanet]
+
+  east-coast-link:
+    shape: line
+    label: ARPANET reaches the East Coast
+    color: "#b4532a"
+    layer: network
+    span: [1970, 1990]
+    directed: true
+    path: [utah, [-100.0, 41.5], [-87.0, 42.0], bbn]
+    tier: uncertain
+    sources: [arpanet]
+
+  tat-8:
+    shape: line
+    label: TAT-8 cable
+    color: "#1f6f6a"
+    layer: network
+    span: [1988, 2000]
+    path: [[-74.34, 39.60], [-60.0, 42.5], [-40.0, 47.0], [-20.0, 49.8], [-4.56, 50.79]]
+    tier: consensus
+    sources: [tat-8]
+
+  # Technology regions
+  silicon-valley:
+    shape: polygon
+    label: Silicon Valley
+    color: "#c9a227"
+    layer: regions
+    span: [1956, 2000]
+    tier: uncertain
+    sources: [silicon-valley, fairchild]
+    keyframes:
+      1956: [[-122.25, 37.50], [-122.10, 37.47], [-121.93, 37.43], [-121.78, 37.33], [-121.80, 37.22], [-121.95, 37.23], [-122.08, 37.30], [-122.20, 37.38]]
+    practice:
+      identify: {distractors: [route-128]}
+      locate: {}
+
+  route-128:
+    shape: polygon
+    label: Route 128 (Boston)
+    color: "#8e3b5e"
+    layer: regions
+    span: [1955, 2000]
+    tier: uncertain
+    sources: [route-128]
+    keyframes:
+      1955: [[-70.95, 42.58], [-71.22, 42.55], [-71.32, 42.40], [-71.27, 42.24], [-71.13, 42.13], [-71.05, 42.20], [-71.18, 42.28], [-71.20, 42.40], [-71.13, 42.49], [-70.92, 42.50]]
+    practice:
+      identify: {distractors: [silicon-valley]}
+      locate: {}
+
+  # Software
+  microsoft:
+    shape: point
+    label: Founding of Microsoft (Albuquerque)
+    color: "#3d7a3a"
+    layer: software
+    span: [1975, 1979]
+    at: [-106.65, 35.08]
+    radius: 10
+    tier: consensus
+    sources: [microsoft]
+    practice:
+      place: {}
+      when: {years: [1975], tolerance: 3}
+
+  world-wide-web:
+    shape: point
+    label: World Wide Web (CERN)
+    color: "#3d7a3a"
+    layer: software
+    span: [1989, 2000]
+    at: [6.05, 46.23]
+    radius: 3
+    tier: consensus
+    sources: [www, cern]
+    practice:
+      place: {}
+      when: {years: [1989], tolerance: 3}
+
+  linux:
+    shape: point
+    label: Linux kernel (Helsinki)
+    color: "#3d7a3a"
+    layer: software
+    span: [1991, 2000]
+    at: [24.96, 60.17]
+    radius: 5
+    tier: consensus
+    sources: [linux]
+    practice:
+      place: {}
+      when: {years: [1991], tolerance: 3}
+
+stops:
+  - time: 1936
+    title: A machine on paper
+    core: Turing describes a universal computing machine
+    camera: {center: [0.1, 52.2], zoom: 5}
+    focus: [turing-paper]
+    text: >-
+      Working in Cambridge on which problems can be decided, Alan Turing imagines an abstract machine
+      that reads and writes symbols on a tape.
+    more: Alonzo Church reaches a related result in the same months by a different route.
+    sources: [turing, turing-machine]
+  - time: 1941
+    title: Zuse's Z3
+    core: Konrad Zuse completes the Z3 in Berlin
+    camera: {center: [13.4, 52.5], zoom: 5}
+    focus: [z3]
+    text: >-
+      Built from about 2,600 relays, it is the first working programmable, fully automatic digital
+      computer.
+    more: An Allied bombing raid on Berlin destroys the Z3 in December 1943.
+    sources: [z3, zuse]
+  - time: 1944
+    title: Colossus
+    core: Colossus breaks German ciphers at Bletchley Park
+    camera: {center: [-0.7, 52.0], zoom: 5}
+    focus: [colossus]
+    text: >-
+      British codebreakers build Colossus to attack the Lorenz cipher. It is regarded as the first
+      programmable electronic digital computer.
+    more: >-
+      An improved Mark 2 first runs on 1 June 1944, just before the Normandy landings. Ten machines
+      are in use by the end of the war.
+    sources: [colossus, bletchley]
+  - time: 1945
+    title: ENIAC
+    core: ENIAC is completed in Philadelphia
+    camera: {center: [-75.2, 40.0], zoom: 5}
+    focus: [eniac]
+    text: >-
+      Built at the University of Pennsylvania for the US Army, it is the first programmable,
+      electronic, general-purpose digital computer.
+    more: It is dedicated in February 1946, moves to Aberdeen, Maryland, in 1947 and runs until 1955.
+    sources: [eniac]
+  - time: 1947
+    title: The transistor
+    core: Bell Labs demonstrates the first transistor
+    camera: {fit: [transistor, eniac]}
+    focus: [transistor]
+    text: >-
+      John Bardeen, Walter Brattain and William Shockley build a small switch to replace the vacuum
+      tube.
+    sources: [transistor, bell-labs]
+  - time: 1948
+    title: The Manchester Baby
+    core: The first stored-program computer runs in Manchester
+    camera: {center: [-2.2, 53.5], zoom: 5}
+    focus: [manchester-baby]
+    text: >-
+      On 21 June 1948 the Baby runs its first program from its own memory. It was built to test the
+      Williams tube, an early random-access memory.
+    sources: [baby]
+  - time: 1950
+    title: MESM
+    core: MESM, the first Soviet computer, runs near Kyiv
+    camera: {fit: [mesm, z3]}
+    focus: [mesm]
+    text: >-
+      A team under Sergei Lebedev builds it at Feofaniya. It is the first universally programmable
+      electronic computer in the Soviet Union.
+    more: Its first test run is on 6 November 1950. It uses about 6,000 vacuum tubes.
+    sources: [mesm]
+  - time: 1958
+    title: The integrated circuit
+    core: Jack Kilby builds the first integrated circuit in Dallas
+    camera: {fit: [integrated-circuit, silicon-valley]}
+    focus: [integrated-circuit]
+    text: >-
+      At Texas Instruments, Kilby puts several components on a single piece of semiconductor.
+    more: >-
+      Kilby's circuit was a hybrid. Fairchild Semiconductor, in what would become Silicon Valley, was
+      the first to combine all the techniques needed to mass-produce monolithic chips.
+    sources: [ic, ti, fairchild]
+  - time: 1969
+    title: ARPANET
+    core: UCLA and SRI exchange the first ARPANET message
+    camera: {fit: [utah, ucla, sri, ucsb]}
+    focus: [first-link, ucla, sri, california-links]
+    text: >-
+      The network of the US Defense Department's research agency connects one computer in Utah with
+      three in California by the end of the year.
+    more: >-
+      The first attempt to log in crashed the receiving system after two letters, so the first
+      characters sent were "lo".
+    sources: [arpanet]
+  - time: 1970
+    title: Across the continent
+    core: ARPANET reaches BBN on the East Coast
+    camera: {fit: [east-coast-link, ucla]}
+    focus: [east-coast-link, bbn]
+    text: >-
+      BBN, the firm that built the network's switching computers, connects in March 1970. By December
+      the network has 13 nodes.
+    sources: [arpanet]
+  - time: 1971
+    title: Silicon Valley
+    core: The Santa Clara Valley becomes Silicon Valley
+    camera: {fit: [silicon-valley]}
+    focus: [silicon-valley]
+    text: >-
+      A journalist popularizes the name in January 1971. Chip makers have grown here since William
+      Shockley opened his laboratory in Mountain View in 1956.
+    more: >-
+      Around Boston, the Route 128 corridor is the other great technology region of these decades.
+      Silicon Valley's freer movement of employees between companies is often credited for its lead.
+    sources: [silicon-valley, route-128]
+  - time: 1975
+    title: Software for personal computers
+    core: Bill Gates and Paul Allen found Microsoft
+    camera: {fit: [microsoft, silicon-valley]}
+    focus: [microsoft]
+    text: >-
+      They start out in Albuquerque, New Mexico, writing BASIC for the Altair, an early
+      microcomputer kit.
+    more: Microsoft moves its headquarters to Bellevue, Washington, in 1979.
+    sources: [microsoft]
+  - time: 1988
+    title: Light under the Atlantic
+    core: TAT-8, the first transatlantic fibre-optic cable
+    camera: {fit: [tat-8]}
+    focus: [tat-8]
+    text: >-
+      It links the United States with Britain and France, carrying 40,000 telephone circuits on a few
+      strands of glass.
+    sources: [tat-8]
+  - time: 1989
+    title: The World Wide Web
+    core: Tim Berners-Lee proposes the Web at CERN
+    camera: {center: [6.0, 46.2], zoom: 5}
+    focus: [world-wide-web]
+    text: >-
+      He imagines a decentralized system of linked documents. By the end of 1990 he has a working
+      server and browser.
+    more: The Web is opened to the whole Internet on 23 August 1991.
+    sources: [www, cern]
+  - time: 1991
+    title: Linux
+    core: Linus Torvalds starts the Linux kernel in Helsinki
+    camera: {fit: [linux, world-wide-web]}
+    focus: [linux]
+    text: >-
+      A student at the University of Helsinki, he writes a free operating system kernel as a personal
+      project. Released in 1991, its source code grows from a few files to millions of lines.
+    sources: [linux]
