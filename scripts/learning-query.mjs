@@ -16,7 +16,7 @@ export function createQueryIndex(entries, graph) {
       .map(link => recordLabel(link.resolved)))];
     const id = viewId(entry);
     items.set(id, { id, kind: 'view', label: entry.title, aliases: [entry.activity, entry.slug],
-      path: viewPath(entry), text: [entry.title, entry.intro, ...context(undefined, ['topics'])].join('\n') });
+      path: viewPath(entry), text: [entry.title, entry.description, ...context(undefined, ['topics'])].join('\n') });
     for (const exercise of entry.learning.exercises ?? []) {
       const id = exerciseId(entry, exercise);
       const hasAnchor = (entry.type === 'attempt' && entry.learning.exercises.length === 1) ||

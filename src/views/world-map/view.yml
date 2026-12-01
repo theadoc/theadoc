@@ -4,7 +4,7 @@ tags: [geography, countries, maps]
 type: attempt
 patterns: [map, d3-geo, click-targets, spaced-repetition, dataset-slot]
 previewReady: "#answers button"
-intro: Find and identify countries.
+description: Find and identify countries.
 sizing: viewport
 libraries: [d3, vizint/events, vizint/srs]
 datasets:

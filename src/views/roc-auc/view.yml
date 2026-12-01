@@ -1,7 +1,5 @@
 title: Area under the ROC curve (AUC)
-intro: Move the decision threshold of a binary classifier to see the trade-off
-  between true and false positives. The shaded area shows how well the
-  classifier ranks positives above negatives.
+description: Move a classifier’s decision threshold to see the trade-off between true and false positives.
 tags: [mathematics, statistics, classification]
 type: engagement
 previewReady: "#roc-curve[d]"

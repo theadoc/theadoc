@@ -175,7 +175,7 @@ async function viewDatasets(entry) {
 
 const events = new Map(graph.eventEntries.map(item => [item.slug, item]));
 for (const entry of entries) {
-  const { slug, activity, title, intro, source, sizing, learning, type } = entry;
+  const { slug, activity, title, description, source, sizing, learning, type } = entry;
   const exercises = learning?.exercises ?? [];
   const activeExercise = type === 'attempt' && exercises.length === 1 ? exercises[0] : undefined;
   const links = graph.byActivity.get(activity);
@@ -204,7 +204,7 @@ for (const entry of entries) {
       <a class="link link-hover link-primary text-sm" href="../learn/">Find learning material</a>
     </div>
     <h1 class="mt-3 text-3xl leading-tight font-semibold tracking-tight sm:text-5xl">${escapeHTML(title)}</h1>
-    <p class="mt-3 max-w-prose leading-relaxed text-base-content/75">${escapeHTML(intro)}</p>
+    <p class="mt-3 max-w-prose leading-relaxed text-base-content/75">${escapeHTML(description)}</p>
     <template id="activity-template"><iframe title="${escapeHTML(title)}" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></template>
     <div class="mt-6"${activeExercise ? ` id="${exerciseAnchor(activeExercise)}"` : ''}>
       <div id="activity-shell" class="rounded-xl border border-base-300 bg-base-100">
@@ -248,7 +248,7 @@ await writeFile(new URL('index.html', output), page('Vizint', '', `
   <nav class="mt-4 flex flex-wrap gap-3" aria-label="Browse by tag">
     ${browseTags.map(([tag]) => `<a class="link link-hover" href="./learn/?tag=${encodeURIComponent(tag)}">${escapeHTML(tag)}</a>`).join('')}
   </nav>
-  <div class="mt-6 grid gap-5 sm:mt-8 sm:grid-cols-2">${entries.map(({ slug, title, intro, preview }) => `
+  <div class="mt-6 grid gap-5 sm:mt-8 sm:grid-cols-2">${entries.map(({ slug, title, description, preview }) => `
     <article class="card relative rounded-xl border border-base-300 bg-base-100 transition-colors hover:border-primary focus-within:border-primary">
       ${preview ? `<img class="h-auto w-full rounded-t-xl border-b border-base-300 bg-base-200 object-cover" src="./${slug}/preview.png" width="768" height="464" alt="" decoding="async">` : ''}
       <div class="card-body gap-2 p-5">
@@ -256,7 +256,7 @@ await writeFile(new URL('index.html', output), page('Vizint', '', `
           <h2 class="card-title leading-snug"><a class="after:absolute after:inset-0 after:rounded-xl" href="./${slug}/">${escapeHTML(title)}</a></h2>
           <span class="shrink-0 text-primary">${icon('arrow-right')}</span>
         </div>
-        <p class="text-sm leading-relaxed text-base-content/75">${escapeHTML(intro)}</p>
+        <p class="text-sm leading-relaxed text-base-content/75">${escapeHTML(description)}</p>
       </div>
     </article>`).join('')}
   </div>`));

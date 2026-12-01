@@ -1,7 +1,5 @@
 title: Cronbach’s alpha
-intro: Change how six people answer four survey items and watch Cronbach’s alpha
-  respond. Try reverse-scoring the opposing item and see what happens to the
-  spread of the total scores.
+description: Change survey responses or reverse-score an item to see how Cronbach’s alpha responds.
 tags: [mathematics, statistics, reliability]
 type: engagement
 previewReady: '#responses select'

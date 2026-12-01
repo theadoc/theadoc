@@ -17,9 +17,9 @@ try {
     ['view.yml', 'activity.html', 'activity.css', 'activity.js', '_frame.css'].map(read),
   );
   const entry = parse(manifest);
-  if (!entry || ['title', 'intro'].some(key => typeof entry[key] !== 'string' || !entry[key].trim())
+  if (!entry || ['title', 'description'].some(key => typeof entry[key] !== 'string' || !entry[key].trim())
     || !['engagement', 'attempt'].includes(entry.type)) {
-    throw new Error('The view manifest needs a title, intro and supported type.');
+    throw new Error('The view manifest needs a title, description and supported type.');
   }
   if ('sizing' in entry && entry.sizing !== 'viewport') throw new Error('Expected sizing: viewport');
   let code = source;

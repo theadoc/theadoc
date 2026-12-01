@@ -17,11 +17,10 @@ const words = text => (text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(
 /** Views a generated activity can imitate: engagements without datasets. */
 export function exampleCandidates(catalog = entries) {
   return catalog.filter(entry => entry.type === 'engagement' && !Object.keys(entry.datasets ?? {}).length).map(entry => {
-    const topics = (entry.learning.records ?? []).filter(record => record.kind === 'topic').map(record => record.name);
     const patterns = entry.patterns ?? [];
     return {
       id: entry.slug, label: entry.title, entry, patterns,
-      text: [entry.title, entry.intro, ...topics, 'techniques: ' + patterns.join(', ')].join('\n'),
+      text: [entry.title, entry.description, ...(entry.tags ?? []), 'techniques: ' + patterns.join(', ')].join('\n'),
     };
   });
 }

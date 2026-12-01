@@ -1,8 +1,7 @@
 order: 30
 activity: bezier-explorer
 title: Bézier explorer
-intro: Drag a control point to reshape the curve. Move t to see how repeated
-  interpolation locates a point on it.
+description: Move the control points of a Bézier curve and see where repeated interpolation places a point on it.
 tags: [mathematics, geometry, curves]
 type: engagement
 patterns: [svg-plot, drag-handles, keyboard-handles, range-slider, live-geometry]

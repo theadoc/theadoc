@@ -3,7 +3,7 @@ tags: [languages, phonetics, pronunciation]
 type: attempt
 patterns: [audio, multiple-choice, dataset-slot]
 title: Minimal pairs practice
-intro: Listen to Vietnamese or Mandarin speech and choose the spelling with the
+description: Listen to Vietnamese or Mandarin speech and choose the spelling with the
   tone you heard.
 media: true
 libraries: [vizint/events]

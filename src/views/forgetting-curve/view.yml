@@ -3,9 +3,7 @@ activity: ebbinghaus-forgetting-curve
 libraries: [katex]
 previewReady: "#formula .katex"
 title: Ebbinghaus forgetting curve
-intro: Move Δ to let time pass since the last review, and h to change how
-  durable the memory is. After one half-life, recall is a coin flip. Each
-  further half-life halves it again.
+description: Change the time since a review and the memory’s half-life to see how recall probability falls.
 tags: [learning, memory, spaced repetition]
 type: engagement
 patterns: [svg-plot, drag-handles, keyboard-handles, range-slider, live-formula]

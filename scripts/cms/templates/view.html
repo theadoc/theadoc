@@ -65,12 +65,12 @@
   <section class="card">
     <h2 class="label mb-2">Meta</h2>
     <div class="grid grid-cols-[9rem_1fr] items-start gap-x-3 gap-y-1">
-      {% for key, type in [('title', 'text'), ('intro', 'textarea'), ('source', 'textarea'), ('order', 'number'),
+      {% for key, type in [('title', 'text'), ('description', 'textarea'), ('tags', 'list'), ('source', 'textarea'), ('order', 'number'),
                            ('activity', 'text'), ('patterns', 'list'), ('libraries', 'list'), ('previewReady', 'text'), ('previewHash', 'text'),
                            ('media', 'bool'), ('collapseExercises', 'bool')] %}
         <label class="pt-1 text-slate-500">{{ 'credit (source)' if key == 'source' else key }}</label>
         <div>{{ field('view', slug, [key], data.get(key), type, placeholder='–') }}</div>
-        {% if key == 'intro' %}
+        {% if key == 'description' %}
           <label class="pt-1 text-slate-500">type</label><div>{{ select('view', slug, ['type'], data.type, ['engagement', 'attempt']) }}</div>
         {% endif %}
       {% endfor %}

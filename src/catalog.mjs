@@ -6,7 +6,7 @@ import { nameId } from './name-id.mjs';
 
 export const app = 'example.thia.vizint';
 
-const fields = 'order activity title intro tags type sizing source sharedScript libraries previewReady previewHash patterns media modelTextures images datasets collapseExercises learning learningModule'.split(' ');
+const fields = 'order activity title description tags type sizing source sharedScript libraries previewReady previewHash patterns media modelTextures images datasets collapseExercises learning learningModule'.split(' ');
 const relations = 'topics teaches answers prerequisites practices assesses'.split(' ');
 const segment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -89,7 +89,7 @@ export async function loadCatalog(root = new URL('views/', import.meta.url)) {
       for (const field of Object.keys(data)) {
         if (!fields.includes(field)) throw new Error(`Unknown manifest field ${field}`);
       }
-      for (const field of ['title', 'intro', 'type']) {
+      for (const field of ['title', 'description', 'type']) {
         if (typeof data[field] !== 'string' || !data[field].trim()) throw new Error(`Expected a nonempty ${field}`);
       }
       if ('tags' in data) validateTags(data.tags);

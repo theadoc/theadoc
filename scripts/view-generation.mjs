@@ -275,7 +275,7 @@ async function writeDraft(folder, draft) {
   await Promise.all([
     ...Object.entries(activityFiles).map(([key, file]) => writeFile(join(folder, file), draft[key])),
     writeFile(join(folder, 'view.yml'), stringify({
-      title: draft.title, intro: draft.intro, type: 'engagement',
+      title: draft.title, description: draft.intro, tags: [], type: 'engagement',
       ...(draft.libraries?.length && { libraries: draft.libraries }),
     })),
   ]);
@@ -287,7 +287,7 @@ async function readView(slug) {
   const folder = new URL(`../src/views/${slug}/`, import.meta.url);
   const read = file => readFile(new URL(file, folder), 'utf8');
   return {
-    title: entry.title, intro: entry.intro, markup: await read('activity.html'), styles: await read('activity.css'),
+    title: entry.title, intro: entry.description, markup: await read('activity.html'), styles: await read('activity.css'),
     code: (await readActivityScript(entry)).source, libraries: entry.libraries ?? [],
   };
 }

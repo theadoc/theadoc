@@ -123,7 +123,7 @@ function topicSections(graph, key, prefix) {
 export async function writeLearningPages({ output, page, entries, graph }) {
   const searchItems = entries.flatMap(entry => {
     const preview = entry.preview ? `${entry.slug}/preview.png` : undefined;
-    const metadata = { description: entry.intro, tags: entry.tags ?? [], preview };
+    const metadata = { description: entry.description, tags: entry.tags ?? [], preview };
     return [
       { ...metadata, kind: 'view', label: entry.title, path: viewPath(entry) },
       ...(entry.learning.exercises ?? []).map(exercise => ({

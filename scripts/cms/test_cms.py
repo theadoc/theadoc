@@ -19,6 +19,7 @@ def client(tmp_path):
     (src / "datasets").symlink_to(REPO / "src" / "datasets")
     for name in ("scripts", "vendor", "node_modules"):
         (tmp_path / name).symlink_to(REPO / name)
+    shutil.copyfile(REPO / "package.json", tmp_path / "package.json")
     cms.app.config.update(SRC=src, TESTING=True)
     yield cms.app.test_client()
     cms.app.config["SRC"] = REPO / "src"
@@ -46,13 +47,13 @@ def test_pages_render(client):
 
 def test_set_changes_only_the_field(client):
     before = view(client, "rounding")
-    old = load(before)["intro"]
-    response = post(client, "/api/set", file="view", slug="rounding", path=["intro"], value="Round it.", old=old)
+    old = load(before)["description"]
+    response = post(client, "/api/set", file="view", slug="rounding", path=["description"], value="Round it.", old=old)
     assert response.json == {"ok": True, "check": {"ok": True, "error": None}}
     after = view(client, "rounding")
-    assert load(after)["intro"] == "Round it."
-    assert sorted(changed_lines(before, after)) == sorted([f"- intro: {before.split('intro: ')[1].splitlines()[0]}",
-                                                           "-   you whether to round up.", "+ intro: Round it."])
+    assert load(after)["description"] == "Round it."
+    assert sorted(changed_lines(before, after)) == sorted([f"- description: {before.split('description: ')[1].splitlines()[0]}",
+                                                           "+ description: Round it."])
 
 
 def test_required_field_and_stale_value_are_rejected(client):
