@@ -13,3 +13,5 @@ export { datasetSession, loadProblem, scopedState } from './session.js';
  */
 export { DatasetError, Pack } from './pack.js';
 export { activityPanel, datasetSetup } from './activity-controls.js';
+export { illustratedChoice } from './illustrated-choice.js';
+export { datasetChoice } from './choice-drawings.js';

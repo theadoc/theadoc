@@ -8,8 +8,6 @@ button:disabled { cursor: default; }
 select { font: inherit; }
 .vizint-dataset { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; font-size: .875rem; }
 .vizint-dataset [hidden] { display: none; }
-.vizint-dataset label { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; }
-.vizint-dataset select { padding: .3rem .5rem; border: 1px solid #a3b4d4; border-radius: .5rem; background: #fff; color: inherit; }
 .vizint-dataset-credit { color: #44536a; font-size: .8125rem; }
 .vizint-dataset-credit a { color: inherit; }
 .vizint-dataset-status:empty { display: none; }
@@ -38,7 +36,7 @@ dialog[data-vizint-setup] form:not([hidden]) {
   margin-block: .75rem;
 }
 
-dialog[data-vizint-setup] label {
+dialog[data-vizint-setup] form > label {
   display: grid;
   gap: .25rem;
 }
@@ -50,3 +48,56 @@ dialog[data-vizint-setup]::backdrop, dialog[data-vizint-how-to]::backdrop, dialo
 body[data-vizint-content]:has(dialog[data-vizint-setup][open], dialog[data-vizint-how-to][open]) {
   min-height: 24rem;
 }
+
+.vizint-choice { min-width: 0; margin: 0; padding: 0; border: 0; }
+.vizint-choice legend { margin-bottom: .35rem; padding: 0; font-weight: 600; }
+.vizint-choice-list { display: flex; flex-wrap: wrap; gap: .45rem; }
+.vizint-choice-list > label { position: relative; display: flex; max-width: min(100%, 9rem); }
+.vizint-choice-list input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.vizint-choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  min-width: 4.5rem;
+  min-height: 2.75rem;
+  padding: .35rem .65rem;
+  border: 2px solid #94a3b8;
+  border-radius: .65rem;
+  background: Canvas;
+  color: CanvasText;
+  text-align: center;
+  font-size: .875rem;
+  line-height: 1.25;
+  cursor: pointer;
+  --vizint-white-stroke: #8995a3;
+}
+.vizint-choice-card svg {
+  display: block;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+}
+.vizint-choice-card path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.vizint-choice-list input:checked + .vizint-choice-card {
+  border-color: Highlight;
+  background: Highlight;
+  color: HighlightText;
+}
+.vizint-choice-list input:focus-visible + .vizint-choice-card { outline: 3px solid #a04c00; outline-offset: 2px; }
+.vizint-choice-list input:disabled + .vizint-choice-card { opacity: .65; cursor: default; }
+.vizint-choice-list[data-layout="rows"] { display: grid; }
+.vizint-choice-list[data-layout="rows"] > label { max-width: 100%; }
+.vizint-choice-list[data-layout="rows"] .vizint-choice-card { flex: 1; flex-direction: row; justify-content: flex-start; }

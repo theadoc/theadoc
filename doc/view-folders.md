@@ -106,3 +106,26 @@ Declare all three fields in every view manifest. Use `setup: screen` when learne
 Mark inline content with `data-vizint-how-to-inline` or `data-vizint-settings-inline`. For dialogs use `data-vizint-setup`, `data-vizint-how-to` or `data-vizint-settings` with a corresponding `data-vizint-open-*` button. Triggers reference the dialog ID through `aria-controls`. Provide a submit action in setup. Use `activityPanel` for reopenable help and `datasetSetup` for a staged dataset picker. Interactive instruction examples keep their state and progress writes separate from practice.
 
 Give returning learners a Resume action, and preserve explicit dataset links. Preview capture can use `previewHash` to show the running activity. Test the fresh setup separately.
+
+### Illustrated settings
+
+For a dataset setup dialog, put a `<fieldset data-vizint-choices>` with a
+visible `<legend>` inside the form. `datasetSetup` fills it with illustrated
+radios. Add artwork keyed by dataset ID in
+[`src/runtime/choice-drawings.js`](../src/runtime/choice-drawings.js).
+For another setting, import `illustratedChoice` from `vizint` and pass a
+fieldset and options with `id`, `title`, and `drawing`. Set the returned
+control's `value` to the initial selection and listen for `change` on the
+fieldset. When rebuilding dependent options with `setOptions`, set their
+selection again.
+
+Draw SVG strokes on a 48 × 48 square. Leave roughly 5 units of
+padding and aim for at most 24 drawing commands. The component applies a
+2.4-unit stroke with rounded caps and joins. Pick one recognizable feature
+that distinguishes each option and check the whole group together at the
+rendered size of 36 CSS pixels, including at a narrow viewport. The visible
+titles name the native radios, so the SVGs are decorative. The component
+uses compact rows for groups of more than six options. Supply `drawing` as
+a path string or as a list of `{ path, color }` strokes. Use the same stroke
+width throughout and keep every shape unfilled. Suggest flags with a few
+slightly curved lines or a distinctive symbol in the flag's colors.

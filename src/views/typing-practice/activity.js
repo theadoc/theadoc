@@ -1,10 +1,16 @@
-import { historyReady, recentTags, rememberTags, state } from 'vizint';
+import { historyReady, illustratedChoice, recentTags, rememberTags, state } from 'vizint';
 import { wordToKeystrokes } from './keystrokes.ts';
 import words from './words.mjs';
 
 const practice = /** @type {HTMLElement} */ (document.querySelector('#practice'));
 const input = /** @type {HTMLInputElement} */ (document.querySelector('#typing-input'));
-const hints = /** @type {HTMLSelectElement} */ (document.querySelector('#hints'));
+const hintField = /** @type {HTMLFieldSetElement} */ (document.querySelector('#hints'));
+const hints = illustratedChoice(hintField, [
+  { id: 'off', title: 'Off', drawing: 'M8 16 H40 V32 H8 Z M13 22 H17 M21 22 H25 M30 22 H35 M16 27 H32 M9 39 L39 9' },
+  { id: 'telex', title: 'TELEX', drawing: 'M8 23 H23 V38 H8 Z M25 23 H40 V38 H25 Z M12 34 L16 27 L20 34 M14 32 H18 M29 29 H36 M29 32 H36 M32 17 L37 10' },
+  { id: 'vni', title: 'VNI', drawing: 'M8 23 H23 V38 H8 Z M25 23 H40 V38 H25 Z M12 34 L16 27 L20 34 M14 32 H18 M30 29 L33 27 V34 M32 17 L37 10' },
+]);
+hints.value = 'off';
 const current = /** @type {HTMLElement} */ (document.querySelector('#current'));
 const upcoming = /** @type {HTMLElement} */ (document.querySelector('#upcoming'));
 const wpm = /** @type {HTMLElement} */ (document.querySelector('#wpm'));
@@ -167,7 +173,7 @@ input.addEventListener('input', event => {
   update(composing || composingInput);
 });
 
-hints.addEventListener('change', () => {
+hintField.addEventListener('change', () => {
   state.set('keystroke-hints', hintMethod(hints.value));
   if (lines.length) renderLines();
 });

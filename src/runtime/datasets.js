@@ -3,6 +3,8 @@
 // URLs, or in a file the learner provides.
 
 import { DatasetError, Pack, blobSource, bytesSource, httpSource, openPack } from './pack.js';
+import { illustratedChoice } from './illustrated-choice.js';
+import { datasetChoice } from './choice-drawings.js';
 import { context, state } from './view.js';
 
 /**
@@ -181,12 +183,16 @@ export function datasetPicker(name, { selectable = true } = {}) {
   const target = typeof name === 'string' ? slot(name) : name;
   const root = document.createElement('div');
   root.className = 'vizint-dataset';
-  const label = document.createElement('label');
-  const select = document.createElement('select');
-  select.append(...target.options.map(option => new Option(option.title, option.id)));
-  select.onchange = () => target.select(select.value);
-  label.append(target.label + ' ', select);
-  label.hidden = !selectable || target.options.length < 2;
+  const fieldset = document.createElement('fieldset');
+  const legend = document.createElement('legend');
+  legend.textContent = target.label;
+  fieldset.append(legend);
+  const choices = selectable && target.options.length > 1
+    ? illustratedChoice(fieldset, target.options.map(datasetChoice)) : null;
+  if (choices) {
+    fieldset.addEventListener('change', () => target.select(choices.value));
+    root.append(fieldset);
+  }
   const source = document.createElement('small');
   source.className = 'vizint-dataset-credit';
   const status = document.createElement('span');
@@ -194,7 +200,7 @@ export function datasetPicker(name, { selectable = true } = {}) {
   status.setAttribute('role', 'status');
   const render = () => {
     const option = target.option();
-    select.value = target.current;
+    if (choices) choices.value = target.current;
     source.replaceChildren(credit(option.source, option.sourceUrl), ' · ', credit(option.license, option.licenseUrl));
     root.dataset.state = target.status.state;
     status.textContent = target.status.state === 'loading' ? 'Loading…'
@@ -203,6 +209,6 @@ export function datasetPicker(name, { selectable = true } = {}) {
   target.onChange(render);
   target.onStatus(render);
   render();
-  root.append(label, source, status);
+  root.append(source, status);
   return root;
 }

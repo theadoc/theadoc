@@ -1,5 +1,5 @@
 import { translationChoices } from './languages.mjs';
-import { activityPanel, datasetSetup } from 'vizint';
+import { activityPanel, datasetChoice, datasetSetup, illustratedChoice } from 'vizint';
 import { progress as store, datasetPicker, datasetSession, loadProblem, recentTags, rememberTags, slot, state } from 'vizint';
 import { Model, replay } from './learner.mjs';
 import { flemmasOf, pick } from './scheduler.mjs';
@@ -389,7 +389,7 @@ help.addEventListener('close', () => {
 
 /** @type {ReturnType<typeof begin> | undefined} */
 let session;
-const translation = /** @type {HTMLSelectElement} */ (node('setup-gloss'));
+const translation = illustratedChoice(/** @type {HTMLFieldSetElement} */ (node('setup-gloss')), [], { required: true });
 let activeTarget = '';
 let activeGloss = '';
 /** @type {{language: string, card: NonNullable<typeof current>, revealed: boolean, unknown: Set<number>} | undefined} */
@@ -410,7 +410,7 @@ void datasetSetup('target', () => {
   const previous = restoring ? state.get('gloss-for:' + id) : translation.value;
   const learners = slot('target').option(id).learners ?? [];
   const { options, selected } = translationChoices(learners, glosses.options, [requested ?? '', previous ?? '', glosses.current]);
-  translation.replaceChildren(...options.map(option => new Option(VIA[option.id.slice('tatoeba-gloss-'.length)] ?? option.title, option.id)));
+  translation.setOptions(options.map(datasetChoice));
   if (selected) translation.value = selected;
   const compatible = !requested || options.some(option => option.id === requested);
   node('pair-status').textContent = !options.length ? 'No translations are available for this language.'

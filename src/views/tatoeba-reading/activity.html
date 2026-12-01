@@ -45,8 +45,8 @@
   <button type="button" data-vizint-change hidden>Change</button>
   <button type="button" data-vizint-open-how-to aria-controls="vizint-how-to">How to use</button>
   <form>
-    <label>Language you’re learning <select required></select></label>
-    <label>Show translations in <select id="setup-gloss" required></select></label>
+    <fieldset data-vizint-choices><legend>Language you’re learning</legend></fieldset>
+    <fieldset id="setup-gloss"><legend>Show translations in</legend></fieldset>
     <p id="pair-status" role="status"></p>
     <button type="submit">Start</button>
   </form>

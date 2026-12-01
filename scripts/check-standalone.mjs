@@ -149,7 +149,7 @@ try {
     await input.selectText();
     await page.keyboard.insertText(first[0]);
     assert.equal(await page.locator('#current .correct').count(), 1);
-    await page.locator('#hints').selectOption('telex');
+    await page.locator('#hints').getByText('TELEX', { exact: true }).click();
     assert.equal(await input.inputValue(), first[0]);
     assert.equal(await page.locator('.word code').count(), 6);
 
@@ -199,7 +199,7 @@ try {
     assert.equal(await page.locator('#time').textContent(), hiddenTime);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     await page.reload();
-    assert.equal(await page.locator('#hints').inputValue(), 'telex');
+    assert.equal(await page.locator('#hints input:checked').inputValue(), 'telex');
     assert.deepEqual(requests.filter(url => !url.startsWith('file:')), []);
   });
 
@@ -260,11 +260,13 @@ try {
   await check('sentence reading stages the pair, preserves the card in help, and offers Resume', async page => {
     await page.goto(`${origin}tatoeba-reading/view.html`);
     const setup = page.locator('[data-vizint-setup]');
-    const target = setup.locator('select').first();
-    const gloss = setup.locator('#setup-gloss');
+    const target = id => setup.locator(`[data-vizint-choices] label:has(input[value="${id}"])`);
+    const gloss = setup.locator('#setup-gloss input:checked');
     await setup.waitFor();
+    assert.deepEqual(await setup.locator('[data-vizint-choices] .vizint-choice-card').allTextContents(),
+      ['Italian', 'Vietnamese', 'Egyptian Arabic']);
     for (const [id, translation] of [['tatoeba-ita', 'eng'], ['tatoeba-vie', 'eng'], ['tatoeba-arz', 'deu']]) {
-      await target.selectOption(id);
+      await target(id).click();
       assert.equal(await gloss.inputValue(), `tatoeba-gloss-${translation}`);
     }
     await setup.locator('form button').click();
@@ -282,11 +284,11 @@ try {
     assert.equal(await page.locator('#sentence').textContent(), sentence);
     assert.equal(await progress(), before);
     await page.locator('[data-vizint-open-setup]').click();
-    await target.selectOption('tatoeba-vie');
+    await target('tatoeba-vie').click();
     await setup.getByRole('button', { name: 'Cancel' }).click();
     assert.equal(await page.locator('#sentence').textContent(), sentence);
     await page.reload();
-    await setup.getByRole('button', { name: /Resume Egyptian Arabic/ }).click();
+    await setup.getByRole('button', { name: 'Resume Egyptian Arabic', exact: true }).click();
     await page.locator('#sentence[lang="arz"]:not(:empty)').waitFor();
   });
 
@@ -302,7 +304,7 @@ try {
       .some(sample => sample.source === 'world-map' && sample.tag === 'Poland'));
     await page.goto(`${origin}history-map/`);
     const history = page.frameLocator('#activity iframe');
-    await history.locator('[data-vizint-setup] select').selectOption('hanse');
+    await history.locator('[data-vizint-setup] label:has(input[value=hanse])').click();
     await history.getByRole('button', { name: 'Explore lesson' }).click();
     await history.locator('#layers summary').click();
     await history.locator('#stop-core').filter({ hasText: 'Henry the Lion rebuilds Lübeck' }).waitFor();
@@ -316,13 +318,45 @@ try {
     await warsaw.waitFor({ state: 'detached' });
   });
 
+  await check('language settings share an unfilled Vietnamese sketch', async page => {
+    const drawing = id => page.locator(`[data-vizint-setup][open] label:has(input[value="${id}"]) svg`);
+    const strokes = id => drawing(id).locator('path').evaluateAll(paths => paths.map(path => {
+      const style = getComputedStyle(path);
+      return { path: path.getAttribute('d'), color: style.stroke, fill: style.fill, width: style.strokeWidth };
+    }));
+    await page.goto(`${origin}tatoeba-reading/view.html`);
+    await drawing('tatoeba-vie').waitFor();
+    const vietnamese = await strokes('tatoeba-vie');
+    assert.equal(vietnamese.length, 2);
+    assert.ok(vietnamese.every(({ fill, width }) => fill === 'none' && width === '2.4px'));
+    assert.equal(new Set(vietnamese.map(({ color }) => color)).size, 2);
+    await page.goto(`${origin}minimal-pairs-practice/view.html`);
+    await drawing('vie-fpt-speech').waitFor();
+    assert.deepEqual(await strokes('vie-fpt-speech'), vietnamese);
+    assert.notDeepEqual(await strokes('cmn-aishell-speech'), vietnamese);
+  });
+
+  await check('world-map: illustrated setup fits mobile and supports arrow-key selection', async page => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(`${origin}world-map/view.html`);
+    const setup = page.locator('[data-vizint-setup][open]');
+    const world = setup.locator('input[value=world-countries]');
+    await world.focus();
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await setup.locator('input:checked').inputValue(), 'africa-countries');
+    assert.equal(await setup.locator('.vizint-choice-card svg').count(), 2);
+    assert.ok(await setup.evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
+    await setup.locator('button[type=submit]').first().click();
+    await page.locator('#answers button').first().waitFor();
+  });
+
   // (b) A copied view.html works offline from its inline dataset.
   const copy = join(scratch, 'world-map.html');
   await copyFile(viewFile('world-map'), copy);
   await check('world-map: a copied view.html works offline on its inline dataset', async (page, { requests }) => {
     await page.goto(`${pathToFileURL(copy).href}#map=africa-countries`);
     await page.locator('#answers button').first().waitFor();
-    assert.equal(await page.locator('[data-vizint-setup] select').inputValue(), 'africa-countries');
+    assert.equal(await page.locator('[data-vizint-setup] input:checked').inputValue(), 'africa-countries');
     await answerWorldMap(page);
     const network = requests.filter(url => !/^(file|data|blob):/.test(url));
     assert.deepEqual(network, [], 'no network requests');
