@@ -6,6 +6,7 @@ title: Ebbinghaus forgetting curve
 intro: Move Δ to let time pass since the last review, and h to change how
   durable the memory is. After one half-life, recall is a coin flip. Each
   further half-life halves it again.
+tags: [learning, memory, spaced repetition]
 type: engagement
 patterns: [svg-plot, drag-handles, keyboard-handles, range-slider, live-formula]
 source: Exponential forgetting after Ebbinghaus’s Über das Gedächtnis (1885), in

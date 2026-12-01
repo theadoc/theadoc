@@ -1,5 +1,6 @@
 title: Flags Practice
 intro: Identify flags of the world and review the ones you miss.
+tags: [geography, flags, countries]
 type: attempt
 patterns: [multiple-choice, spaced-repetition, dataset-slot]
 previewReady: "#answers button:enabled"

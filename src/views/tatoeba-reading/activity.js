@@ -1,4 +1,4 @@
-import { attempt, context, datasetPicker, datasetSession, history, loadProblem, slot, target } from 'vizint';
+import { attempt, context, datasetPicker, datasetSession, history, loadProblem, recentTags, rememberTags, slot, target } from 'vizint';
 import { Model, replay } from './learner.mjs';
 import { flemmasOf, pick } from './scheduler.mjs';
 
@@ -174,9 +174,12 @@ async function next() {
   if (!data) return;
   const { signal } = session;
   const learner = model();
-  await loadBands(neededBands(learner));
+  const [, practiced] = await Promise.all([
+    loadBands(neededBands(learner)),
+    data.meta.language === 'vie' ? recentTags({ signal: 'practiced' }) : [],
+  ]);
   if (signal.aborted || !data) return;
-  current = pick(learner, data.sentences, data.byFlemma, { mode: data.meta.mode });
+  current = pick(learner, data.sentences, data.byFlemma, { mode: data.meta.mode, practiced });
   progress(learner);
   if (!current) {
     card.hidden = true;
@@ -291,6 +294,9 @@ function grade(score) {
   if (!current || !revealed || !data) return;
   const { meta, flemmas } = data;
   const activity = `tatoeba-reading/${meta.language}/sentence/${current.sentence.sid}`;
+  if (meta.language === 'vie' && unknown.size) {
+    rememberTags([...unknown].map(index => flemmas[index][0].replaceAll('_', ' ')), { signal: 'struggled', weight: 1 });
+  }
   // Missed with nothing marked says nothing about single words.
   if (unknown.size || score > 0) {
     for (const index of flemmasOf(current.sentence)) {

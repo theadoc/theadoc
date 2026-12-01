@@ -1,9 +1,10 @@
+import { rankTags, tagSamples, tagKey } from './tags.mjs';
 import { viewFragment } from './view-url.mjs';
 // The site's host for every view. A view does all of its own learning logic and
 // works without any host; this one listens, stores what the view reports,
 // returns the learner's history, and keeps the view's preferences.
 import { app, entries } from './catalog.mjs';
-import { readRecords, saveObservation, session } from './storage.mjs';
+import { readRecords, readTags, saveObservation, saveTags, session } from './storage.mjs';
 
 const mount = document.querySelector('#activity');
 const entry = entries.find(({ slug }) => slug === mount.dataset.entry);
@@ -30,6 +31,15 @@ const send = message => frame.contentWindow.postMessage(message, '*');
 
 function viewUrl() {
   return 'view.html' + viewFragment(entry.exercises, location.hash, readState());
+}
+
+let activeSlots = new URLSearchParams(viewFragment(entry.exercises, location.hash, readState()).slice(1));
+
+function selectedExercise() {
+  const linked = entry.exercises.find(exercise => location.hash === '#' + exercise.anchor);
+  const dataset = entry.exercises.find(exercise => exercise.dataset
+    && (activeSlots.get(exercise.dataset.slot) ?? entry.defaultSlots[exercise.dataset.slot]) === exercise.dataset.id);
+  return dataset ?? (linked?.dataset ? undefined : linked) ?? (entry.exercises.length === 1 ? entry.exercises[0] : undefined);
 }
 
 const shell = document.querySelector('#activity-shell');
@@ -133,6 +143,28 @@ window.addEventListener('message', ({ source, origin, data }) => {
   // allow-scripts without allow-same-origin gives the view an opaque origin.
   if (source !== frame.contentWindow || origin !== 'null' || !data) return;
   if (data.type === 'hello') void sendHistory();
+  if (data.type === 'remember-tags') {
+    const now = Date.now();
+    const samples = tagSamples(entry.slug, data.tags, data.signal, data.weight, now);
+    if (samples.length) {
+      const exercise = selectedExercise();
+      if (exercise) {
+        const explicit = new Set(samples.map(tagKey));
+        const declared = tagSamples(entry.slug, exercise.tags, data.signal, data.weight / 2, now);
+        samples.push(...declared.filter(sample => !explicit.has(tagKey(sample))));
+      }
+      intake = intake.then(() => saveTags(samples, now)).catch(() => {
+        status.textContent = 'Could not save your recent tags.';
+      });
+    }
+  }
+  if (data.type === 'recent-tags' && Number.isSafeInteger(data.request)) {
+    const { request, signal, limit } = data;
+    void intake.then(readTags).then(
+      samples => send({ type: 'tag-results', request, results: rankTags(samples, entry.slug, signal, limit) }),
+      () => send({ type: 'tag-results', request, results: [] }),
+    );
+  }
   if (data.type === 'observation') {
     const event = data.event;
     // A chain keeps events in arrival order while bulk targets load.
@@ -144,6 +176,7 @@ window.addEventListener('message', ({ source, origin, data }) => {
     });
   }
   if (data.type === 'state' && typeof data.key === 'string' && data.key.length <= 200) {
+    if (data.key.startsWith('slot:') && typeof data.value === 'string') activeSlots.set(data.key.slice(5), data.value);
     try {
       localStorage.setItem(stateKey, JSON.stringify({ ...readState(), [data.key]: data.value }));
     } catch {
@@ -157,7 +190,10 @@ window.addEventListener('message', ({ source, origin, data }) => {
 
 addEventListener('hashchange', () => {
   const linked = entry.exercises.find(({ anchor }) => location.hash === '#' + anchor);
-  if (linked) frame.contentWindow.location.replace(new URL(viewUrl(), location.href).href);
+  if (linked?.dataset) {
+    activeSlots = new URLSearchParams(viewFragment(entry.exercises, location.hash, readState()).slice(1));
+    frame.contentWindow.location.replace(new URL(viewUrl(), location.href).href);
+  }
 });
 
 retry.addEventListener('click', persist);

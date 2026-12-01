@@ -133,7 +133,7 @@ for (const scale of ['110m', '50m', '10m']) {
 
 const places = (await read('ne_110m_populated_places.geojson')).features
   .filter(({ properties }) => properties.ADM0CAP === 1 || properties.adm0cap === 1)
-  .map(({ properties, geometry }) => ({ name: properties.NAME ?? properties.name, lon: round(geometry.coordinates[0]), lat: round(geometry.coordinates[1]) }))
+  .map(({ properties, geometry }) => ({ name: properties.NAME ?? properties.name, country: properties.ADM0NAME ?? properties.adm0name, lon: round(geometry.coordinates[0]), lat: round(geometry.coordinates[1]) }))
   .sort((a, b) => a.name.localeCompare(b.name));
 await mkdir(new URL('world-capitals/files/', root), { recursive: true });
 await writeFile(new URL('world-capitals/files/points.json', root), JSON.stringify(places));

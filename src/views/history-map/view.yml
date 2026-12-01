@@ -1,5 +1,6 @@
 order: 11
 title: History Map
+tags: [history, geography, maps]
 type: attempt
 patterns: [map, d3-geo, globe, timeline, guided-tour, spaced-repetition, dataset-slot]
 previewReady: "#stop-core:not(:empty)"

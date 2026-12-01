@@ -1,4 +1,4 @@
-import { attempt, engage, historyReady, state } from 'vizint';
+import { attempt, engage, historyReady, recentTags, rememberTags, state } from 'vizint';
 import { wordToKeystrokes } from './keystrokes.ts';
 import words from './words.mjs';
 
@@ -11,11 +11,24 @@ const wpm = /** @type {HTMLElement} */ (document.querySelector('#wpm'));
 const accuracy = /** @type {HTMLElement} */ (document.querySelector('#accuracy'));
 const time = /** @type {HTMLElement} */ (document.querySelector('#time'));
 
-const pool = Object.entries(words);
+const normalize = (/** @type {string} */ text) => text.normalize('NFC').toLowerCase().trim().replace(/\s+/gu, ' ');
+const { Segmenter } = Intl;
+const tokenizer = new Segmenter('vi', { granularity: 'word' });
+const tokens = (/** @type {string} */ text) => [...tokenizer.segment(normalize(text))]
+  .filter(part => part.isWordLike).map(part => part.segment).join(' ');
 /** @type {[string, string][][]} */
 const lines = [];
-for (let i = 0; i < 10; i++) {
-  lines.push(Array.from({ length: 3 }, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]));
+
+async function prepareLines() {
+  const preferred = (await recentTags({ signal: 'struggled' })).map(({ tag }) => tokens(tag)).filter(Boolean);
+  const pool = Object.entries(words);
+  for (let i = 0; i < 10; i++) {
+    const ranked = preferred.map(tag => pool.findIndex(([prompt]) => (' ' + tokens(prompt) + ' ').includes(' ' + tag + ' ')));
+    const match = ranked.find(index => index >= 0);
+    const prompts = match === undefined ? [] : pool.splice(match, 1);
+    while (prompts.length < 3) prompts.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    lines.push(prompts);
+  }
 }
 
 let line = 0;
@@ -128,6 +141,7 @@ function update(provisional) {
   correctChars += correct;
   completedWords += lines[line % lines.length].length;
   const score = correct / target.length;
+  rememberTags(lines[line % lines.length].map(([prompt]) => prompt), { signal: 'practiced', weight: 1 });
   line++;
   input.value = '';
   renderLines();
@@ -158,7 +172,7 @@ input.addEventListener('input', event => {
 
 hints.addEventListener('change', () => {
   state.set('keystroke-hints', hintMethod(hints.value));
-  renderLines();
+  if (lines.length) renderLines();
 });
 
 document.addEventListener('visibilitychange', () => {
@@ -168,11 +182,11 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-renderLines();
-input.disabled = false;
-if (window === window.top && document.activeElement === document.body) input.focus({ preventScroll: true });
-void historyReady().then(() => {
+input.disabled = true;
+void Promise.all([historyReady(), prepareLines()]).then(() => {
   hints.value = hintMethod(state.get('keystroke-hints'));
   renderLines();
+  input.disabled = false;
+  if (window === window.top && document.activeElement === document.body) input.focus({ preventScroll: true });
 });
 setInterval(tick, 500);

@@ -234,9 +234,20 @@ for (const entry of entries) {
     ${source ? `<footer class="mt-5 text-sm text-base-content/75">${escapeHTML(source)}</footer>` : ''}`, '<script type="module" src="../host.mjs"></script>'));
 }
 
+const tagCounts = new Map();
+for (const entry of entries) {
+  for (const tag of new Set((entry.tags ?? []).map(tag => tag.toLowerCase()))) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+const browseTags = [...tagCounts].filter(([, count]) => count >= 2)
+  .sort(([a, aCount], [b, bCount]) => bCount - aCount || a.localeCompare(b)).slice(0, 8);
 await writeFile(new URL('index.html', output), page('Vizint', '', `
   <h1 class="text-3xl font-semibold tracking-tight sm:text-5xl">Explore and practice</h1>
   <a class="btn btn-outline mt-4" href="./learn/">${icon('search')} Find learning material</a>
+  <nav class="mt-4 flex flex-wrap gap-3" aria-label="Browse by tag">
+    ${browseTags.map(([tag]) => `<a class="link link-hover" href="./learn/?tag=${encodeURIComponent(tag)}">${escapeHTML(tag)}</a>`).join('')}
+  </nav>
   <div class="mt-6 grid gap-5 sm:mt-8 sm:grid-cols-2">${entries.map(({ slug, title, intro, preview }) => `
     <article class="card relative rounded-xl border border-base-300 bg-base-100 transition-colors hover:border-primary focus-within:border-primary">
       ${preview ? `<img class="h-auto w-full rounded-t-xl border-b border-base-300 bg-base-200 object-cover" src="./${slug}/preview.png" width="768" height="464" alt="" decoding="async">` : ''}

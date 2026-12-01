@@ -1,5 +1,6 @@
 order: 12
 title: Brain Atlas
+tags: [neuroscience, neuroanatomy, anatomy]
 type: attempt
 patterns: [three-js, 3d-model, svg-slices, spaced-repetition, dataset-slot]
 previewReady: "#callout:not([hidden]), #answers:not(:empty)"

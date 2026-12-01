@@ -2,7 +2,7 @@ import {
   easeCubicInOut, geoArea, geoCircle, geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath,
   pointers, select, timer, zoom, zoomIdentity,
 } from 'd3';
-import { attempt, context, datasetPicker, datasetSession, engage, history, loadProblem, slot, state, target } from 'vizint';
+import { attempt, context, datasetPicker, datasetSession, engage, history, loadProblem, recentTags, slot, state, target } from 'vizint';
 import {
   closedDashes, distanceKm, EARTH_KM, labelPoint, prepare, resolvePath, ringAt, smooth, SPLIT_YEARS,
   toleranceScore, visibleAt,
@@ -72,7 +72,11 @@ const baseLayers = new Map();
 /** @type {Set<string>} */
 const loadingLayers = new Set();
 /** @type {{ name: string, lon: number, lat: number }[]} */
+/** @type {{name: string, country: string, lon: number, lat: number}[]} */
 let capitals = [];
+/** @type {string[]} */
+let recentCountries = [];
+const countryKey = (/** @type {string} */ name) => name.normalize('NFC').toLowerCase().trim().replace(/\s+/gu, ' ');
 /** @type {Camera} */
 let camera = { lon: 60, lat: 35, k: 1 };
 let time = 1200;
@@ -400,12 +404,16 @@ function drawOverlay() {
   // Modern capitals: a solid reference layer, distinct from the dashed history.
   const showCapitals = !hiddenLayers.has('reference') && camera.k >= 2.5;
   const dots = showCapitals ? capitals.filter(place => onFront([place.lon, place.lat])) : [];
+  const visibleCountries = new Set(dots.map(place => countryKey(place.country)));
+  const highlighted = new Set(recentCountries.filter(country => visibleCountries.has(country)).slice(0, 2));
   referenceLayer.selectAll('g').data(dots, /** @param {any} d */ d => d.name).join(enter => {
     const group = enter.append('g');
     group.append('circle').attr('r', 2.5).attr('fill', '#5d6670');
     group.append('text').attr('x', 5).attr('y', 4).attr('fill', '#5d6670').style('font-weight', '400').style('font-size', '11px');
     return group;
-  }).attr('transform', d => `translate(${projection([d.lon, d.lat])})`).select('text').text(d => d.name);
+  }).attr('transform', d => `translate(${projection([d.lon, d.lat])})`).select('text')
+    .style('font-weight', d => highlighted.has(countryKey(d.country)) ? '700' : '400')
+    .text(d => d.name);
 
   const showLabels = !question || question.labels || question.answered;
   // With a focus, only focused entities are labelled, so the stop reads clearly.
@@ -797,9 +805,9 @@ datasetSession({
   slots: { lesson: 'required', base: 'optional', reference: 'optional' },
   async load({ lesson: lessonPack, base, reference }) {
     const optional = (/** @type {Promise<any> | undefined} */ pending) => pending?.catch(error => { console.warn(error); return undefined; });
-    const [data, coarse, points] = await Promise.all([/** @type {import('vizint').Pack} */ (lessonPack).json('lesson.json'),
-      optional(base?.json('110m.json')), optional(reference?.json('points.json'))]);
-    return { id: lessons.current, lesson: /** @type {Lesson} */ (data), base, coarse, points };
+    const [data, coarse, points, practiced] = await Promise.all([/** @type {import('vizint').Pack} */ (lessonPack).json('lesson.json'),
+      optional(base?.json('110m.json')), optional(reference?.json('points.json')), recentTags({ signal: 'practiced' })]);
+    return { id: lessons.current, lesson: /** @type {Lesson} */ (data), base, coarse, points, practiced };
   },
   start(data, scoped) {
     lesson = data.lesson;
@@ -814,6 +822,7 @@ datasetSession({
       baseLayers.set('110m.json', toShapes(data.coarse));
     }
     capitals = data.points ?? [];
+    recentCountries = data.practiced.map(({ tag }) => countryKey(tag));
     items = lessonItems(lessonId, lesson).filter(item => context.targets.some(record => record.id === `key:${context.app}:${item.fact}`));
     factIds = new Map(items.map(item => [target('fact', item.fact).id, item.fact]));
     renderLayers();

@@ -217,7 +217,7 @@ export function buildLearningGraph(entries, common, topics = []) {
 
   // What each view may report in its learning events, and what it reports
   // when it names no targets.
-  const eventEntries = entries.map(({ slug, activity, type, learning = {} }) => {
+  const eventEntries = entries.map(({ slug, activity, type, datasets = {}, learning = {} }) => {
     const exercises = learning.exercises ?? [];
     const allowed = new Map();
     for (const scope of [learning, ...exercises]) {
@@ -237,8 +237,8 @@ export function buildLearningGraph(entries, common, topics = []) {
     return {
       slug, activity, type, targets, defaults: [...new Set(links.map(({ target }) => target.id))],
       bulk: bulkByActivity.get(activity) ?? [],
-      exercises: exercises.filter(exercise => exercise.dataset)
-        .map(exercise => ({ anchor: exerciseAnchor(exercise), dataset: exercise.dataset })),
+      defaultSlots: Object.fromEntries(Object.entries(datasets).map(([name, slot]) => [name, slot.options[0]])),
+      exercises: exercises.map(exercise => ({ anchor: exerciseAnchor(exercise), dataset: exercise.dataset, tags: exercise.tags ?? [] })),
     };
   });
 

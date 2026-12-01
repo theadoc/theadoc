@@ -1,6 +1,7 @@
 title: Matthews correlation coefficient
 intro: Edit a binary confusion matrix and see how Matthews correlation coefficient
   and accuracy respond. Compare two classifiers with the same accuracy.
+tags: [mathematics, statistics, classification]
 type: engagement
 previewReady: '#mcc'
 patterns: [editable-table, presets, live-readout]

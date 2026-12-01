@@ -21,6 +21,7 @@ export default async function tatoebaReadingEntry(app, { datasets }) {
     topicLinks.push({ subject: link(topic).target, relation: 'within', object: { kind: 'topic', id: nameId(name) } });
     exercises.push({
       id: `reading-${language}`, title: `Read ${name} sentences`, dataset: { slot: 'target', id: dataset.id },
+      tags: [name, 'reading'],
       topics: [link(topic)], practices: [link(skill)], assesses: [link(skill)],
       bulk: {
         prefix: factPrefix,

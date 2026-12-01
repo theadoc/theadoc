@@ -6,7 +6,7 @@ import { nameId } from './name-id.mjs';
 
 export const app = 'example.thia.vizint';
 
-const fields = 'order activity title intro type sizing source sharedScript libraries previewReady previewHash patterns media modelTextures images datasets collapseExercises learning learningModule'.split(' ');
+const fields = 'order activity title intro tags type sizing source sharedScript libraries previewReady previewHash patterns media modelTextures images datasets collapseExercises learning learningModule'.split(' ');
 const relations = 'topics teaches answers prerequisites practices assesses'.split(' ');
 const segment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -31,13 +31,19 @@ function topicLink(link) {
   return { subject: target(link.subject), relation: link.relation, object: target(link.object) };
 }
 
+function validateTags(tags) {
+  if (!Array.isArray(tags) || tags.length > 32 || tags.some(tag =>
+    typeof tag !== 'string' || !tag.trim() || tag.length > 160)) throw new Error('Expected flat text tags');
+}
+
 function learning(data, exercise = false) {
-  const supported = ['records', ...relations, ...(exercise ? ['id', 'title'] : ['exercises', 'topicLinks'])];
+  const supported = ['records', ...relations, ...(exercise ? ['id', 'title', 'tags'] : ['exercises', 'topicLinks'])];
   for (const field of Object.keys(data)) {
     if (!supported.includes(field)) throw new Error(`Unknown learning field ${field}`);
   }
   return Object.fromEntries(Object.entries(data).map(([field, value]) => {
-    if (field === 'id' || field === 'title') return [field, value];
+    if (field === 'tags') validateTags(value);
+    if (field === 'id' || field === 'title' || field === 'tags') return [field, value];
     if (field === 'records') return [field, value.map(record => {
       const label = { topic: 'name', skill: 'name', fact: 'statement', question: 'text' }[record.kind];
       return { ...target(record), [label]: record[label] };
@@ -86,6 +92,7 @@ export async function loadCatalog(root = new URL('views/', import.meta.url)) {
       for (const field of ['title', 'intro', 'type']) {
         if (typeof data[field] !== 'string' || !data[field].trim()) throw new Error(`Expected a nonempty ${field}`);
       }
+      if ('tags' in data) validateTags(data.tags);
       if ('sizing' in data && data.sizing !== 'viewport') throw new Error('Expected sizing: viewport');
       if (!['attempt', 'engagement'].includes(data.type)) throw new Error('Invalid activity type');
       for (const file of ['activity.html', 'activity.css', 'activity.js']) requirePath(file);
@@ -115,6 +122,7 @@ export async function loadCatalog(root = new URL('views/', import.meta.url)) {
         })
         : learning(authored ?? {});
       for (const exercise of content.exercises ?? []) {
+        if ('tags' in exercise) validateTags(exercise.tags);
         if (!exercise.dataset) continue;
         exactFields(exercise.dataset, ['slot', 'id'], 'exercise dataset');
         if (!slots[exercise.dataset.slot]?.options.includes(exercise.dataset.id)) {

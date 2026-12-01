@@ -1,6 +1,7 @@
 title: Cohen’s kappa (κ)
 intro: Edit how two raters classify the same items. Compare observed agreement
   with the agreement expected from how often each rater uses each label.
+tags: [mathematics, statistics, agreement]
 type: engagement
 previewReady: '#kappa[data-ready]'
 patterns: [editable-table, presets, bar-chart, live-readout]

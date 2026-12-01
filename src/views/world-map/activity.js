@@ -1,5 +1,5 @@
 import { geoCentroid, geoMercator, geoPath, select, zoom, zoomIdentity, zoomTransform } from 'd3';
-import { attempt, context, datasetPicker, datasetSession, history, loadProblem, target } from 'vizint';
+import { attempt, context, datasetPicker, datasetSession, history, loadProblem, rememberTags, target } from 'vizint';
 import { computeCountryMaxDimension, computeGroupProjection, computeMapProjection,
   computeMarkerRadius, interpolateScale, toZoomTransform } from './projection.ts';
 import { activityFor, nextExercise, replay } from './scheduler.mjs';
@@ -241,6 +241,7 @@ function choose(code) {
     targets: [facts.get(question.country), topic].filter(record => record !== undefined),
     activity: activityFor(exercise),
   });
+  rememberTags([countryName(question.country)], { signal: 'practiced', weight: 1 });
   showFeedback('correct');
   advancing = true;
   const { signal } = session;

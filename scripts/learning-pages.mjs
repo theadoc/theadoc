@@ -121,9 +121,16 @@ function topicSections(graph, key, prefix) {
 }
 
 export async function writeLearningPages({ output, page, entries, graph }) {
-  const searchItems = entries.map((entry) => ({
-    kind: 'view', label: entry.title, path: viewPath(entry), ...(entry.preview && { preview: `${entry.slug}/preview.png` }),
-  }));
+  const searchItems = entries.flatMap(entry => {
+    const preview = entry.preview ? `${entry.slug}/preview.png` : undefined;
+    const metadata = { description: entry.intro, tags: entry.tags ?? [], preview };
+    return [
+      { ...metadata, kind: 'view', label: entry.title, path: viewPath(entry) },
+      ...(entry.learning.exercises ?? []).map(exercise => ({
+        ...metadata, tags: [...metadata.tags, ...(exercise.tags ?? [])], kind: 'exercise', label: exercise.title, path: viewPath(entry, exercise),
+      })),
+    ];
+  });
   const searchPath = new URL('learn/', output);
   await mkdir(searchPath);
   await writeFile(new URL('index.html', searchPath), page('Find learning material | Vizint', '../', `
@@ -131,13 +138,13 @@ export async function writeLearningPages({ output, page, entries, graph }) {
     <form id="learning-search" role="search" class="mt-6 flex flex-wrap items-end gap-3">
       <label class="grid min-w-0 flex-1 gap-1 font-medium">
         Search
-        <input class="input w-full" type="search" name="q" placeholder="Search by name or statement">
+        <input class="input w-full" type="search" name="q" placeholder="Search by title or topic">
       </label>
       <label class="grid gap-1 font-medium">
         Type
         <select class="select w-auto" name="kind">
           <option value="">All types</option>
-          ${Object.entries(kindLabels).map(([kind, label]) => `<option value="${kind}">${label}s</option>`).join('')}
+          ${['view', 'exercise'].map(kind => `<option value="${kind}">${kind === 'view' ? 'Views' : 'Exercises'}</option>`).join('')}
         </select>
       </label>
       <button class="btn btn-primary" type="submit">Search</button>
@@ -165,7 +172,6 @@ export async function writeLearningPages({ output, page, entries, graph }) {
       <h1 class="mt-2 text-3xl leading-tight font-semibold tracking-tight sm:text-5xl">${escapeHTML(label)}</h1>
       ${intro ? `<p class="mt-4 max-w-2xl text-lg">${escapeHTML(intro)}</p>` : ''}
       ${before}${overviewSections(links ?? [], prefix)}${after}`));
-    searchItems.push({ kind: record.kind, label, path });
   }
 
   await writeFile(new URL('search-index.json', searchPath), JSON.stringify(searchItems));

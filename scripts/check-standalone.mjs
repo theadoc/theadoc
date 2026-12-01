@@ -216,6 +216,41 @@ try {
     });
   });
 
+  await check('site: tag discovery and cross-view signals survive navigation', async page => {
+    await page.goto(`${origin}learn/?q=math&kind=view`);
+    await page.locator('#search-results').getByRole('link', { name: 'Rounding to the nearest tenth' }).waitFor();
+
+    await page.goto(`${origin}typing-practice/`);
+    const frame = page.frameLocator('#activity iframe');
+    const input = frame.locator('#typing-input:enabled');
+    await input.waitFor();
+    const prompts = await frame.locator('#current .prompt').allTextContents();
+    await input.fill(prompts.join(' '));
+    await page.waitForFunction(async () => {
+      try {
+        const { readTags } = await import('/storage.mjs');
+        return (await readTags()).filter(sample => sample.source === 'typing-practice').length >= 3;
+      } catch {
+        return false;
+      }
+    });
+
+    await page.goto(`${origin}tatoeba-reading/`);
+    const embedded = page.frames().find(frame => frame.url().includes('/tatoeba-reading/view.html'));
+    const reader = embedded ?? await page.waitForEvent('framenavigated', {
+      predicate: frame => frame.url().includes('/tatoeba-reading/view.html'),
+    });
+    const tags = await reader.evaluate(() => new Promise(resolve => {
+      addEventListener('message', function receive(event) {
+        if (event.source !== parent || event.data.type !== 'tag-results' || event.data.request !== 9876) return;
+        removeEventListener('message', receive);
+        resolve(event.data.results);
+      });
+      parent.postMessage({ type: 'recent-tags', signal: 'practiced', limit: 50, request: 9876 }, '*');
+    }));
+    assert.ok(prompts.every(prompt => tags.some(({ tag }) => tag === prompt)));
+  });
+
   // (b) A copied view.html works offline from its inline dataset.
   const copy = join(scratch, 'world-map.html');
   await copyFile(viewFile('world-map'), copy);

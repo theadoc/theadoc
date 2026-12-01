@@ -44,10 +44,10 @@ export function predictions(ps) {
  * @param {import('./learner.mjs').Model} model
  * @param {Sentence[]} sentences
  * @param {Map<number, number[]>} byFlemma sentence positions per flemma index
- * @param {{ mode: string, now?: Date, random?: () => number, exclude?: Set<number> }} options
+ * @param {{ mode: string, now?: Date, random?: () => number, exclude?: Set<number>, practiced?: {tag: string, score: number}[] }} options
  * @returns {Choice | undefined}
  */
-export function pick(model, sentences, byFlemma, { mode, now = new Date(), random = Math.random, exclude = new Set() }) {
+export function pick(model, sentences, byFlemma, { mode, now = new Date(), random = Math.random, exclude = new Set(), practiced = [] }) {
   const recent = (/** @type {number} */ sid) => exclude.has(sid)
     || now.getTime() - (model.seen.get(sid) ?? -Infinity) < RECENT_MS;
   const due = [...model.cards.keys()].filter(index => model.due(index, now));
@@ -72,6 +72,10 @@ export function pick(model, sentences, byFlemma, { mode, now = new Date(), rando
   /** @type {Choice | undefined} */
   let best;
   let bestScore = -Infinity;
+  const tokenizer = new Intl.Segmenter('vi', { granularity: 'word' });
+  const tokens = (/** @type {string} */ value) => [...tokenizer.segment(value.normalize('NFC').toLowerCase())]
+    .filter(part => part.isWordLike).map(part => part.segment).join(' ');
+  const phrases = practiced.map(({ tag, score }) => ({ phrase: tokens(tag), score })).filter(({ phrase }) => phrase);
   for (const position of pool) {
     const sentence = sentences[position];
     const indexes = flemmasOf(sentence);
@@ -85,7 +89,10 @@ export function pick(model, sentences, byFlemma, { mode, now = new Date(), rando
       : -Math.abs(pUnderstood - TARGET) * 4 - Math.max(0, nNew - 1) * 2 + (nNew === 1 ? 0.5 : 0)
         + Math.min(nDue, 3) * 0.3 + worth * 0.5;
     // A little noise keeps equal candidates from always resolving the same way.
-    const noisy = score + random() * 1e-3;
+    const text = phrases.length ? ' ' + tokens(sentence.text) + ' ' : '';
+    const relevance = phrases.reduce((best, { phrase, score }) =>
+      text.includes(' ' + phrase + ' ') ? Math.max(best, score) : best, 0);
+    const noisy = score + relevance * 0.01 + random() * 1e-3;
     if (noisy > bestScore) {
       bestScore = noisy;
       best = { sentence, pAllKnown, pUnderstood, nNew, nDue };

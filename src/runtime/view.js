@@ -229,3 +229,37 @@ export function attempt({ score, ...options }) {
 }
 
 post({ type: 'hello', protocol, activity: context.activity });
+
+
+/** @typedef {'practiced' | 'struggled' | 'interested'} TagSignal */
+/** @typedef {{ tag: string, score: number }} TagMatch */
+
+/** @param {string[]} tags @param {{signal: TagSignal, weight: number}} options */
+export function rememberTags(tags, { signal, weight }) {
+  post({ type: 'remember-tags', tags, signal, weight });
+}
+
+let tagRequest = 0;
+
+/** @param {{signal: TagSignal, limit?: number}} options @returns {Promise<TagMatch[]>} */
+export function recentTags({ signal, limit = 50 }) {
+  if (!embedded) return Promise.resolve([]);
+  const request = ++tagRequest;
+  return new Promise(resolve => {
+    /** @param {TagMatch[]} results */
+    function finish(results) {
+      clearTimeout(timer);
+      removeEventListener('message', receive);
+      resolve(results);
+    }
+    /** @param {MessageEvent} event */
+    function receive({ source, data }) {
+      if (source === window.parent && data?.type === 'tag-results' && data.request === request) {
+        finish(Array.isArray(data.results) ? data.results : []);
+      }
+    }
+    const timer = setTimeout(() => finish([]), 800);
+    addEventListener('message', receive);
+    post({ type: 'recent-tags', request, signal, limit });
+  });
+}

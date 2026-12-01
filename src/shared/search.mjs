@@ -5,8 +5,10 @@ const results = document.querySelector('#search-results');
 const status = document.querySelector('#search-status');
 const browse = document.querySelector('#search-browse');
 const parameters = new URLSearchParams(location.search);
+let selectedTag = parameters.get('tag')?.trim() ?? '';
 
 const normalize = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+const aliases = new Map([['math', 'mathematics'], ['mathematics', 'math']]);
 const alphabetical = new Intl.Collator('en', { sensitivity: 'base' });
 let indexRequest;
 let searchVersion = 0;
@@ -15,7 +17,10 @@ function readIndex() {
   return indexRequest ??= fetch('./search-index.json').then(async (response) => {
     if (!response.ok) throw new Error('Search index unavailable');
     const items = await response.json();
-    return items.map((item) => ({ ...item, normalized: normalize(item.label) }));
+    return items.map(item => ({
+      ...item, title: normalize(item.label), description: normalize(item.description ?? ''),
+      tags: (item.tags ?? []).map(normalize),
+    }));
   }).catch((error) => {
     indexRequest = undefined;
     throw error;
@@ -46,19 +51,24 @@ async function search() {
   const version = ++searchVersion;
   const text = normalize(query.value).replace(/\s+/g, ' ');
   const filter = kind.value;
-  browse.hidden = Boolean(text);
+  browse.hidden = Boolean(text || selectedTag);
   results.replaceChildren();
   status.textContent = '';
-  if (!text) return;
+  if (!text && !selectedTag) return;
 
   try {
     const index = await readIndex();
     if (version !== searchVersion) return;
-    const terms = text.split(' ');
-    const rank = ({ normalized }) => normalized === text ? 0 : normalized.startsWith(text) ? 1 : 2;
+    const terms = text ? text.split(' ') : [];
+    const includes = (field, term) => field.includes(term) || (aliases.has(term) && field.includes(aliases.get(term)));
+    const rank = item => {
+      if (text && item.title === text) return -1;
+      return terms.reduce((total, term) => total + (includes(item.title, term) ? 0
+        : item.tags.some(tag => includes(tag, term)) ? 1 : 2), 0);
+    };
     const matches = index
-      .filter(({ kind, normalized }) => (!filter || kind === filter)
-        && terms.every((term) => normalized.includes(term)))
+      .filter(item => (!filter || item.kind === filter) && (!selectedTag || item.tags.includes(normalize(selectedTag)))
+        && terms.every(term => [item.title, ...item.tags, item.description].some(field => includes(field, term))))
       .sort((a, b) => rank(a) - rank(b) || alphabetical.compare(a.label, b.label));
     results.replaceChildren(...matches.map(renderItem));
     status.textContent = matches.length
@@ -78,6 +88,8 @@ if (kind.selectedIndex === -1) kind.value = '';
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   const url = new URL(location.href);
+  selectedTag = '';
+  url.searchParams.delete('tag');
   if (query.value.trim()) url.searchParams.set('q', query.value.trim());
   else url.searchParams.delete('q');
   if (kind.value) url.searchParams.set('kind', kind.value);
