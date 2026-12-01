@@ -1,0 +1,21 @@
+<main id="practice">
+  <dl class="stats">
+    <div><dt>WPM</dt><dd id="wpm">0</dd></div>
+    <div><dt>Accuracy</dt><dd id="accuracy">100%</dd></div>
+    <div><dt>Time</dt><dd id="time">0s</dd></div>
+  </dl>
+  <div class="prompts">
+    <div id="current" class="row" role="group" aria-label="Current line"></div>
+    <div id="upcoming" class="row" role="group" aria-label="Upcoming line"></div>
+  </div>
+  <input id="typing-input" type="text" lang="vi" aria-label="Type the current Vietnamese line"
+    placeholder="Start typing..." autocomplete="off" autocorrect="off" autocapitalize="off"
+    spellcheck="false" disabled>
+  <label class="hints">Keystroke hints
+    <select id="hints">
+      <option value="off">Off</option>
+      <option value="telex">TELEX</option>
+      <option value="vni">VNI</option>
+    </select>
+  </label>
+</main>

@@ -1,0 +1,21 @@
+title: Vietnamese typing practice
+intro: Type Vietnamese words and phrases with live feedback and optional TELEX and VNI hints.
+type: attempt
+frameHeight: 25rem
+previewReady: "#typing-input:enabled"
+source: Adapted from sam-learns-things and its linguanodon Vietnamese typing exercise.
+learning:
+  topics:
+    - target: {kind: topic, name: Vietnamese}
+      weight: 1
+  exercises:
+    - id: type-vietnamese
+      title: Type Vietnamese
+      records:
+        - kind: skill
+          key: typing-practice/vietnamese
+          name: Type Vietnamese words and phrases
+      practices:
+        - target: {kind: skill, key: typing-practice/vietnamese}
+      assesses:
+        - target: {kind: skill, key: typing-practice/vietnamese}
