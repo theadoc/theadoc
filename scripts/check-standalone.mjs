@@ -99,6 +99,93 @@ try {
     await page.locator('.vizint-problem input[type="file"]').setInputFiles(pack('world-countries'));
     await page.locator('#answers button').first().waitFor();
   }, { expectedErrors: /file:\/\/.*\.vzpk|net::ERR_FAILED/ });
+  await check('tprboard: setup starts a textured board and remembers the language', async page => {
+    await page.goto(`${origin}tprboard/view.html`);
+    await page.locator('#setup[open]').waitFor();
+    assert.equal(await page.locator('#languages button').count(), 6);
+    await page.locator('[data-language="tprboard-fra"]').click();
+    await page.locator('#start').click();
+    await page.locator('#game[data-ready]').waitFor();
+    await page.locator('#replay:enabled').waitFor();
+    assert.equal(await page.locator('#prompt').getAttribute('lang'), 'fr');
+    await page.reload();
+    await page.locator('#game[data-ready]').waitFor();
+    assert.equal(await page.locator('#setup[open]').count(), 0);
+    await page.locator('#language-button').click();
+    await page.locator('[data-language="tprboard-arb"]').click();
+    await page.locator('#start').click();
+    await page.locator('#game[data-ready] #prompt[lang="ar"]').waitFor();
+  });
+
+  await check('tprboard: the hosted exercise link loads the selected language', async page => {
+    await page.setViewportSize({ width: 390, height: 740 });
+    await page.goto(`${origin}tprboard/#exercise-vie`);
+    const frame = page.frameLocator('#activity iframe');
+    await frame.locator('#game[data-ready] #prompt[lang="vi"]').waitFor();
+    await frame.locator('#replay:enabled').waitFor();
+  });
+  await check('tprboard: a real drag completes a round and updates the streak', async page => {
+    // Always pick the last candidate and leave the shuffled board cells in order.
+    await page.addInitScript(() => {
+      const random = Math.random;
+      Math.random = () => .999 + random() / 1000;
+    });
+    await page.goto(`${origin}tprboard/view.html#language=tprboard-fra`);
+    await page.locator('#game[data-ready]').waitFor();
+    const canvas = await page.locator('#board canvas').boundingBox();
+    assert.ok(canvas);
+    const { PerspectiveCamera, Vector3 } = await import('three');
+    const aspect = canvas.width / canvas.height;
+    const camera = new PerspectiveCamera(45, aspect, .1, 100);
+    camera.position.set(0, 18, 15);
+    camera.rotation.set(-.98, 0, 0);
+    camera.zoom = Math.min(1, aspect / .85);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    const point = (x, y, z) => {
+      const projected = new Vector3(x, y, z).project(camera);
+      return [canvas.x + (1 + projected.x) * canvas.width / 2, canvas.y + (1 - projected.y) * canvas.height / 2];
+    };
+    const source = point(-4, .75, -4);
+    const destination = point(0, 0, -4);
+    const count = page.locator('#streak-count');
+    const dragUntil = async (from, to, done) => {
+      for (const dy of [0, -8, 8, -16, 16]) {
+        await page.mouse.move(from[0], from[1] + dy);
+        await page.mouse.down();
+        await page.mouse.move(...to);
+        await page.mouse.up();
+        if (await done()) return;
+      }
+      assert.fail('Drag did not reach the expected outcome');
+    };
+    await dragUntil(source, destination, async () => await count.textContent() === '1');
+    const learned = await page.evaluate(() => JSON.parse(localStorage.getItem('vizint/tprboard/learning/fra')));
+    assert.equal(learned.progress.lastOutcome, 'correct');
+    assert.equal(learned.sentences.length, 1);
+    await page.reload();
+    await page.locator('#game[data-ready]').waitFor();
+    assert.equal(await count.textContent(), '1');
+    await dragUntil(point(0, .75, -4), point(-4, 0, -4), async () => await count.textContent() === '0');
+    await dragUntil(source, destination, () => page.locator('#prompt.success').isVisible());
+    const retried = await page.evaluate(() => JSON.parse(localStorage.getItem('vizint/tprboard/learning/fra')));
+    assert.equal(retried.progress.lastOutcome, 'wrong');
+  });
+  await check('tprboard: a copied view recovers from local pack files', async page => {
+    const copied = join(scratch, 'tprboard.html');
+    await copyFile(viewFile('tprboard'), copied);
+    await page.goto(`${pathToFileURL(copied).href}#language=tprboard-fra`);
+    const file = page.locator('#problem input[type=file]');
+    for (let i = 0; i < 2; i++) {
+      await file.waitFor();
+      const label = (await file.locator('..').textContent()).trim();
+      const missing = page.getByLabel(label, { exact: true });
+      await missing.setInputFiles(pack(label.includes('Board models') ? 'tprboard-models' : 'tprboard-fra'));
+      await missing.waitFor({ state: 'detached' });
+    }
+    await page.locator('#game[data-ready]').waitFor();
+    await page.locator('#replay:enabled').waitFor();
+  }, { expectedErrors: /file:\/\/.*\.vzpk|net::ERR_FAILED|URL scheme "file" is not supported/ });
   const html = await readFile(viewFile('world-map'), 'utf8');
   const context = JSON.parse(/<script type="application\/json" id="vizint-view">(.*?)<\/script>/s.exec(html)[1]);
   const harness = join(scratch, 'harness.html');

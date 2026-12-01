@@ -1,0 +1,24 @@
+<main id="game">
+  <header class="toolbar">
+    <div class="streak-track" aria-hidden="true"><span id="current-fill"></span><span id="record-fill"></span></div>
+    <div id="streak" aria-label="Current streak: 0" title="Current streak: 0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><path d="M12 22c4 0 7-3 7-7 0-3-2-5-3-6 0 3-2 4-2 4 0-5-3-9-5-11 0 6-4 8-4 13 0 4 3 7 7 7Z"/></svg>
+      <span id="streak-count">0</span>
+    </div>
+    <button id="language-button" type="button">Language</button>
+  </header>
+  <section class="instruction">
+    <h1 id="prompt" dir="auto" aria-live="polite">Loading…</h1>
+    <button id="replay" type="button" aria-label="Replay task audio" title="Replay task audio" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
+    </button>
+  </section>
+  <div id="problem"></div>
+  <div id="board" aria-label="3D practice board"></div>
+</main>
+<dialog id="setup" aria-labelledby="setup-title">
+  <h2 id="setup-title">Which language do you want to practice?</h2>
+  <p id="selected-language">Choose a language to start playing.</p>
+  <div id="languages"></div>
+  <div class="dialog-actions"><button id="start" type="button" disabled>Start</button></div>
+</dialog>

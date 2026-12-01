@@ -1,0 +1,20 @@
+title: TPR Board
+intro: Listen to an instruction and drag the objects on the board to act it out.
+type: attempt
+frameHeight: 40rem
+media: true
+modelTextures: true
+libraries: [three]
+previewReady: "#game[data-ready], #setup[open]"
+previewHash: "#exercise-fra"
+collapseExercises: true
+learningModule: content.mjs
+datasets:
+  models:
+    kind: tprboard-models
+    label: Board models
+    options: [tprboard-models]
+  language:
+    kind: tprboard-language
+    label: Language
+    options: [tprboard-fra, tprboard-deu, tprboard-ita, tprboard-arb, tprboard-tur, tprboard-vie]

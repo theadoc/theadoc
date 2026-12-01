@@ -1,7 +1,7 @@
 import ts from 'typescript';
 import { dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sharedLibraries, sharedLibraryOf } from './activity-libraries.mjs';
+import { allowsLibraryImport, sharedLibraries, sharedLibraryOf } from './activity-libraries.mjs';
 
 const runtime = fileURLToPath(new URL('../src/runtime/index.js', import.meta.url));
 // Packages that only provide types, so a view may import types from them.
@@ -38,7 +38,7 @@ function resolver(filename, libraries, settings, host) {
         const resolved = ts.resolveModuleName(name, containingFile, settings, host).resolvedModule;
         return resolved?.resolvedFileName.startsWith(scope.folder) ? resolved : undefined;
       }
-      if (!scope.allowed.includes(name) && !typeOnly.includes(name)) return undefined;
+      if (!allowsLibraryImport(scope.allowed, name) && !typeOnly.includes(name)) return undefined;
       if (Object.hasOwn(sharedLibraries, name)) return js(sharedLibraries[name].entry);
       return ts.resolveModuleName(name, anchor, settings, host).resolvedModule;
     });

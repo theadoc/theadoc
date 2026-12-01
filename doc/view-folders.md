@@ -50,7 +50,7 @@ When a view is embedded, the runtime posts `hello`, `observation`, `state` and `
 
 ## Manifest
 
-A manifest requires `title`, `intro`, `type` (`engagement` or `attempt`), and `frameHeight`. Add learning links to satisfy graph validation. Use `activity` to retain a stable activity ID when it differs from the slug, and `order` to control homepage placement. Unordered views follow ordered views. Slugs break ties. `media: true` allows audio and video from blob URLs.
+A manifest requires `title`, `intro`, `type` (`engagement` or `attempt`), and `frameHeight`. Add learning links to satisfy graph validation. Use `modelTextures: true` for views that decode embedded glTF textures from blob URLs. Use `activity` to retain a stable activity ID when it differs from the slug, and `order` to control homepage placement. Unordered views follow ordered views. Slugs break ties. `media: true` allows audio and video from blob URLs.
 
 Define learning records under `learning.records` or an exercise's `records`. Reference topics by name, facts and skills by key, questions by UUID, and views by activity ID. Put data-derived learning in a colocated `content.mjs` default export and declare `learningModule: content.mjs` in the manifest. The module receives `(app, { datasets })`, with the datasets of each slot, so learning targets can come from the same data the view shows. An exercise in `content.mjs` may name `dataset: { slot, id }`, so that its page link opens the view on that dataset.
 

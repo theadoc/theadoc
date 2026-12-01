@@ -56,6 +56,11 @@ export function libraryNamesInBrief(brief) {
   return Object.keys(activityLibraries).filter(name => activityLibraries[name].aliases.test(brief));
 }
 
+export function allowsLibraryImport(allowed, name) {
+  return allowed.includes(name)
+    || (allowed.includes('three') && name === 'three/examples/jsm/loaders/GLTFLoader.js');
+}
+
 export function validateLibraries(names, registry = activityLibraries) {
   if (!Array.isArray(names) || new Set(names).size !== names.length ||
       names.some(name => typeof name !== 'string' || !Object.hasOwn(registry, name))) {
@@ -135,7 +140,7 @@ export async function bundleActivity({ filename, source, libraries = [] }) {
             }
             return;
           }
-          if (args.kind !== 'import-statement' || !scope.allowed.includes(args.path)) {
+          if (args.kind !== 'import-statement' || !allowsLibraryImport(scope.allowed, args.path)) {
             return { errors: [{ text: scope.kind === 'view'
               ? `Activity import "${args.path}" is unavailable. Use a static import from a declared library.`
               : `${scope.shown} imports "${args.path}", which its library does not require.` }] };
