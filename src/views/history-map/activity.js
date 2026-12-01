@@ -1,4 +1,3 @@
-import { activityPanel } from 'vizint';
 import { datasetSetup } from 'vizint';
 import {
   easeCubicInOut, geoArea, geoCircle, geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath,
@@ -845,5 +844,3 @@ void datasetSetup('lesson', choice => {
   if (choice === 'practice' || choice === 'explore') setMode(choice);
   session ??= begin();
 });
-
-activityPanel(/** @type {HTMLDialogElement} */ (document.querySelector('[data-vizint-how-to]')), /** @type {HTMLElement} */ (document.querySelector('[data-vizint-open-how-to]')));

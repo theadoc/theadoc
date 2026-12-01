@@ -1,5 +1,5 @@
 import { translationChoices } from './languages.mjs';
-import { activityPanel, datasetChoice, datasetSetup, illustratedChoice } from 'vizint';
+import { datasetChoice, datasetSetup, illustratedChoice } from 'vizint';
 import { progress as store, datasetPicker, datasetSession, loadProblem, recentTags, rememberTags, slot, state } from 'vizint';
 import { Model, replay } from './learner.mjs';
 import { flemmasOf, pick } from './scheduler.mjs';
@@ -369,22 +369,6 @@ document.addEventListener('keydown', event => {
   } else if (revealed && ['1', '2', '3'].includes(event.key)) {
     grade([0, 0.5, 1][Number(event.key) - 1]);
   }
-});
-
-const help = /** @type {HTMLDialogElement} */ (document.querySelector('[data-vizint-how-to]'));
-const exampleAnswer = node('example-answer');
-const exampleWord = node('example-word');
-const exampleStatus = node('example-status');
-for (const trigger of document.querySelectorAll('[data-vizint-open-how-to]')) {
-  activityPanel(help, /** @type {HTMLElement} */ (trigger));
-}
-node('example-reveal').onclick = () => { exampleAnswer.hidden = false; };
-exampleWord.onclick = () => exampleWord.setAttribute('aria-pressed', String(exampleWord.getAttribute('aria-pressed') !== 'true'));
-node('example-grade').onclick = () => { exampleStatus.textContent = 'In practice, your rating and marked words guide the next sentences.'; };
-help.addEventListener('close', () => {
-  exampleAnswer.hidden = true;
-  exampleWord.setAttribute('aria-pressed', 'false');
-  exampleStatus.textContent = '';
 });
 
 /** @type {ReturnType<typeof begin> | undefined} */

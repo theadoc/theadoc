@@ -17,5 +17,5 @@ datasets:
     label: Language
     options: [tprboard-fra, tprboard-deu, tprboard-ita, tprboard-arb, tprboard-tur, tprboard-vie]
 setup: screen
-howTo: panel
+howTo: inline
 settings: none

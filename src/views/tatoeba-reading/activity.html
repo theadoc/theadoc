@@ -1,6 +1,5 @@
 <section id="reading">
   <header id="toolbar">
-    <button type="button" data-vizint-open-how-to aria-controls="vizint-how-to">How to use</button>
 
     <button type="button" data-vizint-open-setup aria-controls="vizint-setup">Change languages</button>
     <div id="picker"></div>
@@ -41,10 +40,10 @@
 
 <dialog id="vizint-setup" data-vizint-setup aria-labelledby="vizint-setup-title">
   <h2 id="vizint-setup-title">Choose your reading language</h2>
+  <p data-vizint-how-to-inline>Read the sentence and translate it in your head. Show the translation, tap unfamiliar words, and rate how much you understood.</p>
   <div class="vizint-setup-actions">
     <button type="button" data-vizint-resume hidden>Resume</button>
     <button type="button" data-vizint-change hidden>Change</button>
-    <button type="button" data-vizint-open-how-to aria-controls="vizint-how-to">How to use</button>
   </div>
   <form>
     <fieldset data-vizint-choices><legend>Language you’re learning</legend></fieldset>
@@ -56,14 +55,3 @@
   </form>
   <button type="button" data-vizint-close hidden>Cancel</button>
 </dialog>
-
-<dialog id="vizint-how-to" data-vizint-how-to aria-labelledby="vizint-how-to-title"><h2 id="vizint-how-to-title">How to use</h2><p>Read the sentence, reveal its translation, mark unfamiliar words, and rate how much you understood.</p><div id="reading-example">
-  <p lang="it">Il gatto dorme.</p>
-  <button type="button" id="example-reveal">Show translation</button>
-  <div id="example-answer" hidden>
-    <p>The cat is sleeping.</p>
-    <button type="button" id="example-word" aria-pressed="false">Mark “dorme” as unfamiliar</button>
-    <button type="button" id="example-grade">Got it</button>
-  </div>
-  <p id="example-status" role="status"></p>
-</div><button type="button" data-vizint-close>Close</button></dialog>

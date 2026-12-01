@@ -21,6 +21,6 @@ datasets:
 source: Base map from Natural Earth. Lesson texts cite pinned Wikipedia revisions.
 media: false
 setup: screen
-howTo: panel
+howTo: inline
 settings: inline
 previewHash: "#lesson=mongol-empire"

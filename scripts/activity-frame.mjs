@@ -8,13 +8,14 @@ const scriptJSON = value => JSON.stringify(value).replace(/</g, '\\u003c');
  * apart from dataset packs it may fetch from `connect` origins.
  */
 export function activityFrame({
-  title, common, libraryStyles = '', styles, markup, code, sizing, media, modelTextures, images, context, packs = [], connect = [],
+  title, common, libraryStyles = '', styles, markup, code, sizing, media, modelTextures, images, instructionImages, context, packs = [], connect = [],
 }) {
+  const imageSources = [...(images || modelTextures ? ['blob:'] : []), ...(instructionImages ? ['data:'] : [])];
   const policy = [
     "default-src 'none'", "script-src 'unsafe-inline'", "style-src 'unsafe-inline'",
     ...(libraryStyles ? ['font-src data:'] : []),
     ...(media ? ['media-src blob:'] : []),
-    ...(images || modelTextures ? ['img-src blob:'] : []),
+    ...(imageSources.length ? [`img-src ${imageSources.join(' ')}`] : []),
     ...(connect.length || modelTextures
       ? [`connect-src ${[...connect, ...(modelTextures ? ['blob:'] : [])].join(' ')}`]
       : []),

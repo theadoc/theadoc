@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import ts from 'typescript';
 import { fixActivity } from './activity-codemod.mjs';
 import { activityFrame } from './activity-frame.mjs';
+import { embedInstructionIllustration } from './activity-instructions.mjs';
 import { activityProgram } from './activity-program.mjs';
 import { bundleActivity, libraryStyles } from './activity-libraries.mjs';
 
@@ -49,9 +50,10 @@ async function checkBrowser(draft, folder, browser, fixture, checks, diagnostics
     page.on('console', message => {
       if (message.type() === 'error') errors.add(message.text());
     });
-    const source = activityFrame({ common, libraryStyles: await libraryStyles(draft.libraries), ...draft });
     const frame = page.frameLocator('iframe');
     try {
+      const instructions = await embedInstructionIllustration(draft.markup, folder);
+      const source = activityFrame({ common, libraryStyles: await libraryStyles(draft.libraries), ...draft, ...instructions });
       await page.goto(await serveDraft(page, source));
       await frame.locator('body').waitFor();
       await page.locator('iframe').screenshot({ path: join(folder, 'preview.png') });

@@ -1,4 +1,4 @@
-import { activityPanel, datasetSetup } from 'vizint';
+import { datasetSetup } from 'vizint';
 import { context, rememberTags, datasetSession, historyReady, loadProblem, slot, state } from 'vizint';
 import { BoardScene } from './boardScene';
 import { createRelationshipIndex, planRound } from './tasks';
@@ -222,5 +222,3 @@ addEventListener('pagehide', event => {
   practice = undefined;
 });
 void initialize();
-
-activityPanel(/** @type {HTMLDialogElement} */ (document.querySelector('[data-vizint-how-to]')), /** @type {HTMLElement} */ (document.querySelector('[data-vizint-open-how-to]')));

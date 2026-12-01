@@ -1,9 +1,12 @@
 import { activityFrame } from './activity-frame.mjs';
+import { embedInstructionIllustration } from './activity-instructions.mjs';
 import { bundleActivity, libraryStyles } from './activity-libraries.mjs';
 import { datasetStore } from './datasets.mjs';
 import { readFileSync } from 'node:fs';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { entries } from '../src/catalog.mjs';
+import { fileURLToPath } from 'node:url';
+import { validateInteractionMarkup } from '../src/view-interactions.mjs';
 import { readActivityScript } from './activity-script.mjs';
 import { escapeHTML, writeLearningPages } from './learning-pages.mjs';
 
@@ -151,6 +154,8 @@ function tagLinks(tags = []) {
 for (const entry of entries) {
   const { slug, title, description, source, sizing } = entry;
   const markup = await read(`src/views/${slug}/activity.html`);
+  validateInteractionMarkup(entry, markup);
+  const instructions = await embedInstructionIllustration(markup, fileURLToPath(new URL(`src/views/${slug}/`, root)));
   const { parts, source: script } = await readActivityScript(entry);
   const code = await bundleActivity({ filename: parts.at(-1).file, source: script, libraries: entry.libraries ?? [] });
   const styles = await read(`src/views/${slug}/activity.css`);
@@ -161,7 +166,7 @@ for (const entry of entries) {
   const path = new URL(`${slug}/`, output);
   await mkdir(path, { recursive: true });
   await writeFile(new URL('view.html', path), activityFrame({
-    title, common, sizing, libraryStyles: await libraryStyles(entry.libraries), styles, markup, code, media: entry.media,
+    title, common, sizing, libraryStyles: await libraryStyles(entry.libraries), styles, ...instructions, code, media: entry.media,
     context, packs: data.packs, connect, images: entry.images === true, modelTextures: entry.modelTextures === true,
   }));
   if (entry.preview) await cp(new URL(`src/views/${slug}/preview.png`, root), new URL('preview.png', path));

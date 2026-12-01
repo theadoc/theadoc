@@ -2,7 +2,7 @@
   <div id="map"></div>
   <div id="toolbar">
     <button type="button" data-vizint-open-setup aria-controls="vizint-setup">Change map</button></div>
-  <p id="prompt" role="status" data-vizint-how-to-inline>Loading…</p>
+  <p id="prompt" role="status">Loading…</p>
   <div class="zoom" aria-label="Map zoom">
     <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
     <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
@@ -13,6 +13,7 @@
 
 <dialog id="vizint-setup" data-vizint-setup aria-labelledby="vizint-setup-title">
   <h2 id="vizint-setup-title">Choose a map</h2>
+  <p data-vizint-how-to-inline>Find the named country on the map or choose the name of the highlighted country.</p>
   <div class="vizint-setup-actions">
     <button type="button" data-vizint-resume hidden>Resume</button>
     <button type="button" data-vizint-change hidden>Change</button>

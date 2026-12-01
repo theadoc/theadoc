@@ -1,6 +1,5 @@
 <main id="game">
   <header class="toolbar">
-    <button type="button" data-vizint-open-how-to aria-controls="vizint-how-to">How to use</button>
 
     <div class="streak-track" aria-hidden="true"><span id="current-fill"></span><span id="record-fill"></span></div>
     <div id="streak" aria-label="Current streak: 0" title="Current streak: 0">
@@ -20,6 +19,7 @@
 </main>
 <dialog data-vizint-setup id="setup" aria-labelledby="setup-title">
   <h2 id="setup-title">Choose a language</h2>
+  <p data-vizint-how-to-inline>Listen to the instruction, then drag the matching piece to the requested position. Use Replay to hear the instruction again.</p>
   <div class="vizint-setup-actions">
     <button type="button" id="resume-language" data-vizint-resume hidden>Resume</button>
     <button type="button" data-vizint-change hidden>Change</button>
@@ -32,5 +32,3 @@
   </form>
   <button type="button" data-vizint-close hidden>Cancel</button>
 </dialog>
-
-<dialog id="vizint-how-to" data-vizint-how-to aria-labelledby="vizint-how-to-title"><h2 id="vizint-how-to-title">How to use</h2><p>Listen to the instruction, then drag the matching piece to the requested position. Use Replay to hear the instruction again.</p><button type="button" data-vizint-close>Close</button></dialog>

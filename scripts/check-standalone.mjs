@@ -257,12 +257,14 @@ try {
     assert.equal(await page.frameLocator('#activity iframe').locator('#current .prompt').first().textContent(), 'xin chào');
   });
 
-  await check('sentence reading stages the pair, preserves the card in help, and offers Resume', async page => {
+  await check('sentence reading shows instructions in setup, stages the pair, and offers Resume', async page => {
     await page.goto(`${origin}tatoeba-reading/view.html`);
     const setup = page.locator('[data-vizint-setup]');
     const target = id => setup.locator(`[data-vizint-choices] label:has(input[value="${id}"])`);
     const gloss = setup.locator('#setup-gloss input:checked');
     await setup.waitFor();
+    assert.match(await setup.locator('[data-vizint-how-to-inline]').textContent(), /tap unfamiliar words/);
+    assert.equal(await page.locator('[data-vizint-open-how-to]').count(), 0);
     assert.deepEqual(await setup.locator('[data-vizint-choices] .vizint-choice-card').allTextContents(),
       ['Italian', 'Vietnamese', 'Egyptian Arabic']);
     for (const [id, translation] of [['tatoeba-ita', 'eng'], ['tatoeba-vie', 'eng'], ['tatoeba-arz', 'deu']]) {
@@ -272,17 +274,6 @@ try {
     await setup.locator('form button').click();
     await page.locator('#sentence:not(:empty)').waitFor();
     const sentence = await page.locator('#sentence').textContent();
-    const trigger = page.locator('#toolbar [data-vizint-open-how-to]');
-    const progress = () => page.evaluate(() => localStorage.getItem('vizint/tatoeba-reading/progress'));
-    const before = await progress();
-    await trigger.click();
-    await page.locator('#example-reveal').click();
-    await page.locator('#example-word').click();
-    await page.locator('#example-grade').click();
-    await page.keyboard.press('Escape');
-    assert.equal(await trigger.evaluate(button => button === document.activeElement), true);
-    assert.equal(await page.locator('#sentence').textContent(), sentence);
-    assert.equal(await progress(), before);
     await page.locator('[data-vizint-open-setup]').click();
     await target('tatoeba-vie').click();
     await setup.getByRole('button', { name: 'Cancel' }).click();
