@@ -283,6 +283,38 @@ try {
     await page.locator('#sentence[lang="arz"]:not(:empty)').waitFor();
   });
 
+  await check('reading desk supports keyboard and narrow touch layouts', async page => {
+    await page.goto(`${origin}tatoeba-reading/view.html#target=tatoeba-arz`);
+    const sentence = page.locator('#sentence[dir="rtl"]');
+    const reveal = page.locator('#reveal');
+    const answer = page.locator('#answer');
+    const word = sentence.locator('.word').first();
+    await reveal.waitFor();
+    assert.ok((await answer.count()) && !(await answer.isVisible()));
+    assert.equal(await page.locator('#card').evaluate(card => getComputedStyle(card).gridTemplateColumns.split(' ').length), 2);
+    await reveal.focus();
+    await page.keyboard.press('Space');
+    await answer.waitFor();
+    assert.ok(await sentence.evaluate(node => document.activeElement === node));
+    await page.keyboard.press('Tab');
+    assert.ok(await word.evaluate(node => document.activeElement === node));
+    await page.keyboard.press('Enter');
+    assert.equal(await word.getAttribute('aria-pressed'), 'true');
+    await page.keyboard.press('3');
+    await reveal.waitFor();
+    await page.waitForFunction(() => document.activeElement?.id === 'reading');
+
+    await page.setViewportSize({ width: 320, height: 640 });
+    await reveal.click();
+    assert.equal(await page.locator('#card').evaluate(card => getComputedStyle(card).gridTemplateColumns.split(' ').length), 1);
+    assert.ok((await sentence.boundingBox()).y < (await answer.boundingBox()).y);
+    await word.click();
+    assert.equal(await word.getAttribute('aria-pressed'), 'true');
+    await page.locator('[data-grade="0.5"]').click();
+    await reveal.waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  });
+
   await check('history map highlights a recent country only with modern reference enabled', async page => {
     await page.goto(`${origin}world-map/`);
     const world = page.frameLocator('#activity iframe');

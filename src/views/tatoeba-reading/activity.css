@@ -1,34 +1,120 @@
-:root { --panel: #fff; --text: #17253c; --muted: #52627a; --border: #b4c3d4; --unknown: #fde68a; --accent: #1d4ed8; color: var(--text); }
-body { padding: 0; background: var(--panel); }
-button { border: 1px solid var(--border); border-radius: .65rem; padding: .5rem .9rem; color: var(--text); background: var(--panel); font: inherit; cursor: pointer; }
-button:hover { border-color: var(--accent); }
-button.link { border: 0; padding: .25rem; color: var(--accent); text-decoration: underline; background: none; }
-kbd { font-size: .75em; color: var(--muted); border: 1px solid var(--border); border-radius: .3rem; padding: 0 .3rem; margin-inline-start: .3rem; }
-#reading { min-height: 100dvh; display: flex; flex-direction: column; gap: 1rem; padding: .9rem 1rem 1.2rem; max-width: 46rem; margin: 0 auto; }
-#toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; }
-#toolbar .vizint-dataset-credit, #gloss-credit .vizint-dataset-credit { display: block; font-size: .6875rem; color: var(--muted); }
-#progress { margin: 0; font-size: .85rem; color: var(--muted); }
-#card { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1rem; }
-#sentence { font-size: clamp(1.4rem, 4vw, 2rem); line-height: 1.6; margin: 0; }
-#sentence[dir="rtl"] { font-size: clamp(1.6rem, 5vw, 2.3rem); }
-#sentence .word { border-radius: .35rem; padding: 0 .1rem; }
-#sentence.marking .word { cursor: pointer; box-shadow: inset 0 -2px 0 var(--border); }
-#sentence.marking .word:hover { background: #e0e7ff; }
-#sentence .word.unknown { background: var(--unknown); box-shadow: inset 0 -2px 0 #d97706; }
-#sentence .word:focus-visible { outline: 2px solid var(--accent); }
-#hint, #mark-hint { margin: 0; color: var(--muted); font-size: .9rem; }
-#translations { margin: 0; padding: 0; list-style: none; display: grid; gap: .35rem; font-size: 1.1rem; }
-#translations small { color: var(--muted); font-size: .75rem; margin-inline-start: .4rem; }
-#gloss { margin: 0; min-height: 1.3em; color: var(--muted); }
-#credit { margin: 0; font-size: .75rem; color: var(--muted); }
-#credit a, #translations a { color: inherit; }
-#status { margin: 0; color: var(--muted); }
-#status:empty { display: none; }
-#actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
-#grades { display: flex; gap: .6rem; flex-wrap: wrap; }
-#change-level { margin-inline-start: auto; font-size: .85rem; }
-#placement[open] { flex: 1; display: grid; align-content: center; gap: .6rem; }
-#placement h2 { margin: 0; font-size: 1.3rem; }
-#placement p { margin: 0; color: var(--muted); }
+:root {
+  --paper: #f7f5ef;
+  --panel: #fffdf8;
+  --text: #282c25;
+  --muted: #585e53;
+  --border: #d3d5ca;
+  --accent: #354e40;
+  --tint: #e7ede3;
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+
+body { margin: 0; padding: 0; background: var(--paper); }
+
+#reading {
+  box-sizing: border-box;
+  max-width: 70rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  display: grid;
+  gap: 1.5rem;
+}
+
+#toolbar, .settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+#toolbar {
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+#language-pair { margin: 0; font-weight: 650; }
+#progress { margin: .25rem 0 0; color: var(--muted); font-size: .875rem; }
+
+#card {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 1.5rem;
+}
+
+.original, .review {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+.original {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  box-shadow: 0 8px 24px rgb(40 44 37 / .05);
+}
+
+.review { display: grid; align-content: start; gap: 1.25rem; }
+#sentence, #translations { font-family: Georgia, ui-serif, serif; }
+#sentence { margin: 0; font-size: clamp(1.75rem, 3.5vw, 2.75rem); line-height: 1.5; }
+#sentence .word { border-radius: .15em; }
+#sentence.marking .word { cursor: pointer; }
+#sentence.marking .word:hover { background: var(--tint); }
+#sentence.marking .word.unknown { background: var(--tint); text-decoration: underline solid var(--accent) .06em; text-underline-offset: .15em; }
+#mark-hint, #gloss, #status { color: var(--muted); }
+#mark-hint { margin: .75rem 0 0; font-size: .875rem; }
+#translations, #translation-credits { margin: 0; padding: 0; list-style: none; }
+#translations { display: grid; gap: .75rem; font-size: 1.25rem; line-height: 1.5; }
+#gloss { margin: .75rem 0 0; padding-top: .75rem; border-top: 1px solid var(--border); }
+#gloss:empty, #status:empty, #language-pair:empty, #progress:empty { display: none; }
+#grades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+
+#reading button, #vizint-setup button {
+  min-height: 44px;
+  padding: .5rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+#reading button:hover, #vizint-setup button:hover { background: var(--tint); }
+#reading :focus-visible, #vizint-setup :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#reading:focus, #sentence:focus { outline: none; }
+#sentence .word:focus-visible {
+  outline: none;
+  background: var(--tint);
+  text-decoration: underline solid var(--accent) .09em;
+  text-underline-offset: .18em;
+}
+
+#reading #reveal, #vizint-setup button[type="submit"] {
+  justify-self: start;
+  padding-inline: 1.125rem;
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#reading #reveal:hover, #vizint-setup button[type="submit"]:hover { background: #293e32; }
+#grades button { padding-inline: .25rem; font-size: .875rem; white-space: nowrap; }
+#placement, #vizint-setup { color: var(--text); background: var(--panel); border-color: var(--border); }
+
+#sources { color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
+#sources summary { cursor: pointer; width: fit-content; }
+#sources a { color: inherit; }
+#status { margin: 0; }
+#placement[open] { display: grid; gap: .75rem; }
+#placement h2, #placement p { margin: 0; }
 #placement-options { display: flex; flex-wrap: wrap; gap: .5rem; }
 [hidden] { display: none !important; }
+
+@media (width < 760px) {
+  #card { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+}

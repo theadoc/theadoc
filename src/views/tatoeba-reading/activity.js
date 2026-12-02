@@ -30,6 +30,9 @@ const placement = /** @type {HTMLDialogElement} */ (node('placement'));
 node('cancel-placement').onclick = () => placement.close();
 const changeLevel = node('change-level');
 const glossNode = node('gloss');
+const markHint = node('mark-hint');
+const translationCredits = node('translation-credits');
+const sources = /** @type {HTMLDetailsElement} */ (node('sources'));
 
 const LEVELS = [[0, 'None yet'], [500, 'About 500'], [1000, 'About 1,000'], [2000, 'About 2,000'], [3000, '3,000 or more']];
 const PREDICTIONS = 2000;
@@ -138,6 +141,8 @@ const begin = () => datasetSession({
   async start(language, state, signal) {
     data = language;
     scoped = state;
+    node('language-pair').textContent = `${language.meta.name} → ${VIA[language.learner] ?? glosses.option().title}`;
+    node('translations').lang = language.learner === 'deu' ? 'de' : 'en';
     sentenceNode.dir = language.meta.dir;
     sentenceNode.lang = language.meta.language;
     const previous = pendingCard;
@@ -172,6 +177,10 @@ const begin = () => datasetSession({
       data = current = undefined;
       placement.close();
       card.hidden = revealButton.hidden = grades.hidden = changeLevel.hidden = true;
+      node('language-pair').textContent = '';
+      node('progress').textContent = '';
+      node('credit').replaceChildren();
+      translationCredits.replaceChildren();
       setStatus('Loading…');
     } else if (status.state === 'error') {
       statusNode.replaceChildren(loadProblem(status, `Could not load the ${slot('target').option().title}.`));
@@ -213,7 +222,7 @@ async function next() {
   current = pick(learner, data.sentences, data.byFlemma, { mode: data.meta.mode, practiced });
   progress(learner);
   if (!current) {
-    card.hidden = true;
+    card.hidden = revealButton.hidden = grades.hidden = true;
     setStatus('No sentences left for now. Come back when words are due.');
     return;
   }
@@ -266,7 +275,9 @@ function present(sentence) {
   glossNode.textContent = '';
   answer.hidden = grades.hidden = true;
   card.hidden = revealButton.hidden = changeLevel.hidden = false;
-  node('hint').hidden = false;
+  markHint.hidden = true;
+  translationCredits.replaceChildren();
+  sources.open = false;
   changeLevel.hidden = data?.meta.mode === 'small-corpus';
   node('credit').replaceChildren(link(`#${sentence.sid} by ${sentence.owner}`, sentence.sid), ' · CC BY 2.0 FR');
   setStatus();
@@ -286,11 +297,15 @@ function reveal() {
   if (!current || revealed || !data) return;
   revealed = true;
   const loaded = data;
-  node('translations').replaceChildren(...(loaded.translations.get(current.sentence.sid) ?? []).map(([text, sid, via, owner]) => {
+  const translations = loaded.translations.get(current.sentence.sid) ?? [];
+  node('translations').replaceChildren(...translations.map(([text]) => {
     const item = document.createElement('li');
-    const credit = document.createElement('small');
-    credit.append(via === 'direct' ? '' : `via ${VIA[via] ?? via} · `, link(`#${sid} by ${owner}`, sid));
-    item.append(text, credit);
+    item.textContent = text;
+    return item;
+  }));
+  translationCredits.replaceChildren(...translations.map(([, sid, via, owner]) => {
+    const item = document.createElement('li');
+    item.append(via === 'direct' ? '' : `via ${VIA[via] ?? via} · `, link(`#${sid} by ${owner}`, sid));
     return item;
   }));
   for (const word of sentenceNode.querySelectorAll('.word')) {
@@ -299,9 +314,12 @@ function reveal() {
     word.setAttribute('aria-pressed', 'false');
   }
   sentenceNode.classList.add('marking');
-  node('hint').hidden = revealButton.hidden = true;
+  const revealHadFocus = document.activeElement === revealButton;
+  revealButton.hidden = true;
   answer.hidden = grades.hidden = false;
-  sentenceNode.querySelector('.word')?.setAttribute('tabindex', '0');
+  const firstWord = /** @type {HTMLElement | null} */ (sentenceNode.querySelector('.word'));
+  markHint.hidden = !firstWord;
+  if (revealHadFocus) sentenceNode.focus({ preventScroll: true });
 }
 
 /** @param {HTMLElement} word */
@@ -315,9 +333,9 @@ function toggle(word) {
     if (marked) unknown.add(index);
     else unknown.delete(index);
   }
-  if (data?.meta.mode === 'small-corpus' && word.dataset.gloss) {
-    glossNode.textContent = `${word.textContent} ≈ ${word.dataset.gloss} (English, aligned automatically)`;
-  }
+  glossNode.textContent = data?.meta.mode === 'small-corpus' && word.dataset.gloss
+    ? `${word.textContent} ≈ ${word.dataset.gloss} (English, aligned automatically)`
+    : '';
 }
 
 /** @param {number} score */
@@ -335,7 +353,16 @@ function grade(score) {
   log.push({ event: event.id, pAllKnown: round(current.pAllKnown), pUnderstood: round(current.pUnderstood),
     nNew: current.nNew, unknown: unknown.size, score });
   scoped?.set('predictions', log.slice(-PREDICTIONS));
-  void next();
+  revealed = false;
+  current = undefined;
+  if (card.contains(document.activeElement)) node('reading').focus({ preventScroll: true });
+  card.hidden = grades.hidden = changeLevel.hidden = true;
+  setStatus('Loading…');
+  const signal = session?.signal;
+  void next().catch(() => {
+    if (signal?.aborted) return;
+    setStatus('Could not load the next sentence.');
+  });
 }
 
 /** @param {number} value */
@@ -352,14 +379,14 @@ sentenceNode.addEventListener('keydown', event => {
     toggle(word);
   }
 });
-revealButton.addEventListener('click', reveal);
+revealButton.addEventListener('click', () => reveal());
 for (const button of grades.querySelectorAll('button')) {
   button.addEventListener('click', () => grade(Number(/** @type {HTMLElement} */ (button).dataset.grade)));
 }
 changeLevel.addEventListener('click', () => askPlacement(false));
 document.addEventListener('keydown', event => {
   if (document.querySelector('dialog[open]')) return;
-  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.repeat || event.defaultPrevented) return;
   const onWord = /** @type {HTMLElement} */ (event.target).closest?.('.word');
   // Buttons and words handle Space and Enter themselves.
   if ((event.key === ' ' || event.key === 'Enter') && (event.target instanceof HTMLButtonElement || onWord)) return;

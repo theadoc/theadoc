@@ -1,9 +1,13 @@
-<section id="reading">
+<section id="reading" tabindex="-1" aria-label="Sentence reading">
   <header id="toolbar">
-
-    <button type="button" data-vizint-open-setup aria-controls="vizint-setup">Change languages</button>
-    <div id="picker"></div>
-    <p id="progress" aria-live="polite"></p>
+    <div>
+      <p id="language-pair"></p>
+      <p id="progress" aria-live="polite"></p>
+    </div>
+    <div class="settings">
+      <button type="button" data-vizint-open-setup aria-controls="vizint-setup">Change languages</button>
+      <button id="change-level" data-vizint-open-settings aria-controls="placement" type="button" hidden>Change level</button>
+    </div>
   </header>
 
   <dialog id="placement" data-vizint-settings aria-labelledby="placement-title">
@@ -14,28 +18,32 @@
   </dialog>
 
   <article id="card" hidden>
-    <p id="sentence" lang=""></p>
-    <p id="hint">Translate it in your head, then show the translation.</p>
-    <div id="answer" hidden>
-      <ul id="translations"></ul>
-      <p id="mark-hint">Tap the words you did not know.</p>
-      <p id="gloss" role="status"></p>
-    </div>
-    <p id="credit"></p>
+    <section class="original" aria-label="Original sentence">
+      <p id="sentence" lang="" tabindex="-1"></p>
+      <p id="mark-hint" hidden>Mark unfamiliar words.</p>
+    </section>
+    <section class="review" aria-label="Translation and rating">
+      <button id="reveal" type="button" hidden>Show translation</button>
+      <div id="answer" hidden>
+        <ul id="translations"></ul>
+        <p id="gloss" role="status"></p>
+      </div>
+      <div id="grades" hidden>
+        <button type="button" data-grade="0">Missed it</button>
+        <button type="button" data-grade="0.5">Partly</button>
+        <button type="button" data-grade="1">Got it</button>
+      </div>
+    </section>
   </article>
 
-  <p id="status" role="status">Loading…</p>
-
-  <footer id="actions">
-    <button id="reveal" type="button" hidden>Show translation <kbd>Space</kbd></button>
-    <div id="grades" hidden>
-      <button type="button" data-grade="0">Missed it <kbd>1</kbd></button>
-      <button type="button" data-grade="0.5">Partly <kbd>2</kbd></button>
-      <button type="button" data-grade="1">Got it <kbd>3</kbd></button>
-    </div>
-    <button id="change-level" data-vizint-open-settings aria-controls="placement" type="button" class="link" hidden>Change level</button>
-  </footer>
-  <div id="gloss-credit"></div>
+  <p id="status" role="status" tabindex="-1">Loading…</p>
+  <details id="sources">
+    <summary>Sources</summary>
+    <p id="credit"></p>
+    <ul id="translation-credits"></ul>
+    <div id="picker"></div>
+    <div id="gloss-credit"></div>
+  </details>
 </section>
 
 <dialog id="vizint-setup" data-vizint-setup aria-labelledby="vizint-setup-title">
