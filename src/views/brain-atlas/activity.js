@@ -1,4 +1,4 @@
-import { progress as store, historyReady, slot, state } from 'vizint';
+import { progress as store, historyReady, slot, state } from 'theadoc';
 import { createFollower } from './callout.mjs';
 import { decodeMesh } from './atlas.mjs';
 import { addConfusion, family, indexAtlas, locationLine, makeQuestion, nameOf } from './questions.mjs';
@@ -45,7 +45,7 @@ let atlas;
 let anchors = [];
 /** @type {any} */
 let sliceIndex;
-/** @type {import('vizint').Pack} */
+/** @type {import('theadoc').Pack} */
 let atlasPack;
 /** @type {ReturnType<typeof createViewer> | null} */
 let viewer = null;

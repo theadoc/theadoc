@@ -1,4 +1,4 @@
-import { context, rememberTags } from 'vizint';
+import { context, rememberTags } from 'theadoc';
 
 const prediction = 5;
 const baseline = 198;

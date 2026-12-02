@@ -308,7 +308,7 @@ wheels = [
 ]
 
 [[package]]
-name = "vizint-cms"
+name = "theadoc-cms"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

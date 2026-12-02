@@ -65,6 +65,6 @@ export const server = createServer(async (req, res) => {
 });
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   server.listen(Number(process.env.PORT ?? 8000), '127.0.0.1', () => {
-    console.log('Vizint listening on http://127.0.0.1:' + server.address().port);
+    console.log('theadoc listening on http://127.0.0.1:' + server.address().port);
   });
 }

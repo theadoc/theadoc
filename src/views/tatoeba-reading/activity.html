@@ -5,7 +5,7 @@
       <p id="progress" aria-live="polite"></p>
     </div>
     <div class="settings">
-      <button type="button" data-vizint-open-setup aria-controls="vizint-setup">Change languages</button>
+      <button type="button" data-vizint-open-setup aria-controls="theadoc-setup">Change languages</button>
       <button id="change-level" data-vizint-open-settings aria-controls="placement" type="button" hidden>Change level</button>
     </div>
   </header>
@@ -46,10 +46,10 @@
   </details>
 </section>
 
-<dialog id="vizint-setup" data-vizint-setup aria-labelledby="vizint-setup-title">
-  <h2 id="vizint-setup-title">Choose your reading language</h2>
+<dialog id="theadoc-setup" data-vizint-setup aria-labelledby="theadoc-setup-title">
+  <h2 id="theadoc-setup-title">Choose your reading language</h2>
   <p data-vizint-how-to-inline>Read the sentence and translate it in your head. Show the translation, tap unfamiliar words, and rate how much you understood.</p>
-  <div class="vizint-setup-actions">
+  <div class="theadoc-setup-actions">
     <button type="button" data-vizint-resume hidden>Resume</button>
     <button type="button" data-vizint-change hidden>Change</button>
   </div>
@@ -57,7 +57,7 @@
     <fieldset data-vizint-choices><legend>Language you’re learning</legend></fieldset>
     <fieldset id="setup-gloss"><legend>Show translations in</legend></fieldset>
     <p id="pair-status" role="status"></p>
-    <div class="vizint-setup-actions">
+    <div class="theadoc-setup-actions">
       <button type="submit">Start</button>
     </div>
   </form>

@@ -352,8 +352,8 @@ def setup(root, disable=False):
         db.execute("INSERT OR REPLACE INTO settings VALUES('enabled',?)", ("0" if disable else "1",))
         if not disable and not was_enabled:
             db.execute("INSERT OR REPLACE INTO settings VALUES('enabled_at',?)", (str(time.time()),))
-    print("Vizint authoring tracking disabled." if disable else
-          "Vizint authoring tracking enabled. Start new client sessions and trust the new hooks if prompted.")
+    print("theadoc authoring tracking disabled." if disable else
+          "theadoc authoring tracking enabled. Start new client sessions and trust the new hooks if prompted.")
 
 
 def client_paths(enabled_at, tracked):
@@ -609,7 +609,7 @@ def main():
             hook(root, args.client, json.load(sys.stdin))
         except (OSError, sqlite3.Error, ValueError, TypeError, subprocess.SubprocessError) as error:
             # The telemetry hook cannot be allowed to interrupt the client.
-            print(f"Vizint authoring capture: {error}", file=sys.stderr)
+            print(f"theadoc authoring capture: {error}", file=sys.stderr)
 
 
 if __name__ == "__main__":

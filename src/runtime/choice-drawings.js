@@ -15,7 +15,7 @@ const vietnamese = [
 
 const italian = [
   { path: 'M13 11 Q10 23 13 37', color: '#008a50' },
-  { path: 'M24 12 Q22 25 24 36', color: 'var(--vizint-white-stroke)' },
+  { path: 'M24 12 Q22 25 24 36', color: 'var(--theadoc-white-stroke)' },
   { path: 'M35 10 Q37 22 34 36', color: '#cc2a3d' },
 ];
 const german = [
@@ -31,14 +31,14 @@ const languageDrawings = {
   'tatoeba-ita': italian,
   'tatoeba-arz': [
     { path: 'M9 13 Q24 10 39 13', color: '#ce1126' },
-    { path: 'M8 24 Q13 22 17 24 M31 24 Q36 22 40 24', color: 'var(--vizint-white-stroke)' },
+    { path: 'M8 24 Q13 22 17 24 M31 24 Q36 22 40 24', color: 'var(--theadoc-white-stroke)' },
     { path: 'M20 24 L21 20 L24 23 L27 20 L28 24 M24 23 V28', color: '#b67a15' },
     { path: 'M9 35 Q24 32 39 35', color: '#202020' },
   ],
   'tatoeba-gloss-eng': [
     { path: 'M10 11 L17 18 M31 30 L38 37 M37 10 L31 17 M17 31 L10 37', color: '#23478c' },
     { path: 'M24 8 Q22 22 24 40 M8 24 Q25 26 40 23', color: '#c8102e' },
-    { path: 'M29 9 L28 19 M29 29 L28 39 M9 19 L19 20 M29 19 L39 18', color: 'var(--vizint-white-stroke)' },
+    { path: 'M29 9 L28 19 M29 29 L28 39 M9 19 L19 20 M29 19 L39 18', color: 'var(--theadoc-white-stroke)' },
   ],
   'tatoeba-gloss-deu': german,
   'tprboard-vie': vietnamese,
@@ -46,7 +46,7 @@ const languageDrawings = {
   'tprboard-deu': german,
   'tprboard-fra': [
     { path: 'M12 12 Q15 23 12 36', color: '#244c98' },
-    { path: 'M24 11 Q24 24 23 37', color: 'var(--vizint-white-stroke)' },
+    { path: 'M24 11 Q24 24 23 37', color: 'var(--theadoc-white-stroke)' },
     { path: 'M35 11 Q33 22 36 36', color: '#cf243f' },
   ],
   'tprboard-arb': [

@@ -9,7 +9,7 @@
  * }} ViewContext
  */
 
-const element = document.getElementById('vizint-view');
+const element = document.getElementById('theadoc-view');
 
 /**
  * What the build tells the view about itself. A frame built without it, such

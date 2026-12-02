@@ -16,7 +16,7 @@ const profileLock = (work) => navigator.locks.request('vizint-profile', work);
 export async function login(name, password, signup) {
   await profileLock(async () => {
     if (await remembered.read()) throw Error('Already signed in.');
-    await remembered.save(await signIn(location.origin, { name, password, signup, device: 'Vizint' }));
+    await remembered.save(await signIn(location.origin, { name, password, signup, device: 'theadoc' }));
   });
   location.reload();
 }

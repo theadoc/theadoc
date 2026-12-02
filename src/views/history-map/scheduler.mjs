@@ -1,10 +1,10 @@
-import { isDue, review } from 'vizint/srs';
+import { isDue, review } from 'theadoc/srs';
 
 /**
- * @typedef {import('vizint/srs').Card} Card
+ * @typedef {import('theadoc/srs').Card} Card
  * @typedef {'identify' | 'locate' | 'place' | 'when'} ExerciseType
  * @typedef {{ type: ExerciseType, entity: string, year?: number, fact: string }} Item
- * @typedef {import('vizint').ProgressEntry} Event
+ * @typedef {import('theadoc').ProgressEntry} Event
  * @typedef {{ facts: Map<string, Card>, instances: Map<string, Card>, explored: Set<string> }} Progress
  */
 

@@ -1,15 +1,15 @@
-import { datasetSetup } from 'vizint';
+import { datasetSetup } from 'theadoc';
 import {
   easeCubicInOut, geoArea, geoCircle, geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath,
   pointers, select, timer, zoom, zoomIdentity,
 } from 'd3';
-import { progress as store, datasetPicker, datasetSession, loadProblem, recentTags, slot, state } from 'vizint';
+import { progress as store, datasetPicker, datasetSession, loadProblem, recentTags, slot, state } from 'theadoc';
 import {
   closedDashes, distanceKm, EARTH_KM, labelPoint, prepare, resolvePath, ringAt, smooth, SPLIT_YEARS,
   toleranceScore, visibleAt,
 } from './geometry.mjs';
 import { placeCallout, towards } from './callout.mjs';
-import { PASS } from 'vizint/srs';
+import { PASS } from 'theadoc/srs';
 import { lessonItems, nextItem, replay, SESSION_LENGTH } from './scheduler.mjs';
 
 /**
@@ -65,7 +65,7 @@ let lesson;
 let lessonId = '';
 /** @type {ReturnType<typeof prepare>} */
 let prepared = new Map();
-/** @type {import('vizint').Pack | undefined} */
+/** @type {import('theadoc').Pack | undefined} */
 let basePack;
 /** @type {Map<string, BaseShapes>} */
 const baseLayers = new Map();
@@ -90,7 +90,7 @@ let moving = false;
 let hiddenLayers = new Set(/** @type {string[]} */ (state.get('hidden-layers') ?? ['reference']));
 /** @type {Item[]} */
 let items = [];
-/** @type {import('vizint').ScopedState | undefined} */
+/** @type {import('theadoc').ScopedState | undefined} */
 let lessonState;
 /** @type {Question | undefined} */
 let question;
@@ -802,7 +802,7 @@ const begin = () => datasetSession({
   slots: { lesson: 'required', base: 'optional', reference: 'optional' },
   async load({ lesson: lessonPack, base, reference }) {
     const optional = (/** @type {Promise<any> | undefined} */ pending) => pending?.catch(error => { console.warn(error); return undefined; });
-    const [data, coarse, points, practiced] = await Promise.all([/** @type {import('vizint').Pack} */ (lessonPack).json('lesson.json'),
+    const [data, coarse, points, practiced] = await Promise.all([/** @type {import('theadoc').Pack} */ (lessonPack).json('lesson.json'),
       optional(base?.json('110m.json')), optional(reference?.json('points.json')), recentTags({ signal: 'practiced' })]);
     return { id: lessons.current, lesson: /** @type {Lesson} */ (data), base, coarse, points, practiced };
   },

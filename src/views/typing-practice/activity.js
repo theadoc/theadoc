@@ -1,4 +1,4 @@
-import { historyReady, illustratedChoice, recentTags, rememberTags, state } from 'vizint';
+import { historyReady, illustratedChoice, recentTags, rememberTags, state } from 'theadoc';
 import { wordToKeystrokes } from './keystrokes.ts';
 import words from './words.mjs';
 

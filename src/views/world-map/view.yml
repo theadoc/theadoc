@@ -4,7 +4,7 @@ tags: [geography, countries, maps]
 previewReady: "#answers button"
 description: Find and identify countries.
 sizing: viewport
-libraries: [d3, vizint/srs]
+libraries: [d3, theadoc/srs]
 datasets:
   map:
     kind: country-map

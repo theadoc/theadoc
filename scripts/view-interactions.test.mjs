@@ -46,7 +46,7 @@ test('instructions are plain text and live inside required setup', () => {
 });
 
 test('standalone frames embed the PNG and overlay when supplied', async () => {
-  const folder = await mkdtemp(join(tmpdir(), 'vizint-instructions-'));
+  const folder = await mkdtemp(join(tmpdir(), 'theadoc-instructions-'));
   try {
     const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0uUAAAAASUVORK5CYII=';
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><path d="M0 0L1 1"/></svg>';

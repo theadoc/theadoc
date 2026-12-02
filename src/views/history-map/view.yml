@@ -4,7 +4,7 @@ tags: [history, geography, maps]
 previewReady: "#stop-core:not(:empty)"
 description: Step through a period of history on the globe, then practise places, regions and dates.
 sizing: viewport
-libraries: [d3, vizint/srs]
+libraries: [d3, theadoc/srs]
 datasets:
   lesson:
     kind: history-lesson

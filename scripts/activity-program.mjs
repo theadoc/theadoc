@@ -33,7 +33,7 @@ function resolver(filename, libraries, settings, host) {
       : shared ? { folder: dirname(shared.entry) + sep, allowed: shared.requires } : undefined;
     return imports.map(name => {
       if (!scope) return ts.resolveModuleName(name, containingFile, settings, host).resolvedModule;
-      if (name === 'vizint') return js(runtime);
+      if (name === 'theadoc' || name === 'vizint') return js(runtime);
       if (name.startsWith('.')) {
         const resolved = ts.resolveModuleName(name, containingFile, settings, host).resolvedModule;
         return resolved?.resolvedFileName.startsWith(scope.folder) ? resolved : undefined;

@@ -1,4 +1,4 @@
-import { context, rememberTags } from 'vizint';
+import { context, rememberTags } from 'theadoc';
 
 const positiveScores = [94, 88, 81, 72, 64, 56, 43, 31];
 const negativeScores = [76, 53, 47, 36, 25, 18, 11, 5];

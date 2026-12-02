@@ -1,5 +1,5 @@
 import { defaultModel, updateRecall } from './ebisu'
-import { state } from "vizint"
+import { state } from "theadoc"
 import type { EbisuModel, LanguageProgress, LearningItem, RoundOutcome, SentenceLearningItem, TaskCandidate } from "./types"
 
 const HOURS_PER_MILLISECOND = 1 / (1000 * 60 * 60)

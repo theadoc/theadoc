@@ -148,8 +148,8 @@ same runs: a run an agent starts appears in the dashboard as
 **Agent · name**, and notes go both ways.
 
 ```sh
-claude mcp add --transport http vizint-eval http://127.0.0.1:8765/mcp
-codex mcp add vizint-eval --url http://127.0.0.1:8765/mcp
+claude mcp add --transport http theadoc-eval http://127.0.0.1:8765/mcp
+codex mcp add theadoc-eval --url http://127.0.0.1:8765/mcp
 ```
 
 | Tool | Purpose |
@@ -203,7 +203,7 @@ libraries: [three]
 ```
 
 The build bundles the imports and inlines the result. The bundle supports
-static imports from the declared package entry points, the `vizint` runtime
+static imports from the declared package entry points, the `theadoc` runtime
 (for example `rememberTags()`, see `doc/view-folders.md`), and modules in the view's
 own folder. Keep assets and data offline, and handle missing browser
 capabilities such as WebGL 2 in the activity.
@@ -254,7 +254,7 @@ them on its `Interrupt` hook, and both clients close an open turn on
 `SessionEnd`. Re-run `setup` after updating the tracker to register new hook
 events. Codex then lists them in `/hooks` for review.
 
-Keep working in the Vizint checkout, its Git worktrees, or your local Vizint
+Keep working in the theadoc checkout, its Git worktrees, or your local theadoc
 workshop. Capture happens even when the dashboard is closed. Open **Authoring**
 in the dashboard to process queued checkout checks and read the timeline. Workshop checks appear from the workshop's normal workflow when
 the client records them. The dashboard marks uncertain attribution and

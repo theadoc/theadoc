@@ -1,5 +1,5 @@
-import { datasetSetup } from 'vizint';
-import { datasetPicker, datasetSession, loadProblem, slot, progress } from 'vizint';
+import { datasetSetup } from 'theadoc';
+import { datasetPicker, datasetSession, loadProblem, slot, progress } from 'theadoc';
 import { buildCatalog, languages } from './languages.mjs';
 import { selectRound } from './scheduler.mjs';
 
@@ -32,14 +32,14 @@ const speech = slot('speech');
 element('#dataset').prepend(datasetPicker(speech, { selectable: false }));
 /** @type {Map<string, Set<string>>} */
 const usedWords = new Map();
-/** @type {import('vizint').Pack | undefined} */
+/** @type {import('theadoc').Pack | undefined} */
 let pack;
 let code = '';
 /** @type {Clip[]} */
 let catalog = [];
 /** @type {Set<string>} */
 let hidden = new Set();
-/** @type {import('vizint').ScopedState | undefined} */
+/** @type {import('theadoc').ScopedState | undefined} */
 let scoped;
 /** @type {Round | undefined} */
 let round;
@@ -109,14 +109,14 @@ replay.onclick = play;
 async function loadAudio(current) {
   audioFailed = false;
   try {
-    const url = await /** @type {import('vizint').Pack} */ (pack).blobUrl(`audio/${current.clip.filename}`);
+    const url = await /** @type {import('theadoc').Pack} */ (pack).blobUrl(`audio/${current.clip.filename}`);
     if (round !== current) return;
     audio.src = url;
     audioReady = true;
     replay.disabled = false;
     audioStatus.textContent = '';
     for (const button of answerButtons()) button.disabled = current.complete || button.classList.contains('wrong');
-    if (document.activeElement?.closest('.vizint-dataset')) prompt.focus({ preventScroll: true });
+    if (document.activeElement?.closest('.theadoc-dataset')) prompt.focus({ preventScroll: true });
     if (focusAnswers && document.activeElement === document.body) answerButtons()[0]?.focus({ preventScroll: true });
     focusAnswers = false;
     void play();
@@ -223,7 +223,7 @@ addEventListener('keydown', event => {
 const begin = () => datasetSession({
   slots: { speech: 'required' },
   async load({ speech: loaded }) {
-    const pack = /** @type {import('vizint').Pack} */ (loaded);
+    const pack = /** @type {import('theadoc').Pack} */ (loaded);
     const language = String(pack.meta.language);
     if (!Object.hasOwn(languages, language)) throw new Error(`Unsupported language ${language}`);
     return { pack, language, catalog: buildCatalog(await pack.json('clips.json'), language) };

@@ -22,7 +22,7 @@ import { buildLesson } from '../src/views/brain-atlas/lesson.mjs';
 const root = new URL('../', import.meta.url);
 const lessonDir = new URL('src/datasets/brain-lessons/', root);
 const cacheDir = new URL('.cache/brain-facts/', root);
-const AGENT = 'vizint-brain-facts (educational atlas)';
+const AGENT = 'theadoc-brain-facts (educational atlas)';
 const OLLAMA = process.env.OLLAMA_URL ?? 'http://127.0.0.1:11434';
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL ?? 'qwen3.5:9b';
 /** A neutral working folder, so the CLIs pick up no project settings or hooks. */

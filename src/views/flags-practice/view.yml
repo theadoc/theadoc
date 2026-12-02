@@ -3,7 +3,7 @@ description: Identify flags of the world and review the ones you miss.
 tags: [geography, flags, countries]
 previewReady: "#answers button:enabled"
 images: true
-libraries: [vizint/srs]
+libraries: [theadoc/srs]
 datasets:
   flags:
     kind: flag-deck

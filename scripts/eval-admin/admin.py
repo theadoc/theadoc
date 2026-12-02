@@ -35,7 +35,7 @@ NOTE_LIMIT = 4000
 flask = Flask(__name__)
 flask.secret_key = secrets.token_hex(32)
 mcp = FastMCP(
-    "Vizint evaluation", stateless_http=True, json_response=True, streamable_http_path="/mcp",
+    "theadoc evaluation", stateless_http=True, json_response=True, streamable_http_path="/mcp",
     instructions=(
         "Runs compare arms (model and generation settings) on benchmark fixtures or a custom brief. "
         "Call describe_options first, then start_run with a hypothesis. One run executes at a time; "

@@ -22,7 +22,7 @@ export function activityFrame({
     "form-action 'none'", "base-uri 'none'",
   ].join('; ');
   const data = [
-    context ? `<script type="application/json" id="vizint-view">${scriptJSON(context)}</script>` : '',
+    context ? `<script type="application/json" id="theadoc-view">${scriptJSON(context)}</script>` : '',
     ...packs.map(({ id, base64 }) => `<script type="application/octet-stream" id="${escapeHTML(id)}">${base64}</script>`),
   ].join('\n');
   const measure = sizing === 'viewport' ? '' : `<script>

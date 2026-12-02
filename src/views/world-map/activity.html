@@ -1,7 +1,7 @@
 <section id="practice">
   <div id="map"></div>
   <div id="toolbar">
-    <button type="button" data-vizint-open-setup aria-controls="vizint-setup">Change map</button></div>
+    <button type="button" data-vizint-open-setup aria-controls="theadoc-setup">Change map</button></div>
   <p id="prompt" role="status">Loading…</p>
   <div class="zoom" aria-label="Map zoom">
     <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
@@ -11,16 +11,16 @@
   <div id="answers"></div>
 </section>
 
-<dialog id="vizint-setup" data-vizint-setup aria-labelledby="vizint-setup-title">
-  <h2 id="vizint-setup-title">Choose a map</h2>
+<dialog id="theadoc-setup" data-vizint-setup aria-labelledby="theadoc-setup-title">
+  <h2 id="theadoc-setup-title">Choose a map</h2>
   <p data-vizint-how-to-inline>Find the named country on the map or choose the name of the highlighted country.</p>
-  <div class="vizint-setup-actions">
+  <div class="theadoc-setup-actions">
     <button type="button" data-vizint-resume hidden>Resume</button>
     <button type="button" data-vizint-change hidden>Change</button>
   </div>
   <form>
     <fieldset data-vizint-choices><legend>Map</legend></fieldset>
-    <div class="vizint-setup-actions">
+    <div class="theadoc-setup-actions">
       <button type="submit">Start</button>
     </div>
   </form>

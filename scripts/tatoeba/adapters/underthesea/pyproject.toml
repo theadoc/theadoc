@@ -1,5 +1,5 @@
 [project]
-name = "vizint-tatoeba-underthesea"
+name = "theadoc-tatoeba-underthesea"
 version = "0.1.0"
 description = "underthesea adapter for the Tatoeba pipeline (Apache 2.0)."
 requires-python = ">=3.12,<3.13"

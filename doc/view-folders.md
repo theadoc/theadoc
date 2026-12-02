@@ -8,28 +8,28 @@ A view is one self-contained HTML file. The build publishes it as `<slug>/view.h
 
 `activity.js` may import:
 
-- the `vizint` runtime,
+- the `theadoc` runtime,
 - the packages declared in `libraries` (`d3`, `three`, `katex`, `ts-fsrs`),
-- shared libraries declared in `libraries`, such as `vizint/srs` (see [Shared libraries](#shared-libraries)),
+- shared libraries declared in `libraries`, such as `theadoc/srs` (see [Shared libraries](#shared-libraries)),
 - modules inside its own folder, such as `./scheduler.mjs` or `./projection.ts`.
 
 The build bundles all of these into the page, so a built `view.html` stays one self-contained file. `npm run check:views` type-checks the activity and everything it imports.
 
 ## Shared libraries
 
-Code that several views need, but that is not part of the runtime's contract with a host, lives in `src/lib/<name>/` and is imported as `vizint/<name>`. A view declares it in `libraries` like a package:
+Code that several views need, but that is not part of the runtime's contract with a host, lives in `src/lib/<name>/` and is imported as `theadoc/<name>`. A view declares it in `libraries` like a package:
 
 ```yaml
-libraries: [d3, vizint/srs]
+libraries: [d3, theadoc/srs]
 ```
 
-- `scripts/activity-libraries.mjs` registers each library with a summary and the packages it `requires`. `package.json` exports it as `vizint/<name>`, so Node tests import it by the same name.
+- `scripts/activity-libraries.mjs` registers each library with a summary and the packages it `requires`. `package.json` exports it as `theadoc/<name>`, so Node tests import it by the same name.
 - A library may import the runtime, files in its own folder and its required packages. It may not import view code or other folders.
 - Add a library only once two views need the same code. Keep the rest in the view.
 - Shared libraries are offered to checked-in views, not to view generation.
-- A library that rebuilds learner state from history, like `vizint/srs`, changes every learner's schedule when it changes. Pin its behaviour with tests on fixed histories, as `scripts/replay.test.mjs` does.
+- A library that rebuilds learner state from history, like `theadoc/srs`, changes every learner's schedule when it changes. Pin its behaviour with tests on fixed histories, as `scripts/replay.test.mjs` does.
 
-- `vizint/srs`: `review` and `PASS` update FSRS cards from attempt scores, `isDue` and `retrievability` read them.
+- `theadoc/srs`: `review` and `PASS` update FSRS cards from attempt scores, `isDue` and `retrievability` read them.
 
 ## Progress and tags
 
@@ -37,7 +37,7 @@ libraries: [d3, vizint/srs]
 
 `rememberTags(tags, { signal, weight })` sends plain-text labels to the learner’s shared pool. `await recentTags({ signal, limit })` returns scored labels from other views. See [Tag discovery and recent activity](learning-search.md). Cross-references should affect presentation or selection. The view owns review evidence and scoring.
 
-`state.get(key)` and `state.set(key, value)` keep preferences. The host scopes progress and preferences to the current view and profile. Olymp sync uses Vizint’s own keys. Guest progress starts in a fresh IndexedDB store.
+`state.get(key)` and `state.set(key, value)` keep preferences. The host scopes progress and preferences to the current view and profile. Olymp sync uses theadoc’s own keys. Guest progress starts in a fresh IndexedDB store.
 
 ## Manifest
 
@@ -115,7 +115,7 @@ For a dataset setup dialog, put a `<fieldset data-vizint-choices>` with a
 visible `<legend>` inside the form. `datasetSetup` fills it with illustrated
 radios. Add artwork keyed by dataset ID in
 [`src/runtime/choice-drawings.js`](../src/runtime/choice-drawings.js).
-For another setting, import `illustratedChoice` from `vizint` and pass a
+For another setting, import `illustratedChoice` from `theadoc` and pass a
 fieldset and options with `id`, `title`, and `drawing`. Set the returned
 control's `value` to the initial selection and listen for `change` on the
 fieldset. When rebuilding dependent options with `setOptions`, set their

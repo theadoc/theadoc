@@ -101,7 +101,7 @@ export function datasetSession({ slots, load, start, scope, onStatus = () => {} 
 export function loadProblem({ error, slot: failed, id, retry }, fallback) {
   // Spans, so the notice fits in the paragraph where a view shows its status.
   const root = document.createElement('span');
-  root.className = 'vizint-problem';
+  root.className = 'theadoc-problem';
   root.setAttribute('role', 'alert');
   const message = document.createElement('span');
   message.textContent = error instanceof DatasetError && error.code === 'needs-file' ? error.message : fallback;

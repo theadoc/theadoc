@@ -1,1 +1,1 @@
-"""Builds the Tatoeba reading datasets for vizint. See doc/tatoeba-reading.md."""
+"""Builds the Tatoeba reading datasets for theadoc. See doc/tatoeba-reading.md."""

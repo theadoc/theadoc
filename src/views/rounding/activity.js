@@ -1,4 +1,4 @@
-import { context, rememberTags } from 'vizint';
+import { context, rememberTags } from 'theadoc';
 import { newQuestion } from './questions.mjs';
 
 const questionPrompt = /** @type {HTMLParagraphElement} */ (document.querySelector('#prompt'));

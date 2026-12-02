@@ -1,5 +1,5 @@
 [project]
-name = "vizint-tatoeba-camel"
+name = "theadoc-tatoeba-camel"
 version = "0.1.0"
 description = "CAMeL Tools adapter for the Tatoeba pipeline. Code MIT; CALIMA-EGY data (GPL v2) is installed by camel_data and never committed."
 requires-python = ">=3.12,<3.13"

@@ -1,5 +1,5 @@
-import { datasetSetup } from 'vizint';
-import { context, rememberTags, datasetSession, historyReady, loadProblem, slot, state } from 'vizint';
+import { datasetSetup } from 'theadoc';
+import { context, rememberTags, datasetSession, historyReady, loadProblem, slot, state } from 'theadoc';
 import { BoardScene } from './boardScene';
 import { createRelationshipIndex, planRound } from './tasks';
 import { loadLearningSnapshot, recordCompletedRound } from './learningStore';
@@ -17,11 +17,11 @@ const localeTags = new Map([
 ]);
 
 let streak = { current: 0, best: 0, baseline: 0 };
-/** @type {import('vizint').Pack | undefined} */
+/** @type {import('theadoc').Pack | undefined} */
 let modelPack;
 /** @type {import('./types').RoundPlan | undefined} */
 let round;
-/** @type {{ code: string, speech: import('vizint').Pack, index: import('./types').RelationshipIndex, signal: AbortSignal } | undefined} */
+/** @type {{ code: string, speech: import('theadoc').Pack, index: import('./types').RelationshipIndex, signal: AbortSignal } | undefined} */
 let practice;
 /** @type {ReturnType<typeof datasetSession> | undefined} */
 let session;

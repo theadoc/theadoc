@@ -118,7 +118,7 @@ Each review stores its language, sentence ID, self-grade, and individual word sc
 
 The product of flemma retrievabilities caps the predicted chance of understanding a sentence with one new word at that word's probability, which is about 0.4. That conflicts with an i+1 target near 85–90%. "All words known" and "understood" need separate predictions, calibrated from logs. The prototype keeps predictions in a side log.
 
-## Pipeline for vizint
+## Pipeline for theadoc
 
 - **Location:** `scripts/tatoeba/` as a locked uv project, like `scripts/cms/`. It writes into `src/datasets/<id>/files/`.
 - **Adapters:** each runs as its own locked project in a separate step and writes Parquet.

@@ -1,8 +1,8 @@
-import { isDue, review } from 'vizint/srs';
+import { isDue, review } from 'theadoc/srs';
 
 /** @typedef {{code: string, name: string, path: string, lookalikes: string[], distractors: string[]}} Flag */
-/** @typedef {import('vizint/srs').Card} Card */
-/** @typedef {import('vizint').ProgressEntry} Event */
+/** @typedef {import('theadoc/srs').Card} Card */
+/** @typedef {import('theadoc').ProgressEntry} Event */
 
 /**
  * @param {Event[]} events

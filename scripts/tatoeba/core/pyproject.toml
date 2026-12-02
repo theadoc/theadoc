@@ -1,7 +1,7 @@
 [project]
-name = "vizint-tatoeba"
+name = "theadoc-tatoeba"
 version = "0.1.0"
-description = "Builds the Tatoeba reading datasets for vizint."
+description = "Builds the Tatoeba reading datasets for theadoc."
 requires-python = ">=3.12"
 dependencies = [
     "duckdb>=1.3",

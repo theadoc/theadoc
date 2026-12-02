@@ -1,4 +1,4 @@
-import { context, rememberTags } from 'vizint';
+import { context, rememberTags } from 'theadoc';
 
 const baseline = 198;
 const units = 16;

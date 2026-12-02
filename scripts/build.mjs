@@ -77,7 +77,7 @@ function page(title, prefix, body, script = '') {
     <nav class="navbar mx-auto min-h-16 max-w-4xl justify-between px-4 sm:px-8" aria-label="Main">
       <a class="inline-flex items-center gap-2 rounded-md text-lg font-semibold tracking-tight" href="${prefix || './'}">
         <span class="grid size-9 place-items-center rounded-lg bg-primary text-primary-content">${icon('waypoints')}</span>
-        Vizint
+        theadoc
       </a>
       <button id="account-open" class="btn btn-outline btn-sm" type="button" aria-haspopup="dialog" aria-controls="account-dialog" disabled>
         ${icon('user-round')} <span id="account-label">Sign in</span>
@@ -132,14 +132,14 @@ async function viewDatasets(entry) {
     return {
       id, title, kind, hash, source, sourceUrl, license, licenseUrl, notice,
       ...(kind === 'tatoeba-target' ? { learners: meta?.learners } : {}),
-      inline: inline.has(id) ? `vizint-pack-${hash}` : undefined,
+      inline: inline.has(id) ? `theadoc-pack-${hash}` : undefined,
       sources: [`../datasets/${name}`, ...(publicOrigin ? [new URL(`datasets/${name}`, publicOrigin).href] : [])],
     };
   };
   return {
     slots: Object.fromEntries(Object.entries(entry.datasets).map(([name, slot]) =>
       [name, { label: slot.label, kind: slot.kind, options: slot.options.map(option) }])),
-    packs: [...inline].map(id => ({ id: `vizint-pack-${packs.get(id).hash}`, base64: packs.get(id).bytes.toString('base64') })),
+    packs: [...inline].map(id => ({ id: `theadoc-pack-${packs.get(id).hash}`, base64: packs.get(id).bytes.toString('base64') })),
     remote: ids.some(id => !inline.has(id)),
   };
 }
@@ -170,7 +170,7 @@ for (const entry of entries) {
     context, packs: data.packs, connect, images: entry.images === true, modelTextures: entry.modelTextures === true,
   }));
   if (entry.preview) await cp(new URL(`src/views/${slug}/preview.png`, root), new URL('preview.png', path));
-  await writeFile(new URL('index.html', path), page(`${title} | Vizint`, '../', `
+  await writeFile(new URL('index.html', path), page(`${title} | theadoc`, '../', `
     <div class="flex flex-wrap items-center gap-2">
       <a class="btn btn-ghost btn-sm -ml-2" href="../">${icon('arrow-left')} All activities</a>
       <a class="link  link-primary text-sm" href="../learn/">Find learning material</a>
@@ -204,7 +204,7 @@ for (const entry of entries) {
 }
 const browseTags = [...tagCounts].filter(([, count]) => count >= 2)
   .sort(([a, aCount], [b, bCount]) => bCount - aCount || a.localeCompare(b)).slice(0, 8);
-await writeFile(new URL('index.html', output), page('Vizint', '', `
+await writeFile(new URL('index.html', output), page('theadoc', '', `
   <h1 class="text-3xl font-semibold tracking-tight sm:text-5xl">Explore and practice</h1>
   <a class="btn btn-outline mt-4" href="./learn/">${icon('search')} Find learning material</a>
   <nav class="mt-4 flex flex-wrap gap-3" aria-label="Browse by tag">

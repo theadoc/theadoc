@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% import "macros.html" as m with context %}
-{% block title %}{{ sample.fixture }} {{ sample.arm }}#{{ sample.sample }} · Vizint evaluations{% endblock %}
+{% block title %}{{ sample.fixture }} {{ sample.arm }}#{{ sample.sample }} · theadoc evaluations{% endblock %}
 {% block content %}
 <header>
   <p class="eyebrow"><a href="{{ url_for('run_page', run_id=run_id) }}">{{ spec.hypothesis }}</a></p>

@@ -182,7 +182,7 @@ function credit(text, url) {
 export function datasetPicker(name, { selectable = true } = {}) {
   const target = typeof name === 'string' ? slot(name) : name;
   const root = document.createElement('div');
-  root.className = 'vizint-dataset';
+  root.className = 'theadoc-dataset';
   const fieldset = document.createElement('fieldset');
   const legend = document.createElement('legend');
   legend.textContent = target.label;
@@ -194,9 +194,9 @@ export function datasetPicker(name, { selectable = true } = {}) {
     root.append(fieldset);
   }
   const source = document.createElement('small');
-  source.className = 'vizint-dataset-credit';
+  source.className = 'theadoc-dataset-credit';
   const status = document.createElement('span');
-  status.className = 'vizint-dataset-status';
+  status.className = 'theadoc-dataset-status';
   status.setAttribute('role', 'status');
   const render = () => {
     const option = target.option();

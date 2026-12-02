@@ -13,7 +13,7 @@ export async function embedInstructionIllustration(markup, folder) {
       readFile(join(folder, png), 'base64'),
       svg && readFile(join(folder, svg), 'base64'),
     ]);
-    const figure = '<figure class="vizint-instruction-illustration" aria-hidden="true">' +
+    const figure = '<figure class="theadoc-instruction-illustration" aria-hidden="true">' +
       `<img src="data:image/png;base64,${image}" alt="">` +
       (annotation ? `<img src="data:image/svg+xml;base64,${annotation}" alt="">` : '') +
       '</figure>';

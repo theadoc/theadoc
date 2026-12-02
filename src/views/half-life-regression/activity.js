@@ -1,5 +1,5 @@
 import katex from 'katex';
-import { context, rememberTags } from 'vizint';
+import { context, rememberTags } from 'theadoc';
 
 const left = 56;
 const right = 620;

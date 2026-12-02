@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{% if target %}{{ target }} · {% endif %}Authoring · Vizint{% endblock %}
+{% block title %}{% if target %}{{ target }} · {% endif %}Authoring · theadoc{% endblock %}
 {% macro value(name) -%}
   {{ name[:12] if name|length == 64 else name }}
 {%- endmacro %}

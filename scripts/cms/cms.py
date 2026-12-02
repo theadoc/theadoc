@@ -1,4 +1,4 @@
-"""Vizint content admin: an overview of every view, with inline edits written straight back to src/*.yml."""
+"""theadoc content admin: an overview of every view, with inline edits written straight back to src/*.yml."""
 import argparse
 import json
 import os
@@ -234,7 +234,7 @@ def main():
     parser.add_argument("--debug", action="store_true")
     args = parser.parse_args()
     app.config["SITE"] = args.site.rstrip("/")
-    print(f"Vizint CMS  http://127.0.0.1:{args.port}")
+    print(f"theadoc CMS  http://127.0.0.1:{args.port}")
     app.run(host="127.0.0.1", port=args.port, debug=args.debug)
 
 

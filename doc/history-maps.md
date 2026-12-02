@@ -103,7 +103,7 @@ Every entity has a `tier`:
 ## Names and sources
 
 - **Names:** use the name of the period, with the modern name in parentheses where it helps, such as "Khanbaliq (Beijing)". Choose one rule per lesson.
-- **Sources:** every entity and every stop cites at least one source. A Wikipedia source is written as `revision: [Title, oldid]` and becomes an artifact with a `primaryUrl` to that exact revision. Its `urls` are the live page and an archive copy. Other sources give `primaryUrl` and optional labelled `urls`. Source names identify artifacts across Thia apps, so keep them stable.
+- **Sources:** every entity and every stop cites at least one source. A Wikipedia source is written as `revision: [Title, oldid]` and becomes an artifact with a `primaryUrl` to that exact revision. Its `urls` are the live page and an archive copy. Other sources give `primaryUrl` and optional labelled `urls`. Source names identify artifacts across theadoc apps, so keep them stable.
 - **Revision ids:** look them up with the MediaWiki API (`action=query&prop=revisions&rvprop=ids`).
 
 ## Authoring checklist

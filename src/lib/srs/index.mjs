@@ -1,5 +1,5 @@
 // FSRS card reviews shared by spaced-repetition views, imported as
-// `vizint/srs`. Views replay their history through `review` on every load, so
+// `theadoc/srs`. Views replay their history through `review` on every load, so
 // a change here changes every learner's schedule in every view using it.
 // scripts/replay.test.mjs pins the results on fixed histories.
 

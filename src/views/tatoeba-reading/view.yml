@@ -2,7 +2,7 @@ order: 30
 tags: [languages, reading, vocabulary]
 title: Sentence reading
 description: Read Tatoeba sentences and mark unfamiliar words so they can come back in later sentences.
-libraries: [vizint/srs]
+libraries: [theadoc/srs]
 datasets:
   target:
     kind: tatoeba-target

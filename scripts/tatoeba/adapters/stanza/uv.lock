@@ -541,7 +541,7 @@ wheels = [
 ]
 
 [[package]]
-name = "vizint-tatoeba-stanza"
+name = "theadoc-tatoeba-stanza"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

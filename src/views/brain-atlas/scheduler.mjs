@@ -1,8 +1,8 @@
-import { isDue, PASS, retrievability as recall, review } from 'vizint/srs';
+import { isDue, PASS, retrievability as recall, review } from 'theadoc/srs';
 
 /**
- * @typedef {import('vizint/srs').Card} Card
- * @typedef {import('vizint').ProgressEntry} Event
+ * @typedef {import('theadoc/srs').Card} Card
+ * @typedef {import('theadoc').ProgressEntry} Event
  * @typedef {{ cards: Map<string, Card>, introduced: Set<string>, lastScore: Map<string, number> }} Progress
  * @typedef {{ kind: 'intro', regions: string[] } | { kind: 'question', region: string }} Step
  */

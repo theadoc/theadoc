@@ -1069,7 +1069,7 @@ wheels = [
 ]
 
 [[package]]
-name = "vizint-tatoeba-align"
+name = "theadoc-tatoeba-align"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

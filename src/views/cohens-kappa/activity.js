@@ -1,4 +1,4 @@
-import { context, rememberTags } from 'vizint';
+import { context, rememberTags } from 'theadoc';
 
 const presets = {
   balanced: [40, 10, 10, 40],

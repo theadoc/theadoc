@@ -1,4 +1,4 @@
-import { context, rememberTags } from 'vizint';
+import { context, rememberTags } from 'theadoc';
 
 const items = ['A', 'B', 'C', 'D'];
 const firstItems = [

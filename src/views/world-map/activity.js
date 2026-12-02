@@ -1,6 +1,6 @@
-import { datasetSetup } from 'vizint';
+import { datasetSetup } from 'theadoc';
 import { geoCentroid, geoMercator, geoPath, select, zoom, zoomIdentity, zoomTransform } from 'd3';
-import { datasetPicker, datasetSession, loadProblem, rememberTags, progress } from 'vizint';
+import { datasetPicker, datasetSession, loadProblem, rememberTags, progress } from 'theadoc';
 import { computeCountryMaxDimension, computeGroupProjection, computeMapProjection,
   computeMarkerRadius, interpolateScale, toZoomTransform } from './projection.ts';
 import { activityFor, nextExercise, replay } from './scheduler.mjs';
@@ -314,7 +314,7 @@ function present() {
 const begin = () => datasetSession({
   slots: { map: 'required' },
   async load({ map }) {
-    const pack = /** @type {import('vizint').Pack} */ (map);
+    const pack = /** @type {import('theadoc').Pack} */ (map);
     const [geo, content, regions] = await Promise.all(['map.geo.json', 'countries.json', 'groups.json'].map(path => pack.json(path)));
     return { geo: /** @type {CountryMap} */ (geo), content, regions, name: typeof pack.meta.mapName === 'string' ? pack.meta.mapName : 'map' };
   },

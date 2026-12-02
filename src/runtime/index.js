@@ -1,4 +1,4 @@
-// The `vizint` module every view can import. It is bundled into the view, so
+// The `theadoc` module every view can import. It is bundled into the view, so
 // a view stays one self-contained HTML file.
 export {
   context, embedded, progress, historyReady, state, recentTags, rememberTags,

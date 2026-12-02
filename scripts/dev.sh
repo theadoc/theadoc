@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build Vizint, then serve the site and the evaluation dashboard (with its MCP endpoint) together.
+# Build theadoc, then serve the site and the evaluation dashboard (with its MCP endpoint) together.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -28,17 +28,17 @@ mcp="http://127.0.0.1:$ADMIN_PORT/mcp"
 if up "$OLLAMA_URL/api/tags"; then ollama="running at $OLLAMA_URL"; else ollama="NOT reachable at $OLLAMA_URL (start it: ollama serve)"; fi
 cat <<EOF
 
-  Vizint          http://127.0.0.1:$APP_PORT   (sync via $OLYMP_ORIGIN)
+  theadoc          http://127.0.0.1:$APP_PORT   (sync via $OLYMP_ORIGIN)
   Eval dashboard  http://127.0.0.1:$ADMIN_PORT
   MCP endpoint    $mcp
   Ollama          $ollama
 
-  Agents with the vizint-eval MCP (run from this folder):
-    claude --mcp-config '{"mcpServers":{"vizint-eval":{"type":"http","url":"$mcp"}}}'
-    codex -c 'mcp_servers.vizint-eval.url="$mcp"'
+  Agents with the theadoc-eval MCP (run from this folder):
+    claude --mcp-config '{"mcpServers":{"theadoc-eval":{"type":"http","url":"$mcp"}}}'
+    codex -c 'mcp_servers.theadoc-eval.url="$mcp"'
   Or register once:
-    claude mcp add --transport http vizint-eval $mcp
-    codex mcp add vizint-eval --url $mcp
+    claude mcp add --transport http theadoc-eval $mcp
+    codex mcp add theadoc-eval --url $mcp
 
   Other tasks: mise tasks   ·   Ctrl-C stops everything
 

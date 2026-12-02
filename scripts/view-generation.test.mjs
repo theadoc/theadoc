@@ -97,12 +97,12 @@ test('retrieval excludes the fixture view and falls back to term overlap', async
 });
 
 test('bundler rejects undeclared imports and paths outside the view folder', async () => {
-  const filename = '/tmp/vizint-view/activity.js';
+  const filename = '/tmp/theadoc-view/activity.js';
   await assert.rejects(bundleActivity({ filename, source: "import { Scene } from 'three';", libraries: ['d3'] }),
     /Activity import .* is unavailable/);
   await assert.rejects(bundleActivity({ filename, source: "import '../private.js';", libraries: [] }),
     /outside its view folder/);
-  const code = await bundleActivity({ filename, source: "import { rememberTags } from 'vizint';\nrememberTags(['example'], { signal: 'practiced', weight: 1 });", libraries: [] });
+  const code = await bundleActivity({ filename, source: "import { rememberTags } from 'theadoc';\nrememberTags(['example'], { signal: 'practiced', weight: 1 });", libraries: [] });
   assert.match(code, /remember-tags/);
 });
 
@@ -137,7 +137,7 @@ test('local runner with a mock Ollama server', async t => {
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => server.close());
-  const cwd = await mkdtemp(join(tmpdir(), 'vizint-view-test-'));
+  const cwd = await mkdtemp(join(tmpdir(), 'theadoc-view-test-'));
   t.after(() => rm(cwd, { recursive: true, force: true }));
   const root = join(cwd, '.view-generation');
   async function run(args, queue, expectedExit = 0, nodeArgs = []) {
@@ -329,7 +329,7 @@ update();`,
 });
 
 test('authoring checks the captured draft without a codemod', async t => {
-  const folder = await mkdtemp(join(tmpdir(), 'vizint-authoring-check-'));
+  const folder = await mkdtemp(join(tmpdir(), 'theadoc-authoring-check-'));
   t.after(() => rm(folder, { recursive: true, force: true }));
   const checker = fileURLToPath(new URL('./authoring-check.mjs', import.meta.url));
   const files = {

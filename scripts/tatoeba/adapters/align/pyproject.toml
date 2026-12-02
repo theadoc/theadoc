@@ -1,5 +1,5 @@
 [project]
-name = "vizint-tatoeba-align"
+name = "theadoc-tatoeba-align"
 version = "0.1.0"
 description = "SimAlign (MIT) and Stanza English (Apache 2.0) for frequency projection and glosses."
 requires-python = ">=3.12,<3.13"

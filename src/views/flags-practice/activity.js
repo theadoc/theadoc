@@ -1,4 +1,4 @@
-import { datasetPicker, datasetSession, loadProblem, progress, rememberTags } from 'vizint';
+import { datasetPicker, datasetSession, loadProblem, progress, rememberTags } from 'theadoc';
 import { draw, replay } from './scheduler.mjs';
 
 /** @typedef {import('./scheduler.mjs').Flag} Flag */

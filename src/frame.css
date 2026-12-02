@@ -6,15 +6,15 @@ button { cursor: pointer; }
 button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid #a04c00; outline-offset: 3px; }
 select { font: inherit; }
-.vizint-dataset { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; font-size: .875rem; }
-.vizint-dataset [hidden] { display: none; }
-.vizint-dataset-credit { color: #44536a; font-size: .8125rem; }
-.vizint-dataset-credit a { color: inherit; }
-.vizint-dataset-status:empty { display: none; }
-.vizint-dataset[data-state="error"] .vizint-dataset-status { color: #8b2231; }
-.vizint-problem { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; }
-.vizint-problem > span { flex-basis: 100%; color: #8b2231; }
-.vizint-problem label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .875rem; }
+.theadoc-dataset { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; font-size: .875rem; }
+.theadoc-dataset [hidden] { display: none; }
+.theadoc-dataset-credit { color: #44536a; font-size: .8125rem; }
+.theadoc-dataset-credit a { color: inherit; }
+.theadoc-dataset-status:empty { display: none; }
+.theadoc-dataset[data-state="error"] .theadoc-dataset-status { color: #8b2231; }
+.theadoc-problem { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; }
+.theadoc-problem > span { flex-basis: 100%; color: #8b2231; }
+.theadoc-problem label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .875rem; }
 
 body[data-vizint-content] { display: flow-root; }
 
@@ -45,15 +45,15 @@ dialog[data-vizint-setup], dialog[data-vizint-how-to], dialog[data-vizint-settin
 
 [data-vizint-setup] > p { margin: .55rem 0 0; }
 
-.vizint-instruction-illustration {
+.theadoc-instruction-illustration {
   position: relative;
   width: fit-content;
   max-width: 100%;
   margin: .75rem 0;
 }
 
-.vizint-instruction-illustration > img { display: block; max-width: 100%; }
-.vizint-instruction-illustration > img + img {
+.theadoc-instruction-illustration > img { display: block; max-width: 100%; }
+.theadoc-instruction-illustration > img + img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -66,17 +66,17 @@ dialog[data-vizint-setup], dialog[data-vizint-how-to], dialog[data-vizint-settin
   margin: 1rem 0 0;
 }
 
-.vizint-setup-actions {
+:is(.theadoc-setup-actions, .vizint-setup-actions) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: .5rem;
 }
 
-[data-vizint-setup] > .vizint-setup-actions:has(> button:not([hidden])) { margin-top: 1rem; }
-[data-vizint-setup] form .vizint-setup-actions { margin-top: .2rem; }
+[data-vizint-setup] > :is(.theadoc-setup-actions, .vizint-setup-actions):has(> button:not([hidden])) { margin-top: 1rem; }
+[data-vizint-setup] form :is(.theadoc-setup-actions, .vizint-setup-actions) { margin-top: .2rem; }
 
-[data-vizint-setup] .vizint-setup-actions > button,
+[data-vizint-setup] :is(.theadoc-setup-actions, .vizint-setup-actions) > button,
 [data-vizint-setup] > button[data-vizint-close] {
   min-height: 2.75rem;
   max-width: 100%;
@@ -92,24 +92,24 @@ dialog[data-vizint-setup], dialog[data-vizint-how-to], dialog[data-vizint-settin
   overflow-wrap: anywhere;
 }
 
-[data-vizint-setup] .vizint-setup-actions > button:hover:not(:disabled),
+[data-vizint-setup] :is(.theadoc-setup-actions, .vizint-setup-actions) > button:hover:not(:disabled),
 [data-vizint-setup] > button[data-vizint-close]:hover:not(:disabled) {
   border-color: var(--setup-accent);
   background: color-mix(in srgb, Canvas 92%, var(--setup-accent));
 }
 
-[data-vizint-setup] .vizint-setup-actions > :is([data-vizint-resume], [type="submit"]:first-child) {
+[data-vizint-setup] :is(.theadoc-setup-actions, .vizint-setup-actions) > :is([data-vizint-resume], [type="submit"]:first-child) {
   border-color: transparent;
   background: var(--setup-accent);
   color: white;
 }
 
-[data-vizint-setup] .vizint-setup-actions > :is([data-vizint-resume], [type="submit"]:first-child):hover:not(:disabled) {
+[data-vizint-setup] :is(.theadoc-setup-actions, .vizint-setup-actions) > :is([data-vizint-resume], [type="submit"]:first-child):hover:not(:disabled) {
   border-color: transparent;
   background: var(--setup-accent-hover);
 }
 
-[data-vizint-setup] .vizint-setup-actions > button:disabled { opacity: .6; }
+[data-vizint-setup] :is(.theadoc-setup-actions, .vizint-setup-actions) > button:disabled { opacity: .6; }
 [data-vizint-setup] > button[data-vizint-close] { margin-top: .65rem; }
 [data-vizint-setup] > [role="status"]:not(:empty) { margin-top: .75rem; }
 [data-vizint-setup] form > [role="status"] { margin: 0; }
@@ -128,17 +128,17 @@ body[data-vizint-content]:has(dialog[data-vizint-setup][open], dialog[data-vizin
   min-height: 24rem;
 }
 
-.vizint-choice { min-width: 0; margin: 0; padding: 0; border: 0; }
-.vizint-choice legend { margin-bottom: .35rem; padding: 0; font-weight: 600; }
-.vizint-choice-list { display: flex; flex-wrap: wrap; gap: .45rem; }
-.vizint-choice-list > label { position: relative; display: flex; max-width: min(100%, 9rem); }
-.vizint-choice-list input {
+.theadoc-choice { min-width: 0; margin: 0; padding: 0; border: 0; }
+.theadoc-choice legend { margin-bottom: .35rem; padding: 0; font-weight: 600; }
+.theadoc-choice-list { display: flex; flex-wrap: wrap; gap: .45rem; }
+.theadoc-choice-list > label { position: relative; display: flex; max-width: min(100%, 9rem); }
+.theadoc-choice-list input {
   position: absolute;
   width: 1px;
   height: 1px;
   opacity: 0;
 }
-.vizint-choice-card {
+.theadoc-choice-card {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -155,46 +155,46 @@ body[data-vizint-content]:has(dialog[data-vizint-setup][open], dialog[data-vizin
   font-size: .875rem;
   line-height: 1.25;
   cursor: pointer;
-  --vizint-white-stroke: #8995a3;
+  --theadoc-white-stroke: #8995a3;
 }
-.vizint-choice-card svg {
+.theadoc-choice-card svg {
   display: block;
   width: 2.25rem;
   height: 2.25rem;
   flex: none;
 }
-.vizint-choice-card path {
+.theadoc-choice-card path {
   fill: none;
   stroke: currentColor;
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.vizint-choice-list input:checked + .vizint-choice-card {
+.theadoc-choice-list input:checked + .theadoc-choice-card {
   border-color: #3764a0;
   background: color-mix(in srgb, Canvas 92%, #3764a0);
 }
-.vizint-choice-list input:not(:disabled):not(:checked) + .vizint-choice-card:hover {
+.theadoc-choice-list input:not(:disabled):not(:checked) + .theadoc-choice-card:hover {
   border-color: #3764a0;
 }
 @media (forced-colors: active) {
-  .vizint-choice-list input:checked + .vizint-choice-card { border-color: Highlight; }
-  [data-vizint-setup] .vizint-setup-actions > :is([data-vizint-resume], [type="submit"]:first-child) {
+  .theadoc-choice-list input:checked + .theadoc-choice-card { border-color: Highlight; }
+  [data-vizint-setup] :is(.theadoc-setup-actions, .vizint-setup-actions) > :is([data-vizint-resume], [type="submit"]:first-child) {
     border-color: ButtonText;
   }
 }
-.vizint-choice-list input:focus-visible + .vizint-choice-card { outline: 3px solid #a04c00; outline-offset: 2px; }
-.vizint-choice-list input:disabled + .vizint-choice-card { opacity: .65; cursor: default; }
-.vizint-choice-list[data-layout="rows"] { display: grid; }
-.vizint-choice-list[data-layout="rows"] > label { max-width: 100%; }
-.vizint-choice-list[data-layout="rows"] .vizint-choice-card { flex: 1; flex-direction: row; justify-content: flex-start; }
+.theadoc-choice-list input:focus-visible + .theadoc-choice-card { outline: 3px solid #a04c00; outline-offset: 2px; }
+.theadoc-choice-list input:disabled + .theadoc-choice-card { opacity: .65; cursor: default; }
+.theadoc-choice-list[data-layout="rows"] { display: grid; }
+.theadoc-choice-list[data-layout="rows"] > label { max-width: 100%; }
+.theadoc-choice-list[data-layout="rows"] .theadoc-choice-card { flex: 1; flex-direction: row; justify-content: flex-start; }
 
-[data-vizint-setup] .vizint-choice-list[data-layout="cards"]:has(> label:nth-child(4)) {
+[data-vizint-setup] .theadoc-choice-list[data-layout="cards"]:has(> label:nth-child(4)) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(max(5.5rem, calc((100% - .9rem) / 3)), 1fr));
 }
-[data-vizint-setup] .vizint-choice-list[data-layout="cards"]:has(> label:nth-child(4)) > label { max-width: none; }
-[data-vizint-setup] .vizint-choice-list[data-layout="cards"]:has(> label:nth-child(4)) .vizint-choice-card {
+[data-vizint-setup] .theadoc-choice-list[data-layout="cards"]:has(> label:nth-child(4)) > label { max-width: none; }
+[data-vizint-setup] .theadoc-choice-list[data-layout="cards"]:has(> label:nth-child(4)) .theadoc-choice-card {
   width: 100%;
   min-width: 0;
   overflow-wrap: anywhere;

@@ -345,7 +345,7 @@ wheels = [
 ]
 
 [[package]]
-name = "vizint-tatoeba-underthesea"
+name = "theadoc-tatoeba-underthesea"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

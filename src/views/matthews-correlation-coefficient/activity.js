@@ -1,4 +1,4 @@
-import { context, rememberTags } from 'vizint';
+import { context, rememberTags } from 'theadoc';
 
 const inputs = [...document.querySelectorAll('input')];
 const bars = document.querySelectorAll(/** @type {'div'} */ ('div.share'));

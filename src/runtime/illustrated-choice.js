@@ -13,10 +13,10 @@ let nextGroup = 0;
  * @param {{required?: boolean}} [settings]
  */
 export function illustratedChoice(root, options, { required = false } = {}) {
-  const name = 'vizint-choice-' + ++nextGroup;
+  const name = 'theadoc-choice-' + ++nextGroup;
   const list = document.createElement('div');
-  list.className = 'vizint-choice-list';
-  root.classList.add('vizint-choice');
+  list.className = 'theadoc-choice-list';
+  root.classList.add('theadoc-choice');
   root.append(list);
   /** @type {Map<string, HTMLInputElement>} */
   const radios = new Map();
@@ -34,7 +34,7 @@ export function illustratedChoice(root, options, { required = false } = {}) {
 
       const label = document.createElement('label');
       const card = document.createElement('span');
-      card.className = 'vizint-choice-card';
+      card.className = 'theadoc-choice-card';
       if (drawing) {
         const ns = 'http://www.w3.org/2000/svg';
         const svg = document.createElementNS(ns, 'svg');

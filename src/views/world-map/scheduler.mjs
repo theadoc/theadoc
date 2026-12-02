@@ -1,7 +1,7 @@
-import { review } from 'vizint/srs';
+import { review } from 'theadoc/srs';
 
 /**
- * @typedef {import('vizint/srs').Card} Card
+ * @typedef {import('theadoc/srs').Card} Card
  * @typedef {{
  *   worldMap?: { enabled: boolean }, neighborhood?: { enabled: boolean, zoom: number },
  *   identifyCountry?: { enabled: boolean },
@@ -14,7 +14,7 @@ import { review } from 'vizint/srs';
  *   type: string, country?: string, countries?: string[], zoom?: number, panIndex?: number,
  *   distractor?: string, groupId?: string,
  * }} Exercise
- * @typedef {import('vizint').ProgressEntry} Event
+ * @typedef {import('theadoc').ProgressEntry} Event
  * @typedef {{ countries: Map<string, Card>, instances: Map<string, Card>, groups: Map<string, string>, events: Event[] }} Progress
  */
 

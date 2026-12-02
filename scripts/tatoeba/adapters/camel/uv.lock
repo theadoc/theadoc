@@ -934,7 +934,7 @@ wheels = [
 ]
 
 [[package]]
-name = "vizint-tatoeba-camel"
+name = "theadoc-tatoeba-camel"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

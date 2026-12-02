@@ -1,4 +1,4 @@
-import { context, rememberTags } from 'vizint';
+import { context, rememberTags } from 'theadoc';
 
 const limit = /** @type {HTMLInputElement} */ (document.querySelector('#limit'));
 const count = /** @type {HTMLInputElement} */ (document.querySelector('#count'));

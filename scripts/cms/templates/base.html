@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Vizint CMS{% endblock %}</title>
+  <title>{% block title %}theadoc CMS{% endblock %}</title>
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <style type="text/tailwindcss">
     @layer components {
@@ -22,7 +22,7 @@
 <body class="bg-slate-50 text-sm text-slate-800">
   <header class="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
     <nav class="mx-auto flex max-w-7xl items-center gap-4 px-4 py-2">
-      <a href="/" class="font-semibold">Vizint CMS</a>
+      <a href="/" class="font-semibold">theadoc CMS</a>
       {% for href, label in [('/', 'Views'), ('/datasets', 'Datasets')] %}
         <a href="{{ href }}" class="{{ 'text-sky-700 font-medium' if request.path == href or (href == '/' and request.path.startswith('/views')) else 'text-slate-600 hover:text-slate-900' }}">{{ label }}</a>
       {% endfor %}

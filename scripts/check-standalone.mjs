@@ -26,7 +26,7 @@ const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath
 server.listen(0, '127.0.0.1');
 await once(server, 'listening');
 const origin = `http://127.0.0.1:${server.address().port}/`;
-const scratch = await mkdtemp(join(tmpdir(), 'vizint-standalone-'));
+const scratch = await mkdtemp(join(tmpdir(), 'theadoc-standalone-'));
 let failures = 0;
 
 async function check(name, run, { expectedErrors } = {}) {
@@ -265,7 +265,7 @@ try {
     await setup.waitFor();
     assert.match(await setup.locator('[data-vizint-how-to-inline]').textContent(), /tap unfamiliar words/);
     assert.equal(await page.locator('[data-vizint-open-how-to]').count(), 0);
-    assert.deepEqual(await setup.locator('[data-vizint-choices] .vizint-choice-card').allTextContents(),
+    assert.deepEqual(await setup.locator('[data-vizint-choices] .theadoc-choice-card').allTextContents(),
       ['Italian', 'Vietnamese', 'Egyptian Arabic']);
     for (const [id, translation] of [['tatoeba-ita', 'eng'], ['tatoeba-vie', 'eng'], ['tatoeba-arz', 'deu']]) {
       await target(id).click();
@@ -367,7 +367,7 @@ try {
     await world.focus();
     await page.keyboard.press('ArrowRight');
     assert.equal(await setup.locator('input:checked').inputValue(), 'africa-countries');
-    assert.equal(await setup.locator('.vizint-choice-card svg').count(), 2);
+    assert.equal(await setup.locator('.theadoc-choice-card svg').count(), 2);
     assert.ok(await setup.evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
     await setup.locator('button[type=submit]').first().click();
     await page.locator('#answers button').first().waitFor();
@@ -391,15 +391,15 @@ try {
   await check('world-map: a copied view.html asks for data it cannot reach, and opens its pack file', async page => {
     await page.goto(pathToFileURL(copy).href);
     await page.locator('[data-vizint-setup] form button').click();
-    await page.locator('[data-vizint-setup] .vizint-problem').waitFor();
-    await page.locator('.vizint-problem input[type="file"]').setInputFiles(pack('world-countries'));
+    await page.locator('[data-vizint-setup] .theadoc-problem').waitFor();
+    await page.locator('.theadoc-problem input[type="file"]').setInputFiles(pack('world-countries'));
     await page.locator('#answers button').first().waitFor();
   }, { expectedErrors: /file:\/\/.*\.vzpk|net::ERR_FAILED/ });
   const flagsCopy = join(scratch, 'flags-practice.html');
   await copyFile(viewFile('flags-practice'), flagsCopy);
   await check('flags-practice: an offline copy opens its matching pack', async page => {
     await page.goto(pathToFileURL(flagsCopy).href);
-    await page.locator('.vizint-problem input[type="file"]').setInputFiles(pack('world-flags'));
+    await page.locator('.theadoc-problem input[type="file"]').setInputFiles(pack('world-flags'));
     await page.locator('#answers button:enabled').first().waitFor();
     assert.ok(await page.locator('.flag img').evaluate(image => image.naturalWidth > 0));
   }, { expectedErrors: /file:\/\/.*\.vzpk|net::ERR_FAILED/ });
@@ -455,7 +455,7 @@ try {
     const frame = page.frameLocator('#activity iframe');
     const setup = frame.locator('#setup[open]');
     await setup.waitFor();
-    assert.equal(await setup.locator('.vizint-choice-card svg').count(), 6);
+    assert.equal(await setup.locator('.theadoc-choice-card svg').count(), 6);
     assert.ok(await setup.evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
     await frame.locator('#setup label:has(input[value="tprboard-vie"])').click();
     await frame.locator('#start').click();
@@ -533,12 +533,12 @@ try {
     await page.locator('#replay:enabled').waitFor();
   }, { expectedErrors: /file:\/\/.*\.vzpk|net::ERR_FAILED|URL scheme "file" is not supported/ });
   const html = await readFile(viewFile('world-map'), 'utf8');
-  const context = JSON.parse(/<script type="application\/json" id="vizint-view">(.*?)<\/script>/s.exec(html)[1]);
+  const context = JSON.parse(/<script type="application\/json" id="theadoc-view">(.*?)<\/script>/s.exec(html)[1]);
   const harness = join(scratch, 'harness.html');
   const filename = join(scratch, 'harness.js');
   await writeFile(harness, activityFrame({
     title: 'Harness', common: '', styles: '', markup: '<input type="file">', context,
-    code: await bundleActivity({ filename, libraries: [], source: `import { slot } from 'vizint';
+    code: await bundleActivity({ filename, libraries: [], source: `import { slot } from 'theadoc';
 const map = slot('map');
 document.querySelector('input').onchange = async ({ target }) => {
   try {

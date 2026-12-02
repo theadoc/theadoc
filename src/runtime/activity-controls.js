@@ -36,7 +36,7 @@ export async function datasetSetup(name, start, update, dependencies) {
   (cards ?? select).addEventListener('change', () => update?.(picker.value, false, false));
   const validForm = () => Boolean(picker.value) && form.checkValidity()
     && (dependencies?.() ?? []).every(entry => entry.slot.options.some(option => option.id === entry.id));
-  const controlSelector = 'form button, form select, form .vizint-choice input, [data-vizint-resume], [data-vizint-change]';
+  const controlSelector = 'form button, form select, form .theadoc-choice input, [data-vizint-resume], [data-vizint-change]';
   async function apply(mode = '') {
     if (pending || !validForm()) return;
     const id = picker.value;

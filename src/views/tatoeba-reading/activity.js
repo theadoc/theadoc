@@ -1,6 +1,6 @@
 import { translationChoices } from './languages.mjs';
-import { datasetChoice, datasetSetup, illustratedChoice } from 'vizint';
-import { progress as store, datasetPicker, datasetSession, loadProblem, recentTags, rememberTags, slot, state } from 'vizint';
+import { datasetChoice, datasetSetup, illustratedChoice } from 'theadoc';
+import { progress as store, datasetPicker, datasetSession, loadProblem, recentTags, rememberTags, slot, state } from 'theadoc';
 import { Model, replay } from './learner.mjs';
 import { flemmasOf, pick } from './scheduler.mjs';
 
@@ -13,7 +13,7 @@ import { flemmasOf, pick } from './scheduler.mjs';
  * @typedef {{
  *   meta: Meta, flemmas: [string, string][], ranks: number[], aliases: Record<string, string>,
  *   index: Map<string, number>, sentences: Sentence[], byFlemma: Map<number, number[]>,
- *   translations: Map<number, Translation[]>, bands: Set<number>, packs: { target: import('vizint').Pack, gloss: import('vizint').Pack },
+ *   translations: Map<number, Translation[]>, bands: Set<number>, packs: { target: import('theadoc').Pack, gloss: import('theadoc').Pack },
  *   learner: string,
  * }} Language
  */
@@ -47,7 +47,7 @@ node('gloss-credit').querySelector('label')?.setAttribute('hidden', '');
 
 /** @type {Language | undefined} The loaded language. */
 let data;
-/** @type {import('vizint').ScopedState | undefined} State of the loaded language. */
+/** @type {import('theadoc').ScopedState | undefined} State of the loaded language. */
 let scoped;
 /** @type {Choice | undefined} */
 let current;
@@ -121,13 +121,13 @@ async function loadBands(bands) {
 const begin = () => datasetSession({
   slots: { target: 'required' },
   async load({ target: loaded }) {
-    const pack = /** @type {import('vizint').Pack} */ (loaded);
+    const pack = /** @type {import('theadoc').Pack} */ (loaded);
     const meta = /** @type {Meta} */ (pack.meta);
     const learner = meta.learners.find(code => glosses.current === `tatoeba-gloss-${code}`)
       ?? meta.learners.find(code => glosses.options.some(option => option.id === `tatoeba-gloss-${code}`));
     if (!learner) throw new Error(`No translations for ${meta.name}`);
     glosses.select(`tatoeba-gloss-${learner}`);
-    /** @type {[import('vizint').Pack, [string, string][], { rank: number[] }, Record<string, string>]} */
+    /** @type {[import('theadoc').Pack, [string, string][], { rank: number[] }, Record<string, string>]} */
     const [gloss, flemmas, freq, aliases] = await Promise.all([
       glosses.load(), pack.json('flemmas.json'), pack.json('freq.json'), pack.json('aliases.json'),
     ]);

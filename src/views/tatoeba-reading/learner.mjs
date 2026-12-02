@@ -1,4 +1,4 @@
-import { isDue, retrievability, review } from 'vizint/srs';
+import { isDue, retrievability, review } from 'theadoc/srs';
 
 /**
  * The learner model: one FSRS card per flemma, rebuilt from the event history.
@@ -6,8 +6,8 @@ import { isDue, retrievability, review } from 'vizint/srs';
  * or, for a flemma never seen, a prior from its frequency rank around the
  * placement level K: rank K is a coin flip.
  *
- * @typedef {import('vizint/srs').Card} Card
- * @typedef {import('vizint').ProgressEntry} Event
+ * @typedef {import('theadoc/srs').Card} Card
+ * @typedef {import('theadoc').ProgressEntry} Event
  * @typedef {{ language: string, aliases: Record<string, string>,
  *   index: Map<string, number> }} Scope
  */

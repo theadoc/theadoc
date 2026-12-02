@@ -72,7 +72,7 @@ body { margin: 0; padding: 0; background: var(--paper); }
 #gloss:empty, #status:empty, #language-pair:empty, #progress:empty { display: none; }
 #grades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
 
-#reading button, #vizint-setup button {
+#reading button, #theadoc-setup button {
   min-height: 44px;
   padding: .5rem .75rem;
   border: 1px solid var(--border);
@@ -84,8 +84,8 @@ body { margin: 0; padding: 0; background: var(--paper); }
   cursor: pointer;
 }
 
-#reading button:hover, #vizint-setup button:hover { background: var(--tint); }
-#reading :focus-visible, #vizint-setup :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#reading button:hover, #theadoc-setup button:hover { background: var(--tint); }
+#reading :focus-visible, #theadoc-setup :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 #reading:focus, #sentence:focus { outline: none; }
 #sentence .word:focus-visible {
   outline: none;
@@ -94,7 +94,7 @@ body { margin: 0; padding: 0; background: var(--paper); }
   text-underline-offset: .18em;
 }
 
-#reading #reveal, #vizint-setup button[type="submit"] {
+#reading #reveal, #theadoc-setup button[type="submit"] {
   justify-self: start;
   padding-inline: 1.125rem;
   background: var(--accent);
@@ -102,9 +102,9 @@ body { margin: 0; padding: 0; background: var(--paper); }
   border-color: var(--accent);
 }
 
-#reading #reveal:hover, #vizint-setup button[type="submit"]:hover { background: #293e32; }
+#reading #reveal:hover, #theadoc-setup button[type="submit"]:hover { background: #293e32; }
 #grades button { padding-inline: .25rem; font-size: .875rem; white-space: nowrap; }
-#placement, #vizint-setup { color: var(--text); background: var(--panel); border-color: var(--border); }
+#placement, #theadoc-setup { color: var(--text); background: var(--panel); border-color: var(--border); }
 
 #sources { color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
 #sources summary { cursor: pointer; width: fit-content; }

@@ -25,15 +25,17 @@ export const activityLibraries = {
   },
 };
 
-// Vizint's own shared modules: `src/lib/<name>/`, exported by package.json
-// as `vizint/<name>` and bundled into each view that declares them. Each may
+// theadoc's own shared modules: `src/lib/<name>/`, exported by package.json
+// as `theadoc/<name>` and bundled into each view that declares them. Each may
 // import the runtime, files in its own folder and the packages it requires.
 export const sharedLibraries = Object.fromEntries(Object.entries({
   srs: { summary: 'FSRS card reviews shared by spaced-repetition views.', requires: ['ts-fsrs'] },
-}).map(([name, entry]) => {
+}).flatMap(([name, entry]) => {
   const target = manifest.exports?.[`./${name}`];
-  if (typeof target !== 'string') throw new Error(`package.json does not export vizint/${name}`);
-  return [`vizint/${name}`, { ...entry, entry: fileURLToPath(new URL(target, root)) }];
+  if (typeof target !== 'string') throw new Error(`package.json does not export theadoc/${name}`);
+  const library = { ...entry, entry: fileURLToPath(new URL(target, root)) };
+  // Older activity source and manifests can still be rebuilt.
+  return [[`theadoc/${name}`, library], [`vizint/${name}`, library]];
 }));
 
 // Libraries checked-in views may use beyond those offered to generation.
@@ -48,7 +50,7 @@ export function sharedLibraryOf(file) {
   return Object.values(sharedLibraries).find(library => file.startsWith(dirname(library.entry) + sep));
 }
 
-/** The runtime every view may import as `vizint`, bundled like a library. */
+/** The runtime every view may import as `theadoc`, bundled like a library. */
 export const runtimeEntry = fileURLToPath(new URL('src/runtime/index.js', root));
 
 export function libraryNamesInBrief(brief) {
@@ -109,7 +111,7 @@ export async function libraryStyles(names = []) {
 }
 
 /**
- * Bundles an activity into one script. It may import the `vizint` runtime, its
+ * Bundles an activity into one script. It may import the `theadoc` runtime, its
  * declared libraries, and modules inside its own folder, nothing else. Shared
  * libraries follow the same rule within their own folder.
  */
@@ -132,7 +134,7 @@ export async function bundleActivity({ filename, source, libraries = [] }) {
             : shared ? { folder: dirname(shared.entry) + sep, allowed: shared.requires, kind: 'library', shown: relative(resolveDir, args.importer) }
             : undefined;
           if (!scope) return;
-          if (args.path === 'vizint') return { path: runtimeEntry };
+          if (args.path === 'theadoc' || args.path === 'vizint') return { path: runtimeEntry };
           if (args.path.startsWith('.')) {
             if (!resolve(args.resolveDir, args.path).startsWith(scope.folder)) {
               return { errors: [{ text: `${scope.shown} imports "${args.path}" from outside its ${scope.kind} folder.` }] };
