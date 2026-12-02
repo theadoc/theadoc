@@ -87,6 +87,105 @@ sources:
     name: "Wikipedia: History of Linux"
     revision: [History_of_Linux, 1386174833]
 
+# Event icons: stroke-only paths on a 24×24 grid, drawn in the event's colour.
+icons:
+  tape:
+    paths:
+      - "M2 10h20v6H2z"
+      - "M7 10v6"
+      - "M12 10v6"
+      - "M17 10v6"
+      - "M10 4l2 3 2-3"
+  relays:
+    paths:
+      - "M3 5h18v14H3z"
+      - "M7 9h.01"
+      - "M12 9h.01"
+      - "M17 9h.01"
+      - "M7 14h10"
+  key:
+    paths:
+      - "M2 14a4 4 0 1 0 8 0a4 4 0 1 0-8 0"
+      - "M10 14h11"
+      - "M17 14v3"
+      - "M20 14v2"
+  tube:
+    paths:
+      - "M9 21v-3"
+      - "M15 21v-3"
+      - "M6 18h12"
+      - "M8 18V8a4 4 0 0 1 8 0v10"
+      - "M12 8v6"
+  transistor:
+    paths:
+      - "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"
+      - "M3 12h6"
+      - "M9 7v10"
+      - "M9 10l6-4v-3"
+      - "M9 14l6 4v3"
+  screen:
+    paths:
+      - "M3 4h18v12H3z"
+      - "M8 21h8"
+      - "M12 16v5"
+      - "M7 8h.01"
+      - "M11 8h.01"
+      - "M7 12h.01"
+      - "M15 12h.01"
+  star:
+    paths:
+      - "M12 3l2.5 6H21l-5 4 2 7-6-4-6 4 2-7-5-4h6.5z"
+  chip:
+    paths:
+      - "M7 7h10v10H7z"
+      - "M10 3v4"
+      - "M14 3v4"
+      - "M10 17v4"
+      - "M14 17v4"
+      - "M3 10h4"
+      - "M3 14h4"
+      - "M17 10h4"
+      - "M17 14h4"
+  network:
+    paths:
+      - "M3 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0"
+      - "M17 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0"
+      - "M10 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0"
+      - "M7 6h10"
+      - "M6 8l5 8"
+      - "M18 8l-5 8"
+  link:
+    paths:
+      - "M2 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0"
+      - "M18 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0"
+      - "M6 12c3-5 9 5 12 0"
+  valley:
+    paths:
+      - "M2 19l6-9 4 5 4-7 6 11z"
+      - "M9 19v-3h6v3"
+  floppy:
+    paths:
+      - "M4 3h13l3 3v15H4z"
+      - "M8 3v5h8V3"
+      - "M8 21v-7h8v7"
+  fibre:
+    paths:
+      - "M2 10c3-4 6 4 10 0s7-4 10 0"
+      - "M2 15c3-4 6 4 10 0s7-4 10 0"
+      - "M2 10v5"
+      - "M22 10v5"
+  globe:
+    paths:
+      - "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"
+      - "M3 12h18"
+      - "M12 3c3.5 3 3.5 15 0 18"
+      - "M12 3c-3.5 3-3.5 15 0 18"
+  terminal:
+    paths:
+      - "M3 4h18v16H3z"
+      - "M7 9l3 3-3 3"
+      - "M12 15h5"
+
 entities:
   # Machines and inventions
   turing-paper:
@@ -110,9 +209,6 @@ entities:
     radius: 6
     tier: consensus
     sources: [z3, zuse]
-    practice:
-      place: {}
-      when: {years: [1941], tolerance: 4}
 
   colossus:
     shape: point
@@ -124,9 +220,6 @@ entities:
     radius: 3
     tier: consensus
     sources: [colossus, bletchley]
-    practice:
-      place: {}
-      when: {years: [1944], tolerance: 3}
 
   eniac:
     shape: point
@@ -138,9 +231,6 @@ entities:
     radius: 3
     tier: consensus
     sources: [eniac]
-    practice:
-      place: {}
-      when: {years: [1945], tolerance: 3}
 
   transistor:
     shape: point
@@ -152,9 +242,6 @@ entities:
     radius: 3
     tier: consensus
     sources: [transistor, bell-labs]
-    practice:
-      place: {}
-      when: {years: [1947], tolerance: 4}
 
   manchester-baby:
     shape: point
@@ -166,9 +253,6 @@ entities:
     radius: 3
     tier: consensus
     sources: [baby]
-    practice:
-      place: {}
-      when: {years: [1948], tolerance: 3}
 
   mesm:
     shape: point
@@ -180,9 +264,6 @@ entities:
     radius: 10
     tier: consensus
     sources: [mesm]
-    practice:
-      place: {}
-      when: {years: [1950], tolerance: 4}
 
   integrated-circuit:
     shape: point
@@ -194,9 +275,6 @@ entities:
     radius: 10
     tier: consensus
     sources: [ic, ti]
-    practice:
-      place: {}
-      when: {years: [1958], tolerance: 4}
 
   # ARPANET and cables
   ucla:
@@ -307,9 +385,6 @@ entities:
     sources: [silicon-valley, fairchild]
     keyframes:
       1956: [[-122.25, 37.50], [-122.10, 37.47], [-121.93, 37.43], [-121.78, 37.33], [-121.80, 37.22], [-121.95, 37.23], [-122.08, 37.30], [-122.20, 37.38]]
-    practice:
-      identify: {distractors: [route-128]}
-      locate: {}
 
   route-128:
     shape: polygon
@@ -321,9 +396,6 @@ entities:
     sources: [route-128]
     keyframes:
       1955: [[-70.95, 42.58], [-71.22, 42.55], [-71.32, 42.40], [-71.27, 42.24], [-71.13, 42.13], [-71.05, 42.20], [-71.18, 42.28], [-71.20, 42.40], [-71.13, 42.49], [-70.92, 42.50]]
-    practice:
-      identify: {distractors: [silicon-valley]}
-      locate: {}
 
   # Software
   microsoft:
@@ -336,9 +408,6 @@ entities:
     radius: 10
     tier: consensus
     sources: [microsoft]
-    practice:
-      place: {}
-      when: {years: [1975], tolerance: 3}
 
   world-wide-web:
     shape: point
@@ -350,9 +419,6 @@ entities:
     radius: 3
     tier: consensus
     sources: [www, cern]
-    practice:
-      place: {}
-      when: {years: [1989], tolerance: 3}
 
   linux:
     shape: point
@@ -364,12 +430,11 @@ entities:
     radius: 5
     tier: consensus
     sources: [linux]
-    practice:
-      place: {}
-      when: {years: [1991], tolerance: 3}
 
 stops:
-  - time: 1936
+  - id: turing
+    time: 1936
+    icon: tape
     title: A machine on paper
     core: Turing describes a universal computing machine
     camera: {center: [0.1, 52.2], zoom: 5}
@@ -379,7 +444,16 @@ stops:
       that reads and writes symbols on a tape.
     more: Alonzo Church reaches a related result in the same months by a different route.
     sources: [turing, turing-machine]
-  - time: 1941
+    ask:
+      what:
+        distractors:
+          - "Turing builds the first electronic computer"
+          - "Turing breaks the Enigma cipher in Cambridge"
+          - "Von Neumann describes the stored-program computer"
+      place: {target: turing-paper}
+  - id: z3
+    time: 1941
+    icon: relays
     title: Zuse's Z3
     core: Konrad Zuse completes the Z3 in Berlin
     camera: {center: [13.4, 52.5], zoom: 5}
@@ -389,7 +463,16 @@ stops:
       computer.
     more: An Allied bombing raid on Berlin destroys the Z3 in December 1943.
     sources: [z3, zuse]
-  - time: 1944
+    ask:
+      what:
+        distractors:
+          - "Konrad Zuse builds the first transistor in Berlin"
+          - "Konrad Zuse completes ENIAC in Berlin"
+          - "Siemens builds the first computer in Munich"
+      place: {target: z3}
+  - id: colossus
+    time: 1944
+    icon: key
     title: Colossus
     core: Colossus breaks German ciphers at Bletchley Park
     camera: {center: [-0.7, 52.0], zoom: 5}
@@ -401,7 +484,16 @@ stops:
       An improved Mark 2 first runs on 1 June 1944, just before the Normandy landings. Ten machines
       are in use by the end of the war.
     sources: [colossus, bletchley]
-  - time: 1945
+    ask:
+      what:
+        distractors:
+          - "Enigma is invented at Bletchley Park"
+          - "Colossus calculates artillery tables in London"
+          - "The first transistor is made at Bletchley Park"
+      place: {target: colossus}
+  - id: eniac
+    time: 1945
+    icon: tube
     title: ENIAC
     core: ENIAC is completed in Philadelphia
     camera: {center: [-75.2, 40.0], zoom: 5}
@@ -411,7 +503,16 @@ stops:
       electronic, general-purpose digital computer.
     more: It is dedicated in February 1946, moves to Aberdeen, Maryland, in 1947 and runs until 1955.
     sources: [eniac]
-  - time: 1947
+    ask:
+      what:
+        distractors:
+          - "ENIAC is completed at MIT in Boston"
+          - "UNIVAC is sold to the US Census Bureau"
+          - "ENIAC breaks German ciphers in Philadelphia"
+      place: {target: eniac}
+  - id: transistor
+    time: 1947
+    icon: transistor
     title: The transistor
     core: Bell Labs demonstrates the first transistor
     camera: {fit: [transistor, eniac]}
@@ -420,7 +521,16 @@ stops:
       John Bardeen, Walter Brattain and William Shockley build a small switch to replace the vacuum
       tube.
     sources: [transistor, bell-labs]
-  - time: 1948
+    ask:
+      what:
+        distractors:
+          - "Bell Labs builds the first integrated circuit"
+          - "IBM demonstrates the first vacuum tube"
+          - "Bell Labs sends the first email"
+      place: {target: transistor}
+  - id: baby
+    time: 1948
+    icon: screen
     title: The Manchester Baby
     core: The first stored-program computer runs in Manchester
     camera: {center: [-2.2, 53.5], zoom: 5}
@@ -429,7 +539,16 @@ stops:
       On 21 June 1948 the Baby runs its first program from its own memory. It was built to test the
       Williams tube, an early random-access memory.
     sources: [baby]
-  - time: 1950
+    ask:
+      what:
+        distractors:
+          - "The first transistor computer runs in Manchester"
+          - "The first computer game is played in Manchester"
+          - "Turing completes Colossus in Manchester"
+      place: {target: manchester-baby}
+  - id: mesm
+    time: 1950
+    icon: star
     title: MESM
     core: MESM, the first Soviet computer, runs near Kyiv
     camera: {fit: [mesm, z3]}
@@ -439,7 +558,16 @@ stops:
       electronic computer in the Soviet Union.
     more: Its first test run is on 6 November 1950. It uses about 6,000 vacuum tubes.
     sources: [mesm]
-  - time: 1958
+    ask:
+      what:
+        distractors:
+          - "The Soviet Union launches Sputnik from Kyiv"
+          - "MESM, the first Soviet computer, runs in Moscow"
+          - "The first Soviet transistor is made near Kyiv"
+      place: {target: mesm}
+  - id: integrated-circuit
+    time: 1958
+    icon: chip
     title: The integrated circuit
     core: Jack Kilby builds the first integrated circuit in Dallas
     camera: {fit: [integrated-circuit, silicon-valley]}
@@ -450,7 +578,16 @@ stops:
       Kilby's circuit was a hybrid. Fairchild Semiconductor, in what would become Silicon Valley, was
       the first to combine all the techniques needed to mass-produce monolithic chips.
     sources: [ic, ti, fairchild]
-  - time: 1969
+    ask:
+      what:
+        distractors:
+          - "Jack Kilby builds the first transistor in Dallas"
+          - "Intel releases the first microprocessor in Dallas"
+          - "Texas Instruments sells the first pocket calculator"
+      place: {target: integrated-circuit}
+  - id: arpanet
+    time: 1969
+    icon: network
     title: ARPANET
     core: UCLA and SRI exchange the first ARPANET message
     camera: {fit: [utah, ucla, sri, ucsb]}
@@ -462,7 +599,16 @@ stops:
       The first attempt to log in crashed the receiving system after two letters, so the first
       characters sent were "lo".
     sources: [arpanet]
-  - time: 1970
+    ask:
+      what:
+        distractors:
+          - "UCLA and MIT exchange the first email"
+          - "CERN and SRI exchange the first web page"
+          - "Stanford and Berkeley form the first LAN"
+      place: {target: first-link}
+  - id: east-coast
+    time: 1970
+    icon: link
     title: Across the continent
     core: ARPANET reaches BBN on the East Coast
     camera: {fit: [east-coast-link, ucla]}
@@ -471,7 +617,16 @@ stops:
       BBN, the firm that built the network's switching computers, connects in March 1970. By December
       the network has 13 nodes.
     sources: [arpanet]
-  - time: 1971
+    ask:
+      what:
+        distractors:
+          - "ARPANET reaches CERN in Geneva"
+          - "The first transatlantic network link opens"
+          - "ARPANET is shut down on the East Coast"
+      place: {target: east-coast-link}
+  - id: silicon-valley
+    time: 1971
+    icon: valley
     title: Silicon Valley
     core: The Santa Clara Valley becomes Silicon Valley
     camera: {fit: [silicon-valley]}
@@ -483,7 +638,16 @@ stops:
       Around Boston, the Route 128 corridor is the other great technology region of these decades.
       Silicon Valley's freer movement of employees between companies is often credited for its lead.
     sources: [silicon-valley, route-128]
-  - time: 1975
+    ask:
+      what:
+        distractors:
+          - "Boston's Route 128 becomes Silicon Valley"
+          - "IBM moves its headquarters to Silicon Valley"
+          - "The Santa Clara Valley becomes a nature reserve"
+      place: {target: silicon-valley}
+  - id: microsoft
+    time: 1975
+    icon: floppy
     title: Software for personal computers
     core: Bill Gates and Paul Allen found Microsoft
     camera: {fit: [microsoft, silicon-valley]}
@@ -493,7 +657,16 @@ stops:
       microcomputer kit.
     more: Microsoft moves its headquarters to Bellevue, Washington, in 1979.
     sources: [microsoft]
-  - time: 1988
+    ask:
+      what:
+        distractors:
+          - "Steve Jobs and Steve Wozniak found Microsoft"
+          - "Bill Gates and Paul Allen found Apple"
+          - "Bill Gates and Paul Allen found Intel"
+      place: {target: microsoft}
+  - id: tat-8
+    time: 1988
+    icon: fibre
     title: Light under the Atlantic
     core: TAT-8, the first transatlantic fibre-optic cable
     camera: {fit: [tat-8]}
@@ -502,7 +675,16 @@ stops:
       It links the United States with Britain and France, carrying 40,000 telephone circuits on a few
       strands of glass.
     sources: [tat-8]
-  - time: 1989
+    ask:
+      what:
+        distractors:
+          - "The first transatlantic telegraph cable"
+          - "The first satellite link across the Atlantic"
+          - "The first transpacific fibre-optic cable"
+      place: {target: tat-8}
+  - id: web
+    time: 1989
+    icon: globe
     title: The World Wide Web
     core: Tim Berners-Lee proposes the Web at CERN
     camera: {center: [6.0, 46.2], zoom: 5}
@@ -512,7 +694,16 @@ stops:
       server and browser.
     more: The Web is opened to the whole Internet on 23 August 1991.
     sources: [www, cern]
-  - time: 1991
+    ask:
+      what:
+        distractors:
+          - "Tim Berners-Lee invents email at CERN"
+          - "Tim Berners-Lee builds the first search engine"
+          - "Vint Cerf proposes the Web at CERN"
+      place: {target: world-wide-web}
+  - id: linux
+    time: 1991
+    icon: terminal
     title: Linux
     core: Linus Torvalds starts the Linux kernel in Helsinki
     camera: {fit: [linux, world-wide-web]}
@@ -521,3 +712,10 @@ stops:
       A student at the University of Helsinki, he writes a free operating system kernel as a personal
       project. Released in 1991, its source code grows from a few files to millions of lines.
     sources: [linux]
+    ask:
+      what:
+        distractors:
+          - "Linus Torvalds founds Nokia in Helsinki"
+          - "Linus Torvalds starts the Unix kernel in Helsinki"
+          - "Richard Stallman starts the Linux kernel in Boston"
+      place: {target: linux}

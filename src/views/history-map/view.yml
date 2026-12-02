@@ -2,13 +2,13 @@ order: 11
 title: History Map
 tags: [history, geography, maps]
 previewReady: "#stop-core:not(:empty)"
-description: Step through a period of history on the globe, then practise places, regions and dates.
+description: Step through a story of history on the globe, then practise it by ordering events, recalling what happened and when, and placing them on the map.
 sizing: viewport
 libraries: [d3, theadoc/srs]
 datasets:
   lesson:
     kind: history-lesson
-    label: Lesson
+    label: Story
     options: [mongol-empire, hanse, history-of-computing]
   base:
     kind: physical-map

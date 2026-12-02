@@ -2,15 +2,11 @@
   <div id="map">
     <canvas id="base" aria-hidden="true"></canvas>
     <svg id="overlay" role="img" aria-label="Globe with historical regions, routes and places"></svg>
-    <div id="callout" aria-hidden="true" hidden><b id="callout-year"></b><span id="callout-text"></span></div>
+    <div id="callouts" aria-hidden="true"></div>
+    <button id="practice-toggle" type="button" hidden>Practice what you learned</button>
   </div>
   <header id="toolbar">
-
-    <button type="button" data-vizint-open-setup aria-controls="theadoc-setup">Change lesson</button>
-    <div class="modes" role="tablist" aria-label="Mode">
-      <button id="mode-explore" type="button" role="tab" aria-selected="true">Explore</button>
-      <button id="mode-practice" type="button" role="tab" aria-selected="false">Practice</button>
-    </div>
+    <button type="button" data-vizint-open-setup aria-controls="theadoc-setup">Change story</button>
     <details id="layers" data-vizint-settings-inline>
       <summary>Layers &amp; sources</summary>
       <div id="layer-list"></div>
@@ -27,12 +23,12 @@
   <footer id="panel">
     <div id="explore">
       <div class="stop-head">
-        <button id="prev" type="button" aria-label="Previous stop">‹</button>
+        <button id="prev" type="button" aria-label="Previous event">‹</button>
         <div>
           <p class="stop-year"><b id="stop-year"></b> <span id="stop-count"></span></p>
           <h2 id="stop-core"></h2>
         </div>
-        <button id="next" type="button" aria-label="Next stop">›</button>
+        <button id="next" type="button" aria-label="Next event">›</button>
       </div>
       <p id="stop-text"></p>
       <details id="stop-deeper">
@@ -45,21 +41,22 @@
     </div>
     <div id="practice" hidden>
       <div class="practice-head">
-        <label><input id="explored-only" type="checkbox" checked> Only what I explored</label>
-        <span id="session"></span>
+        <span id="round-step"></span>
+        <ol id="round-dots" aria-hidden="true"></ol>
       </div>
       <p id="prompt" role="status"></p>
-      <div id="answers"></div>
+      <div id="exercise"></div>
       <div id="actions">
-        <button id="check" type="button" hidden>Check</button>
-        <button id="skip" type="button">Skip</button>
+        <button id="confirm" type="button" hidden>Check</button>
+        <button id="redraw" type="button" hidden>Redraw</button>
         <button id="continue" type="button" hidden>Next</button>
       </div>
     </div>
     <div id="timeline">
       <output id="year" for="time"></output>
       <div id="track">
-        <div id="ticks" aria-hidden="true"></div>
+        <svg id="stems" aria-hidden="true"></svg>
+        <div id="pins" role="group" aria-label="Events"></div>
         <input id="time" type="range" step="1" aria-label="Year">
       </div>
     </div>
@@ -67,17 +64,16 @@
 </section>
 
 <dialog id="theadoc-setup" data-vizint-setup aria-labelledby="theadoc-setup-title">
-  <h2 id="theadoc-setup-title">Choose a lesson</h2>
-  <p data-vizint-how-to-inline>Move through the lesson with the timeline. In practice, click the globe to locate a place, choose a region, or adjust the timeline to answer a date question.</p>
+  <h2 id="theadoc-setup-title">Choose a story</h2>
+  <p data-vizint-how-to-inline>Step through the story on the globe, or tap an event on the timeline. Once you have seen a few events, practise them: put events in order, say what happened, find the year, and place or sketch them on the map.</p>
   <div class="theadoc-setup-actions">
     <button type="button" data-vizint-resume hidden>Resume</button>
     <button type="button" data-vizint-change hidden>Change</button>
   </div>
   <form>
-    <fieldset data-vizint-choices><legend>Lesson</legend></fieldset>
+    <fieldset data-vizint-choices><legend>Story</legend></fieldset>
     <div class="theadoc-setup-actions">
-      <button type="submit" value="explore">Explore lesson</button>
-      <button type="submit" value="practice">Start practice</button>
+      <button type="submit" value="explore">Explore story</button>
     </div>
   </form>
   <button type="button" data-vizint-close hidden>Cancel</button>

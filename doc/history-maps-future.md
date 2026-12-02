@@ -25,9 +25,8 @@ These are the things left out of the MVP described in [history-maps.md](history-
 
 ## Practice
 
-- **`order`**: sort snapshots or events in time.
 - **`relation`**: questions such as "Which city was not in the Hanse in 1400?"
-- **`draw`**: sketch an extent or a route. Score it by `ringIoU` in `geometry.mjs`, or by self-rating after comparing with the answer. At most one per five to eight items, and never twice in a row.
+- **Tune sketching after user tests**: the stroke UX (one stroke, redraw), the `SKETCH` thresholds, and whether to show coverage and offset separately, or let learners rate themselves after comparing.
 - **Graded FSRS ratings** (Hard, Easy) from continuous scores instead of the 0.5 threshold.
 - **Exercise-level dataset links** are set per lesson type. Give each lesson its own topic page once there are several lessons.
 
@@ -53,3 +52,12 @@ Candidates, with what each one tests:
 | Black Death | diffusion as dated frontiers |
 | Polar exploration, Magellan's circumnavigation | poles and a route around the whole globe |
 | Scramble for Africa | claims against control, many new polygons within a few decades |
+
+## Known issues
+
+- **Possibly flaky standalone check.** `npm run check:standalone` failed twice in a row on "history map highlights a recent country only with modern reference enabled": it timed out waiting for `#stop-core` to read "Henry the Lion rebuilds Lübeck" in the hosted page. The next run, on an identical build, passed. Driving the hosted page by hand showed the right first event and no script errors. The cause has not been found. Suspicions, none of them verified:
+  - A race between the host replaying stored history or state into the frame and `start()` restoring the saved `stop`, so the view opens on another event.
+  - A timing change from the reworked start-up path (`renderPins`, the callout that waits for the camera, `updateToggle` reading progress), which pushes the first `showStop` past the check's assumptions.
+  - Leftover state from the world-map check that runs just before it in the same browser context.
+
+  Next step: repeat the check several times and log the frame's console and `#stop-core` on failure.

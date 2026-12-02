@@ -328,7 +328,7 @@ try {
     await page.goto(`${origin}history-map/`);
     const history = page.frameLocator('#activity iframe');
     await history.locator('[data-vizint-setup] label:has(input[value=hanse])').click();
-    await history.getByRole('button', { name: 'Explore lesson' }).click();
+    await history.getByRole('button', { name: 'Explore story' }).click();
     await history.locator('#layers summary').click();
     await history.locator('#stop-core').filter({ hasText: 'Henry the Lion rebuilds Lübeck' }).waitFor();
     const warsaw = history.locator('#overlay text').filter({ hasText: /^Warsaw$/ });

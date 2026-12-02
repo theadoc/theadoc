@@ -203,25 +203,121 @@ export function closedDashes(length, period = 16, minimum = 4) {
   return [each * 0.62, each * 0.38];
 }
 
-/** Intersection over union of two rings, rasterised onto a grid over both. @param {Point[]} a @param {Point[]} b */
-export function ringIoU(a, b, grid = 64) {
+/** Grid cells inside a, b, both and either, rasterised over both rings. @param {Point[]} a @param {Point[]} b */
+export function ringOverlap(a, b, grid = 64) {
   const all = [...a, ...b];
   const xs = all.map(p => p[0]);
   const ys = all.map(p => p[1]);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  let both = 0;
-  let either = 0;
+  const cells = { a: 0, b: 0, both: 0, either: 0 };
   for (let i = 0; i < grid; i++) {
     for (let j = 0; j < grid; j++) {
       const point = [x0 + (x1 - x0) * (i + 0.5) / grid, y0 + (y1 - y0) * (j + 0.5) / grid];
       const inA = pointInRing(point, a);
       const inB = pointInRing(point, b);
-      if (inA && inB) both++;
-      if (inA || inB) either++;
+      if (inA) cells.a++;
+      if (inB) cells.b++;
+      if (inA && inB) cells.both++;
+      if (inA || inB) cells.either++;
     }
   }
+  return cells;
+}
+
+/** Intersection over union of two rings, rasterised onto a grid over both. @param {Point[]} a @param {Point[]} b */
+export function ringIoU(a, b, grid = 64) {
+  const { both, either } = ringOverlap(a, b, grid);
   return either ? both / either : 0;
 }
 
 /** Score in [0, 1], reaching 0.5 exactly at the tolerance. */
 export const toleranceScore = (/** @type {number} */ error, /** @type {number} */ tolerance) => Math.max(0, Math.min(1, 1 - error / (2 * tolerance)));
+
+// --- Sketch exercises ---------------------------------------------------------
+// Learners sketch a region or a route; these scores are first guesses, kept in
+// one place so they can be tuned after user tests. Regions compare by overlap
+// (IoU). Routes compare by the discrete Fréchet distance, which respects the
+// order of points along both lines, unlike an overlap or Hausdorff measure.
+
+export const SKETCH = {
+  /** IoU that earns half credit; twice this earns full credit. */
+  regionHalfIoU: 0.3,
+  /** Route offset that earns half credit: this share of the route's length… */
+  routeHalfShare: 0.15,
+  /** …but never less than this many km, so short routes stay fair. */
+  routeHalfKm: 120,
+  /** Points both lines are resampled to before comparing. */
+  routePoints: 48,
+  /** Douglas–Peucker tolerance for drawn strokes, in degrees. */
+  simplifyDegrees: 0.05,
+};
+
+const distanceToLine = (/** @type {Point} */ p, /** @type {Point} */ a, /** @type {Point} */ b) => distanceToSegment(p, a, b);
+
+/** Douglas–Peucker simplification (planar, in degrees). @param {Point[]} points @param {number} tolerance @returns {Point[]} */
+export function simplify(points, tolerance = SKETCH.simplifyDegrees) {
+  if (points.length < 3) return points;
+  const keep = new Uint8Array(points.length);
+  keep[0] = keep[points.length - 1] = 1;
+  const stack = [[0, points.length - 1]];
+  while (stack.length) {
+    const [first, last] = /** @type {number[]} */ (stack.pop());
+    let index = -1;
+    let farthest = tolerance;
+    for (let i = first + 1; i < last; i++) {
+      const d = distanceToLine(points[i], points[first], points[last]);
+      if (d > farthest) { farthest = d; index = i; }
+    }
+    if (index >= 0) { keep[index] = 1; stack.push([first, index], [index, last]); }
+  }
+  return points.filter((_, i) => keep[i]);
+}
+
+/** Length of a polyline in km. @param {Point[]} points */
+export const lengthKm = (points) => points.reduce((sum, point, i) => i ? sum + distanceKm(points[i - 1], point) : 0, 0);
+
+/** Discrete Fréchet distance between two polylines, in km. @param {Point[]} a @param {Point[]} b */
+export function frechetKm(a, b) {
+  if (!a.length || !b.length) return Infinity;
+  let row = new Float64Array(b.length);
+  for (let i = 0; i < a.length; i++) {
+    const next = new Float64Array(b.length);
+    for (let j = 0; j < b.length; j++) {
+      const d = distanceKm(a[i], b[j]);
+      const before = i === 0 && j === 0 ? 0 : Math.min(i ? row[j] : Infinity, j ? next[j - 1] : Infinity, i && j ? row[j - 1] : Infinity);
+      next[j] = Math.max(d, before);
+    }
+    row = next;
+  }
+  return row[b.length - 1];
+}
+
+/**
+ * Scores a drawn route against the target line. Undirected routes may be drawn
+ * either way. `offsetKm` is the Fréchet distance; `coverage` compares lengths.
+ * @param {Point[]} drawn @param {Point[]} target @param {boolean} [directed]
+ * @returns {{ score: number, offsetKm: number, coverage: number }}
+ */
+export function routeScore(drawn, target, directed = false) {
+  if (drawn.length < 2) return { score: 0, offsetKm: Infinity, coverage: 0 };
+  const n = SKETCH.routePoints;
+  const a = resample(drawn, n, false);
+  const b = resample(target, n, false);
+  const offsetKm = Math.min(frechetKm(a, b), directed ? Infinity : frechetKm([...a].reverse(), b));
+  const total = lengthKm(target);
+  const half = Math.max(SKETCH.routeHalfKm, total * SKETCH.routeHalfShare);
+  return { score: toleranceScore(offsetKm, half), offsetKm, coverage: total ? Math.min(1, lengthKm(drawn) / total) : 0 };
+}
+
+/**
+ * Scores a drawn region against the target ring. `coverage` is the share of the
+ * target the drawing covers, `iou` the overlap of both.
+ * @param {Point[]} drawn @param {Point[]} target
+ * @returns {{ score: number, iou: number, coverage: number }}
+ */
+export function regionScore(drawn, target) {
+  if (drawn.length < 3) return { score: 0, iou: 0, coverage: 0 };
+  const cells = ringOverlap(drawn, target);
+  const iou = cells.either ? cells.both / cells.either : 0;
+  return { score: Math.min(1, iou / (2 * SKETCH.regionHalfIoU)), iou, coverage: cells.b ? cells.both / cells.b : 0 };
+}

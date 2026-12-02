@@ -3,12 +3,14 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { parse } from 'yaml';
 import {
-  align, closedDashes, distanceKm, labelPoint, pointInRing, prepare, resample, ringAt, ringIoU, RING_POINTS, smooth,
-  SPLIT_YEARS, toleranceScore, visibleAt,
+  align, closedDashes, distanceKm, frechetKm, labelPoint, pointInRing, prepare, regionScore, resample, ringAt, ringIoU,
+  RING_POINTS, routeScore, simplify, smooth, SPLIT_YEARS, toleranceScore, visibleAt,
 } from '../src/views/history-map/geometry.mjs';
 import { nearestTo, placeCallout, towards } from '../src/views/history-map/callout.mjs';
 import { CORE_MAX, normalizeLesson } from '../src/views/history-map/lesson.mjs';
-import { identityKey, lessonItems, nextItem, replay, whenKey } from '../src/views/history-map/scheduler.mjs';
+import { buildRound, placeMode, replay, ROUND, storyFact, whatOptions, whenFact } from '../src/views/history-map/practice.mjs';
+import { stagedScore, stagesFor } from '../src/views/history-map/staged-year.mjs';
+import { layoutPins, nearestPin } from '../src/views/history-map/pins.mjs';
 
 const raw = parse(await readFile(new URL('../src/datasets/mongol-empire/lesson.yml', import.meta.url), 'utf8'));
 const lesson = normalizeLesson(raw);
@@ -23,23 +25,43 @@ test('the Mongol lesson normalizes, and every entity cites a pinned source', () 
   }
 });
 
-test('every published lesson normalizes with cited, pinned sources', async () => {
-  for (const id of ['hanse', 'history-of-computing']) {
-    const other = normalizeLesson(parse(await readFile(new URL(`../src/datasets/${id}/lesson.yml`, import.meta.url), 'utf8')));
-    assert.ok(other.stops.length >= 10, id);
-    for (const source of Object.values(other.sources)) assert.match(source.primaryUrl, /&oldid=\d+$/, id);
+const stories = {};
+for (const id of ['mongol-empire', 'hanse', 'history-of-computing']) {
+  stories[id] = normalizeLesson(parse(await readFile(new URL(`../src/datasets/${id}/lesson.yml`, import.meta.url), 'utf8')));
+}
+
+test('every published story normalizes with cited, pinned sources and full exercise material', () => {
+  for (const [id, story] of Object.entries(stories)) {
+    assert.ok(story.stops.length >= 10, id);
+    for (const source of Object.values(story.sources)) assert.match(source.primaryUrl, /&oldid=\d+$/, id);
+    for (const stop of story.stops) {
+      assert.ok(stop.icon && story.icons[stop.icon], `${id}/${stop.id} has an icon`);
+      assert.ok(stop.ask.what, `${id}/${stop.id} asks what happened`);
+    }
+    const modes = new Set(story.stops.map(stop => placeMode(stop, story.entities)));
+    assert.deepEqual([...modes].sort(), ['point', 'region', 'route'], `${id} offers every place mode`);
   }
 });
 
 test('lesson authoring mistakes are rejected', () => {
   const broken = [
-    [l => { l.entities['golden-horde'].tier = 'contested'; }, /contested and cannot be practised/],
+    [l => { l.entities['golden-horde'].practice = { locate: {} }; }, /old entity practice/],
+    [l => { l.entities['golden-horde'].tier = 'contested'; }, /contested golden-horde/],
+    [l => { delete l.stops[0].id; }, /kebab-case id/],
+    [l => { l.stops[1].id = l.stops[0].id; }, /stop ids must be unique/],
+    [l => { l.stops[0].icon = 'missing'; }, /unknown icon/],
+    [l => { l.icons.tent.paths = ['M3 20H40']; }, /icon tent needs paths/],
+    [l => { l.icons.tent.fill = '#000'; }, /icon tent needs paths/],
+    [l => { l.icons.tent.paths = ['<circle r="3"/>']; }, /icon tent needs paths/],
+    [l => { l.stops[0].precision = 'week'; }, /precision/],
+    [l => { l.stops[0].ask.what.distractors = ['A', 'B']; }, /what distractors/],
+    [l => { l.stops[0].ask.what.distractors = ['A', 'B', 'C.']; }, /what distractors/],
+    [l => { l.stops[0].ask.what.distractors = ['A', 'B', l.stops[0].core]; }, /what distractors/],
+    [l => { l.stops[0].ask.place = { target: 'golden-horde' }; }, /outside its span/],
+    [l => { l.stops[0].ask.when = {}; }, /unknown exercise/],
     [l => { l.entities.karakorum.sources = ['missing']; }, /declared source/],
     [l => { l.entities.karakorum.sources = []; }, /declared source/],
     [l => { l.entities['campaign-europe'].path.push('golden-horde'); }, /neither \[lon, lat\] nor a point id/],
-    [l => { l.entities.ilkhanate.practice.identify.distractors = ['karakorum']; }, /same shape/],
-    [l => { l.entities['mongol-empire'].practice.when.years = [1300]; }, /inside its span/],
-    [l => { l.entities.karakorum.practice = { locate: {}, identify: { distractors: ['sarai'] } }; }, /should be practised too/],
     [l => { l.stops[0].focus = ['golden-horde']; }, /outside its span/],
     [l => { l.stops.reverse(); }, /forward in time/],
     [l => { l.entities.sarai.at = [200, 10]; }, /needs at/],
@@ -103,31 +125,96 @@ test('labels sit inside concave shapes, dashes fit closed paths, distances are s
   assert.equal(ringIoU(crescent, crescent), 1);
 });
 
-test('practice schedules explored facts, recognition first', () => {
-  const items = lessonItems('mongol-empire', lesson);
-  assert.ok(items.some(item => item.type === 'when' && item.fact === whenKey('mongol-empire', 'mongol-empire', 1227)));
-  const event = (key, extra = {}) => ({
-    id: crypto.randomUUID(), at: Date.now() - 1000,
-    data: { lesson: 'mongol-empire', keys: [key], ...extra },
-  });
-  const horde = identityKey('mongol-empire', 'golden-horde');
-  const empty = replay([], 'mongol-empire');
-  assert.equal(nextItem(items, empty, { exploredOnly: true }), undefined);
-  const explored = replay([event(horde)], 'mongol-empire');
-  assert.deepEqual([...explored.explored], [horde]);
-  for (let i = 0; i < 20; i++) {
-    const item = nextItem(items, explored, { exploredOnly: true });
-    assert.equal(item.entity, 'golden-horde');
-    assert.ok(['identify', 'locate'].includes(item.type));
+const event = (data, at = Date.now() - 1000) => ({ id: crypto.randomUUID(), at, data: { lesson: 'mongol-empire', ...data } });
+const seeded = (seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647);
+
+test('a round is always five exercises in order, from seen stops first', () => {
+  const { stops, entities } = lesson;
+  const seen = ['genghis-khan', 'khwarazm', 'genghis-dies', 'into-europe', 'baghdad'];
+  const progress = replay(seen.map(id => event({ stops: [id], keys: [storyFact('mongol-empire', id)] })), 'mongol-empire');
+  assert.deepEqual([...progress.seen.keys()], seen);
+  for (let i = 1; i <= 20; i++) {
+    const round = buildRound({ story: 'mongol-empire', stops, entities, progress, random: seeded(i) });
+    assert.deepEqual(round.map(exercise => exercise.kind), [...ROUND]);
+    const order = /** @type {any} */ (round[0]);
+    assert.equal(new Set(order.stops).size, 3);
+    assert.ok(order.stops.every(id => seen.includes(id)), 'order uses seen stops');
+    const singles = round.slice(1).map(exercise => /** @type {any} */ (exercise).stop);
+    assert.ok(singles.slice(0, 3).every(id => seen.includes(id)), 'what and year use seen stops');
+    assert.equal(new Set([...order.stops, ...singles.slice(0, 2)]).size, 5, 'order and what use distinct stops');
+    const place = /** @type {any} */ (round[4]);
+    assert.equal(place.mode, placeMode(stops.find(stop => stop.id === place.stop), entities));
   }
-  const practised = replay([
-    event(horde),
-    event(horde, { score: 1, exercise: 'identify' }),
+});
+
+test('rounds prefer stops seen since the last practice and exercises never done', () => {
+  const { stops, entities } = lesson;
+  const since = Date.now() - 5000;
+  const progress = replay([
+    ...['genghis-khan', 'khwarazm', 'genghis-dies'].map(id => event({ stops: [id] }, since - 60_000)),
+    ...['into-europe', 'baghdad', 'height'].map(id => event({ stops: [id] }, since + 1000)),
+    event({ stops: ['into-europe'], keys: [storyFact('mongol-empire', 'into-europe')], score: 1, exercise: 'what' }, since + 2000),
   ], 'mongol-empire');
-  assert.ok(practised.facts.has(horde));
-  assert.ok(practised.instances.has('identify/golden-horde/'));
-  const other = nextItem(items, practised, { exploredOnly: false, last: { entity: 'golden-horde' } });
-  assert.notEqual(other.entity, 'golden-horde');
+  assert.ok(progress.facts.has(storyFact('mongol-empire', 'into-europe')));
+  assert.ok(progress.instances.has('what/into-europe'));
+  for (let i = 1; i <= 20; i++) {
+    const round = buildRound({ story: 'mongol-empire', stops, entities, progress, since, random: seeded(i) });
+    assert.deepEqual([.../** @type {any} */ (round[0]).stops].sort(), ['baghdad', 'height', 'into-europe']);
+    const what = round.slice(1, 3).map(exercise => /** @type {any} */ (exercise).stop);
+    assert.ok(!what.includes('into-europe') || what.every(id => ['baghdad', 'height', 'into-europe'].includes(id)));
+  }
+  assert.equal(whenFact('s', 'x'), 'history-map/s/x/when');
+  const options = whatOptions(lesson.stops[0], seeded(3));
+  assert.equal(options.length, 4);
+  assert.ok(options.includes(lesson.stops[0].core));
+});
+
+test('the staged year adapts to the story span and the date precision', () => {
+  const labels = stages => stages.map(stage => stage.blocks.map(block => block.label));
+  const centuries = stagesFor([1312, 1709], 1450);
+  assert.deepEqual(labels(centuries)[0], ['14th c.', '15th c.', '16th c.', '17th c.', '18th c.']);
+  assert.deepEqual(centuries.map(stage => stage.unit), [100, 10, 1]);
+  assert.deepEqual(stagesFor([1930, 2000], 1969).map(stage => stage.unit), [10, 1]);
+  assert.deepEqual(stagesFor([1990, 1999], 1995).map(stage => stage.unit), [1]);
+  assert.equal(stagesFor([-3000, 1500], -500)[0].unit, 1000);
+  assert.deepEqual(stagesFor([1140, 1680], 1356, 'century').map(stage => stage.unit), [100]);
+  assert.deepEqual(stagesFor([1140, 1680], 1356, 'decade').map(stage => stage.unit), [100, 10]);
+  // Blocks are clipped to the story: the 1180s start at 1180.
+  assert.equal(stagesFor([1180, 1370], 1185)[1].blocks[0].from, 1180);
+  assert.equal(stagedScore(centuries, [0, 0, 0]), 1);
+  assert.ok(stagedScore(centuries, [4, 0, 0]) < 0.7);
+});
+
+test('timeline pins keep apart in two lanes and cluster when crowded', () => {
+  const years = lesson.stops.map(stop => stop.time);
+  const anchors = years.map(year => (year - 1180) / 190 * 400);
+  const pins = layoutPins(anchors, { width: 400, size: 24 });
+  assert.equal(pins.reduce((sum, pin) => sum + pin.stops.length, 0), years.length);
+  for (const lane of ['above', 'below']) {
+    const xs = pins.filter(pin => pin.lane === lane).map(pin => pin.x);
+    for (let i = 1; i < xs.length; i++) assert.ok(xs[i] - xs[i - 1] >= 27 - 1e-9, 'no overlap');
+    assert.ok(xs.every(x => x >= 12 && x <= 388), 'inside the track');
+  }
+  assert.ok(pins.every(pin => pin.stops.length === 1), 'room for every pin');
+  const crowded = layoutPins(anchors, { width: 120, size: 24 });
+  assert.ok(crowded.some(pin => pin.stops.length > 1), 'clusters when crowded');
+  assert.equal(crowded.reduce((sum, pin) => sum + pin.stops.length, 0), years.length);
+  const above = pins.filter(pin => pin.lane === 'above');
+  assert.equal(nearestPin(pins, above[1].x + 5, 'above'), above[1]);
+});
+
+test('sketches score by overlap for regions and by Fréchet distance for routes', () => {
+  const route = [[0, 50], [10, 50], [20, 52]];
+  assert.equal(frechetKm(route, route), 0);
+  assert.ok(routeScore(route, route).score > 0.99);
+  assert.ok(routeScore([...route].reverse(), route).score > 0.99, 'undirected routes may be drawn backwards');
+  assert.equal(routeScore([...route].reverse(), route, true).score, 0);
+  assert.ok(routeScore(route.map(([x, y]) => [x, y + 3]), route).score < 0.5);
+  const square = [[0, 0], [10, 0], [10, 10], [0, 10]];
+  assert.equal(regionScore(square, square).score, 1);
+  const shifted = regionScore(square.map(([x, y]) => [x + 5, y]), square);
+  assert.ok(shifted.iou > 0.3 && shifted.iou < 0.4 && Math.abs(shifted.coverage - 0.5) < 0.05);
+  assert.deepEqual(simplify([[0, 0], [1, 0.001], [2, 0], [3, 5]], 0.01), [[0, 0], [2, 0], [3, 5]]);
 });
 
 test('callouts sit beside their anchor, inside the bounds and off the panel', () => {

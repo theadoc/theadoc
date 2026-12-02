@@ -5,33 +5,44 @@ import {
 } from 'd3';
 import { progress as store, datasetPicker, datasetSession, loadProblem, recentTags, slot, state } from 'theadoc';
 import {
-  closedDashes, distanceKm, EARTH_KM, labelPoint, prepare, resolvePath, ringAt, smooth, SPLIT_YEARS,
-  toleranceScore, visibleAt,
+  closedDashes, distanceKm, EARTH_KM, labelPoint, lerp, prepare, regionScore, resolvePath, ringAt, routeScore, simplify,
+  smooth, toleranceScore, visibleAt,
 } from './geometry.mjs';
 import { placeCallout, towards } from './callout.mjs';
 import { PASS } from 'theadoc/srs';
-import { lessonItems, nextItem, replay, SESSION_LENGTH } from './scheduler.mjs';
+import { buildRound, factOf, MIN_SEEN, replay, storyFact, whatOptions } from './practice.mjs';
+import { correctBlock, stagedScore, stagesFor } from './staged-year.mjs';
+import { layoutPins, nearestPin } from './pins.mjs';
+import { createOrdering } from './sortable.mjs';
 
 /**
- * @typedef {import('./scheduler.mjs').Item} Item
+ * @typedef {import('./practice.mjs').Exercise} Exercise
+ * @typedef {import('./practice.mjs').Kind} Kind
+ * @typedef {import('./practice.mjs').PlaceMode} PlaceMode
  * @typedef {{ shape: 'point' | 'line' | 'polygon', label: string, color: string, layer: string, span: [number, number],
  *   tier: string, sources: string[], labelAnchor?: [number, number], keyframes?: [number, number[][]][],
- *   splitFrom?: string, at?: [number, number], radius?: number, path?: (string | [number, number])[], directed?: boolean,
- *   practice?: { identify?: { distractors: string[] }, locate?: {}, place?: {}, when?: { years: number[], tolerance: number } } }} Entity
- * @typedef {{ time: number, title: string, core: string, text: string, more?: string, focus: string[], sources: string[],
- *   camera: { fit?: string[], center?: [number, number], zoom?: number } }} Stop
+ *   splitFrom?: string, at?: [number, number], radius?: number, path?: (string | [number, number])[], directed?: boolean }} Entity
+ * @typedef {{ id: string, time: number, precision: 'year' | 'decade' | 'century', title: string, core: string, text: string,
+ *   more?: string, icon?: string, focus: string[], sources: string[], camera: { fit?: string[], center?: [number, number], zoom?: number },
+ *   ask: { what?: { distractors: string[] }, place?: { target: string } } }} Stop
  * @typedef {{ name: string, primaryUrl: string, urls?: Record<string, string> }} Source
  * @typedef {{ title: string, topic: string, domain: [number, number], reviewed: boolean, layers: Record<string, string>,
- *   sources: Record<string, Source>, entities: Record<string, Entity>, stops: Stop[] }} Lesson
+ *   sources: Record<string, Source>, icons: Record<string, { paths: string[] }>, entities: Record<string, Entity>, stops: Stop[] }} Lesson
  * @typedef {{ land: number[][][][], lakes: number[][][][], rivers: number[][][] }} BaseLayer
  * @typedef {{ land: import('geojson').MultiPolygon, lakes: import('geojson').MultiPolygon, rivers: import('geojson').MultiLineString }} BaseShapes
  * @typedef {{ lon: number, lat: number, k: number }} Camera
- * @typedef {{ item: Item, time: number, visible: Set<string>, labels: boolean, options?: string[],
- *   answered?: { correct: boolean, score: number, guess?: [number, number] | number, chosen?: string } }} Question
+ * @typedef {[number, number]} LonLat
+ * @typedef {{ key: string, stop: Stop, entity: string }} CalloutContent
+ * @typedef {{ mode: 'region' | 'route', points: LonLat[], closed: boolean }} Sketch
+ * @typedef {{ visible: string[] | null, labelled: Set<string> | null, emphasis: Set<string> | null, callout: CalloutContent | null,
+ *   sketch?: Sketch, guess?: LonLat }} Scene
+ *   Everything the map shows besides the camera and time: `visible` null means
+ *   whatever the time and layers show, `labelled` null labels all of them.
  */
 
 /** @template {HTMLElement} T @param {string} id @returns {T} */
 const node = id => /** @type {T} */ (document.getElementById(id));
+const appElement = node('app');
 const mapElement = node('map');
 const canvas = /** @type {HTMLCanvasElement} */ (node('base'));
 const overlay = select(/** @type {SVGSVGElement} */ (/** @type {unknown} */ (node('overlay'))));
@@ -42,15 +53,17 @@ const labelsLayer = overlay.append('g');
 const guessLayer = overlay.append('g');
 const leaderLayer = overlay.append('g');
 const ui = {
-  explore: node('explore'), practice: node('practice'), modeExplore: node('mode-explore'), modePractice: node('mode-practice'),
+  explore: node('explore'), practice: node('practice'), toggle: /** @type {HTMLButtonElement} */ (node('practice-toggle')),
   layerList: node('layer-list'), stopYear: node('stop-year'), stopCount: node('stop-count'), stopCore: node('stop-core'),
   stopText: node('stop-text'), stopMore: node('stop-more'), deeper: /** @type {HTMLDetailsElement} */ (node('stop-deeper')),
-  sourceList: node('source-list'), callout: node('callout'), calloutYear: node('callout-year'), calloutText: node('callout-text'),
+  sourceList: node('source-list'), callouts: node('callouts'), toolbar: node('toolbar'),
   draftNote: node('draft-note'), panel: node('panel'), prev: /** @type {HTMLButtonElement} */ (node('prev')), next: /** @type {HTMLButtonElement} */ (node('next')),
-  back: /** @type {HTMLButtonElement} */ (node('back-to-stop')), year: node('year'), ticks: node('ticks'),
-  time: /** @type {HTMLInputElement} */ (node('time')), prompt: node('prompt'), answers: node('answers'), session: node('session'),
-  check: /** @type {HTMLButtonElement} */ (node('check')), skip: /** @type {HTMLButtonElement} */ (node('skip')),
-  continue: /** @type {HTMLButtonElement} */ (node('continue')), exploredOnly: /** @type {HTMLInputElement} */ (node('explored-only')),
+  back: /** @type {HTMLButtonElement} */ (node('back-to-stop')), year: node('year'), pins: node('pins'), track: node('track'),
+  stems: select(/** @type {SVGSVGElement} */ (/** @type {unknown} */ (node('stems')))),
+  time: /** @type {HTMLInputElement} */ (node('time')), prompt: node('prompt'), exercise: node('exercise'),
+  roundStep: node('round-step'), roundDots: node('round-dots'),
+  confirm: /** @type {HTMLButtonElement} */ (node('confirm')), redraw: /** @type {HTMLButtonElement} */ (node('redraw')),
+  continue: /** @type {HTMLButtonElement} */ (node('continue')),
 };
 
 const lessons = slot('lesson');
@@ -59,6 +72,8 @@ node('picker').append(datasetPicker(lessons, { selectable: false }));
 const MAX_ZOOM = 40;
 const MIN_DOT_PX = 5;
 const LINE_DASH = '10 6';
+const PIN_SIZE = 26;
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** @type {Lesson | undefined} */
 let lesson;
@@ -71,7 +86,6 @@ let basePack;
 const baseLayers = new Map();
 /** @type {Set<string>} */
 const loadingLayers = new Set();
-/** @type {{ name: string, lon: number, lat: number }[]} */
 /** @type {{name: string, country: string, lon: number, lat: number}[]} */
 let capitals = [];
 /** @type {string[]} */
@@ -88,22 +102,49 @@ let moving = false;
 /** @type {Set<string>} */
 // Modern reference places are opt-in, so the history reads first.
 let hiddenLayers = new Set(/** @type {string[]} */ (state.get('hidden-layers') ?? ['reference']));
-/** @type {Item[]} */
-let items = [];
 /** @type {import('theadoc').ScopedState | undefined} */
 let lessonState;
-/** @type {Question | undefined} */
-let question;
-let sessionCount = 0;
-let sessionCorrect = 0;
-/** @type {Item | undefined} */
-let lastItem;
+/** @type {Scene} */
+let scene = { visible: [], labelled: null, emphasis: null, callout: null };
 const projection = geoOrthographic().clipAngle(90).precision(0.4);
 const context2d = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
 let width = 0;
 let height = 0;
 const baseScale = () => Math.min(width, height) / 2 * 0.92;
 const scale = () => baseScale() * camera.k;
+
+const formatYear = (/** @type {number} */ at) => at < 0 ? `${-Math.round(at)} BC` : `${Math.round(at)}`;
+const stopById = (/** @type {string} */ id) => /** @type {Stop} */ (lesson?.stops.find(stop => stop.id === id));
+const colorOf = (/** @type {Stop} */ stop) => lesson?.entities[stop.focus[0]]?.color ?? '#9a4a1f';
+const progress = () => replay(store.read(), lessonId);
+
+/** The stop's icon, stroked in its colour, or undefined. @param {Stop} stop @param {string} [className] */
+function iconOf(stop, className = 'icon') {
+  const icon = stop.icon ? lesson?.icons[stop.icon] : undefined;
+  if (!icon) return undefined;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', className);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.stroke = colorOf(stop);
+  for (const d of icon.paths) {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return svg;
+}
+
+/** Fades an element in. @param {Element} element @param {Keyframe[]} [from] */
+function fadeIn(element, from = [{ opacity: 0 }, { opacity: 1 }], duration = 220) {
+  if (!reducedMotion()) element.animate(from, { duration, easing: 'ease-out' });
+}
+
+/** Fades an element out where it is, then removes it. @param {Element} element @param {Keyframe[]} [to] */
+function fadeOut(element, to = [{ opacity: 1 }, { opacity: 0 }], duration = 160) {
+  if (reducedMotion()) { element.remove(); return; }
+  element.animate(to, { duration, easing: 'ease-in', fill: 'forwards' }).onfinish = () => element.remove();
+}
 
 // --- Camera -----------------------------------------------------------------
 
@@ -114,7 +155,12 @@ let programmatic = false;
 let flight;
 const zoomBehavior = zoom()
   .scaleExtent([1, MAX_ZOOM])
-  .filter(event => !event.button && !(question && question.item.type === 'place' && !question.answered && event.type === 'dblclick'))
+  .filter(event => {
+    if (event.button) return false;
+    // While sketching, one finger or the mouse draws; wheel and pinch still zoom.
+    if (sketching()) return event.type === 'wheel' || (event.touches?.length ?? 0) > 1;
+    return !(placing() && event.type === 'dblclick');
+  })
   .on('start', event => { if (event.sourceEvent) { flight?.stop(); flight = undefined; moving = true; } })
   .on('zoom', event => {
     const next = event.transform;
@@ -155,10 +201,10 @@ function flyTo(to, toTime = time, duration = 1100) {
   const from = { ...camera };
   const fromTime = time;
   const path = geoInterpolate([from.lon, from.lat], [to.lon, to.lat]);
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const instant = reducedMotion();
   moving = true;
   flight = timer(elapsed => {
-    const t = reduce ? 1 : easeCubicInOut(Math.min(1, elapsed / duration));
+    const t = instant ? 1 : easeCubicInOut(Math.min(1, elapsed / duration));
     const [lon, lat] = path(t);
     camera = { lon, lat, k: Math.exp(Math.log(from.k) + (Math.log(to.k) - Math.log(from.k)) * t) };
     time = fromTime + (toTime - fromTime) * t;
@@ -198,6 +244,12 @@ function cameraFor(points, margin = 1.25) {
   const half = Math.min(width, height) / 2 * 0.9;
   const wanted = half / Math.sin(Math.min(radius, 1.45));
   return { lon: center[0], lat: center[1], k: Math.max(1, Math.min(MAX_ZOOM, wanted / baseScale())) };
+}
+
+/** The camera a stop asks for. @param {Stop} stop @returns {Camera} */
+function stopView(stop) {
+  return stop.camera.fit ? cameraFor(outline(stop.camera.fit, stop.time))
+    : { lon: /** @type {[number, number]} */ (stop.camera.center)[0], lat: /** @type {[number, number]} */ (stop.camera.center)[1], k: /** @type {number} */ (stop.camera.zoom) };
 }
 
 // --- Base map ---------------------------------------------------------------
@@ -255,6 +307,14 @@ function baseDetail() {
   return { layers: fallback ? [fallback] : [], rivers: false };
 }
 
+/** Map colours, read once per resize rather than every frame. */
+let palette = { ocean: '', land: '', coast: '', river: '' };
+function readPalette() {
+  const styles = getComputedStyle(document.documentElement);
+  const color = (/** @type {string} */ name) => styles.getPropertyValue(name).trim();
+  palette = { ocean: color('--ocean'), land: color('--land'), coast: color('--coast'), river: color('--river') };
+}
+
 function drawBase() {
   const ratio = Math.min(2, devicePixelRatio || 1);
   if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
@@ -262,22 +322,20 @@ function drawBase() {
     canvas.height = Math.round(height * ratio);
   }
   const ctx = context2d;
-  const styles = getComputedStyle(document.documentElement);
-  const color = (/** @type {string} */ name) => styles.getPropertyValue(name).trim();
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, width, height);
   const path = geoPath(projection, ctx);
-  ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = color('--ocean'); ctx.fill();
+  ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = palette.ocean; ctx.fill();
   ctx.beginPath(); path(geoGraticule10()); ctx.strokeStyle = '#ffffff55'; ctx.lineWidth = 0.6; ctx.stroke();
   const { layers, rivers } = baseDetail();
-  ctx.fillStyle = color('--land');
-  ctx.strokeStyle = color('--coast');
+  ctx.fillStyle = palette.land;
+  ctx.strokeStyle = palette.coast;
   ctx.lineWidth = 0.5;
   for (const layer of layers) { ctx.beginPath(); path(layer.land); ctx.fill(); ctx.stroke(); }
-  ctx.fillStyle = color('--ocean');
+  ctx.fillStyle = palette.ocean;
   for (const layer of layers) { ctx.beginPath(); path(layer.lakes); ctx.fill(); }
   if (rivers) {
-    ctx.strokeStyle = color('--river'); ctx.lineWidth = 0.8;
+    ctx.strokeStyle = palette.river; ctx.lineWidth = 0.8;
     for (const layer of layers) { ctx.beginPath(); path(layer.rivers); ctx.stroke(); }
   }
   ctx.beginPath(); path({ type: 'Sphere' }); ctx.strokeStyle = '#d6e4ec'; ctx.lineWidth = 1.5; ctx.stroke();
@@ -285,13 +343,13 @@ function drawBase() {
 
 // --- History overlay --------------------------------------------------------
 
-/** @type {Map<string, [number, number]>} */
+/** Label points of polygon keyframes, by entity and frame. @type {Map<string, [number, number]>} */
 const labelCache = new Map();
 
 /** Visible entity ids right now. */
 function visibleEntities() {
   if (!lesson) return [];
-  if (question) return [...question.visible];
+  if (scene.visible) return [...scene.visible];
   return Object.keys(lesson.entities).filter(id => {
     const shape = prepared.get(id);
     return shape && visibleAt(shape, time) && !hiddenLayers.has(/** @type {Lesson} */ (lesson).entities[id].layer);
@@ -316,6 +374,24 @@ function geometryOf(id) {
 
 const onFront = (/** @type {[number, number]} */ point) => geoDistance(point, [camera.lon, camera.lat]) < Math.PI / 2 - 0.01;
 
+/**
+ * A polygon's label point now: computed once per keyframe and blended between
+ * them, so a flight through time costs nothing per frame. @param {string} id
+ */
+function polygonLabel(id) {
+  const frames = /** @type {[number, number[][]][]} */ (prepared.get(id)?.frames);
+  const at = (/** @type {number} */ i) => {
+    const key = `${id}#${i}`;
+    if (!labelCache.has(key)) labelCache.set(key, /** @type {[number, number]} */ (labelPoint(frames[i][1].filter((_, j) => j % 4 === 0))));
+    return /** @type {[number, number]} */ (labelCache.get(key));
+  };
+  if (time <= frames[0][0]) return at(0);
+  for (let i = 1; i < frames.length; i++) {
+    if (time <= frames[i][0]) return /** @type {[number, number]} */ (lerp(at(i - 1), at(i), (time - frames[i - 1][0]) / (frames[i][0] - frames[i - 1][0])));
+  }
+  return at(frames.length - 1);
+}
+
 /** Where to put an entity's label, in screen coordinates, or null when it is out of sight. @param {string} id */
 function labelPosition(id) {
   const entity = /** @type {Lesson} */ (lesson).entities[id];
@@ -326,39 +402,36 @@ function labelPosition(id) {
   else if (entity.shape === 'line') {
     const points = smooth(resolvePath(/** @type {any[]} */ (entity.path), /** @type {Lesson} */ (lesson).entities), false);
     anchor = /** @type {[number, number]} */ (points[Math.floor(points.length / 2)]);
-  } else {
-    const key = `${id}@${Math.round(time)}`;
-    if (!labelCache.has(key)) {
-      const ring = ringAt(/** @type {any} */ (prepared.get(id)?.frames), time);
-      labelCache.set(key, /** @type {[number, number]} */ (labelPoint(ring.filter((_, i) => i % 4 === 0))));
-    }
-    anchor = /** @type {[number, number]} */ (labelCache.get(key));
-  }
+  } else anchor = polygonLabel(id);
   return onFront(anchor) ? projection(anchor) : null;
 }
 
-/** Which entities are emphasized; the rest are muted. */
-function emphasized() {
-  if (question?.answered) return new Set([question.item.entity]);
-  if (mode === 'explore' && !free && lesson) return new Set(lesson.stops[stopIndex]?.focus ?? []);
-  return null;
-}
+// Label boxes come from measured text widths, so placing the callout reads no layout.
+const measureContext = /** @type {CanvasRenderingContext2D} */ (document.createElement('canvas').getContext('2d'));
+measureContext.font = '600 12px system-ui, sans-serif';
+/** @type {Map<string, number>} */
+const textWidths = new Map();
+const textWidth = (/** @type {string} */ text) => {
+  if (!textWidths.has(text)) textWidths.set(text, measureContext.measureText(text).width);
+  return /** @type {number} */ (textWidths.get(text));
+};
+
+/** @type {{ x: number, y: number, id: string, start: boolean }[]} */
+let labelBoxes = [];
 
 function drawOverlay() {
   if (!lesson) return;
   const entities = lesson.entities;
   const path = geoPath(projection);
   const ids = visibleEntities();
-  const focus = emphasized();
-  const pickable = question && !question.answered && question.item.type === 'locate';
+  const focus = scene.emphasis;
   const order = { polygon: 0, line: 1, point: 2 };
   ids.sort((a, b) => order[entities[a].shape] - order[entities[b].shape]);
 
   shapesLayer.selectAll('path').data(ids, /** @param {any} d */ d => d).join('path')
     .attr('class', id => [
       'shape', entities[id].shape === 'line' ? 'line' : '',
-      entities[id].directed ? 'marching' : '', focus && !focus.has(id) ? 'muted' : '', pickable ? 'pick' : '',
-      question?.answered && id === question.item.entity ? 'answer' : '',
+      entities[id].directed ? 'marching' : '', focus && !focus.has(id) ? 'muted' : '',
     ].join(' '))
     .attr('stroke', id => entities[id].color)
     .attr('fill', id => entities[id].shape === 'line' ? 'none' : entities[id].color)
@@ -374,12 +447,10 @@ function drawOverlay() {
       }
       element.setAttribute('d', d);
       if (entity.shape === 'line') element.setAttribute('stroke-dasharray', LINE_DASH);
-      else if (d) element.setAttribute('stroke-dasharray', closedDashes(element.getTotalLength()).map(n => n.toFixed(2)).join(' '));
-    })
-    .on('click', (event, id) => {
-      if (!question || question.answered || question.item.type !== 'locate') return;
-      event.stopPropagation();
-      answerChoice(/** @type {string} */ (id));
+      // Fitting dashes to a closed outline measures the path, so only at rest.
+      else if (!d) element.removeAttribute('stroke-dasharray');
+      else if (!moving) element.setAttribute('stroke-dasharray', closedDashes(element.getTotalLength()).map(n => n.toFixed(2)).join(' '));
+      else if (!element.hasAttribute('stroke-dasharray')) element.setAttribute('stroke-dasharray', LINE_DASH);
     });
 
   // Arrowheads at the visible end of directed lines.
@@ -399,7 +470,7 @@ function drawOverlay() {
     .attr('class', d => focus && !focus.has(d.id) ? 'muted' : '');
 
   // Modern capitals: a solid reference layer, distinct from the dashed history.
-  const showCapitals = !hiddenLayers.has('reference') && camera.k >= 2.5;
+  const showCapitals = !hiddenLayers.has('reference') && camera.k >= 2.5 && mode === 'explore';
   const dots = showCapitals ? capitals.filter(place => onFront([place.lon, place.lat])) : [];
   const visibleCountries = new Set(dots.map(place => countryKey(place.country)));
   const highlighted = new Set(recentCountries.filter(country => visibleCountries.has(country)).slice(0, 2));
@@ -412,79 +483,122 @@ function drawOverlay() {
     .style('font-weight', d => highlighted.has(countryKey(d.country)) ? '700' : '400')
     .text(d => d.name);
 
-  const showLabels = !question || question.labels || question.answered;
-  // With a focus, only focused entities are labelled, so the stop reads clearly.
-  const labels = showLabels ? ids.filter(id => !focus || focus.has(id) || Boolean(question)).flatMap(id => {
+  const labelled = scene.labelled;
+  const labels = ids.filter(id => !labelled || labelled.has(id)).flatMap(id => {
     const position = labelPosition(id);
     return position ? [{ id, position }] : [];
-  }) : [];
-  labelsLayer.selectAll('text').data(labels, /** @param {any} d */ d => d.id).join('text')
-    .attr('x', d => d.position[0] + (entities[d.id].shape === 'point' ? 8 : 0))
-    .attr('y', d => d.position[1] + (entities[d.id].shape === 'point' ? 4 : 0))
-    .attr('text-anchor', d => entities[d.id].shape === 'point' ? 'start' : 'middle')
+  });
+  labelBoxes = labels.map(({ id, position }) => {
+    const start = entities[id].shape === 'point';
+    return { id, start, x: position[0] + (start ? 8 : 0), y: position[1] + (start ? 4 : 0) };
+  });
+  // Labels fade in and out; a leaving label stays where it was while it fades.
+  labelsLayer.selectAll('text:not(.leaving)').data(labelBoxes, /** @param {any} d */ d => d.id).join(
+    enter => enter.append('text').each(function () { fadeIn(this); }),
+    update => update,
+    exit => exit.classed('leaving', true).each(function () { fadeOut(/** @type {Element} */ (this)); }),
+  )
+    .attr('x', d => d.x)
+    .attr('y', d => d.y)
+    .attr('text-anchor', d => d.start ? 'start' : 'middle')
     .attr('fill', d => entities[d.id].color)
     .attr('class', d => focus && !focus.has(d.id) ? 'muted' : '')
     .text(d => entities[d.id].label);
 
-  const guess = question?.answered?.guess;
-  const marks = Array.isArray(guess) && onFront(guess) ? [projection(guess)] : [];
-  guessLayer.selectAll('circle').data(marks).join('circle').attr('class', 'guess').attr('r', 5)
-    .attr('cx', d => /** @type {[number, number]} */ (d)[0]).attr('cy', d => /** @type {[number, number]} */ (d)[1]);
+  drawSketch();
   drawCallout();
 }
 
+/** The learner's sketch or tap, in lon/lat so it stays put under zoom. */
+function drawSketch() {
+  const sketch = scene.sketch;
+  const path = geoPath(projection);
+  /** @type {{ d: string, region: boolean }[]} */
+  const lines = sketch && sketch.points.length > 1 ? [{
+    region: sketch.mode === 'region',
+    d: path({ type: 'LineString', coordinates: sketch.closed ? [...sketch.points, sketch.points[0]] : sketch.points }) ?? '',
+  }] : [];
+  guessLayer.selectAll('path').data(lines).join('path').attr('class', d => `sketch${d.region ? ' region' : ''}`).attr('d', d => d.d);
+  const guess = scene.guess;
+  const marks = guess && onFront(guess) ? [/** @type {[number, number]} */ (projection(guess))] : [];
+  guessLayer.selectAll('circle').data(marks).join('circle').attr('class', 'guess').attr('r', 5)
+    .attr('cx', d => d[0]).attr('cy', d => d[1]);
+}
+
 // --- Callout ----------------------------------------------------------------
+// One element per callout. A new one waits until the camera has arrived, is
+// placed once and fades in; the old one is let go where it stands and fades
+// out. Nothing that is leaving is ever repositioned.
 
-/** The stop whose core line belongs to an entity at a time: one that focuses it, nearest in time. @param {string} id @param {number} at */
-function stopFor(id, at) {
-  const stops = /** @type {Lesson} */ (lesson).stops.filter(stop => stop.focus.includes(id));
-  return stops.sort((a, b) => Math.abs(a.time - at) - Math.abs(b.time - at))[0];
-}
+/** @type {{ key: string, entity: string, element: HTMLElement, w: number, h: number, shown: boolean } | undefined} */
+let callout;
 
-/** What the map should pin right now: a year, a core line and the entity it belongs to. */
-function calloutContent() {
-  if (!lesson) return null;
-  if (mode === 'explore') {
-    const stop = lesson.stops[stopIndex];
-    return !free && stop ? { year: stop.time, text: stop.core, entity: stop.focus[0] } : null;
-  }
-  if (!question?.answered) return null;
-  const stop = stopFor(question.item.entity, question.item.year ?? question.time);
-  return stop ? { year: stop.time, text: stop.core, entity: question.item.entity } : null;
-}
-
-/** Pins the core line next to its shape, clear of the toolbar, zoom buttons and panel, with a leader line. */
-function drawCallout() {
-  const content = calloutContent();
-  const entity = content && /** @type {Lesson} */ (lesson).entities[content.entity];
-  const anchor = content ? labelPosition(content.entity) : null;
-  if (!content || !entity || !anchor || !anchor.every(Number.isFinite)) {
-    ui.callout.hidden = true;
+function presentCallout() {
+  const content = scene.callout;
+  if (callout && callout.key === content?.key) return;
+  if (callout) {
+    const leaving = callout.element;
+    if (callout.shown) fadeOut(leaving, [{ opacity: 1 }, { opacity: 0, transform: 'scale(.96)' }]);
+    else leaving.remove();
     leaderLayer.selectAll('*').remove();
-    return;
+    callout = undefined;
   }
-  ui.calloutYear.textContent = formatYear(content.year);
-  ui.calloutText.textContent = content.text;
-  ui.callout.hidden = false;
-  ui.callout.classList.toggle('away', Boolean(flight));
+  if (!content) return;
+  const element = document.createElement('div');
+  element.className = 'callout';
+  const icon = iconOf(content.stop);
+  const year = document.createElement('b');
+  year.textContent = formatYear(content.stop.time);
+  const text = document.createElement('span');
+  text.textContent = content.stop.core;
+  element.append(...(icon ? [icon] : []), year, text);
+  ui.callouts.append(element);
+  callout = { key: content.key, entity: content.entity, element, w: element.offsetWidth, h: element.offsetHeight, shown: false };
+}
+
+/** Avoided areas (toolbar, floating panel, practice button) in map coordinates, refreshed when they resize. */
+let avoid = /** @type {{ left: number, top: number, right: number, bottom: number }[]} */ ([]);
+function refreshAvoid() {
   const map = mapElement.getBoundingClientRect();
   const local = (/** @type {DOMRect} */ r) => ({ left: r.left - map.left, top: r.top - map.top, right: r.right - map.left, bottom: r.bottom - map.top });
   const panel = local(ui.panel.getBoundingClientRect());
   // On wide screens the panel floats over the map; on narrow ones it sits below.
-  const avoid = [local(node('toolbar').getBoundingClientRect()), ...(panel.top < height - 1 ? [panel] : [])];
+  avoid = [local(ui.toolbar.getBoundingClientRect()), ...(panel.top < map.height - 1 ? [panel] : [])];
+  if (!ui.toggle.hidden) avoid.push(local(ui.toggle.getBoundingClientRect()));
+}
+
+/** Pins the core line next to its shape, clear of the toolbar, panel and labels, with a leader line. */
+function drawCallout() {
+  if (!callout || !lesson) { leaderLayer.selectAll('*').remove(); return; }
+  const entity = lesson.entities[callout.entity];
+  const anchor = labelPosition(callout.entity);
+  // Wait for the camera to arrive before showing a new callout.
+  if (!callout.shown && flight) return;
+  const visible = Boolean(anchor && anchor.every(Number.isFinite));
+  callout.element.style.visibility = visible ? '' : 'hidden';
+  if (!anchor || !visible) { leaderLayer.selectAll('*').remove(); return; }
   const point = /** @type {[number, number]} */ ([anchor[0], anchor[1]]);
-  const labels = /** @type {SVGTextElement[]} */ (labelsLayer.selectAll('text').nodes()).map(text => local(text.getBoundingClientRect()));
-  const { x, y, edge, length } = placeCallout({
-    anchor: point, w: ui.callout.offsetWidth, h: ui.callout.offsetHeight,
-    bounds: { left: 8, top: 8, right: width - 52, bottom: height - 8 }, avoid, prefer: labels,
+  const prefer = labelBoxes.map(box => {
+    const w = textWidth(lesson?.entities[box.id].label ?? '');
+    const left = box.start ? box.x : box.x - w / 2;
+    return { left, right: left + w, top: box.y - 11, bottom: box.y + 4 };
   });
-  ui.callout.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  const { x, y, edge, length } = placeCallout({
+    anchor: point, w: callout.w, h: callout.h,
+    bounds: { left: 8, top: 8, right: width - 52, bottom: height - 8 }, avoid, prefer,
+  });
+  callout.element.style.translate = `${Math.round(x)}px ${Math.round(y)}px`;
+  if (!callout.shown) {
+    callout.shown = true;
+    callout.element.classList.add('shown');
+    fadeIn(callout.element, [{ opacity: 0, transform: 'translateY(6px) scale(.97)' }, { opacity: 1, transform: 'none' }], 240);
+  }
   const isPoint = entity.shape === 'point';
   // For labelled shapes the leader stops short of the label text.
   const end = isPoint ? point : towards(point, edge, 12);
-  const hide = Boolean(flight) || length < 14;
-  leaderLayer.selectAll('line').data(hide ? [] : [0]).join('line').attr('class', 'leader')
-    .attr('x1', edge[0]).attr('y1', edge[1]).attr('x2', end[0]).attr('y2', end[1]);
+  const hide = length < 14;
+  leaderLayer.selectAll('line').data(hide ? [] : [0]).join(enter => enter.append('line').each(function () { fadeIn(this); }))
+    .attr('class', 'leader').attr('x1', edge[0]).attr('y1', edge[1]).attr('x2', end[0]).attr('y2', end[1]);
   leaderLayer.selectAll('circle').data(hide || !isPoint ? [] : [0]).join('circle').attr('class', 'leader-dot').attr('r', 4)
     .attr('cx', point[0]).attr('cy', point[1]);
 }
@@ -500,56 +614,155 @@ function draw() {
   });
 }
 
+/** Changes what the map shows. @param {Scene} next */
+function setScene(next) {
+  scene = next;
+  presentCallout();
+  draw();
+}
+
 new ResizeObserver(() => {
   const box = mapElement.getBoundingClientRect();
   width = box.width;
   height = box.height;
   overlay.attr('viewBox', `0 0 ${width} ${height}`);
+  readPalette();
+  refreshAvoid();
   draw();
 }).observe(mapElement);
+const avoidObserver = new ResizeObserver(() => { refreshAvoid(); draw(); });
+for (const element of [ui.panel, ui.toolbar, ui.toggle]) avoidObserver.observe(element);
 
 node('zoom-in').addEventListener('click', () => mapSelection.transition().duration(250).call(/** @type {any} */ (zoomBehavior).scaleBy, 1.6));
 node('zoom-out').addEventListener('click', () => mapSelection.transition().duration(250).call(/** @type {any} */ (zoomBehavior).scaleBy, 1 / 1.6));
 
 // --- Timeline ---------------------------------------------------------------
 
-const formatYear = (/** @type {number} */ at) => at < 0 ? `${-Math.round(at)} BC` : `${Math.round(at)}`;
-
 function syncTimeline() {
-  ui.time.value = String(Math.round(question?.item.type === 'when' && !question.answered ? Number(ui.time.value) : time));
-  ui.year.textContent = formatYear(question?.item.type === 'when' && !question.answered ? Number(ui.time.value) : time);
-  ui.year.classList.toggle('hidden', Boolean(question?.item.type === 'when' && !question.answered && !whenMoved));
+  ui.time.value = String(Math.round(time));
+  ui.year.textContent = formatYear(time);
 }
 
-function buildTimeline() {
+/** @type {import('./pins.mjs').Pin[]} */
+let pinLayout = [];
+
+/** Lays the event pins out along the track. */
+function renderPins() {
   if (!lesson) return;
   const [start, end] = lesson.domain;
-  ui.time.min = String(start);
-  ui.time.max = String(end);
-  ui.ticks.replaceChildren(...lesson.stops.map((stop, index) => {
-    const tick = document.createElement('span');
-    tick.style.left = `${(stop.time - start) / (end - start) * 100}%`;
-    tick.title = `${formatYear(stop.time)}: ${stop.title}`;
-    tick.dataset.index = String(index);
-    return tick;
+  const box = ui.pins.getBoundingClientRect();
+  if (!box.width) return;
+  const stops = lesson.stops;
+  pinLayout = layoutPins(stops.map(stop => (stop.time - start) / (end - start) * box.width), { width: box.width, size: PIN_SIZE });
+  const middle = box.height / 2;
+  ui.pins.replaceChildren(...pinLayout.map(pin => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `pin ${pin.lane}`;
+    button.style.left = `${pin.x}px`;
+    button.dataset.stops = pin.stops.join(' ');
+    if (pin.stops.length > 1) {
+      button.classList.add('cluster');
+      button.textContent = String(pin.stops.length);
+      const years = pin.stops.map(i => formatYear(stops[i].time));
+      button.setAttribute('aria-label', `${pin.stops.length} events, ${years[0]} to ${years.at(-1)}`);
+    } else {
+      const stop = stops[pin.stops[0]];
+      button.append(iconOf(stop) ?? Object.assign(document.createElement('span'), { className: 'dot' }));
+      const dot = /** @type {HTMLElement | null} */ (button.querySelector('.dot'));
+      if (dot) dot.style.background = colorOf(stop);
+      button.setAttribute('aria-label', `${formatYear(stop.time)}: ${stop.title}`);
+      button.title = `${formatYear(stop.time)}: ${stop.title}`;
+    }
+    return button;
   }));
-  syncTimeline();
+  /** @type {{ x1: number, y1: number, x2: number, stops: number[] }[]} */
+  const stems = pinLayout.flatMap(pin => pin.stops.map(i => ({
+    x1: pin.x, y1: pin.lane === 'above' ? PIN_SIZE : box.height - PIN_SIZE,
+    x2: (stops[i].time - start) / (end - start) * box.width, stops: pin.stops,
+  })));
+  ui.stems.attr('viewBox', `0 0 ${box.width} ${box.height}`);
+  ui.stems.selectAll('line').data(stems).join('line')
+    .attr('x1', d => d.x1).attr('y1', d => d.y1).attr('x2', d => d.x2)
+    .attr('y2', d => d.y1 < middle ? middle - 7 : middle + 7);
+  updatePins();
 }
 
-let whenMoved = false;
-ui.time.addEventListener('input', () => {
-  if (question) {
-    if (question.item.type === 'when' && !question.answered) { whenMoved = true; syncTimeline(); }
-    else ui.time.value = String(Math.round(time));
-    return;
+/** Marks the current and the not yet seen events. */
+function updatePins() {
+  if (!lesson) return;
+  const seen = progress().seen;
+  const current = mode === 'explore' && !free ? stopIndex : -1;
+  for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (ui.pins.querySelectorAll('.pin'))) {
+    const indices = (button.dataset.stops ?? '').split(' ').map(Number);
+    button.classList.toggle('current', indices.includes(current));
+    button.classList.toggle('unseen', indices.every(i => !seen.has(/** @type {Lesson} */ (lesson).stops[i].id)));
+    if (indices.includes(current)) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
   }
+  ui.stems.selectAll('line').classed('current', /** @param {any} d */ d => d.stops.includes(current));
+}
+
+/** A cluster pin opens a row of its events. @param {HTMLButtonElement} button @param {number[]} indices */
+function openCluster(button, indices) {
+  ui.track.querySelector('.pin-pop')?.remove();
+  const pop = document.createElement('div');
+  pop.className = 'pin-pop';
+  pop.setAttribute('role', 'group');
+  pop.setAttribute('aria-label', 'Events close together');
+  for (const i of indices) {
+    const stop = /** @type {Lesson} */ (lesson).stops[i];
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'pin';
+    item.append(iconOf(stop) ?? document.createTextNode(formatYear(stop.time)));
+    item.title = item.ariaLabel = `${formatYear(stop.time)}: ${stop.title}`;
+    item.addEventListener('click', () => { pop.remove(); showStop(i); });
+    pop.append(item);
+  }
+  const above = button.classList.contains('above');
+  pop.style.left = `calc(${button.style.left} + .5rem)`;
+  pop.style[above ? 'bottom' : 'top'] = `calc(100% - ${above ? 0 : PIN_SIZE}px)`;
+  if (!above) pop.style.top = `${ui.track.offsetHeight - 4}px`;
+  ui.track.append(pop);
+  fadeIn(pop);
+  /** @type {HTMLElement} */ (pop.firstElementChild)?.focus();
+}
+
+ui.pins.addEventListener('click', event => {
+  if (!lesson || mode !== 'explore') return;
+  const target = /** @type {HTMLElement} */ (event.target);
+  let button = /** @type {HTMLButtonElement | null} */ (target.closest('.pin'));
+  if (!button) {
+    // A click between pins goes to the nearest one in that lane.
+    const box = ui.pins.getBoundingClientRect();
+    const lane = event.clientY - box.top < box.height / 2 ? 'above' : 'below';
+    const pin = nearestPin(pinLayout, event.clientX - box.left, lane);
+    if (!pin) return;
+    button = /** @type {HTMLButtonElement | null} */ (ui.pins.querySelector(`.pin[data-stops="${pin.stops.join(' ')}"]`));
+    if (!button) return;
+  }
+  const indices = (button.dataset.stops ?? '').split(' ').map(Number);
+  if (indices.length > 1) openCluster(button, indices);
+  else showStop(indices[0]);
+});
+document.addEventListener('pointerdown', event => {
+  const pop = ui.track.querySelector('.pin-pop');
+  if (pop && !pop.contains(/** @type {Node} */ (event.target)) && !(/** @type {HTMLElement} */ (event.target)).closest('.cluster')) pop.remove();
+});
+new ResizeObserver(() => renderPins()).observe(ui.pins);
+
+ui.time.addEventListener('input', () => {
+  if (mode !== 'explore') return;
   flight?.stop();
   flight = undefined;
+  moving = false;
   time = Number(ui.time.value);
   if (!free) {
     free = true;
     ui.back.hidden = false;
-    ui.back.textContent = `Back to stop ${stopIndex + 1}`;
+    ui.back.textContent = `Back to event ${stopIndex + 1}`;
+    setScene({ visible: null, labelled: null, emphasis: null, callout: null });
+    updatePins();
   }
   syncTimeline();
   draw();
@@ -573,11 +786,6 @@ function renderLayers() {
     row.append(box, ` ${label}`);
     return row;
   }));
-}
-
-/** Facts an entity's stop introduces. @param {string} id */
-function factsOf(id) {
-  return items.filter(item => item.entity === id).map(item => item.fact);
 }
 
 /** @param {number} index @param {boolean} [animate] */
@@ -606,14 +814,16 @@ function showStop(index, animate = true) {
   }));
   ui.prev.disabled = index === 0;
   ui.next.disabled = index === lesson.stops.length - 1;
-  ui.prev.setAttribute('aria-label', index ? `Previous stop: ${lesson.stops[index - 1].title}` : 'Previous stop');
-  ui.next.setAttribute('aria-label', index < lesson.stops.length - 1 ? `Next stop: ${lesson.stops[index + 1].title}` : 'Next stop');
-  for (const tick of ui.ticks.children) tick.classList.toggle('current', /** @type {HTMLElement} */ (tick).dataset.index === String(index));
-  const view = stop.camera.fit ? cameraFor(outline(stop.camera.fit, stop.time))
-    : { lon: /** @type {[number, number]} */ (stop.camera.center)[0], lat: /** @type {[number, number]} */ (stop.camera.center)[1], k: /** @type {number} */ (stop.camera.zoom) };
+  ui.prev.setAttribute('aria-label', index ? `Previous event: ${lesson.stops[index - 1].title}` : 'Previous event');
+  ui.next.setAttribute('aria-label', index < lesson.stops.length - 1 ? `Next event: ${lesson.stops[index + 1].title}` : 'Next event');
+  const focus = new Set(stop.focus);
+  setScene({ visible: null, labelled: focus, emphasis: focus, callout: { key: `stop:${stop.id}`, stop, entity: stop.focus[0] } });
+  const view = stopView(stop);
   if (animate) flyTo(view, stop.time);
   else { camera = view; time = stop.time; setZoom(camera.k); syncTimeline(); draw(); }
-  store.append({ lesson: lessonId, keys: [...new Set(stop.focus.flatMap(factsOf))] });
+  store.append({ lesson: lessonId, stops: [stop.id], keys: [storyFact(lessonId, stop.id)] });
+  updatePins();
+  updateToggle();
 }
 
 ui.prev.addEventListener('click', () => showStop(Math.max(0, stopIndex - 1)));
@@ -625,179 +835,421 @@ addEventListener('keydown', event => {
   if (event.key === 'ArrowLeft') ui.prev.click();
 });
 
-// --- Practice ---------------------------------------------------------------
-
-/** @param {'explore' | 'practice'} next */
-function setMode(next) {
-  mode = next;
-  ui.modeExplore.setAttribute('aria-selected', String(next === 'explore'));
-  ui.modePractice.setAttribute('aria-selected', String(next === 'practice'));
-  ui.explore.hidden = next !== 'explore';
-  ui.practice.hidden = next !== 'practice';
-  ui.ticks.hidden = next !== 'explore';
+/** Shows the practice button once enough events are seen; its first appearance draws the eye, once per story. */
+function updateToggle() {
   if (!lesson) return;
-  if (next === 'explore') {
-    question = undefined;
-    showStop(stopIndex);
-  } else {
-    sessionCount = sessionCorrect = 0;
-    ask();
+  const known = new Set(lesson.stops.map(stop => stop.id));
+  const seen = [...progress().seen.keys()].filter(id => known.has(id)).length;
+  const show = mode === 'practice' || seen >= MIN_SEEN;
+  const appearing = show && ui.toggle.hidden;
+  ui.toggle.hidden = !show;
+  ui.toggle.textContent = mode === 'practice' ? 'Exit practice' : 'Practice what you learned';
+  ui.toggle.classList.toggle('exit', mode === 'practice');
+  if (appearing && !lessonState?.get('practice-hinted')) {
+    lessonState?.set('practice-hinted', true);
+    if (!reducedMotion()) {
+      ui.toggle.animate([
+        { opacity: 0, transform: 'translateY(12px) scale(.8)' },
+        { opacity: 1, transform: 'translateY(0) scale(1.08)', offset: 0.35 },
+        { transform: 'scale(1)', offset: 0.5 },
+        { transform: 'scale(1)', boxShadow: '0 0 0 0 #9a4a1f88', offset: 0.6 },
+        { transform: 'scale(1)', boxShadow: '0 0 0 14px #9a4a1f00' },
+      ], { duration: 1600, easing: 'ease-out' });
+    }
   }
 }
-ui.modeExplore.addEventListener('click', () => setMode('explore'));
-ui.modePractice.addEventListener('click', () => setMode('practice'));
-ui.exploredOnly.checked = state.get('explored-only') !== false;
-ui.exploredOnly.addEventListener('change', () => {
-  state.set('explored-only', ui.exploredOnly.checked);
+
+ui.toggle.addEventListener('click', () => {
+  if (mode === 'practice') setExplore();
+  else startPractice();
 });
 
-/** The moment an exercise shows an entity: its own shape once any split has settled. @param {string} id */
-function practiceTime(id) {
-  const entity = /** @type {Lesson} */ (lesson).entities[id];
-  if (entity.shape === 'polygon') {
-    const frames = /** @type {[number, number[][]][]} */ (prepared.get(id)?.frames);
-    return Math.min(entity.span[1], Math.max(frames.at(-1)?.[0] ?? entity.span[0], entity.span[0] + SPLIT_YEARS));
+// --- Practice ---------------------------------------------------------------
+
+/** @type {Exercise[]} */
+let round = [];
+let step = 0;
+/** @type {number[]} */
+let results = [];
+/** The running exercise: what is answered, and how to check it. */
+let run = /** @type {{ answered: boolean, place?: { stop: Stop, mode: PlaceMode, target: string }, sketch?: Sketch, check?: () => void } | undefined} */ (undefined);
+
+const sketching = () => Boolean(run && !run.answered && run.place && run.place.mode !== 'point');
+const placing = () => Boolean(run && !run.answered && run.place);
+
+function setExplore() {
+  mode = 'explore';
+  run = undefined;
+  appElement.classList.remove('practising');
+  mapElement.classList.remove('sketching');
+  ui.explore.hidden = false;
+  ui.practice.hidden = true;
+  if (lesson) {
+    showStop(stopIndex);
+    requestAnimationFrame(renderPins);
   }
-  return entity.span[0];
 }
 
-const shuffle = (/** @type {string[]} */ list) => list.map(value => [Math.random(), value]).sort((a, b) => Number(a[0]) - Number(b[0])).map(pair => /** @type {string} */ (pair[1]));
-const progress = () => replay(store.read(), lessonId);
-
-function ask() {
+function startPractice() {
   if (!lesson) return;
-  const entities = lesson.entities;
-  whenMoved = false;
-  ui.answers.replaceChildren();
-  ui.check.hidden = true;
-  ui.continue.hidden = true;
-  ui.skip.hidden = false;
-  ui.time.disabled = true;
-  ui.session.textContent = `${sessionCount} of ${SESSION_LENGTH}`;
-  if (sessionCount >= SESSION_LENGTH) {
-    question = undefined;
-    ui.prompt.textContent = `Session done: ${sessionCorrect} of ${SESSION_LENGTH} right.`;
-    ui.skip.hidden = true;
-    const again = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Another round' });
-    again.addEventListener('click', () => { sessionCount = sessionCorrect = 0; ask(); });
-    ui.answers.append(again);
-    draw();
-    return;
-  }
-  const item = nextItem(items, progress(), { exploredOnly: ui.exploredOnly.checked, last: lastItem });
-  if (!item) {
-    question = undefined;
-    ui.prompt.textContent = 'Nothing to practise yet. Explore a few stops first, or untick “Only what I explored”.';
-    ui.skip.hidden = true;
-    draw();
-    return;
-  }
-  lastItem = item;
-  const entity = entities[item.entity];
-  const at = item.type === 'when' ? /** @type {number} */ (item.year) : practiceTime(item.entity);
-  question = { item, time: at, visible: new Set([item.entity]), labels: false };
-  time = at;
-  let view = cameraFor(outline([item.entity], at), 1.8);
-  if (item.type === 'identify') {
-    const options = shuffle([item.entity, ...shuffle(/** @type {string[]} */ (entity.practice?.identify?.distractors)).slice(0, 3)]);
-    question.options = options;
-    ui.prompt.textContent = entity.shape === 'line' ? 'Which route is this?' : entity.shape === 'point' ? 'Which place is this?' : 'Which of these is shown?';
-    ui.answers.replaceChildren(...options.map(id => {
-      const button = Object.assign(document.createElement('button'), { type: 'button', textContent: entities[id].label });
-      button.dataset.id = id;
-      button.addEventListener('click', () => answerChoice(id));
-      return button;
-    }));
-  } else if (item.type === 'locate') {
-    const candidates = Object.keys(entities).filter(id => entities[id].shape === entity.shape && entities[id].practice?.locate
-      && visibleAt(/** @type {any} */ (prepared.get(id)), at));
-    question.visible = new Set(candidates);
-    view = cameraFor(outline(candidates, at), 1.15);
-    ui.prompt.textContent = `Tap the ${entity.label} (${formatYear(at)}).`;
-  } else if (item.type === 'place') {
-    question.visible = new Set();
-    const bearing = Math.random() * 2 * Math.PI;
-    const offset = Math.random() * 12;
-    const [lon, lat] = /** @type {[number, number]} */ (entity.at);
-    view = { lon: lon + Math.cos(bearing) * offset, lat: lat + Math.sin(bearing) * offset * 0.6, k: Math.max(1, Math.min(MAX_ZOOM, Math.min(width, height) / 2 / Math.sin(0.42) / baseScale())) };
-    ui.prompt.textContent = `Tap where this was: ${entity.label} (${formatYear(entity.span[0])}).`;
-  } else {
-    question.labels = true;
-    ui.time.disabled = false;
-    ui.time.value = String(Math.round((lesson.domain[0] + lesson.domain[1]) / 2));
-    ui.check.hidden = false;
-    ui.prompt.textContent = entity.shape === 'polygon' ? `When did the ${entity.label} look like this? Set the year on the timeline.`
-      : `When did the ${entity.label} take place? Set the year on the timeline.`;
-  }
-  camera = view;
-  setZoom(camera.k);
-  syncTimeline();
-  draw();
+  const since = Number(lessonState?.get('practice-started') ?? 0);
+  lessonState?.set('practice-started', Date.now());
+  round = buildRound({ story: lessonId, stops: lesson.stops, entities: lesson.entities, progress: progress(), since });
+  step = 0;
+  results = [];
+  mode = 'practice';
+  free = false;
+  appElement.classList.add('practising');
+  ui.explore.hidden = true;
+  ui.practice.hidden = false;
+  updateToggle();
+  runStep();
 }
 
-/** @param {boolean} correct @param {number} score @param {string} feedback @param {Partial<NonNullable<Question['answered']>>} [details] */
-function finish(correct, score, feedback, details = {}) {
-  if (!question || !lesson) return;
-  const { item } = question;
-  question.answered = { correct, score, ...details };
-  store.append({ lesson: lessonId, score, keys: [item.fact], exercise: item.type });
-  sessionCount++;
-  if (correct) sessionCorrect++;
-  ui.prompt.textContent = feedback;
-  ui.check.hidden = true;
-  ui.skip.hidden = true;
-  ui.continue.hidden = false;
-  ui.time.disabled = true;
-  ui.session.textContent = `${sessionCount} of ${SESSION_LENGTH}`;
-  for (const button of ui.answers.querySelectorAll('button')) {
-    const element = /** @type {HTMLButtonElement} */ (button);
-    element.disabled = true;
-    if (element.dataset.id === item.entity) element.classList.add('correct');
-    else if (element.dataset.id === details.chosen) element.classList.add('wrong');
+/** @param {{ confirm?: string | false, redraw?: boolean, next?: string | false }} buttons */
+function setActions({ confirm = false, redraw = false, next = false }) {
+  ui.confirm.hidden = !confirm;
+  ui.confirm.disabled = true;
+  if (confirm) ui.confirm.textContent = confirm;
+  ui.redraw.hidden = !redraw;
+  ui.continue.hidden = !next;
+  if (next) ui.continue.textContent = next;
+}
+
+/** @param {string} text @param {Stop} [stop] */
+function setPrompt(text, stop) {
+  const icon = stop && iconOf(stop);
+  ui.prompt.replaceChildren(...(icon ? [icon] : []), Object.assign(document.createElement('span'), { textContent: text }));
+}
+
+function renderDots() {
+  ui.roundStep.textContent = step < round.length ? `Exercise ${step + 1} of ${round.length}` : 'Round done';
+  ui.roundDots.replaceChildren(...round.map((_, i) => {
+    const dot = document.createElement('li');
+    if (i === step) dot.className = 'current';
+    else if (results[i] !== undefined) dot.className = results[i] >= PASS ? 'right' : 'wrong';
+    return dot;
+  }));
+}
+
+function runStep() {
+  if (!lesson) return;
+  run = { answered: false };
+  mapElement.classList.remove('sketching');
+  ui.exercise.replaceChildren();
+  setActions({});
+  renderDots();
+  if (step >= round.length) { summary(); return; }
+  const exercise = round[step];
+  if (exercise.kind === 'order') askOrder(exercise.stops.map(stopById));
+  else if (exercise.kind === 'what') askWhat(stopById(exercise.stop));
+  else if (exercise.kind === 'year') askYear(stopById(exercise.stop));
+  else if (exercise.kind === 'place') askPlace(stopById(exercise.stop), exercise.mode);
+  ui.exercise.querySelector('button, .card')?.scrollIntoView({ block: 'nearest' });
+}
+
+/**
+ * Records an answer: one attempt per stop, the round's mark, and the feedback.
+ * @param {Kind} kind @param {{ stop: Stop, score: number }[]} scores @param {string} feedback
+ */
+function answer(kind, scores, feedback) {
+  if (!run) return;
+  run.answered = true;
+  mapElement.classList.remove('sketching');
+  for (const { stop, score } of scores) {
+    store.append({ lesson: lessonId, stops: [stop.id], keys: [factOf(kind, lessonId, stop.id)], score, exercise: kind });
   }
-  if (item.type === 'when') { time = /** @type {number} */ (item.year); }
-  question.visible.add(item.entity);
-  syncTimeline();
-  draw();
+  results[step] = scores.reduce((sum, { score }) => sum + score, 0) / scores.length;
+  ui.prompt.replaceChildren(Object.assign(document.createElement('span'), { textContent: feedback }));
+  setActions({ next: step === round.length - 1 ? 'Finish' : 'Next' });
+  renderDots();
   ui.continue.focus();
 }
 
-/** @param {string} id */
-function answerChoice(id) {
-  if (!question || question.answered || !lesson) return;
-  const label = lesson.entities[question.item.entity].label;
-  const correct = id === question.item.entity;
-  finish(correct, correct ? 1 : 0, correct ? `Yes, that is the ${label}.` : `That was the ${lesson.entities[id].label}. Highlighted: the ${label}.`, { chosen: id });
+ui.continue.addEventListener('click', () => { step++; runStep(); });
+ui.confirm.addEventListener('click', () => run?.check?.());
+ui.redraw.addEventListener('click', () => {
+  if (!run?.sketch) return;
+  run.sketch.points = [];
+  ui.confirm.disabled = true;
+  ui.redraw.hidden = true;
+  setScene({ ...scene, sketch: undefined });
+});
+
+/** The map at a stop's moment, with its events emphasised. @param {Stop} stop @param {Partial<Scene>} [changes] */
+function stopScene(stop, changes = {}) {
+  const focus = new Set(stop.focus);
+  return { visible: null, labelled: focus, emphasis: focus, callout: null, ...changes };
 }
 
-mapElement.addEventListener('click', event => {
-  if (!question || question.answered || question.item.type !== 'place' || !lesson) return;
+/** @param {Stop} stop */
+const revealed = stop => ({ key: `exercise:${step}:${stop.id}`, stop, entity: stop.focus[0] });
+
+/** 1. Order three events in time, by dragging them into slots. @param {Stop[]} stops */
+function askOrder(stops) {
+  setPrompt('Put these events in order, earliest first.');
+  setScene({ visible: [], labelled: new Set(), emphasis: null, callout: null });
+  const root = document.createElement('div');
+  root.className = 'ordering';
+  const pool = document.createElement('div');
+  pool.className = 'pool';
+  pool.setAttribute('aria-label', 'Events to place');
+  const row = document.createElement('div');
+  row.className = 'slots';
+  const slots = ['Earliest', 'Middle', 'Latest'].map(label => {
+    const element = document.createElement('div');
+    element.className = 'slot';
+    element.dataset.label = label;
+    element.setAttribute('aria-label', label);
+    return element;
+  });
+  row.append(...slots);
+  const live = document.createElement('p');
+  live.className = 'visually-hidden';
+  live.setAttribute('aria-live', 'polite');
+  live.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';
+  root.append(pool, row, live);
+  ui.exercise.append(root);
+  /** @type {Map<string, HTMLElement>} */
+  const cards = new Map(stops.map(stop => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.id = stop.id;
+    card.dataset.label = stop.core;
+    const icon = iconOf(stop);
+    const text = Object.assign(document.createElement('span'), { textContent: stop.core });
+    const when = Object.assign(document.createElement('span'), { className: 'when', textContent: formatYear(stop.time) });
+    card.append(icon ?? document.createElement('span'), text, when);
+    card.setAttribute('aria-label', stop.core);
+    return [stop.id, card];
+  }));
+  const ordering = createOrdering({
+    pool, slots, cards,
+    onChange: arrangement => { ui.confirm.disabled = arrangement.slots.includes(null); },
+    announce: message => { live.textContent = message; },
+  });
+  setActions({ confirm: 'Check order' });
+  if (run) run.check = () => {
+    const placed = /** @type {string[]} */ (ordering.arrangement.slots);
+    const correct = [...stops].sort((a, b) => a.time - b.time).map(stop => stop.id);
+    ordering.lock();
+    placed.forEach((id, i) => cards.get(id)?.classList.add(placed[i] === correct[i] ? 'correct' : 'wrong'));
+    root.classList.add('revealed');
+    const right = placed.filter((id, i) => id === correct[i]).length;
+    answer('order', stops.map(stop => ({ stop, score: placed.indexOf(stop.id) === correct.indexOf(stop.id) ? 1 : 0 })),
+      right === 3 ? 'All three in the right order.' : `${right} of 3 in the right place. Here is the right order.`);
+    setTimeout(() => ordering.show(correct), reducedMotion() ? 0 : 650);
+  };
+}
+
+/** 2. What happened here in a year? @param {Stop} stop */
+function askWhat(stop) {
+  setPrompt(`What happened here in ${formatYear(stop.time)}?`);
+  setScene(stopScene(stop, { labelled: new Set() }));
+  flyTo(stopView(stop), stop.time);
+  const answers = document.createElement('div');
+  answers.className = 'answers';
+  answers.append(...whatOptions(stop).map(option => {
+    const button = Object.assign(document.createElement('button'), { type: 'button', textContent: option });
+    button.addEventListener('click', () => {
+      if (run?.answered) return;
+      const right = option === stop.core;
+      for (const other of /** @type {NodeListOf<HTMLButtonElement>} */ (answers.querySelectorAll('button'))) {
+        other.disabled = true;
+        if (other.textContent === stop.core) other.classList.add('correct');
+        else if (other === button) other.classList.add('wrong');
+      }
+      setScene(stopScene(stop, { callout: revealed(stop) }));
+      answer('what', [{ stop, score: right ? 1 : 0 }], right ? 'Yes.' : `Not quite. In ${formatYear(stop.time)}: ${stop.core}.`);
+    });
+    return button;
+  }));
+  ui.exercise.append(answers);
+}
+
+/** 3. When did it happen? Narrowed down block by block. @param {Stop} stop */
+function askYear(stop) {
+  if (!lesson) return;
+  setPrompt(`When? ${stop.core}`, stop);
+  // Labels can name years ("Kurultai of 1206"), so they wait for the answer.
+  setScene(stopScene(stop, { labelled: new Set() }));
+  flyTo(stopView(stop), stop.time);
+  const stages = stagesFor(lesson.domain, stop.time, stop.precision);
+  /** @type {number[]} */
+  const wrong = stages.map(() => 0);
+  const unitName = { 1000: 'Which millennium?', 100: 'Which century?', 10: 'Which decade?', 1: 'Which year?' };
+  const finish = () => {
+    const score = stagedScore(stages, wrong);
+    const last = stages.at(-1);
+    const when = stop.precision === 'year' || !last ? formatYear(stop.time) : `the ${last.blocks[correctBlock(last, stop.time)].label}`;
+    setScene(stopScene(stop, { callout: revealed(stop) }));
+    answer('year', [{ stop, score }], `${score >= PASS ? 'Yes' : 'Got there'}: ${when}.${wrong.some(Boolean) ? ` ${wrong.reduce((a, b) => a + b, 0)} wrong guesses on the way.` : ''}`);
+  };
+  /** @param {number} index */
+  const showStage = index => {
+    if (index >= stages.length) { finish(); return; }
+    const stage = stages[index];
+    const right = correctBlock(stage, stop.time);
+    const element = document.createElement('div');
+    element.className = 'stage';
+    const label = Object.assign(document.createElement('p'), { className: 'stage-label', textContent: unitName[/** @type {1000 | 100 | 10 | 1} */ (stage.unit)] });
+    label.style.margin = '0';
+    const blocks = document.createElement('div');
+    blocks.className = 'blocks';
+    blocks.append(...stage.blocks.map((block, i) => {
+      const button = Object.assign(document.createElement('button'), { type: 'button', textContent: block.label });
+      button.addEventListener('click', () => {
+        if (i !== right) {
+          wrong[index]++;
+          button.disabled = true;
+          button.classList.add('out');
+          return;
+        }
+        button.classList.add('hit');
+        for (const other of /** @type {NodeListOf<HTMLButtonElement>} */ (blocks.querySelectorAll('button'))) other.disabled = true;
+        setTimeout(() => {
+          fadeOut(element, [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-6px)' }], 140);
+          setTimeout(() => showStage(index + 1), reducedMotion() ? 0 : 150);
+        }, reducedMotion() ? 0 : 380);
+      });
+      return button;
+    }));
+    element.append(label, blocks);
+    ui.exercise.append(element);
+    fadeIn(element, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }]);
+    /** @type {HTMLButtonElement} */ (blocks.firstElementChild)?.focus();
+  };
+  showStage(0);
+}
+
+/** 4. Where? Tap a place, or sketch a region or a route. @param {Stop} stop @param {PlaceMode} placeMode */
+function askPlace(stop, placeMode) {
+  if (!lesson || !run) return;
+  const target = /** @type {string} */ (stop.ask.place?.target);
+  const entity = lesson.entities[target];
+  run.place = { stop, mode: placeMode, target };
+  time = stop.time;
+  setScene({ visible: [], labelled: new Set(), emphasis: null, callout: null });
+  // Frame the area loosely and off centre, so the view does not give it away.
+  const bearing = Math.random() * 2 * Math.PI;
+  /** @type {Camera} */
+  let view;
+  if (placeMode === 'point') {
+    const [lon, lat] = /** @type {[number, number]} */ (entity.at);
+    const offset = Math.random() * 12;
+    view = { lon: lon + Math.cos(bearing) * offset, lat: lat + Math.sin(bearing) * offset * 0.6, k: Math.max(1, Math.min(MAX_ZOOM, Math.min(width, height) / 2 / Math.sin(0.42) / baseScale())) };
+    setPrompt(`Tap where this was: ${entity.label} (${formatYear(stop.time)}).`, stop);
+  } else {
+    const fit = cameraFor(outline([target], stop.time), 2.2);
+    const offset = Math.random() * 18 / Math.sqrt(fit.k);
+    view = { ...fit, lon: fit.lon + Math.cos(bearing) * offset, lat: Math.max(-70, Math.min(70, fit.lat + Math.sin(bearing) * offset * 0.6)) };
+    run.sketch = { mode: placeMode, points: [], closed: placeMode === 'region' };
+    mapElement.classList.add('sketching');
+    setPrompt(placeMode === 'region'
+      ? `Sketch the ${entity.label} around ${formatYear(stop.time)}: draw its outline in one stroke.`
+      : `Draw the ${entity.label} (${formatYear(stop.time)}) in one stroke.`, stop);
+    setActions({ confirm: 'Check sketch' });
+    run.check = () => checkSketch(stop, target);
+  }
+  flyTo(view, stop.time);
+}
+
+/** @param {Stop} stop @param {string} target */
+function checkSketch(stop, target) {
+  if (!lesson || !run?.sketch) return;
+  const entity = lesson.entities[target];
+  const drawn = simplify(run.sketch.points);
+  const after = stopScene(stop, { visible: [target], labelled: new Set([target]), emphasis: new Set([target]), callout: revealed(stop), sketch: run.sketch });
+  if (run.sketch.mode === 'region') {
+    const ring = ringAt(/** @type {any} */ (prepared.get(target)?.frames), stop.time);
+    const result = regionScore(drawn, ring);
+    setScene(after);
+    answer('place', [{ stop, score: result.score }],
+      `${result.score >= PASS ? 'Good' : 'Not quite'}: your outline overlaps ${Math.round(result.iou * 100)}% with the ${entity.label} and covers ${Math.round(result.coverage * 100)}% of it.`);
+  } else {
+    const line = smooth(resolvePath(/** @type {any[]} */ (entity.path), lesson.entities), false);
+    const result = routeScore(drawn, line, entity.directed);
+    setScene(after);
+    answer('place', [{ stop, score: result.score }],
+      `${result.score >= PASS ? 'Good' : 'Not quite'}: at its farthest, your line is about ${Math.round(result.offsetKm)} km from the route.`);
+  }
+}
+
+/** Screen point to lon/lat on the front of the globe. @param {PointerEvent | MouseEvent} event @returns {LonLat | undefined} */
+function lonLatAt(event) {
   const box = mapElement.getBoundingClientRect();
   const lonLat = projection.invert?.([event.clientX - box.left, event.clientY - box.top]);
-  if (!lonLat || !Number.isFinite(lonLat[0]) || !onFront(lonLat)) return;
-  const entity = lesson.entities[question.item.entity];
+  return lonLat && Number.isFinite(lonLat[0]) && onFront(lonLat) ? lonLat : undefined;
+}
+
+/** @type {{ pointer: number, last: [number, number] } | undefined} */
+let stroke;
+mapElement.addEventListener('pointerdown', event => {
+  if (!sketching() || !run?.sketch) return;
+  if (stroke) { stroke = undefined; run.sketch.points = []; draw(); return; } // A second finger: pinch, not a stroke.
+  if (event.button || (event.target instanceof Element && event.target.closest('button'))) return;
+  const at = lonLatAt(event);
+  if (!at) return;
+  stroke = { pointer: event.pointerId, last: [event.clientX, event.clientY] };
+  mapElement.setPointerCapture(event.pointerId);
+  run.sketch.points = [at];
+  ui.confirm.disabled = true;
+  setScene({ ...scene, sketch: run.sketch });
+});
+mapElement.addEventListener('pointermove', event => {
+  if (!stroke || event.pointerId !== stroke.pointer || !run?.sketch) return;
+  if (Math.hypot(event.clientX - stroke.last[0], event.clientY - stroke.last[1]) < 3) return;
+  const at = lonLatAt(event);
+  if (!at) return;
+  stroke.last = [event.clientX, event.clientY];
+  run.sketch.points.push(at);
+  draw();
+});
+/** @param {PointerEvent} event */
+const endStroke = event => {
+  if (!stroke || event.pointerId !== stroke.pointer || !run?.sketch) return;
+  stroke = undefined;
+  const enough = run.sketch.points.length >= (run.sketch.mode === 'region' ? 6 : 3);
+  if (!enough) run.sketch.points = [];
+  ui.confirm.disabled = !enough;
+  ui.redraw.hidden = !enough;
+  draw();
+};
+mapElement.addEventListener('pointerup', endStroke);
+mapElement.addEventListener('pointercancel', endStroke);
+
+mapElement.addEventListener('click', event => {
+  if (!lesson || !run || run.answered || run.place?.mode !== 'point') return;
+  const at = lonLatAt(event);
+  if (!at) return;
+  const { stop, target } = run.place;
+  const entity = lesson.entities[target];
   const tolerance = Math.max(150, /** @type {number} */ (entity.radius) * 3);
-  const km = distanceKm(lonLat, /** @type {[number, number]} */ (entity.at));
+  const km = distanceKm(at, /** @type {[number, number]} */ (entity.at));
   const score = toleranceScore(km, tolerance);
-  finish(score >= PASS, score, `${score >= PASS ? 'Close enough' : 'Not quite'}: ${Math.round(km)} km from ${entity.label}.`, { guess: lonLat });
+  setScene(stopScene(stop, { visible: [target], labelled: new Set([target]), emphasis: new Set([target]), callout: revealed(stop), guess: at }));
+  answer('place', [{ stop, score }], `${score >= PASS ? 'Close enough' : 'Not quite'}: ${Math.round(km)} km from ${entity.label}.`);
 });
 
-ui.check.addEventListener('click', () => {
-  if (!question || question.answered || question.item.type !== 'when' || !lesson) return;
-  const entity = lesson.entities[question.item.entity];
-  const guess = Number(ui.time.value);
-  const actual = /** @type {number} */ (question.item.year);
-  const tolerance = /** @type {number} */ (entity.practice?.when?.tolerance);
-  const score = toleranceScore(Math.abs(guess - actual), tolerance);
-  finish(score >= PASS, score, `${score >= PASS ? 'Yes' : 'Not quite'}: you said ${formatYear(guess)}, the map shows ${formatYear(actual)}.`, { guess });
-});
-ui.skip.addEventListener('click', () => ask());
-ui.continue.addEventListener('click', () => ask());
+function summary() {
+  run = undefined;
+  const right = results.filter(score => score >= PASS).length;
+  setPrompt(`Round done: ${right} of ${round.length} right.`);
+  const more = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Practice more' });
+  more.addEventListener('click', startPractice);
+  const back = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Back to explore' });
+  back.addEventListener('click', setExplore);
+  const row = document.createElement('div');
+  row.className = 'answers';
+  row.append(more, back);
+  ui.exercise.append(row);
+  more.focus();
+}
 
 // --- Loading ----------------------------------------------------------------
 
 // The base map and reference layer are context: without them, a copied view
-// still shows the lesson on a plain globe.
+// still shows the story on a plain globe.
 const begin = () => datasetSession({
   slots: { lesson: 'required', base: 'optional', reference: 'optional' },
   async load({ lesson: lessonPack, base, reference }) {
@@ -820,27 +1272,32 @@ const begin = () => datasetSession({
     }
     capitals = data.points ?? [];
     recentCountries = data.practiced.map(({ tag }) => countryKey(tag));
-    items = lessonItems(lessonId, lesson);
     renderLayers();
-    buildTimeline();
+    ui.time.min = String(lesson.domain[0]);
+    ui.time.max = String(lesson.domain[1]);
     const saved = Number(scoped.get('stop'));
     stopIndex = Number.isInteger(saved) && saved >= 0 && saved < lesson.stops.length ? saved : 0;
-    if (mode === 'explore') showStop(stopIndex, false);
-    else ask();
+    ui.toggle.hidden = true;
+    mode = 'explore';
+    run = undefined;
+    appElement.classList.remove('practising');
+    ui.explore.hidden = false;
+    ui.practice.hidden = true;
+    renderPins();
+    showStop(stopIndex, false);
   },
   onStatus(status) {
     if (status.state === 'loading') {
       ui.stopCore.textContent = '';
       ui.stopText.textContent = 'Loading…';
     } else if (status.state === 'error') {
-      ui.stopText.replaceChildren(loadProblem(status, 'Could not load the lesson.'));
+      ui.stopText.replaceChildren(loadProblem(status, 'Could not load the story.'));
     }
   },
 });
 
 /** @type {ReturnType<typeof begin> | undefined} */
 let session;
-void datasetSetup('lesson', choice => {
-  if (choice === 'practice' || choice === 'explore') setMode(choice);
+void datasetSetup('lesson', () => {
   session ??= begin();
 });

@@ -73,6 +73,74 @@ sources:
     name: "Wikipedia: Silk Road"
     revision: [Silk_Road, 1384733341]
 
+# Event icons: stroke-only paths on a 24×24 grid, drawn in the event's colour.
+icons:
+  tent:
+    paths:
+      - "M3 20h18"
+      - "M4 20v-7l8-6 8 6v7"
+      - "M10 20v-4h4v4"
+      - "M12 7V4"
+  campaign-west:
+    paths:
+      - "M21 18c-4-7-9-10-16-11"
+      - "M9 4 5 7l3 4"
+  grave:
+    paths:
+      - "M4 21h16"
+      - "M7 21V10a5 5 0 0 1 10 0v11"
+      - "M12 11v6"
+      - "M10 13h4"
+  dome:
+    paths:
+      - "M3 21h18"
+      - "M5 21v-7a7 7 0 0 1 14 0v7"
+      - "M12 7V3"
+      - "M10 21v-4a2 2 0 0 1 4 0v4"
+  globe:
+    paths:
+      - "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"
+      - "M3 12h18"
+      - "M12 3c3.5 3 3.5 15 0 18"
+      - "M12 3c-3.5 3-3.5 15 0 18"
+  shield:
+    paths:
+      - "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"
+      - "M9 12l2 2 4-4"
+  quarters:
+    paths:
+      - "M4 4h7v7H4z"
+      - "M13 4h7v7h-7z"
+      - "M4 13h7v7H4z"
+      - "M13 13h7v7h-7z"
+  pagoda:
+    paths:
+      - "M3 9h18l-3-3H6z"
+      - "M6 9v5"
+      - "M18 9v5"
+      - "M3 14h18"
+      - "M6 14v7"
+      - "M18 14v7"
+      - "M3 21h18"
+      - "M12 3v3"
+  storm-ship:
+    paths:
+      - "M4 14h16l-2 4H6z"
+      - "M12 14V4"
+      - "M12 5l5 7h-5"
+      - "M2 21c2-1 3-1 5 0s3 1 5 0 3-1 5 0 3 1 5 0"
+  caravan:
+    paths:
+      - "M3 19c3-6 7-3 9-8s5-6 9-7"
+      - "M3 19h.01"
+      - "M12 11h.01"
+      - "M21 4h.01"
+  exit:
+    paths:
+      - "M14 4h5v16h-5"
+      - "M11 12H3"
+      - "M6 9l-3 3 3 3"
+
 entities:
   mongol-empire:
     shape: polygon
@@ -88,8 +156,6 @@ entities:
       1227: [[52, 38], [58, 45], [65, 48], [78, 50], [90, 52], [105, 54], [118, 52], [128, 46], [124, 40], [116, 36], [105, 34], [95, 36], [80, 35], [68, 33], [60, 34], [54, 36]]
       1241: [[26, 48], [35, 54], [48, 57], [60, 56], [75, 54], [92, 53], [110, 55], [125, 52], [132, 45], [124, 38], [118, 34], [106, 32], [95, 34], [80, 33], [68, 31], [60, 30], [52, 34], [45, 38], [40, 42], [32, 45]]
       1259: [[26, 48], [35, 55], [50, 58], [65, 57], [80, 55], [95, 53], [112, 55], [128, 52], [132, 44], [127, 37], [120, 34], [110, 31], [104, 23], [98, 25], [92, 30], [80, 33], [70, 30], [60, 26], [52, 28], [46, 31], [40, 34], [33, 38], [42, 42], [32, 45]]
-    practice:
-      when: {years: [1206, 1227, 1259], tolerance: 12}
 
   golden-horde:
     shape: polygon
@@ -102,9 +168,6 @@ entities:
     sources: [golden-horde, division]
     keyframes:
       1260: [[25, 47], [30, 52], [40, 56], [50, 58], [60, 57], [70, 55], [72, 50], [62, 46], [55, 42], [50, 44], [47, 42], [42, 44], [37, 45], [31, 45]]
-    practice:
-      identify: {distractors: [chagatai-khanate, ilkhanate, yuan-dynasty]}
-      locate: {}
 
   chagatai-khanate:
     shape: polygon
@@ -117,9 +180,6 @@ entities:
     sources: [chagatai, division]
     keyframes:
       1260: [[58, 40], [62, 43], [70, 46], [80, 47], [88, 46], [90, 42], [85, 37], [76, 35], [70, 35], [64, 37]]
-    practice:
-      identify: {distractors: [golden-horde, ilkhanate, yuan-dynasty]}
-      locate: {}
 
   ilkhanate:
     shape: polygon
@@ -132,9 +192,6 @@ entities:
     sources: [ilkhanate, division]
     keyframes:
       1260: [[34, 38], [40, 41], [46, 42], [50, 41], [56, 40], [62, 38], [63, 34], [61, 28], [57, 25], [52, 27], [48, 30], [44, 31], [40, 33], [38, 36]]
-    practice:
-      identify: {distractors: [golden-horde, chagatai-khanate, yuan-dynasty]}
-      locate: {}
 
   yuan-dynasty:
     shape: polygon
@@ -148,10 +205,6 @@ entities:
     keyframes:
       1260: [[88, 47], [96, 52], [110, 53], [125, 52], [132, 45], [127, 38], [120, 33], [110, 31], [104, 23], [98, 25], [92, 32], [90, 40]]
       1279: [[88, 47], [96, 52], [110, 53], [125, 52], [133, 45], [127, 38], [122, 30], [119, 25], [112, 21], [108, 21], [101, 21], [98, 24], [92, 30], [90, 40]]
-    practice:
-      identify: {distractors: [golden-horde, chagatai-khanate, ilkhanate]}
-      locate: {}
-      when: {years: [1279], tolerance: 15}
 
   kurultai-1206:
     shape: point
@@ -174,8 +227,6 @@ entities:
     radius: 8
     tier: consensus
     sources: [karakorum]
-    practice:
-      place: {}
 
   khanbaliq:
     shape: point
@@ -187,8 +238,6 @@ entities:
     radius: 8
     tier: consensus
     sources: [dadu]
-    practice:
-      place: {}
 
   sarai:
     shape: point
@@ -211,9 +260,6 @@ entities:
     radius: 6
     tier: consensus
     sources: [legnica]
-    practice:
-      place: {}
-      when: {years: [1241], tolerance: 4}
 
   siege-baghdad:
     shape: point
@@ -225,9 +271,6 @@ entities:
     radius: 6
     tier: consensus
     sources: [baghdad]
-    practice:
-      place: {}
-      when: {years: [1258], tolerance: 4}
 
   battle-ain-jalut:
     shape: point
@@ -239,9 +282,6 @@ entities:
     radius: 15
     tier: consensus
     sources: [ain-jalut]
-    practice:
-      place: {}
-      when: {years: [1260], tolerance: 4}
 
   hakata-bay:
     shape: point
@@ -253,8 +293,6 @@ entities:
     radius: 15
     tier: consensus
     sources: [japan]
-    practice:
-      place: {}
 
   campaign-khwarazm:
     shape: line
@@ -266,8 +304,6 @@ entities:
     path: [[95, 47], [85, 46], [76, 44], [67, 40], [60, 37]]
     tier: uncertain
     sources: [khwarazm]
-    practice:
-      identify: {distractors: [campaign-europe, campaign-baghdad, invasions-japan]}
 
   campaign-europe:
     shape: line
@@ -279,8 +315,6 @@ entities:
     path: [[52, 54], [42, 55], [33, 51], [24, 51], battle-legnica]
     tier: uncertain
     sources: [europe]
-    practice:
-      identify: {distractors: [campaign-khwarazm, campaign-baghdad, invasions-japan]}
 
   campaign-baghdad:
     shape: line
@@ -292,8 +326,6 @@ entities:
     path: [[63, 37], [56, 36], [50, 35], siege-baghdad]
     tier: uncertain
     sources: [baghdad, ilkhanate]
-    practice:
-      identify: {distractors: [campaign-khwarazm, campaign-europe, invasions-japan]}
 
   invasions-japan:
     shape: line
@@ -305,8 +337,6 @@ entities:
     path: [[128.6, 35.2], [129.3, 34.4], hakata-bay]
     tier: consensus
     sources: [japan]
-    practice:
-      identify: {distractors: [campaign-khwarazm, campaign-europe, campaign-baghdad]}
 
   silk-road:
     shape: line
@@ -319,7 +349,9 @@ entities:
     sources: [silk-road, pax]
 
 stops:
-  - time: 1206
+  - id: genghis-khan
+    time: 1206
+    icon: tent
     title: A new empire on the steppe
     core: Temüjin is proclaimed Genghis Khan
     camera: {fit: [mongol-empire]}
@@ -328,7 +360,16 @@ stops:
       At a kurultai, an assembly of Mongol leaders, he is proclaimed after uniting the tribes of the
       Mongolian plateau. This small realm is the start of the empire.
     sources: [mongol-empire]
-  - time: 1221
+    ask:
+      what:
+        distractors:
+          - "Kublai Khan founds the Yuan dynasty"
+          - "Temüjin is defeated by the Tatars"
+          - "Temüjin is crowned emperor of China"
+      place: {target: kurultai-1206}
+  - id: khwarazm
+    time: 1221
+    icon: campaign-west
     title: West to Khwarazm
     core: Genghis Khan conquers the Khwarazmian Empire
     camera: {fit: [campaign-khwarazm, mongol-empire]}
@@ -338,7 +379,16 @@ stops:
       The empire now reaches the Caspian.
     more: Cities such as Bukhara, Samarkand and Urgench fall during the invasion.
     sources: [khwarazm]
-  - time: 1227
+    ask:
+      what:
+        distractors:
+          - "Genghis Khan conquers the Western Xia"
+          - "The Mongols invade Persia under Hülegü"
+          - "Genghis Khan makes peace with the Khwarazmian shah"
+      place: {target: campaign-khwarazm}
+  - id: genghis-dies
+    time: 1227
+    icon: grave
     title: Death of Genghis Khan
     core: Genghis Khan dies; his heirs keep expanding
     camera: {fit: [mongol-empire]}
@@ -347,7 +397,16 @@ stops:
       Genghis Khan dies in 1227 during the campaign against Western Xia. His sons and grandsons rule
       the growing empire from Karakorum.
     sources: [mongol-empire, karakorum]
-  - time: 1241
+    ask:
+      what:
+        distractors:
+          - "Genghis Khan divides his empire into four"
+          - "Genghis Khan is killed at the Battle of Legnica"
+          - "Genghis Khan retires to Karakorum"
+      place: {target: mongol-empire}
+  - id: into-europe
+    time: 1241
+    icon: campaign-west
     title: Into Europe
     core: Mongol armies reach Poland and Hungary
     camera: {fit: [campaign-europe]}
@@ -359,14 +418,32 @@ stops:
       At Legnica, on 9 April 1241, they defeat a Polish and Moravian army; two days later they win the
       much larger battle of Mohi.
     sources: [europe, legnica]
-  - time: 1258
+    ask:
+      what:
+        distractors:
+          - "Mongol armies besiege Constantinople"
+          - "Mongol armies cross the Alps into Italy"
+          - "The Golden Horde conquers Scandinavia"
+      place: {target: battle-legnica}
+  - id: baghdad
+    time: 1258
+    icon: dome
     title: The fall of Baghdad
     core: Hülegü takes Baghdad, ending the Abbasid Caliphate
     camera: {fit: [campaign-baghdad]}
     focus: [siege-baghdad, campaign-baghdad]
     text: Hülegü, a grandson of Genghis Khan, leads the campaign against the caliph's capital.
     sources: [baghdad]
-  - time: 1259
+    ask:
+      what:
+        distractors:
+          - "The Mamluks defend Baghdad against the Mongols"
+          - "Hülegü makes Baghdad the Ilkhanate's capital"
+          - "The Abbasids retake Baghdad from the Mongols"
+      place: {target: siege-baghdad}
+  - id: height
+    time: 1259
+    icon: globe
     title: The empire at its height
     core: The empire reaches from Eastern Europe to Korea
     camera: {fit: [mongol-empire]}
@@ -379,7 +456,16 @@ stops:
       McEvedy and Jones's Atlas of World Population History (1978), and later research questions the
       figures it is based on.
     sources: [mongol-empire, destruction]
-  - time: 1260
+    ask:
+      what:
+        distractors:
+          - "The empire reaches from Spain to Japan"
+          - "The empire loses its lands in Persia"
+          - "The empire is at its smallest after civil war"
+      place: {target: mongol-empire}
+  - id: ain-jalut
+    time: 1260
+    icon: shield
     title: Ain Jalut
     core: The Mamluks defeat the Mongols at Ain Jalut
     camera: {center: [38, 34], zoom: 4}
@@ -388,7 +474,17 @@ stops:
       The Mamluks of Egypt defeat a Mongol army in Palestine. It is the first lasting check on Mongol
       expansion in the southwest.
     sources: [ain-jalut]
-  - time: 1265
+    ask:
+      what:
+        distractors:
+          - "The Mongols conquer Egypt at Ain Jalut"
+          - "The Crusaders defeat the Mongols at Ain Jalut"
+          - "The Mongols and Mamluks sign a lasting peace"
+      place: {target: battle-ain-jalut}
+  - id: four-khanates
+    time: 1265
+    icon: quarters
+    precision: decade
     title: Four khanates
     core: The empire breaks into four khanates
     camera: {fit: [golden-horde, chagatai-khanate, ilkhanate, yuan-dynasty]}
@@ -397,7 +493,16 @@ stops:
       Möngke's death starts a succession war. The Golden Horde, the Chagatai Khanate, the Ilkhanate and
       Kublai's realm in China become functionally independent.
     sources: [division]
-  - time: 1279
+    ask:
+      what:
+        distractors:
+          - "The empire unites under a single great khan"
+          - "The Mongols split into an eastern and a western empire"
+          - "The khanates are conquered by the Ming"
+      place: {target: golden-horde}
+  - id: song
+    time: 1279
+    icon: pagoda
     title: The Yuan conquer the Song
     core: Kublai's Yuan dynasty conquers Song China
     camera: {fit: [yuan-dynasty]}
@@ -405,7 +510,16 @@ stops:
     text: >-
       Kublai Khan founds the Yuan dynasty in 1271 and rules from Khanbaliq, today's Beijing.
     sources: [yuan, song, dadu]
-  - time: 1281
+    ask:
+      what:
+        distractors:
+          - "The Song dynasty drives the Mongols out of China"
+          - "Kublai's Yuan dynasty conquers Korea and Japan"
+          - "The Jin dynasty conquers Song China"
+      place: {target: yuan-dynasty}
+  - id: japan
+    time: 1281
+    icon: storm-ship
     title: Failed invasions of Japan
     core: Kublai's invasions of Japan fail
     camera: {fit: [invasions-japan]}
@@ -414,7 +528,17 @@ stops:
       Kublai's fleets attack Japan in 1274 and 1281 and fail both times.
     more: Storms that destroyed the fleets became known as kamikaze, "divine wind".
     sources: [japan]
-  - time: 1300
+    ask:
+      what:
+        distractors:
+          - "Kublai's fleet conquers the island of Kyushu"
+          - "Japan invades Mongol-ruled Korea"
+          - "Kublai's invasion of Vietnam succeeds"
+      place: {target: invasions-japan}
+  - id: pax-mongolica
+    time: 1300
+    icon: caravan
+    precision: century
     title: Pax Mongolica
     core: Trade flourishes along the Silk Road
     camera: {fit: [silk-road]}
@@ -423,7 +547,16 @@ stops:
       With much of Eurasia under Mongol rulers, overland trade and travel are safer than before.
       Historians call this the Pax Mongolica.
     sources: [pax, silk-road]
-  - time: 1368
+    ask:
+      what:
+        distractors:
+          - "The Silk Road closes during Mongol wars"
+          - "Sea trade replaces all overland routes"
+          - "The plague ends trade along the Silk Road"
+      place: {target: silk-road}
+  - id: end-of-yuan
+    time: 1368
+    icon: exit
     title: The end of the Yuan
     core: The Ming drive the Yuan out of China
     camera: {fit: [yuan-dynasty, golden-horde]}
@@ -432,3 +565,10 @@ stops:
       The Ilkhanate has already collapsed by 1335. The Golden Horde lasts in the west until the late
       15th century.
     sources: [yuan, golden-horde]
+    ask:
+      what:
+        distractors:
+          - "The Yuan conquer the Ming dynasty"
+          - "The Golden Horde drives the Yuan out of China"
+          - "The Ming and Yuan divide China between them"
+      place: {target: yuan-dynasty}

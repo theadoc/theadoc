@@ -4,7 +4,7 @@
 
 const shapes = ['point', 'line', 'polygon'];
 const tiers = ['consensus', 'uncertain', 'contested'];
-const practiceTypes = { identify: ['line', 'polygon', 'point'], locate: ['polygon', 'point'], when: shapes, place: ['point'] };
+const precisions = ['year', 'decade', 'century'];
 const id = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const color = /^#[0-9a-f]{6}$/i;
 const year = value => Number.isInteger(value);
@@ -14,6 +14,28 @@ const lonLat = value => Array.isArray(value) && value.length === 2
 /** Longest core line: short enough to sit on the map next to its shape. */
 export const CORE_MAX = 60;
 const text = value => typeof value === 'string' && value.trim().length > 0;
+/** Icons are drawn on a 24×24 grid; a little bleed is fine for round caps. */
+export const ICON_GRID = 24;
+/** At least this many distractors per "what happened" exercise. */
+export const MIN_DISTRACTORS = 3;
+const coreLine = value => text(value) && value.trim().length <= CORE_MAX && !/[.!]$/.test(value.trim());
+
+/**
+ * Icon paths are plain SVG path data: commands and numbers only. Absolute
+ * coordinates must stay on the grid; relative moves are trusted.
+ * @param {string} d
+ */
+function validIconPath(d) {
+  if (typeof d !== 'string' || !/^[MmLlHhVvCcSsQqTtAaZz0-9\s,.+-]+$/.test(d) || !/^\s*M/i.test(d)) return false;
+  for (const [, command, args] of d.matchAll(/([A-Za-z])([^A-Za-z]*)/g)) {
+    if (command !== command.toUpperCase() || command === 'Z') continue;
+    const numbers = (args.match(/-?\d*\.?\d+/g) ?? []).map(Number);
+    // Arcs carry radii and flags; only their end points are coordinates.
+    const coordinates = command === 'A' ? numbers.filter((_, i) => i % 7 >= 5) : numbers;
+    if (coordinates.some(n => n < -1 || n > ICON_GRID + 1)) return false;
+  }
+  return true;
+}
 
 /** A Wikipedia revision becomes a permanent link, with the live page and an archive as alternatives. */
 function source(key, { name, revision, primaryUrl, urls }) {
@@ -93,37 +115,17 @@ export function normalizeLesson(raw) {
       normalized.directed = entity.directed === true;
     }
 
-    if (entity.practice !== undefined) {
-      if (tier === 'contested') fail(`${where} is contested and cannot be practised`);
-      const practice = {};
-      for (const [type, options] of Object.entries(entity.practice)) {
-        if (!practiceTypes[type]?.includes(shape)) fail(`${where} cannot practise ${type}`);
-        if (type === 'identify') {
-          const distractors = options?.distractors;
-          if (!Array.isArray(distractors) || !distractors.length || new Set(distractors).size !== distractors.length
-              || distractors.some(other => other === key || rawEntities[other]?.shape !== shape)) {
-            fail(`${where} needs distinct identify distractors of the same shape`);
-          }
-          practice.identify = { distractors };
-        } else if (type === 'when') {
-          const { years, tolerance } = options ?? {};
-          if (!Array.isArray(years) || !years.length || !years.every(at => year(at) && at >= span[0] && at <= span[1])
-              || !(tolerance > 0)) {
-            fail(`${where} needs when years inside its span and a tolerance`);
-          }
-          practice.when = { years, tolerance };
-        } else {
-          practice[type] = {};
-        }
-      }
-      normalized.practice = practice;
-    }
+    if (entity.practice !== undefined) fail(`${where} uses the old entity practice; exercises now live on stops under ask`);
     entities[key] = normalized;
   }
-  for (const [key, entity] of Object.entries(entities)) {
-    for (const other of entity.practice?.identify?.distractors ?? []) {
-      if (!entities[other].practice?.identify) fail(`distractor ${other} of ${key} should be practised too`);
+  const icons = {};
+  for (const [key, icon] of Object.entries(raw.icons ?? {})) {
+    if (!id.test(key)) fail(`invalid icon id ${key}`);
+    const paths = icon?.paths;
+    if (!Array.isArray(paths) || !paths.length || !paths.every(validIconPath) || Object.keys(icon).some(field => field !== 'paths')) {
+      fail(`icon ${key} needs paths: stroke-only SVG path data on a ${ICON_GRID}×${ICON_GRID} grid`);
     }
+    icons[key] = { paths: paths.map(d => d.trim()) };
   }
 
   const stops = (raw.stops ?? []).map((stop, index) => {
@@ -132,7 +134,7 @@ export function normalizeLesson(raw) {
     if (!text(stop.title) || !text(stop.text)) fail(`${where} needs a title and text`);
     // The core line is the one thing to tie to the map at this year; the text
     // gives context and `more` holds what only the curious need.
-    if (!text(stop.core) || stop.core.trim().length > CORE_MAX || /[.!]$/.test(stop.core.trim())) {
+    if (!coreLine(stop.core)) {
       fail(`${where} needs a core line of at most ${CORE_MAX} characters without a final period`);
     }
     if (stop.more !== undefined && !text(stop.more)) fail(`${where} has an empty more`);
@@ -145,15 +147,41 @@ export function normalizeLesson(raw) {
     const camera = stop.camera ?? {};
     if (camera.fit ? !known(camera.fit) : !(lonLat(camera.center) && camera.zoom > 0)) fail(`${where} needs camera fit ids or center and zoom`);
     if (!knownSources(stop.sources)) fail(`${where} needs declared sources`);
+    if (!id.test(stop.id ?? '')) fail(`${where} needs a kebab-case id`);
+    if (stop.icon !== undefined && !Object.hasOwn(icons, stop.icon)) fail(`${where} uses unknown icon ${stop.icon}`);
+    const precision = stop.precision ?? 'year';
+    if (!precisions.includes(precision)) fail(`${where} needs a precision of ${precisions.join(', ')}`);
+    /** @type {{ what?: { distractors: string[] }, place?: { target: string } }} */
+    const ask = {};
+    for (const [type, options] of Object.entries(stop.ask ?? {})) {
+      if (type === 'what') {
+        const distractors = options?.distractors;
+        if (!Array.isArray(distractors) || distractors.length < MIN_DISTRACTORS || !distractors.every(coreLine)
+            || new Set(distractors.map(line => line.trim())).size !== distractors.length || distractors.some(line => line.trim() === stop.core.trim())) {
+          fail(`${where} needs at least ${MIN_DISTRACTORS} distinct what distractors written like core lines`);
+        }
+        ask.what = { distractors: distractors.map(line => line.trim()) };
+      } else if (type === 'place') {
+        const target = entities[options?.target];
+        if (!target) fail(`${where} needs a place target entity`);
+        if (target.tier === 'contested') fail(`${where} cannot ask to place the contested ${options.target}`);
+        if (stop.time < target.span[0] || stop.time > target.span[1]) fail(`${where} places ${options.target} outside its span`);
+        ask.place = { target: options.target };
+      } else {
+        fail(`${where} has an unknown exercise ${type}`);
+      }
+    }
     return {
-      time: stop.time, title: stop.title, core: stop.core.trim(), text: stop.text.trim(),
-      ...(stop.more ? { more: stop.more.trim() } : {}), focus: stop.focus, camera, sources: stop.sources,
+      id: stop.id, time: stop.time, precision, title: stop.title, core: stop.core.trim(), text: stop.text.trim(),
+      ...(stop.more ? { more: stop.more.trim() } : {}), ...(stop.icon ? { icon: stop.icon } : {}),
+      focus: stop.focus, camera, sources: stop.sources, ask,
     };
   });
+  if (new Set(stops.map(stop => stop.id)).size !== stops.length) fail('stop ids must be unique');
   if (!stops.length) fail('needs stops');
   for (let i = 1; i < stops.length; i++) {
     if (stops[i].time < stops[i - 1].time) fail('stops of this lesson should run forward in time');
   }
 
-  return { title: raw.title, topic: raw.topic, domain: [start, end], reviewed: raw.reviewed === true, layers, sources, entities, stops };
+  return { title: raw.title, topic: raw.topic, domain: [start, end], reviewed: raw.reviewed === true, layers, sources, icons, entities, stops };
 }
