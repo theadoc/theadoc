@@ -49,8 +49,10 @@ let byId = new Map();
 let round;
 /** @type {import('theadoc').ScopedState | undefined} */
 let scoped;
-/** performance.now() at which the clock would have read 0. */
+/** performance.now() at which the clock would have read 0, once it runs. */
 let startedAt = 0;
+/** The clock waits for the first drag (or pick-up) of a round, also after a reload. */
+let running = false;
 /** @type {string | undefined} A city picked by tap or keyboard, placed by the next tap on the map. */
 let armed;
 /** @type {Drag | undefined} */
@@ -448,7 +450,13 @@ for (let i = 0; i < 60; i += 5) {
   ui.ticks.append(line);
 }
 
-const elapsed = () => round?.done ? round.done.seconds * 1000 : performance.now() - startedAt;
+const elapsed = () => round?.done ? round.done.seconds * 1000 : running ? performance.now() - startedAt : round?.elapsed ?? 0;
+
+function startClock() {
+  if (running || !round || round.done) return;
+  startedAt = performance.now() - round.elapsed;
+  running = true;
+}
 
 /** Shows `ms` on the clock: the hand and sweep go round once a minute. @param {number} ms */
 function showClock(ms) {
@@ -460,7 +468,7 @@ function showClock(ms) {
   ui.seconds.textContent = String(Math.floor(ms / 1000));
 }
 
-setInterval(() => { if (round && !round.done) showClock(elapsed()); }, 100);
+setInterval(() => { if (running && round && !round.done) showClock(elapsed()); }, 100);
 
 function save() {
   if (!round || !scoped) return;
@@ -514,6 +522,7 @@ function place(id, at) {
 /** @param {string | undefined} id */
 function arm(id) {
   armed = id;
+  if (id) startClock();
   syncList();
 }
 
@@ -543,7 +552,7 @@ function beginDrag(event, id, from) {
 function moveDrag(event) {
   if (!drag || event.pointerId !== drag.pointerId) return;
   if (!drag.moved && Math.hypot(event.clientX - drag.start[0], event.clientY - drag.start[1]) < DRAG_THRESHOLD) return;
-  if (!drag.moved) { drag.moved = true; arm(undefined); }
+  if (!drag.moved) { drag.moved = true; arm(undefined); startClock(); }
   event.preventDefault();
   const [x, y] = [event.clientX, event.clientY - drag.lift];
   drag.over = lonLatAtClient(x, y);
@@ -632,6 +641,7 @@ function finish() {
   if (!round || round.done || ui.done.disabled) return;
   const seconds = Math.round(elapsed() / 100) / 10;
   round.done = { seconds };
+  running = false;
   arm(undefined);
   let total = 0;
   for (const id of round.ids) {
@@ -704,7 +714,7 @@ function startRound(next, fly) {
   shownOffsets.clear();
   revealTimer?.stop();
   reveal = 1;
-  startedAt = performance.now() - (next.elapsed ?? 0);
+  running = false;
   renderList();
   if (next.done) showResult();
   else {
