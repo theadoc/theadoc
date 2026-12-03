@@ -8,6 +8,9 @@ button { border: 1px solid var(--border); border-radius: .6rem; padding: .4rem .
 button:disabled { opacity: .5; cursor: default; }
 button.primary { background: var(--accent); border-color: var(--accent); color: white; }
 #app { height: 100dvh; position: relative; overflow: hidden; }
+/* On wide screens the sheet's parts float on the stage, placed against #app, which has the stage's box. */
+#sheet { display: contents; }
+#sheet-handle { display: none; }
 #stage { position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, #20242c, var(--stage) 70%); touch-action: none; }
 #three, #slice { position: absolute; inset: 0; }
 #three canvas { display: block; width: 100%; height: 100%; }
@@ -49,28 +52,21 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
   display: grid; place-items: center; background: var(--panel); color: var(--muted); box-shadow: none; }
 #answers .fact button:disabled { opacity: .35; }
 #answers .fact button svg { width: .9rem; height: .9rem; }
-@media (max-width: 640px) {
-  #answers:has(.choice) { width: calc(100% - 1.2rem); max-width: none; bottom: 4.4rem; gap: .35rem; }
-  #answers .choice { width: calc(50% - .2rem); max-width: none; padding: .4rem .45rem .4rem .55rem; }
-  #answers .choice > button { font-size: .9rem; }
-  #answers .fact { font-size: .72rem; }
-}
 
 .zoom { position: absolute; right: .6rem; bottom: .6rem; display: grid; gap: .3rem; z-index: 5; }
-.zoom button { width: 2.3rem; height: 2.3rem; padding: 0; justify-self: end; box-shadow: 0 2px 8px #0005; }
+.zoom button { width: 2.3rem; height: 2.3rem; padding: 0; justify-self: end; box-shadow: 0 2px 8px #0005; display: grid; place-items: center; }
+.zoom button svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* In a slice, a drag pans rather than turns. */
+.zoom.flat .nav-hint .model { display: none; }
 /* How to move the model: beside the zoom buttons, gone once the learner has turned or zoomed it. */
 .nav-hint { margin: 0 0 .15rem; color: #9aa1ad; font-size: .75rem; text-align: right; white-space: nowrap; transition: opacity .6s; }
 .zoom.used .nav-hint { opacity: 0; visibility: hidden; transition: opacity .6s, visibility 0s .6s; }
 .nav-hint .coarse { display: none; }
 @media (pointer: coarse) {
-  .zoom button { display: none; }
+  /* Pinch replaces the zoom buttons; reset stays, for one hand. */
+  .zoom button:not(#zoom-reset) { display: none; }
   .nav-hint .fine { display: none; }
   .nav-hint .coarse { display: inline; }
-}
-/* With the card docked at the bottom, the controls move to the top corner. */
-@media (max-width: 640px) {
-  .zoom { top: .75rem; bottom: auto; }
-  .nav-hint { order: 1; margin: .15rem 0 0; }
 }
 #legend { position: absolute; left: .6rem; bottom: .5rem; display: flex; flex-wrap: wrap; gap: .3rem .7rem; max-width: 40%; color: #c9ced6; font-size: .75rem; z-index: 2; }
 #legend:empty { display: none; }
@@ -96,11 +92,37 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 #leader line { stroke: var(--target); stroke-width: 2; }
 #leader circle { fill: var(--target); stroke: #fff; stroke-width: 1.5; }
 #leader:not(.on) { display: none; }
-/* On small screens the card docks to the bottom instead of following the region. */
+/* On phones everything to read stacks in a sheet below the stage, so nothing covers the model: the stage
+   shrinks to the space above it. Its handle collapses it to one line (peek) or lets it grow (full). */
 @media (max-width: 640px) {
-  #callout { top: auto; left: .6rem; right: .6rem; bottom: .6rem; width: auto; transform: none !important; }
-  #callout-extras { margin-left: 0; }
+  #app { display: flex; flex-direction: column; }
+  #stage { position: relative; inset: auto; flex: 1 1 auto; min-height: 10rem; }
+  .zoom { top: .75rem; bottom: auto; }
+  .nav-hint { order: 1; margin: .15rem 0 0; }
   #leader { display: none; }
+
+  #sheet { display: flex; flex-direction: column; gap: .5rem; flex: none; max-height: 60dvh; overflow-y: auto; overscroll-behavior: contain;
+    padding: 0 .6rem calc(.7rem + env(safe-area-inset-bottom)); background: #1d2028; border-radius: 1rem 1rem 0 0;
+    box-shadow: 0 -4px 20px #0008; transition: max-height .25s ease; }
+  #sheet[data-size="peek"] { max-height: 5rem; overflow: hidden; }
+  #sheet[data-size="full"] { max-height: 88dvh; }
+  /* Nothing to read: no sheet, all stage. */
+  #sheet:not(:has(#callout:not([hidden]), #answers:not(:empty), #stage-note:not([hidden]))) { display: none; }
+  #sheet-handle { display: block; position: sticky; top: 0; z-index: 1; flex: none; height: 1.6rem; margin: 0 -.6rem; padding: 0;
+    border: 0; border-radius: 0; background: #1d2028; touch-action: none; cursor: grab; }
+  #sheet-handle::before { content: ""; display: block; width: 2.6rem; height: .3rem; margin: 0 auto; border-radius: 1rem; background: #6b7280; }
+
+  #callout { position: static; width: auto; transform: none !important; }
+  #callout-extras { margin-left: 0; }
+  #answers { position: static; transform: none; width: auto; max-width: none; }
+  #answers:has(.choice) { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; width: auto; }
+  #answers .ask-line { grid-column: 1 / -1; margin: 0; }
+  #answers .ask { padding: 0; background: none; }
+  #answers .choice { width: auto; max-width: none; padding: .45rem .5rem .45rem .6rem; box-shadow: none; }
+  #answers .choice > button { font-size: .95rem; }
+  #answers .fact { font-size: .75rem; }
+  #legend { position: static; max-width: none; justify-content: center; }
+  #stage-note { position: static; }
 }
 
 /* Source of a word origin or study */
@@ -114,7 +136,8 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 #source-body a { color: var(--accent); }
 
 /* Slices */
-#slice { display: grid; place-items: center; padding: 3.2rem 1rem 5rem; }
+#slice { display: grid; place-items: center; padding: 3.2rem 1rem 5rem; overflow: hidden; }
+@media (max-width: 640px) { #slice { padding-bottom: 1rem; } }
 .slice-frame { position: relative; width: min(100%, 48rem); height: 100%; }
 .slice { position: absolute; inset: 1.3rem; width: calc(100% - 2.6rem); height: calc(100% - 2.6rem); }
 .slice .tissue { fill: #50555f; }
@@ -130,10 +153,10 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .slice .part.wrong, .slice .part.wrong:hover { fill: #5d626b; cursor: default; }
 .slice .part.pick { cursor: pointer; }
 .slice .part.pick:hover { fill: #a3aab8; }
-.orient { position: absolute; color: #9aa1ad; font: 600 .8rem system-ui, sans-serif; }
+.orient { position: absolute; z-index: 1; color: #9aa1ad; font: 600 .8rem system-ui, sans-serif; }
 .orient.left { left: 0; top: 50%; } .orient.right { right: 0; top: 50%; }
 .orient.top { top: 0; left: 50%; } .orient.bottom { bottom: 0; left: 50%; }
 .orient.left, .orient.right { transform: translateY(-50%); } .orient.top, .orient.bottom { transform: translateX(-50%); }
-.locator { position: absolute; right: 0; bottom: 0; width: 22%; max-width: 9rem; }
+.locator { position: absolute; z-index: 1; right: 0; bottom: 0; width: 22%; max-width: 9rem; }
 .locator .outline { fill: #3a3f49; stroke: #6f7684; stroke-width: 1; }
 .locator .cut { stroke: var(--target); stroke-width: 2.5; }

@@ -3,7 +3,7 @@ import { createFollower } from './callout.mjs';
 import { decodeMesh } from './atlas.mjs';
 import { addConfusion, family, indexAtlas, locationLine, makeQuestion, nameOf } from './questions.mjs';
 import { ladderLevel, pickStep, replay } from './scheduler.mjs';
-import { renderSlice } from './slices.mjs';
+import { createSliceZoom, renderSlice } from './slices.mjs';
 import { COLORS, createViewer, hasWebGL } from './viewer.mjs';
 
 /**
@@ -25,7 +25,8 @@ const ui = {
   callout: node('callout'), calloutName: node('callout-name'), calloutCore: node('callout-core'), calloutWhere: node('callout-where'),
   extras: node('callout-extras'), leader: node('leader'),
   source: /** @type {HTMLDialogElement} */ (node('source')), sourceBody: node('source-body'),
-  zoomIn: node('zoom-in'), zoomOut: node('zoom-out'),
+  zoomIn: node('zoom-in'), zoomOut: node('zoom-out'), zoomReset: node('zoom-reset'),
+  sheet: node('sheet'), sheetHandle: node('sheet-handle'),
 };
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** On narrow screens the card docks to the bottom and does not follow the region. */
@@ -96,6 +97,7 @@ function say(text) {
 
 function clearStage() {
   clearTimeout(advanceTimer);
+  setSheet('fit');
   pickHandler = null;
   unpin();
   ui.answers.replaceChildren();
@@ -224,6 +226,7 @@ async function show3d(spec) {
   ui.slice.hidden = true;
   ui.three.hidden = false;
   ui.zoom.hidden = false;
+  ui.zoom.classList.remove('flat');
   viewer.show(spec);
 }
 
@@ -236,11 +239,12 @@ async function showSlice(where, options) {
   const text = await atlasPack.text(entry.file);
   if (viewer) ui.three.hidden = true;
   ui.slice.hidden = false;
-  // Zoom acts on the 3D model only.
-  ui.zoom.hidden = true;
+  ui.zoom.hidden = false;
+  ui.zoom.classList.add('flat');
   renderSlice(ui.slice, text, sliceIndex, where.axis, where.index, {
     known: new Set(regions.keys()), expand, family: id => family(regions.get(id)?.category ?? ''), ...options,
   });
+  sliceZoom.reset();
 }
 
 /** Marks slice paths of the given leaf regions. @param {string[]} leaves @param {'correct' | 'wrong'} outcome */
@@ -522,7 +526,7 @@ async function start() {
   if (hasWebGL()) {
     try {
       const mesh = decodeMesh(await atlasPack.bytes(data.mesh.file));
-      viewer = createViewer(ui.three, data, mesh, { onPick: id => pickHandler?.(id), onFrame: updateCallout, reducedMotion });
+      viewer = createViewer(ui.three, data, mesh, { onPick: id => pickHandler?.(id), onFrame: updateCallout, onInteract: markUsed, reducedMotion });
     } catch (error) {
       console.warn('3D view unavailable', error);
       viewer = null;
@@ -530,7 +534,6 @@ async function start() {
   }
   if (!viewer) {
     ui.three.hidden = true;
-    ui.zoom.hidden = true;
     ui.note.hidden = false;
     ui.note.textContent = 'This browser cannot show the 3D model, so all questions use slices.';
   }
@@ -543,12 +546,65 @@ async function start() {
 node('source-close').addEventListener('click', () => ui.source.close());
 // A click on the backdrop lands on the dialog itself, outside its content.
 ui.source.addEventListener('click', event => { if (event.target === ui.source) ui.source.close(); });
-// The movement hint stays until the model is first turned or zoomed.
-for (const type of ['pointerdown', 'wheel']) {
-  ui.three.addEventListener(type, () => ui.zoom.classList.add('used'), { once: true, passive: true });
+
+// ---------------------------------------------------------------- moving the view
+
+/** The movement hint stays until the model or a slice is first moved. */
+function markUsed() {
+  ui.zoom.classList.add('used');
 }
-ui.zoomIn.addEventListener('click', () => { viewer?.zoom(0.8); follower.replace(); });
-ui.zoomOut.addEventListener('click', () => { viewer?.zoom(1.25); follower.replace(); });
+// Zoom and pan of the slice shown; the card follows a region in it.
+const sliceZoom = createSliceZoom(ui.slice, { onChange: () => updateCallout(0), onStart: markUsed });
+/** Zoom in by `factor`, or out below 1, on whichever is shown. @param {number} factor */
+function zoomBy(factor) {
+  markUsed();
+  if (!ui.slice.hidden) sliceZoom.zoom(factor);
+  else viewer?.zoom(factor);
+  follower.replace();
+}
+ui.zoomIn.addEventListener('click', () => zoomBy(1.25));
+ui.zoomOut.addEventListener('click', () => zoomBy(0.8));
+ui.zoomReset.addEventListener('click', () => {
+  if (!ui.slice.hidden) sliceZoom.reset();
+  else viewer?.reset();
+  follower.replace();
+});
+
+// ---------------------------------------------------------------- the sheet (phones)
+//
+// The handle sets how much of the sheet shows: one line (peek), its content
+// up to a cap (fit), or nearly the whole screen (full). A tap switches
+// between peek and fit; a drag goes one size up or down.
+
+/** @param {'peek' | 'fit' | 'full'} size */
+function setSheet(size) {
+  if (size === 'fit') delete ui.sheet.dataset.size;
+  else ui.sheet.dataset.size = size;
+  if (size !== 'peek') ui.sheet.scrollTop = 0;
+  const open = size !== 'peek';
+  ui.sheetHandle.setAttribute('aria-expanded', String(open));
+  ui.sheetHandle.setAttribute('aria-label', open ? 'Show less' : 'Show more');
+}
+const sheetSize = () => /** @type {'peek' | 'fit' | 'full'} */ (ui.sheet.dataset.size ?? 'fit');
+/** @type {number | null} */
+let handleFrom = null;
+ui.sheetHandle.addEventListener('pointerdown', event => { handleFrom = event.clientY; });
+ui.sheetHandle.addEventListener('pointerup', event => {
+  if (handleFrom === null) return;
+  const dy = event.clientY - handleFrom;
+  handleFrom = null;
+  if (Math.abs(dy) < 24) return;
+  // A drag: the click that follows is not a tap.
+  ui.sheetHandle.dataset.dragged = '';
+  const sizes = /** @type {const} */ (['peek', 'fit', 'full']);
+  const i = sizes.indexOf(sheetSize()) + (dy < 0 ? 1 : -1);
+  setSheet(sizes[Math.max(0, Math.min(2, i))]);
+});
+ui.sheetHandle.addEventListener('pointercancel', () => { handleFrom = null; });
+ui.sheetHandle.addEventListener('click', () => {
+  if ('dragged' in ui.sheetHandle.dataset) { delete ui.sheetHandle.dataset.dragged; return; }
+  setSheet(sheetSize() === 'peek' ? 'fit' : 'peek');
+});
 start().catch(error => {
   console.warn(error);
   say(error?.code === 'needs-file' ? error.message : 'Could not load the brain atlas.');

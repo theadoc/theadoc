@@ -1,7 +1,18 @@
 <section id="app">
   <div id="stage">
-    <div id="three" aria-label="3D brain model; drag to turn, scroll to zoom"></div>
+    <div id="three" aria-label="3D brain model: drag to turn, pinch or scroll to zoom, two fingers or right-drag to move, double-tap to reset; arrow keys turn, plus and minus zoom, 0 resets"></div>
     <div id="slice" hidden></div>
+    <svg id="leader" aria-hidden="true"><line></line><circle r="4"></circle></svg>
+    <div class="zoom" aria-label="View">
+      <p class="nav-hint" aria-hidden="true"><span class="model">Drag to turn · </span><span class="fine">scroll to zoom</span><span class="coarse">pinch to zoom</span></p>
+      <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+      <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+      <button id="zoom-reset" type="button" aria-label="Reset view" title="Reset view (double-tap)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+    </div>
+  </div>
+  <!-- Everything to read. On wide screens these float on the stage; on phones they stack in a sheet below it. -->
+  <div id="sheet">
+    <button id="sheet-handle" type="button" aria-label="Show less" aria-expanded="true"></button>
     <div id="callout" hidden>
       <article class="callout-main">
         <h2 id="callout-name"></h2>
@@ -10,13 +21,7 @@
       </article>
       <div id="callout-extras"></div>
     </div>
-    <svg id="leader" aria-hidden="true"><line></line><circle r="4"></circle></svg>
     <div id="answers"></div>
-    <div class="zoom" aria-label="Zoom">
-      <p class="nav-hint" aria-hidden="true">Drag to turn<span class="fine"> · scroll to zoom</span><span class="coarse"> · pinch to zoom</span></p>
-      <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
-      <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
-    </div>
     <div id="legend" aria-hidden="true"></div>
     <p id="stage-note" hidden></p>
   </div>

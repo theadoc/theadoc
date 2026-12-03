@@ -23,6 +23,9 @@ const ANCHOR_COLORS = { ventricle: '#4f9fe0', 'corpus-callosum': '#e9e2cf', brai
 const CANDIDATE_TINTS = ['#7fb3a5', '#c9a86a', '#a58cc7', '#8fb0d6', '#d08f8f', '#9fc47f', '#c7c27a'];
 const SHELL = new Set(['cortex', 'cerebellum']);
 const DISTANCE = 360;
+/** Vertical field of view, in degrees, and the least horizontal one. */
+const FOV = 30;
+const MIN_ACROSS = 36;
 /** Idle spin, in radians per second: one turn takes about three and a half minutes. */
 const SPIN_SPEED = 0.03;
 /** A label moves to the other hemisphere only when that side is this much nearer the camera… */
@@ -70,15 +73,20 @@ function glassMaterial() {
 /**
  * @param {HTMLElement} container
  * @param {{ regions: AtlasRegion[], anchors: string[] }} atlas @param {ReturnType<typeof import('./atlas.mjs').decodeMesh>} mesh
- * @param {{ onPick: (region: string) => void, onFrame?: (seconds: number) => void, reducedMotion: boolean }} options
+ * @param {{ onPick: (region: string) => void, onFrame?: (seconds: number) => void, onInteract?: () => void, reducedMotion: boolean }} options
  */
-export function createViewer(container, atlas, mesh, { onPick, onFrame, reducedMotion }) {
+export function createViewer(container, atlas, mesh, { onPick, onFrame, onInteract, reducedMotion }) {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setClearColor(0x000000, 0);
   container.append(renderer.domElement);
+  // Focusable, so the keys turn, pan, zoom and reset it too.
+  renderer.domElement.tabIndex = 0;
+  renderer.domElement.setAttribute('role', 'img');
+  renderer.domElement.setAttribute('aria-label', container.getAttribute('aria-label') ?? '3D brain model');
+  container.removeAttribute('aria-label');
   const scene = new Scene();
-  const camera = new PerspectiveCamera(30, 1, 10, 2000);
+  const camera = new PerspectiveCamera(FOV, 1, 10, 2000);
   scene.add(new HemisphereLight(0xffffff, 0x3a3d44, 1.6));
   const key = new DirectionalLight(0xffffff, 1.7);
   key.position.set(0.6, 1, 1.5);
@@ -127,11 +135,14 @@ export function createViewer(container, atlas, mesh, { onPick, onFrame, reducedM
   const orbit = createOrbit(camera, renderer.domElement, {
     onChange: () => { needsRender = true; },
     onClick: (x, y) => {
-      if (!pickable.length) return;
+      if (!pickable.length) return false;
       raycaster.setFromCamera(new Vector2(x, y), camera);
       const hit = raycaster.intersectObjects(pickable, false)[0];
       if (hit) onPick(hit.object.userData.region);
+      return Boolean(hit);
     },
+    // Taking hold of the model stops its idle spin.
+    onStart: () => { spinning = false; onInteract?.(); },
   });
 
   // Cached so per-frame projection never reads layout.
@@ -142,6 +153,8 @@ export function createViewer(container, atlas, mesh, { onPick, onFrame, reducedM
     if (!width || !height) return;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
+    // On tall, narrow stages (phones) widen the view so the whole brain still fits across.
+    camera.fov = Math.max(FOV, 2 * Math.atan(Math.tan(MIN_ACROSS * Math.PI / 360) / camera.aspect) * 180 / Math.PI);
     camera.updateProjectionMatrix();
     needsRender = true;
   };
@@ -308,7 +321,9 @@ export function createViewer(container, atlas, mesh, { onPick, onFrame, reducedM
     mark,
     /** @param {boolean} on */
     setSpin(on) { spinning = on && !reducedMotion; },
-    /** @param {number} factor */
+    /** Zooms in by `factor` (below 1 zooms out). @param {number} factor */
     zoom(factor) { orbit.zoom(factor); },
+    /** Back to the view the exercise started with. */
+    reset() { orbit.reset(); },
   };
 }
