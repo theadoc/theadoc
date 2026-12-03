@@ -387,6 +387,10 @@ function ask(id, forced) {
   };
 
   if (question.mode === 'choose') {
+    const line = document.createElement('p');
+    line.className = 'ask-line';
+    line.append(Object.assign(document.createElement('span'), { className: 'ask', textContent: 'Which structure is highlighted?' }));
+    ui.answers.append(line);
     for (const option of question.options) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -539,6 +543,10 @@ async function start() {
 node('source-close').addEventListener('click', () => ui.source.close());
 // A click on the backdrop lands on the dialog itself, outside its content.
 ui.source.addEventListener('click', event => { if (event.target === ui.source) ui.source.close(); });
+// The movement hint stays until the model is first turned or zoomed.
+for (const type of ['pointerdown', 'wheel']) {
+  ui.three.addEventListener(type, () => ui.zoom.classList.add('used'), { once: true, passive: true });
+}
 ui.zoomIn.addEventListener('click', () => { viewer?.zoom(0.8); follower.replace(); });
 ui.zoomOut.addEventListener('click', () => { viewer?.zoom(1.25); follower.replace(); });
 start().catch(error => {
