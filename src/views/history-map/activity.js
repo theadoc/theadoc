@@ -1149,8 +1149,8 @@ function askYear(stop) {
     setScene(stopScene(stop, { callout: revealed(stop) }));
     answer('year', [{ stop, score }], `${score >= PASS ? 'Yes' : 'Got there'}: ${when}.${wrong.some(Boolean) ? ` ${wrong.reduce((a, b) => a + b, 0)} wrong guesses on the way.` : ''}`);
   };
-  /** @param {number} index */
   const activeRun = run;
+  /** @param {number} index */
   const showStage = index => {
     if (run !== activeRun) return;
     if (index >= stages.length) { finish(); return; }
