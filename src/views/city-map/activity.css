@@ -10,7 +10,7 @@ button:disabled { opacity: .5; }
 #side { background: var(--panel); border-right: 1px solid var(--border); padding: .8rem; overflow-y: auto; display: flex; flex-direction: column; gap: .7rem; }
 #play, #result { display: flex; flex-direction: column; gap: .7rem; }
 #play[hidden], #result[hidden] { display: none; }
-[data-vizint-how-to-inline] { margin: 0; font-size: .8rem; line-height: 1.4; color: var(--muted); }
+#instructions { margin: 0; font-size: .8rem; line-height: 1.4; color: var(--muted); }
 
 /* Round clock: the hand and the sweep go round once a minute; the number counts on. */
 #clock { position: relative; width: 7.5rem; aspect-ratio: 1; align-self: center; }
@@ -95,7 +95,7 @@ button:disabled { opacity: .5; }
   #play { display: grid; grid-template-columns: 4.6rem 1fr; gap: .5rem; align-items: start; }
   #clock { width: 4.6rem; grid-row: span 3; }
   #seconds { font-size: .9rem; }
-  [data-vizint-how-to-inline] { display: none; }
+  #instructions { display: none; }
   #cities { grid-template-columns: 1fr 1fr; }
   #cities li { padding: .3rem .4rem; font-size: .85rem; }
   .took b { font-size: 2.6rem; }

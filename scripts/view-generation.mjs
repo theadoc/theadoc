@@ -145,7 +145,7 @@ function systemPrompt({ format, allowLibraries, reference, example }) {
   ] : ['Use plain browser JavaScript without imports. libraries is an empty list.'];
   const reply = format === 'fenced' ? [
     'Reply with exactly four fenced code blocks in this order and nothing else:',
-    '```json\n{"title": "Short title", "intro": "One sentence for the learner.", "libraries": [], "setup": "none", "howTo": "none", "settings": "none"}\n```',
+    '```json\n{"title": "Short title", "intro": "One sentence for the learner.", "libraries": [], "setup": "none", "settings": "none"}\n```',
     '```html\n<!-- the activity markup fragment -->\n```', '```css\n/* the activity styles */\n```',
     '```js\n// the activity script\n```',
     ...(allowLibraries ? [`If a needed library has no supplied reference, reply with only a json block:\n${libraryRequestExample}`] : []),
@@ -156,7 +156,7 @@ function systemPrompt({ format, allowLibraries, reference, example }) {
   return [
     [
       'Create a small accessible educational activity that runs offline in a sandboxed iframe.',
-      'Declare setup (none or screen), howTo and settings (none, inline or panel). Write instructions as one plain-text <p data-vizint-how-to-inline>. When setup is a screen, use howTo: inline for any instructions and place the paragraph directly below the setup heading. Without setup, howTo: panel can use a dialog containing only an h2, the paragraph, and a data-vizint-close button. Mark inline settings with data-vizint-settings-inline. For a screen or panel use a dialog marked data-vizint-setup, data-vizint-how-to or data-vizint-settings with a matching data-vizint-open-* button and aria-controls pointing to its id. Include a button with type="submit" inside the setup dialog.',
+      'Declare setup (none or screen) and settings (none, inline or panel). Mark inline settings with data-vizint-settings-inline. For a screen or panel use a dialog marked data-vizint-setup or data-vizint-settings with a matching data-vizint-open-* button and aria-controls pointing to its id. Include a button with type="submit" inside the setup dialog.',
       'Write an HTML fragment, plain CSS, and browser JavaScript. Connect each control to an observable change.',
       'Keep it compact: one focused visual, the essential controls, short CSS, and no explanatory prose blocks.',
       'Use SVG, canvas, or HTML as appropriate. Use no URLs, external resources, network calls, or package globals.',

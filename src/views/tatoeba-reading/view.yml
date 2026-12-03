@@ -17,6 +17,5 @@ previewReady: "#placement[open] #placement-options button, #sentence:not(:empty)
 source: Sentences and translations from Tatoeba (CC BY 2.0 FR), credited per sentence.
 media: false
 setup: screen
-howTo: inline
 settings: panel
 previewHash: "#target=tatoeba-arz"

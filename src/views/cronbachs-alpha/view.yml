@@ -3,5 +3,4 @@ description: Change survey responses or reverse-score an item to see how Cronbac
 tags: [mathematics, statistics, reliability]
 previewReady: '#responses select'
 setup: none
-howTo: inline
 settings: none

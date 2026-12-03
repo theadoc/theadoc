@@ -4,5 +4,4 @@ title: Mean squared error (MSE)
 description: Drag predictions to see how squared distances from the truth combine into mean squared error.
 tags: [mathematics, statistics, squared error]
 setup: none
-howTo: inline
 settings: none

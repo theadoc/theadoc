@@ -101,13 +101,13 @@ Use `sizing: viewport` for maps, boards, and other layouts that fill the window.
 
 The site floats its menu button over the view's top-left corner. Viewport views keep controls out of that corner by offsetting them with `var(--theadoc-menu-clearance)` from the shared frame CSS; content views get that room on narrow screens automatically.
 
-## Setup, help, and settings
+## Setup, settings, and instructions
 
-Declare all three fields in every view manifest. Use `setup: screen` when learners choose the material or complete a prerequisite before entry. Use `howTo: inline` for instructions in the setup dialog or beside an activity with no setup. Views without setup can also use `howTo: panel` for reopenable help. Use `settings: inline` or `settings: panel` for preferences learners can change during an activity. Declare `none` for each surface the view does not need.
+Declare both fields in every view manifest. Use `setup: screen` when learners choose the material or complete a prerequisite before entry. Use `settings: inline` or `settings: panel` for preferences learners can change during an activity. Declare `none` for each surface the view does not need.
 
-Write instructions as one plain-text `<p data-vizint-how-to-inline>`. In setup, put it directly below the heading so it stays visible alongside both Resume and Start. If an illustration helps explain the controls, put a PNG in the view folder and set `data-vizint-illustration="guide.png"` on the paragraph. Optionally add `data-vizint-annotation="guide.svg"` for arrows or labels. Match the SVG viewBox to the PNG dimensions and include any essential guidance in the paragraph. The build embeds both assets in the standalone view.
+Mark inline settings with `data-vizint-settings-inline`. For dialogs use `data-vizint-setup` or `data-vizint-settings` with a corresponding `data-vizint-open-*` button. Triggers reference the dialog ID through `aria-controls`. Provide a submit action in setup. Use `datasetSetup` for a staged dataset picker.
 
-Mark inline settings with `data-vizint-settings-inline`. For dialogs use `data-vizint-setup`, `data-vizint-how-to` or `data-vizint-settings` with a corresponding `data-vizint-open-*` button. Triggers reference the dialog ID through `aria-controls`. Provide a submit action in setup. A help dialog contains an `h2`, the marked paragraph, and a `data-vizint-close` button. Use `activityPanel` for reopenable help and `datasetSetup` for a staged dataset picker.
+Instructions are the view's own: write them where, when and how the view needs them, or leave them out when the activity explains itself.
 
 Give returning learners a Resume action, and preserve explicit dataset links. Preview capture can use `previewHash` to show the running activity. Test the fresh setup separately.
 

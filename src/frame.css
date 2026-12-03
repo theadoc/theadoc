@@ -27,7 +27,7 @@ body[data-vizint-content] { display: flow-root; width: min(100%, 56rem); margin:
   body[data-vizint-content] { padding-top: 4rem; }
 }
 
-dialog[data-vizint-setup], dialog[data-vizint-how-to], dialog[data-vizint-settings] {
+dialog[data-vizint-setup], dialog[data-vizint-settings] {
   box-sizing: border-box;
   width: min(32rem, calc(100% - 2rem));
   max-height: calc(100% - 2rem);
@@ -53,21 +53,6 @@ dialog[data-vizint-setup], dialog[data-vizint-how-to], dialog[data-vizint-settin
 }
 
 [data-vizint-setup] > p { margin: .55rem 0 0; }
-
-.theadoc-instruction-illustration {
-  position: relative;
-  width: fit-content;
-  max-width: 100%;
-  margin: .75rem 0;
-}
-
-.theadoc-instruction-illustration > img { display: block; max-width: 100%; }
-.theadoc-instruction-illustration > img + img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
 
 [data-vizint-setup] form:not([hidden]) {
   display: grid;
@@ -129,11 +114,11 @@ dialog[data-vizint-setup] form > label {
   gap: .25rem;
 }
 
-dialog[data-vizint-setup]::backdrop, dialog[data-vizint-how-to]::backdrop, dialog[data-vizint-settings]::backdrop {
+dialog[data-vizint-setup]::backdrop, dialog[data-vizint-settings]::backdrop {
   background: rgb(15 23 42 / .55);
 }
 
-body[data-vizint-content]:has(dialog[data-vizint-setup][open], dialog[data-vizint-how-to][open]) {
+body[data-vizint-content]:has(dialog[data-vizint-setup][open]) {
   min-height: 24rem;
 }
 

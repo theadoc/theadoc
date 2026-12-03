@@ -12,5 +12,4 @@ datasets:
 previewReady: "#answers button:not(:disabled)"
 previewHash: "#speech=vie-fpt-speech"
 setup: screen
-howTo: inline
 settings: none

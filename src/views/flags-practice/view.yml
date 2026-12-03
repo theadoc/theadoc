@@ -10,5 +10,4 @@ datasets:
     label: Flags
     options: [world-flags]
 setup: none
-howTo: none
 settings: none

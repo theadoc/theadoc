@@ -21,5 +21,4 @@ datasets:
 source: Cities, base map and borders from Natural Earth.
 media: false
 setup: none
-howTo: inline
 settings: none

@@ -3,5 +3,4 @@ description: Change two raters’ classifications and compare their agreement wi
 tags: [mathematics, statistics, agreement]
 previewReady: '#kappa[data-ready]'
 setup: none
-howTo: inline
 settings: none

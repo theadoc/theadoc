@@ -4,7 +4,7 @@ import { validateInteractions } from './view-interactions.mjs';
 import { validateLibraries, viewLibraries } from '../scripts/activity-libraries.mjs';
 import { datasets } from '../scripts/datasets.mjs';
 
-const fields = 'order title description tags sizing source sharedScript libraries previewReady previewHash media modelTextures images datasets setup howTo settings'.split(' ');
+const fields = 'order title description tags sizing source sharedScript libraries previewReady previewHash media modelTextures images datasets setup settings'.split(' ');
 const segment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function exactFields(value, allowed, what) {

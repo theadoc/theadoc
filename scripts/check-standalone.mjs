@@ -272,8 +272,7 @@ try {
     const target = id => setup.locator(`[data-vizint-choices] label:has(input[value="${id}"])`);
     const gloss = setup.locator('#setup-gloss input:checked');
     await setup.waitFor();
-    assert.match(await setup.locator('[data-vizint-how-to-inline]').textContent(), /tap unfamiliar words/);
-    assert.equal(await page.locator('[data-vizint-open-how-to]').count(), 0);
+    assert.match(await setup.textContent() ?? '', /tap unfamiliar words/);
     assert.deepEqual(await setup.locator('[data-vizint-choices] .theadoc-choice-card').allTextContents(),
       ['Italian', 'Vietnamese', 'Egyptian Arabic']);
     for (const [id, translation] of [['tatoeba-ita', 'eng'], ['tatoeba-vie', 'eng'], ['tatoeba-arz', 'deu']]) {

@@ -3,5 +3,4 @@ description: Adjust a rectangle approximation to explore the area under y = x².
 tags: [mathematics, calculus, geometry, integration]
 previewReady: "#area[d]"
 setup: none
-howTo: none
 settings: none

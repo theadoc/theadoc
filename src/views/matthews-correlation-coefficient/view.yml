@@ -3,5 +3,4 @@ description: Edit a confusion matrix to compare Matthews correlation coefficient
 tags: [mathematics, statistics, classification]
 previewReady: '#mcc'
 setup: none
-howTo: inline
 settings: none

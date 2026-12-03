@@ -5,7 +5,6 @@ import { join } from 'node:path';
 import ts from 'typescript';
 import { fixActivity } from './activity-codemod.mjs';
 import { activityFrame } from './activity-frame.mjs';
-import { embedInstructionIllustration } from './activity-instructions.mjs';
 import { activityProgram } from './activity-program.mjs';
 import { bundleActivity, libraryStyles } from './activity-libraries.mjs';
 
@@ -52,8 +51,7 @@ async function checkBrowser(draft, folder, browser, fixture, checks, diagnostics
     });
     const frame = page.frameLocator('iframe');
     try {
-      const instructions = await embedInstructionIllustration(draft.markup, folder);
-      const source = activityFrame({ common, libraryStyles: await libraryStyles(draft.libraries), ...draft, ...instructions });
+      const source = activityFrame({ common, libraryStyles: await libraryStyles(draft.libraries), ...draft });
       await page.goto(await serveDraft(page, source));
       await frame.locator('body').waitFor();
       await page.locator('iframe').screenshot({ path: join(folder, 'preview.png') });
@@ -82,7 +80,7 @@ async function checkBrowser(draft, folder, browser, fixture, checks, diagnostics
 
 export async function checkDraft(draft, folder, browser, fixture, result, deadline, { codemod = true } = {}) {
   const { checks, diagnostics } = result;
-  if (['setup', 'howTo', 'settings'].some(field => field in draft)) {
+  if (['setup', 'settings'].some(field => field in draft)) {
     try {
       validateInteractionMarkup(draft, draft.markup);
     } catch (error) {

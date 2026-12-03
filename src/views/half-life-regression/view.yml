@@ -8,5 +8,4 @@ source: Half-life regression from Settles and Meeder, “A Trainable Spaced
   Repetition Model for Language Learning” (ACL 2016), with the Leitner weights
   θ⊕ = 1, θ⊖ = −1 as the starting point.
 setup: none
-howTo: inline
 settings: none
