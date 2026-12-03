@@ -2,9 +2,10 @@
 // A smooth curve runs through the anchors as cubic Béziers (uniform
 // Catmull-Rom), and everything downstream works on flattened polylines.
 
+import { distanceKm } from 'theadoc/globe';
+
 export const RING_POINTS = 128;
 export const SPLIT_YEARS = 5;
-export const EARTH_KM = 6371;
 
 /** @typedef {number[]} Point @typedef {[number, Point[]]} Frame */
 
@@ -145,15 +146,6 @@ export const visibleAt = (/** @type {{ visible: [number, number] }} */ shape, /*
 
 /** Line anchors with point references resolved. @param {(string | Point)[]} path @param {Record<string, any>} entities @returns {Point[]} */
 export const resolvePath = (path, entities) => path.map(anchor => typeof anchor === 'string' ? entities[anchor].at : anchor);
-
-/** Great-circle distance in km. @param {Point} a @param {Point} b */
-export function distanceKm([lon1, lat1], [lon2, lat2]) {
-  const rad = Math.PI / 180;
-  const dLat = (lat2 - lat1) * rad;
-  const dLon = (lon2 - lon1) * rad;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
-  return 2 * EARTH_KM * Math.asin(Math.min(1, Math.sqrt(h)));
-}
 
 /** @param {Point} point @param {Point[]} ring */
 export function pointInRing([x, y], ring) {

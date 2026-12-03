@@ -4,7 +4,7 @@ tags: [history, geography, maps]
 previewReady: "#stop-core:not(:empty)"
 description: Step through a story of history on the globe, then practise it by ordering events, recalling what happened and when, and placing them on the map.
 sizing: viewport
-libraries: [d3, theadoc/srs]
+libraries: [d3, theadoc/globe, theadoc/srs]
 datasets:
   lesson:
     kind: history-lesson

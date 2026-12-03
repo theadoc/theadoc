@@ -1,8 +1,8 @@
 import {
-  easeCubicInOut, geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath, pointers, select, timer, zoom, zoomIdentity,
+  easeCubicInOut, geoDistance, geoInterpolate, geoOrthographic, geoPath, pointers, select, timer, zoom, zoomIdentity,
 } from 'd3';
 import { datasetPicker, datasetSession, loadProblem, progress as store } from 'theadoc';
-import { distanceKm, EARTH_KM } from './geometry.mjs';
+import { createBaseMap, distanceKm, EARTH_KM } from 'theadoc/globe';
 import { layoutLabels } from './labels.mjs';
 import { buildRound, replay } from './round.mjs';
 import { band, formatKm, MAX_POINTS, points } from './scoring.mjs';
@@ -12,7 +12,6 @@ import { band, formatKm, MAX_POINTS, points } from './scoring.mjs';
  * @typedef {import('./geometry.mjs').LonLat} LonLat
  * @typedef {import('./labels.mjs').Placement} Placement
  * @typedef {{ lon: number, lat: number, k: number }} Camera
- * @typedef {{ land: any, lakes: any, rivers: any }} BaseShapes
  * @typedef {{ ids: string[], center: LonLat, placed: Record<string, LonLat>, elapsed: number, done?: { seconds: number } }} Round
  * @typedef {{ id: string, pointerId: number, from: 'list' | 'map', start: [number, number], lift: number, moved: boolean,
  *   over?: LonLat }} Drag
@@ -150,66 +149,9 @@ node('zoom-out').addEventListener('click', () => mapSelection.transition().durat
 
 // --- Base map ---------------------------------------------------------------
 
-/** @type {import('theadoc').Pack | undefined} */
-let basePack;
-/** @type {Map<string, BaseShapes>} */
-const baseLayers = new Map();
-const loadingLayers = new Set();
+const baseMap = createBaseMap(() => draw());
 /** Country borders, full and thinned for coarse views. @type {{ full: any, coarse: any } | undefined} */
 let borders;
-
-/** @param {any} data @returns {BaseShapes} */
-const toShapes = data => ({
-  land: { type: 'MultiPolygon', coordinates: data.land },
-  lakes: { type: 'MultiPolygon', coordinates: data.lakes },
-  rivers: { type: 'MultiLineString', coordinates: data.rivers },
-});
-
-/** @param {string} path */
-function loadLayer(path) {
-  if (!basePack || baseLayers.has(path) || loadingLayers.has(path) || !basePack.has(path)) return;
-  const pack = basePack;
-  loadingLayers.add(path);
-  pack.json(path).then(data => {
-    if (pack !== basePack) return;
-    baseLayers.set(path, toShapes(data));
-    loadingLayers.delete(path);
-    draw();
-  }, () => loadingLayers.delete(path));
-}
-
-/** Natural Earth 1:10m cells under the visible part of the globe. */
-function visibleCells() {
-  const cell = 30;
-  const keys = new Set();
-  for (let i = 0; i <= 8; i++) {
-    for (let j = 0; j <= 6; j++) {
-      const lonLat = projection.invert?.([width * i / 8, height * j / 6]);
-      if (!lonLat || !Number.isFinite(lonLat[0]) || geoDistance(lonLat, [camera.lon, camera.lat]) > Math.PI / 2) continue;
-      const x = Math.floor((lonLat[0] + 180) / cell) * cell - 180;
-      const y = Math.min(60, Math.floor((lonLat[1] + 90) / cell) * cell - 90);
-      keys.add(`10m/c${x}_${y}.json`);
-    }
-  }
-  return [...keys];
-}
-
-/** The layers to draw now: detail follows the zoom, and stays coarser while moving. */
-function baseDetail() {
-  const kmPerPx = EARTH_KM / scale();
-  const level = kmPerPx > 9 ? '110m' : kmPerPx > 2.6 || moving ? (moving && kmPerPx > 5 ? '110m' : '50m') : '10m';
-  loadLayer('50m.json');
-  if (level === '10m') {
-    const cells = visibleCells().filter(path => basePack?.has(path));
-    cells.forEach(loadLayer);
-    const ready = cells.filter(path => baseLayers.has(path));
-    if (cells.length && ready.length === cells.length) return { layers: ready.map(path => /** @type {BaseShapes} */ (baseLayers.get(path))), rivers: true };
-  }
-  const coarse = level !== '110m' && baseLayers.get('50m.json');
-  if (coarse) return { layers: [coarse], rivers: true };
-  const fallback = baseLayers.get('110m.json');
-  return { layers: fallback ? [fallback] : [], rivers: false };
-}
 
 /**
  * Borders with every coordinate snapped to `step` degrees and repeats dropped,
@@ -235,36 +177,16 @@ function readPalette() {
 }
 
 function drawBase() {
-  const ratio = Math.min(2, devicePixelRatio || 1);
-  if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-  }
-  const ctx = context2d;
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  ctx.clearRect(0, 0, width, height);
-  const path = geoPath(projection, ctx);
-  ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = palette.ocean; ctx.fill();
-  ctx.beginPath(); path(geoGraticule10()); ctx.strokeStyle = '#ffffff55'; ctx.lineWidth = 0.6; ctx.stroke();
-  const { layers: shapes, rivers } = baseDetail();
-  // Whole continents in view, or the globe turning: the thinned borders do.
-  const coarse = moving || EARTH_KM / scale() > 4;
-  ctx.fillStyle = palette.land;
-  ctx.strokeStyle = palette.coast;
-  ctx.lineWidth = 0.5;
-  for (const layer of shapes) { ctx.beginPath(); path(layer.land); ctx.fill(); ctx.stroke(); }
-  if (borders) {
-    ctx.beginPath(); path(coarse ? borders.coarse : borders.full);
-    ctx.strokeStyle = palette.borders; ctx.globalAlpha = 0.45; ctx.lineWidth = 0.6; ctx.stroke(); ctx.globalAlpha = 1;
-  }
-  ctx.fillStyle = palette.ocean;
-  for (const layer of shapes) { ctx.beginPath(); path(layer.lakes); ctx.fill(); }
-  if (rivers) {
-    ctx.strokeStyle = palette.river; ctx.lineWidth = 0.6; ctx.globalAlpha = 0.7;
-    for (const layer of shapes) { ctx.beginPath(); path(layer.rivers); ctx.stroke(); }
-    ctx.globalAlpha = 1;
-  }
-  ctx.beginPath(); path({ type: 'Sphere' }); ctx.strokeStyle = '#d6e4ec'; ctx.lineWidth = 1.5; ctx.stroke();
+  baseMap.draw(context2d, projection, {
+    width, height, moving, palette, river: { width: 0.6, alpha: 0.7 },
+    overLand: path => {
+      if (!borders) return;
+      // Whole continents in view, or the globe turning: the thinned borders do.
+      const coarse = moving || EARTH_KM / scale() > 4;
+      context2d.beginPath(); path(coarse ? borders.coarse : borders.full);
+      context2d.strokeStyle = palette.borders; context2d.globalAlpha = 0.45; context2d.lineWidth = 0.6; context2d.stroke(); context2d.globalAlpha = 1;
+    },
+  });
 }
 
 // --- Overlay ----------------------------------------------------------------
@@ -756,11 +678,7 @@ datasetSession({
     scoped = state;
     cities = data.rows;
     byId = new Map(cities.map(city => [city.id, city]));
-    if (data.base && data.coarse && basePack !== data.base) {
-      basePack = data.base;
-      baseLayers.clear();
-      baseLayers.set('110m.json', toShapes(data.coarse));
-    }
+    baseMap.use(data.base, data.coarse);
     // Borders are large: load them after the round is up.
     data.bordersPack?.json('map.geo.json').then(geo => {
       if (signal.aborted) return;

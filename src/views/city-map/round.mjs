@@ -7,7 +7,8 @@
 // from each population tier (top 25, 100, 250), and all its cities lie within
 // VIEW_RADIUS of one centre, so they fit on the globe without turning it.
 import { isDue, rate, retrievability } from 'theadoc/srs';
-import { angle, meanPoint, spherePoints } from './geometry.mjs';
+import { angle } from 'theadoc/globe';
+import { meanPoint, spherePoints } from './geometry.mjs';
 import { band } from './scoring.mjs';
 
 /**

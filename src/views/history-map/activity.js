@@ -1,14 +1,15 @@
 import { datasetSetup } from 'theadoc';
 import {
-  easeCubicInOut, geoArea, geoCircle, geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath,
+  easeCubicInOut, geoArea, geoCircle, geoDistance, geoInterpolate, geoOrthographic, geoPath,
   pointers, select, timer, zoom, zoomIdentity,
 } from 'd3';
 import { progress as store, datasetPicker, datasetSession, loadProblem, recentTags, slot, state } from 'theadoc';
 import {
-  closedDashes, distanceKm, EARTH_KM, labelPoint, lerp, prepare, regionScore, resolvePath, ringAt, routeScore, simplify,
+  closedDashes, labelPoint, lerp, prepare, regionScore, resolvePath, ringAt, routeScore, simplify,
   smooth, toleranceScore, visibleAt,
 } from './geometry.mjs';
 import { placeCallout, towards } from './callout.mjs';
+import { createBaseMap, distanceKm, EARTH_KM } from 'theadoc/globe';
 import { PASS } from 'theadoc/srs';
 import { buildRound, factOf, MIN_SEEN, replay, storyFact, whatOptions } from './practice.mjs';
 import { correctBlock, stagedScore, stagesFor } from './staged-year.mjs';
@@ -28,8 +29,6 @@ import { createOrdering } from './sortable.mjs';
  * @typedef {{ name: string, primaryUrl: string, urls?: Record<string, string> }} Source
  * @typedef {{ title: string, topic: string, domain: [number, number], reviewed: boolean, layers: Record<string, string>,
  *   sources: Record<string, Source>, icons: Record<string, { paths: string[] }>, entities: Record<string, Entity>, stops: Stop[] }} Lesson
- * @typedef {{ land: number[][][][], lakes: number[][][][], rivers: number[][][] }} BaseLayer
- * @typedef {{ land: import('geojson').MultiPolygon, lakes: import('geojson').MultiPolygon, rivers: import('geojson').MultiLineString }} BaseShapes
  * @typedef {{ lon: number, lat: number, k: number }} Camera
  * @typedef {[number, number]} LonLat
  * @typedef {{ key: string, stop: Stop, entity: string }} CalloutContent
@@ -80,12 +79,6 @@ let lesson;
 let lessonId = '';
 /** @type {ReturnType<typeof prepare>} */
 let prepared = new Map();
-/** @type {import('theadoc').Pack | undefined} */
-let basePack;
-/** @type {Map<string, BaseShapes>} */
-const baseLayers = new Map();
-/** @type {Set<string>} */
-const loadingLayers = new Set();
 /** @type {{name: string, country: string, lon: number, lat: number}[]} */
 let capitals = [];
 /** @type {string[]} */
@@ -254,58 +247,7 @@ function stopView(stop) {
 
 // --- Base map ---------------------------------------------------------------
 
-/** @param {BaseLayer} data @returns {BaseShapes} */
-const toShapes = data => ({
-  land: { type: 'MultiPolygon', coordinates: data.land },
-  lakes: { type: 'MultiPolygon', coordinates: data.lakes },
-  rivers: { type: 'MultiLineString', coordinates: data.rivers },
-});
-
-/** @param {string} path */
-function loadLayer(path) {
-  if (!basePack || baseLayers.has(path) || loadingLayers.has(path) || !basePack.has(path)) return;
-  const pack = basePack;
-  loadingLayers.add(path);
-  pack.json(path).then(data => {
-    if (pack !== basePack) return;
-    baseLayers.set(path, toShapes(data));
-    loadingLayers.delete(path);
-    draw();
-  }, () => loadingLayers.delete(path));
-}
-
-/** Natural Earth 1:10m cells under the visible part of the globe. */
-function visibleCells() {
-  const cell = 30;
-  const keys = new Set();
-  for (let i = 0; i <= 8; i++) {
-    for (let j = 0; j <= 6; j++) {
-      const lonLat = projection.invert?.([width * i / 8, height * j / 6]);
-      if (!lonLat || !Number.isFinite(lonLat[0]) || geoDistance(lonLat, [camera.lon, camera.lat]) > Math.PI / 2) continue;
-      const x = Math.floor((lonLat[0] + 180) / cell) * cell - 180;
-      const y = Math.min(60, Math.floor((lonLat[1] + 90) / cell) * cell - 90);
-      keys.add(`10m/c${x}_${y}.json`);
-    }
-  }
-  return [...keys];
-}
-
-/** The layers to draw now: detail follows the zoom, and stays coarser while moving. */
-function baseDetail() {
-  const kmPerPx = EARTH_KM / scale();
-  const level = kmPerPx > 9 ? '110m' : kmPerPx > 2.6 || moving ? (moving && kmPerPx > 5 ? '110m' : '50m') : '10m';
-  loadLayer('50m.json');
-  if (level === '10m') {
-    const cells = visibleCells().filter(path => basePack?.has(path));
-    cells.forEach(loadLayer);
-    const ready = cells.filter(path => baseLayers.has(path));
-    if (cells.length && ready.length === cells.length) return { layers: ready.map(path => /** @type {BaseShapes} */ (baseLayers.get(path))), rivers: true };
-  }
-  const coarse = level !== '110m' && baseLayers.get('50m.json');
-  if (coarse) return { layers: [coarse], rivers: true };
-  const fallback = baseLayers.get('110m.json');
-  return { layers: fallback ? [fallback] : [], rivers: false };
-}
+const baseMap = createBaseMap(() => draw());
 
 /** Map colours, read once per resize rather than every frame. */
 let palette = { ocean: '', land: '', coast: '', river: '' };
@@ -316,29 +258,7 @@ function readPalette() {
 }
 
 function drawBase() {
-  const ratio = Math.min(2, devicePixelRatio || 1);
-  if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-  }
-  const ctx = context2d;
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  ctx.clearRect(0, 0, width, height);
-  const path = geoPath(projection, ctx);
-  ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = palette.ocean; ctx.fill();
-  ctx.beginPath(); path(geoGraticule10()); ctx.strokeStyle = '#ffffff55'; ctx.lineWidth = 0.6; ctx.stroke();
-  const { layers, rivers } = baseDetail();
-  ctx.fillStyle = palette.land;
-  ctx.strokeStyle = palette.coast;
-  ctx.lineWidth = 0.5;
-  for (const layer of layers) { ctx.beginPath(); path(layer.land); ctx.fill(); ctx.stroke(); }
-  ctx.fillStyle = palette.ocean;
-  for (const layer of layers) { ctx.beginPath(); path(layer.lakes); ctx.fill(); }
-  if (rivers) {
-    ctx.strokeStyle = palette.river; ctx.lineWidth = 0.8;
-    for (const layer of layers) { ctx.beginPath(); path(layer.rivers); ctx.stroke(); }
-  }
-  ctx.beginPath(); path({ type: 'Sphere' }); ctx.strokeStyle = '#d6e4ec'; ctx.lineWidth = 1.5; ctx.stroke();
+  baseMap.draw(context2d, projection, { width, height, moving, palette });
 }
 
 // --- History overlay --------------------------------------------------------
@@ -1347,11 +1267,7 @@ const begin = () => datasetSession({
     prepared = prepare(lesson.entities);
     labelCache.clear();
     ui.draftNote.hidden = lesson.reviewed;
-    if (data.base && data.coarse && basePack !== data.base) {
-      basePack = data.base;
-      baseLayers.clear();
-      baseLayers.set('110m.json', toShapes(data.coarse));
-    }
+    baseMap.use(data.base, data.coarse);
     capitals = data.points ?? [];
     recentCountries = data.practiced.map(({ tag }) => countryKey(tag));
     renderLayers();

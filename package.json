@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./globe": "./src/lib/globe/index.mjs",
     "./srs": "./src/lib/srs/index.mjs"
   },
   "scripts": {

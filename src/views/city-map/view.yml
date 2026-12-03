@@ -4,7 +4,7 @@ tags: [geography, maps, cities]
 previewReady: "#cities li"
 description: Drag ten cities onto the globe as fast as you can, then see how far off each one was. Cities you miss come back sooner.
 sizing: viewport
-libraries: [d3, theadoc/srs]
+libraries: [d3, theadoc/globe, theadoc/srs]
 datasets:
   cities:
     kind: city-points

@@ -3,9 +3,10 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { parse } from 'yaml';
 import {
-  align, closedDashes, distanceKm, frechetKm, labelPoint, pointInRing, prepare, regionScore, resample, ringAt, ringIoU,
+  align, closedDashes, frechetKm, labelPoint, pointInRing, prepare, regionScore, resample, ringAt, ringIoU,
   RING_POINTS, routeScore, simplify, smooth, SPLIT_YEARS, toleranceScore, visibleAt,
 } from '../src/views/history-map/geometry.mjs';
+import { distanceKm } from 'theadoc/globe';
 import { nearestTo, placeCallout, towards } from '../src/views/history-map/callout.mjs';
 import { CORE_MAX, normalizeLesson } from '../src/views/history-map/lesson.mjs';
 import { buildRound, placeMode, replay, ROUND, storyFact, whatOptions, whenFact } from '../src/views/history-map/practice.mjs';
