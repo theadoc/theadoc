@@ -11,3 +11,4 @@
 /scripts/tatoeba/work/
 /scripts/tatoeba/**/.venv/
 /scripts/tatoeba/**/__pycache__/
+/wireframes/

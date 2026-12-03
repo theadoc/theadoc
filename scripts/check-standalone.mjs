@@ -77,28 +77,34 @@ try {
     });
   }
 
-  await check('host fullscreen preserves the frame and restores intrinsic height', async page => {
+  await check('view page fills the window and its menu holds the view details', async page => {
     await page.goto(`${origin}rounding/`);
-    const host = page.locator('#activity');
-    const toggle = page.locator('#fullscreen-toggle');
-    const body = page.frameLocator('#activity iframe').locator('body');
-    await page.waitForFunction(() => document.querySelector('#activity').style.getPropertyValue('--activity-height'));
-    await toggle.click();
-    await page.waitForFunction(() => document.fullscreenElement?.id === 'activity-shell');
-    await body.evaluate(element => {
-      const spacer = document.createElement('div');
-      spacer.style.height = '1800px';
-      spacer.id = 'fullscreen-test-spacer';
-      element.append(spacer);
-    });
-    const fullHeight = await host.evaluate(element => element.querySelector('iframe').getBoundingClientRect().height);
-    assert.ok(fullHeight > 0 && fullHeight <= await page.evaluate(() => innerHeight));
-    await toggle.click();
-    await page.waitForFunction(() => !document.fullscreenElement &&
-      document.querySelector('#activity').style.getPropertyValue('--activity-height') === '1600px');
-    await body.locator('#fullscreen-test-spacer').evaluate(element => element.remove());
-    await page.waitForFunction(() =>
-      document.querySelector('#activity').style.getPropertyValue('--activity-height') !== '1600px');
+    const frame = await page.locator('#activity iframe').boundingBox();
+    const viewport = page.viewportSize();
+    assert.deepEqual([frame.x, frame.y, frame.width, frame.height], [0, 0, viewport.width, viewport.height]);
+    const open = page.locator('#menu-open');
+    const menu = page.locator('#view-menu');
+    await open.focus();
+    await page.keyboard.press('Enter');
+    await menu.waitFor();
+    assert.ok(await menu.evaluate(dialog => dialog.contains(document.activeElement)));
+    assert.equal(await menu.locator('h2').textContent(), 'Rounding to the nearest tenth');
+    assert.ok(await menu.locator('a[href^="../learn/?tag="]').count() > 0);
+    assert.match(await menu.textContent(), /Stembridge/);
+    await page.keyboard.press('Escape');
+    await menu.waitFor({ state: 'hidden' });
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'menu-open');
+  });
+
+  await check('the credit note stays dismissed once closed', async page => {
+    await page.goto(`${origin}history-map/`);
+    const note = page.locator('#credit-note');
+    await note.waitFor();
+    await note.getByRole('button', { name: 'Dismiss credit' }).click();
+    await note.waitFor({ state: 'hidden' });
+    await page.reload();
+    await page.locator('#activity iframe').waitFor();
+    assert.equal(await note.isHidden(), true);
   });
 
   await check('world map retains a user zoom across fullscreen', async page => {
@@ -119,9 +125,11 @@ try {
       return element.__zoom.k;
     });
     assert.ok(zoomed > before);
+    await page.locator('#menu-open').click();
     await page.locator('#fullscreen-toggle').click();
-    await page.waitForFunction(() => document.fullscreenElement?.id === 'activity-shell');
+    await page.waitForFunction(() => document.fullscreenElement === document.documentElement);
     assert.equal(await scale(), zoomed);
+    await page.locator('#menu-open').click();
     await page.locator('#fullscreen-toggle').click();
     await page.waitForFunction(() => !document.fullscreenElement);
     assert.equal(await scale(), zoomed);
@@ -205,6 +213,7 @@ try {
 
   await check('site: tag discovery and cross-view signals survive navigation', async page => {
     await page.goto(`${origin}rounding/`);
+    await page.locator('#menu-open').click();
     const math = page.getByRole('list', { name: 'Activity tags' }).getByRole('link', { name: 'mathematics' });
     await math.waitFor();
     assert.equal(await page.getByRole('heading', { name: /^(Topics|What this teaches|Questions answered|What you practice|What this checks)$/ }).count(), 0);

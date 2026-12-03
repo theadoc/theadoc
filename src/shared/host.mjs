@@ -35,39 +35,89 @@ function viewUrl() {
   return 'view.html#' + slots;
 }
 
-const shell = document.querySelector('#activity-shell');
-const toggle = document.querySelector('#fullscreen-toggle');
-const fullscreenStatus = document.querySelector('#fullscreen-status');
-const isFullscreen = () => document.fullscreenElement === shell;
-toggle.hidden = !document.fullscreenEnabled || !shell.requestFullscreen;
-
-toggle.addEventListener('click', async () => {
-  fullscreenStatus.textContent = '';
+function remember(key, value) {
   try {
-    if (isFullscreen()) await document.exitFullscreen();
-    else await shell.requestFullscreen();
+    localStorage.setItem(stateKey, JSON.stringify({ ...readState(), [key]: value }));
   } catch {
-    fullscreenStatus.textContent = 'Could not change fullscreen mode.';
+    // Preferences are a convenience; the view keeps working without them.
+  }
+}
+
+// The menu drawer. A modal <dialog> brings focus trapping, Escape and focus
+// return; a click on the backdrop lands on the dialog itself.
+const menu = document.querySelector('#view-menu');
+const menuOpen = document.querySelector('#menu-open');
+menuOpen.addEventListener('click', () => menu.showModal());
+menu.addEventListener('click', event => {
+  if (event.target === menu) menu.close();
+});
+
+// With a mouse, the menu button fades after a while without movement.
+let idleTimer;
+function wake() {
+  delete document.documentElement.dataset.idle;
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => { document.documentElement.dataset.idle = ''; }, 3000);
+}
+addEventListener('pointermove', event => { if (event.pointerType === 'mouse') wake(); });
+wake();
+
+// Browser fullscreen covers the whole page, so the menu stays reachable.
+const toggle = document.querySelector('#fullscreen-toggle');
+document.querySelector('#fullscreen-item').hidden = !document.fullscreenEnabled;
+toggle.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else {
+      menu.close();
+      await document.documentElement.requestFullscreen();
+    }
+  } catch {
+    notify('Could not change fullscreen mode.');
   }
 });
 
-let wasFullscreen = false;
-document.addEventListener('fullscreenchange', () => {
-  const fullscreen = isFullscreen();
-  if (fullscreen === wasFullscreen) return;
-  wasFullscreen = fullscreen;
-  const label = fullscreen ? 'Exit fullscreen' : 'Fullscreen';
-  toggle.setAttribute('aria-label', label);
-  toggle.title = label;
-  toggle.focus({ preventScroll: true });
-  if (!fullscreen) requestAnimationFrame(() => send({ type: 'measure-height' }));
-});
+// The credit shows on each visit until dismissed; it also lives in the drawer.
+const credit = document.querySelector('#credit-note');
+if (credit && !readState()['host:credit-dismissed']) {
+  credit.hidden = false;
+  // Auto-hides after a few seconds, but never while the pointer or focus is on it.
+  const hide = () => { credit.hidden = true; };
+  let timer = setTimeout(hide, 6000);
+  const pause = () => clearTimeout(timer);
+  const resume = () => {
+    if (credit.matches(':hover, :focus-within')) return;
+    clearTimeout(timer);
+    timer = setTimeout(hide, 3000);
+  };
+  credit.addEventListener('pointerenter', pause);
+  credit.addEventListener('focusin', pause);
+  credit.addEventListener('pointerleave', resume);
+  credit.addEventListener('focusout', resume);
+  document.querySelector('#credit-dismiss').addEventListener('click', () => {
+    clearTimeout(timer);
+    credit.hidden = true;
+    remember('host:credit-dismissed', true);
+    if (document.activeElement === document.body) menuOpen.focus();
+  });
+}
+
+const saveToast = document.querySelector('#save-toast');
+const saveLine = document.querySelector('#save-line');
+const savedText = session ? 'Progress syncs to your account.' : saveLine.textContent;
+saveLine.textContent = savedText;
+// Problems show as a toast over the view, and in the drawer's save line.
+function notify(text) {
+  status.textContent = text;
+  saveToast.hidden = !text;
+  saveLine.textContent = text || savedText;
+}
 
 async function persist() {
   if (saving) return;
   saving = true;
   retry.hidden = true;
-  status.textContent = '';
+  notify('');
   try {
     while (pending.length) {
       await saveProgress(pending[0]);
@@ -75,7 +125,7 @@ async function persist() {
     }
   } catch {
     retry.hidden = false;
-    status.textContent = 'Could not save your progress.';
+    notify('Could not save your progress.');
   } finally {
     saving = false;
   }
@@ -86,7 +136,7 @@ async function sendHistory() {
   try {
     entries = (await readProgress(slug)).map(({ id, at, data }) => ({ id, at, data }));
   } catch {
-    status.textContent = 'Could not load your earlier progress.';
+    notify('Could not load your earlier progress.');
   }
   send({ type: 'history', entries, state: readState() });
 }
@@ -100,7 +150,7 @@ window.addEventListener('message', ({ source, origin, data }) => {
     const samples = tagSamples(slug, data.tags, data.signal, data.weight, now);
     if (samples.length) {
       intake = intake.then(() => saveTags(samples, now)).catch(() => {
-        status.textContent = 'Could not save your recent tags.';
+        notify('Could not save your recent tags.');
       });
     }
   }
@@ -124,14 +174,7 @@ window.addEventListener('message', ({ source, origin, data }) => {
     }
   }
   if (data.type === 'state' && typeof data.key === 'string' && data.key.length <= 200) {
-    try {
-      localStorage.setItem(stateKey, JSON.stringify({ ...readState(), [data.key]: data.value }));
-    } catch {
-      // Preferences are a convenience; the view keeps working without them.
-    }
-  }
-  if (data.type === 'height' && !isFullscreen() && Number.isFinite(data.value)) {
-    mount.style.setProperty('--activity-height', `${Math.max(160, Math.min(1600, Math.ceil(data.value)))}px`);
+    remember(data.key, data.value);
   }
 });
 

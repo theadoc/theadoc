@@ -1,7 +1,7 @@
 body { padding: 0; color: #242424; background: #fff; }
 #game { display: flex; flex-direction: column; height: 100dvh; min-height: 23rem; }
 .toolbar, .instruction { width: min(100%, 68rem); margin-inline: auto; padding-inline: clamp(.85rem, 4vw, 2rem); }
-.toolbar { display: flex; gap: .75rem; align-items: center; padding-top: 1.25rem; padding-bottom: .5rem; }
+.toolbar { display: flex; gap: .75rem; align-items: center; padding-top: 1.25rem; padding-bottom: .5rem; padding-inline-start: max(clamp(.85rem, 4vw, 2rem), var(--theadoc-menu-clearance)); }
 .streak-track { position: relative; flex: 1; height: .5rem; overflow: hidden; border-radius: 1rem; background: #e8e7e5; }
 .streak-track span { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; transition: width .3s, background-color .3s; }
 #current-fill { background: #e9af35; }

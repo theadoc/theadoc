@@ -60,6 +60,7 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 #legend { position: absolute; left: .6rem; bottom: .5rem; display: flex; flex-wrap: wrap; gap: .3rem .7rem; max-width: 40%; color: #c9ced6; font-size: .75rem; z-index: 2; }
 #legend:empty { display: none; }
 #legend span::before { content: ""; display: inline-block; width: .7rem; height: .7rem; border-radius: .2rem; margin-right: .3rem; vertical-align: -.05rem; background: var(--swatch); }
+#stage [data-vizint-how-to-inline] { position: absolute; top: .75rem; left: var(--theadoc-menu-clearance); margin: 0; color: #c9ced6; font-size: .8rem; line-height: 2.75rem; }
 #stage-note { position: absolute; left: .6rem; bottom: 1.8rem; margin: 0; color: #c9ced6; font-size: .8rem; }
 
 /* The new region's card, pinned next to it, with smaller cards below. Moved by script every frame. */

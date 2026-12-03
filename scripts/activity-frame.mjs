@@ -25,20 +25,9 @@ export function activityFrame({
     context ? `<script type="application/json" id="theadoc-view">${scriptJSON(context)}</script>` : '',
     ...packs.map(({ id, base64 }) => `<script type="application/octet-stream" id="${escapeHTML(id)}">${base64}</script>`),
   ].join('\n');
-  const measure = sizing === 'viewport' ? '' : `<script>
-if (parent !== window) {
-  function report() {
-    parent.postMessage({ type: 'height', value: document.body.getBoundingClientRect().height }, '*');
-  }
-  new ResizeObserver(report).observe(document.body, { box: 'border-box' });
-  addEventListener('message', ({ source, data }) => {
-    if (source === parent && data?.type === 'measure-height') report();
-  });
-}
-</script>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="${escapeHTML(policy)}">
 <title>${escapeHTML(title)}</title><style>${libraryStyles}\n${common}\n${styles}</style></head>
-<body${sizing === 'viewport' ? '' : ' data-vizint-content'}>${markup}${data}${measure}<script>${code.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
+<body${sizing === 'viewport' ? '' : ' data-vizint-content'}>${markup}${data}<script>${code.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
 }

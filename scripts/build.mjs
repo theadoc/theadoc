@@ -61,17 +61,22 @@ function accountDialog() {
   </dialog>`;
 }
 
-function page(title, prefix, body, script = '') {
+function pageHead(title, prefix, script = '', description = '') {
   return `<!doctype html>
 <html lang="en" data-theme="corporate">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escapeHTML(title)}</title>
+  <title>${escapeHTML(title)}</title>${description ? `
+  <meta name="description" content="${escapeHTML(description)}">` : ''}
   <link rel="stylesheet" href="${prefix}site.css">
   <script type="module" src="${prefix}account.mjs"></script>
   ${script}
-</head>
+</head>`;
+}
+
+function page(title, prefix, body, script = '') {
+  return `${pageHead(title, prefix, script)}
 <body class="min-h-screen bg-base-200/55 text-base-content antialiased">
   <header class="border-b border-base-300 bg-base-100">
     <nav class="navbar mx-auto min-h-16 max-w-4xl justify-between px-4 sm:px-8" aria-label="Main">
@@ -85,6 +90,67 @@ function page(title, prefix, body, script = '') {
     </nav>
   </header>
   <main class="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">${body}</main>
+  ${accountDialog()}
+</body>
+</html>
+`;
+}
+
+// A view fills the window. Everything about it lives in a drawer behind one
+// floating menu button; the credit also shows once as a dismissable note.
+function viewPage({ slug, title, description, source, tags }) {
+  const section = (heading, body) => `<section class="grid gap-2">
+          <h3 class="text-sm font-semibold">${heading}</h3>
+          ${body}
+        </section>`;
+  return `${pageHead(`${title} | theadoc`, '../', '<script type="module" src="../host.mjs"></script>', description)}
+<body class="h-dvh overflow-hidden bg-base-100 text-base-content antialiased">
+  <h1 class="sr-only">${escapeHTML(title)}</h1>
+  <template id="activity-template"><iframe title="${escapeHTML(title)}" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></template>
+  <main id="activity" data-entry="${slug}">
+    <noscript><p class="alert alert-info m-4">Enable JavaScript to use this activity.</p></noscript>
+  </main>
+  <button id="menu-open" class="view-fab btn btn-circle" type="button" aria-label="Menu" title="Menu"
+    aria-haspopup="dialog" aria-controls="view-menu">${icon('menu')}</button>
+  <dialog id="view-menu" class="view-drawer" aria-labelledby="view-menu-title">
+    <div class="flex min-h-full flex-col gap-6 p-5">
+      <div class="flex items-center justify-between gap-2">
+        <a class="link link-hover inline-flex items-center gap-1.5 text-sm" href="../">${icon('arrow-left')} All activities</a>
+        <form method="dialog">
+          <button class="btn btn-ghost btn-square btn-sm" aria-label="Close menu" autofocus>${icon('x')}</button>
+        </form>
+      </div>
+      <div class="grid gap-2">
+        <h2 id="view-menu-title" class="text-2xl leading-tight font-semibold tracking-tight">${escapeHTML(title)}</h2>
+        <p class="text-sm leading-relaxed text-base-content/75">${escapeHTML(description)}</p>
+      </div>
+      ${tags?.length ? section('Tags', tagLinks(tags)) : ''}
+      ${source ? section('Credits', `<p class="text-sm leading-relaxed text-base-content/75">${escapeHTML(source)}</p>`) : ''}
+      <div class="mt-auto grid gap-3 border-t border-base-300 pt-4">
+        <ul class="menu -mx-3 w-auto p-0">
+          <li><a class="min-h-11" href="../learn/">${icon('search')} Find learning material</a></li>
+          <li><button id="account-open" class="min-h-11" type="button" aria-haspopup="dialog" aria-controls="account-dialog" disabled>
+            ${icon('user-round')} <span id="account-label">Sign in</span>
+          </button></li>
+          <li id="fullscreen-item" hidden><button id="fullscreen-toggle" class="min-h-11" type="button">
+            <span class="fullscreen-enter">${icon('maximize')} Browser fullscreen</span>
+            <span class="fullscreen-exit">${icon('minimize')} Exit fullscreen</span>
+          </button></li>
+        </ul>
+        <p id="save-line" class="text-sm text-base-content/75">Progress is kept on this device.</p>
+      </div>
+    </div>
+  </dialog>
+  <div class="view-notices" aria-live="polite">
+    ${source ? `<div id="credit-note" class="view-toast" hidden>
+      <p class="text-sm">${escapeHTML(source)}</p>
+      <button class="btn btn-ghost btn-square btn-sm" type="button" id="credit-dismiss" aria-label="Dismiss credit">${icon('x')}</button>
+    </div>` : ''}
+    <div id="save-toast" class="view-toast view-toast-error" hidden>
+      <p id="save-status" class="text-sm" role="status"></p>
+      <button class="btn btn-ghost btn-sm" type="button" id="retry" hidden>${icon('rotate-ccw')} Retry</button>
+    </div>
+  </div>
   ${accountDialog()}
 </body>
 </html>
@@ -146,8 +212,8 @@ async function viewDatasets(entry) {
 
 function tagLinks(tags = []) {
   if (!tags.length) return '';
-  return `<ul class="mt-3 flex flex-wrap gap-2" aria-label="Activity tags">${tags.map(tag =>
-    `<li><a class="badge badge-outline link " href="../learn/?tag=${encodeURIComponent(tag)}">${escapeHTML(tag)}</a></li>`
+  return `<ul class="flex flex-wrap gap-2" aria-label="Activity tags">${tags.map(tag =>
+    `<li><a class="badge badge-outline h-8 hover:border-base-content" href="../learn/?tag=${encodeURIComponent(tag)}">${escapeHTML(tag)}</a></li>`
   ).join('')}</ul>`;
 }
 
@@ -170,30 +236,7 @@ for (const entry of entries) {
     context, packs: data.packs, connect, images: entry.images === true, modelTextures: entry.modelTextures === true,
   }));
   if (entry.preview) await cp(new URL(`src/views/${slug}/preview.png`, root), new URL('preview.png', path));
-  await writeFile(new URL('index.html', path), page(`${title} | theadoc`, '../', `
-    <div class="flex flex-wrap items-center gap-2">
-      <a class="btn btn-ghost btn-sm -ml-2" href="../">${icon('arrow-left')} All activities</a>
-      <a class="link  link-primary text-sm" href="../learn/">Find learning material</a>
-    </div>
-    <h1 class="mt-3 text-3xl leading-tight font-semibold tracking-tight sm:text-5xl">${escapeHTML(title)}</h1>
-    <p class="mt-3 max-w-prose leading-relaxed text-base-content/75">${escapeHTML(description)}</p>
-    ${tagLinks(entry.tags)}
-    <template id="activity-template"><iframe title="${escapeHTML(title)}" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></template>
-    <div class="mt-6">
-      <div id="activity-shell" class="rounded-xl border border-base-300 bg-base-100">
-        <div id="activity" data-entry="${slug}"></div>
-        <span id="fullscreen-status" role="status"></span>
-        <button id="fullscreen-toggle" class="btn btn-primary btn-circle shadow-md" type="button"
-          aria-label="Fullscreen" title="Fullscreen" hidden>
-          <span class="fullscreen-enter">${icon('maximize')}</span>
-          <span class="fullscreen-exit">${icon('minimize')}</span>
-        </button>
-      </div>
-    </div>
-    <noscript><p class="alert alert-info">Enable JavaScript to use this activity.</p></noscript>
-    <p id="save-status" class="text-sm text-base-content/75 not-empty:mt-3" role="status"></p>
-    <button class="btn btn-outline btn-sm mt-2" type="button" id="retry" hidden>${icon('rotate-ccw')} Retry saving</button>
-    ${source ? `<footer class="mt-5 text-sm text-base-content/75">${escapeHTML(source)}</footer>` : ''}`, '<script type="module" src="../host.mjs"></script>'));
+  await writeFile(new URL('index.html', path), viewPage({ slug, title, description, source, tags: entry.tags }));
 }
 
 const tagCounts = new Map();

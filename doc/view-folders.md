@@ -95,9 +95,11 @@ Planned and considered changes to dataset loading, scheduling and shared librari
 
 ## Viewport sizing
 
-Content views use ordinary document flow. The compiled document reports its body border-box height to an embedding host, including body padding. Keep content height intrinsic and allow scrolling in a bounded viewport.
+The site shows every view in the full browser window. Content views use ordinary document flow; the frame centres them, at most 56rem wide, and they scroll when taller than the window.
 
-Use `sizing: viewport` for maps, boards, and other layouts that take their height from the host. Size the stage to its available space, observe the drawing container when rendering depends on pixel dimensions, and preserve learner state as the viewport changes. Both modes also run standalone.
+Use `sizing: viewport` for maps, boards, and other layouts that fill the window. Size the stage to its available space, observe the drawing container when rendering depends on pixel dimensions, and preserve learner state as the viewport changes. Both modes also run standalone.
+
+The site floats its menu button over the view's top-left corner. Viewport views keep controls out of that corner by offsetting them with `var(--theadoc-menu-clearance)` from the shared frame CSS; content views get that room on narrow screens automatically.
 
 ## Setup, help, and settings
 

@@ -25,7 +25,7 @@ button:enabled:hover, summary:hover { background-color: #f0e8da; }
 #overlay .guess { fill: var(--text); stroke: var(--panel); stroke-width: 2; }
 @keyframes march { to { stroke-dashoffset: -16; } }
 @media (prefers-reduced-motion: reduce) { #overlay .marching { animation: none; } }
-#toolbar { position: absolute; top: .5rem; left: .5rem; right: .5rem; display: flex; flex-wrap: wrap; gap: .4rem; align-items: start; pointer-events: none; z-index: 4; }
+#toolbar { position: absolute; top: .5rem; left: var(--theadoc-menu-clearance); right: .5rem; display: flex; flex-wrap: wrap; gap: .4rem; align-items: start; pointer-events: none; z-index: 4; }
 #toolbar > * { pointer-events: auto; }
 #layers { background: var(--panel); border-radius: .7rem; padding: .35rem .65rem; box-shadow: 0 2px 8px #3a2a1025; }
 #layers summary { cursor: pointer; }

@@ -1,4 +1,7 @@
 :root { color: #17253c; font: 100%/1.5 system-ui, sans-serif; }
+/* The site floats a menu button over a view's top-left corner. Full-window
+   views keep their controls clear of it with this inset. */
+:root { --theadoc-menu-clearance: 3.75rem; }
 * { box-sizing: border-box; }
 body { margin: 0; padding: clamp(.75rem, 3vw, 1.4rem); }
 button, input { font: inherit; }
@@ -16,7 +19,13 @@ select { font: inherit; }
 .theadoc-problem > span { flex-basis: 100%; color: #8b2231; }
 .theadoc-problem label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .875rem; }
 
-body[data-vizint-content] { display: flow-root; }
+/* Content views sit centred in whatever space they get and scroll when taller.
+   On narrow screens they leave room for the site's menu button. */
+html:has(body[data-vizint-content]) { display: grid; min-height: 100%; }
+body[data-vizint-content] { display: flow-root; width: min(100%, 56rem); margin: auto; }
+@media (max-width: 40rem) {
+  body[data-vizint-content] { padding-top: 4rem; }
+}
 
 dialog[data-vizint-setup], dialog[data-vizint-how-to], dialog[data-vizint-settings] {
   box-sizing: border-box;
