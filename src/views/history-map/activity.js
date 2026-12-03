@@ -5,7 +5,7 @@ import {
 } from 'd3';
 import { progress as store, datasetPicker, datasetSession, loadProblem, recentTags, slot, state } from 'theadoc';
 import {
-  closedDashes, labelPoint, lerp, prepare, regionScore, resolvePath, ringAt, routeScore, simplify,
+  closedDashes, lerp, liveShape, prepare, regionScore, resolvePath, routeScore, shapeAt, shapeLabelPoint, simplify,
   smooth, toleranceScore, visibleAt,
 } from './geometry.mjs';
 import { placeCallout, towards } from './callout.mjs';
@@ -21,7 +21,7 @@ import { createOrdering } from './sortable.mjs';
  * @typedef {import('./practice.mjs').Kind} Kind
  * @typedef {import('./practice.mjs').PlaceMode} PlaceMode
  * @typedef {{ shape: 'point' | 'line' | 'polygon', label: string, color: string, layer: string, span: [number, number],
- *   tier: string, sources: string[], labelAnchor?: [number, number], keyframes?: [number, number[][]][],
+ *   tier: string, sources: string[], labelAnchor?: [number, number], keyframes?: [number, Record<string, { outer: number[][], holes?: Record<string, number[][]> }>][],
  *   splitFrom?: string, at?: [number, number], radius?: number, path?: (string | [number, number])[], directed?: boolean }} Entity
  * @typedef {{ id: string, time: number, precision: 'year' | 'decade' | 'century', title: string, core: string, text: string,
  *   more?: string, icon?: string, focus: string[], sources: string[], camera: { fit?: string[], center?: [number, number], zoom?: number },
@@ -219,7 +219,7 @@ function outline(ids, at) {
   const entities = lesson.entities;
   return ids.flatMap(id => {
     const entity = entities[id];
-    if (entity.shape === 'polygon') return ringAt(/** @type {any} */ (prepared.get(id)?.frames), Math.max(at, entity.span[0]));
+    if (entity.shape === 'polygon') return liveShape(shapeAt(/** @type {any} */ (prepared.get(id)?.frames), Math.max(at, entity.span[0]))).flatMap(part => part[0]);
     if (entity.shape === 'line') return resolvePath(/** @type {any[]} */ (entity.path), entities);
     const [lon, lat] = /** @type {[number, number]} */ (entity.at);
     const degrees = Math.max(/** @type {number} */ (entity.radius), 150) / 111.2;
@@ -285,11 +285,14 @@ function geometryOf(id) {
   if (entity.shape === 'point') {
     return /** @type {import('geojson').Polygon} */ (geoCircle().center(/** @type {[number, number]} */ (entity.at)).radius(/** @type {number} */ (entity.radius) / 111.2).precision(4)());
   }
-  const ring = ringAt(/** @type {any} */ (prepared.get(id)?.frames), time);
-  /** @type {import('geojson').Polygon} */
-  const polygon = { type: 'Polygon', coordinates: [[...ring, ring[0]]] };
-  if (geoArea(polygon) > 2 * Math.PI) polygon.coordinates[0].reverse();
-  return polygon;
+  // d3 fills to the right of a ring on the sphere: outer rings run clockwise,
+  // holes the other way. A ring read as more than half the globe is reversed.
+  const parts = liveShape(shapeAt(/** @type {any} */ (prepared.get(id)?.frames), time)).map(rings => rings.map((ring, i) => {
+    const closed = [...ring, ring[0]];
+    const large = geoArea({ type: 'Polygon', coordinates: [closed] }) > 2 * Math.PI;
+    return (i === 0) === large ? closed.reverse() : closed;
+  }));
+  return /** @type {import('geojson').MultiPolygon} */ ({ type: 'MultiPolygon', coordinates: parts });
 }
 
 const onFront = (/** @type {[number, number]} */ point) => geoDistance(point, [camera.lon, camera.lat]) < Math.PI / 2 - 0.01;
@@ -299,10 +302,11 @@ const onFront = (/** @type {[number, number]} */ point) => geoDistance(point, [c
  * them, so a flight through time costs nothing per frame. @param {string} id
  */
 function polygonLabel(id) {
-  const frames = /** @type {[number, number[][]][]} */ (prepared.get(id)?.frames);
+  const frames = /** @type {[number, number[][][][]][]} */ (prepared.get(id)?.frames);
   const at = (/** @type {number} */ i) => {
     const key = `${id}#${i}`;
-    if (!labelCache.has(key)) labelCache.set(key, /** @type {[number, number]} */ (labelPoint(frames[i][1].filter((_, j) => j % 4 === 0))));
+    const coarse = frames[i][1].map(part => part.map(ring => ring.filter((_, j) => j % 4 === 0)));
+    if (!labelCache.has(key)) labelCache.set(key, /** @type {[number, number]} */ (shapeLabelPoint(coarse)));
     return /** @type {[number, number]} */ (labelCache.get(key));
   };
   if (time <= frames[0][0]) return at(0);
@@ -1163,8 +1167,8 @@ function checkSketch(stop, target) {
   const drawn = simplify(run.sketch.points);
   const after = stopScene(stop, { visible: [target], labelled: new Set([target]), emphasis: new Set([target]), callout: revealed(stop), sketch: run.sketch });
   if (run.sketch.mode === 'region') {
-    const ring = ringAt(/** @type {any} */ (prepared.get(target)?.frames), stop.time);
-    const result = regionScore(drawn, ring);
+    const rings = liveShape(shapeAt(/** @type {any} */ (prepared.get(target)?.frames), stop.time)).flat();
+    const result = regionScore(drawn, rings);
     setScene(after);
     answer('place', [{ stop, score: result.score }],
       `${result.score >= PASS ? 'Good' : 'Not quite'}: your outline overlaps ${Math.round(result.iou * 100)}% with the ${entity.label} and covers ${Math.round(result.coverage * 100)}% of it.`);

@@ -5,7 +5,7 @@ These are the things left out of the MVP described in [history-maps.md](history-
 ## Shapes and rendering
 
 - **Shared borders.** Neighbouring polygons each draw their own dashed edge. Let polygons reference a shared border segment, and draw it once with dashes alternating between both colours. This matters most for Germany over Time.
-- **Holes and multipart polygons.** Examples are enclaves, island empires and West Berlin. The lesson format allows only one outer ring per keyframe.
+- **Sketching multipart regions.** Practice skips sketching polygons with several parts, because a sketch is one stroke. Several strokes would allow it.
 - **Morphs across shape classes.** A city point could grow into a realm, or a route could close into a region. `geometry.mjs` already resamples rings, so a point needs a ring form.
 - **Label collisions.** Labels of overlapping shapes can collide. Use a greedy placement with fallbacks, and labels curved along rivers and routes.
 - **Variable line width for flows**, such as emigration volumes. This was deliberately left out for one uniform stroke. If it comes back, use parallel lines or labels before varying the width.

@@ -3,8 +3,9 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { parse } from 'yaml';
 import {
-  align, closedDashes, frechetKm, labelPoint, pointInRing, prepare, regionScore, resample, ringAt, ringIoU,
-  RING_POINTS, routeScore, simplify, smooth, SPLIT_YEARS, toleranceScore, visibleAt,
+  align, closedDashes, collapsed, frechetKm, HOLE_POINTS, labelPoint, liveShape, pointInRing, pointInRings, prepare,
+  regionScore, resample, ringAt, ringIoU, RING_POINTS, routeScore, shapeAt, shapeFrames, shapeLabelPoint, simplify,
+  smooth, SPLIT_YEARS, toleranceScore, visibleAt,
 } from '../src/views/history-map/geometry.mjs';
 import { distanceKm } from 'theadoc/globe';
 import { nearestTo, placeCallout, towards } from '../src/views/history-map/callout.mjs';
@@ -106,10 +107,79 @@ test('khanates start as the empire and settle into their own shapes', () => {
   const horde = shapes.get('golden-horde');
   assert.ok(!visibleAt(empire, 1260) && visibleAt(empire, 1259.9));
   assert.ok(visibleAt(horde, 1260));
-  const atSplit = ringAt(horde.frames, 1260);
-  assert.ok(ringIoU(atSplit, ringAt(empire.frames, 1260)) > 0.95);
-  const settled = ringAt(horde.frames, 1260 + SPLIT_YEARS);
-  assert.ok(ringIoU(settled, ringAt(empire.frames, 1260)) < 0.5);
+  const outer = (shape, at) => shapeAt(shape.frames, at)[0][0];
+  assert.ok(ringIoU(outer(horde, 1260), outer(empire, 1260)) > 0.95);
+  assert.ok(ringIoU(outer(horde, 1260 + SPLIT_YEARS), outer(empire, 1260)) < 0.5);
+});
+
+test('polygon keyframes take named parts with holes, and old rings still read as one part', () => {
+  const base = structuredClone(raw);
+  for (const stop of base.stops) if (stop.ask?.place?.target === 'golden-horde') delete stop.ask.place;
+  const square = [[60, 40], [80, 40], [80, 55], [60, 55]];
+  const lake = [[68, 46], [72, 46], [72, 49], [68, 49]];
+  base.entities['golden-horde'].keyframes = {
+    1260: square,
+    1300: { main: { outer: square, holes: { lake } }, island: [[90, 40], [95, 40], [95, 44]] },
+  };
+  const normalized = normalizeLesson(base);
+  assert.deepEqual(normalized.entities['golden-horde'].keyframes[0][1], { main: { outer: square } });
+  assert.deepEqual(Object.keys(normalized.entities['golden-horde'].keyframes[1][1]), ['main', 'island']);
+
+  const broken = [
+    [{ main: { outer: square, holes: { lake: [[0, 0], [1, 0], [1, 1]] } } }, /must lie inside its part/],
+    [{ main: { outer: square, holes: [lake] } }, /named holes/],
+    [{ Main: square }, /invalid part name/],
+    [{ main: { outer: square, extra: 1 } }, /only outer and holes/],
+    [{ main: [[0, 0], [1, 1]] }, /at least three/],
+    [{}, /ring of anchors or named parts/],
+  ];
+  for (const [frame, error] of broken) {
+    const copy = structuredClone(raw);
+    copy.entities['golden-horde'].keyframes = { 1260: frame };
+    assert.throws(() => normalizeLesson(copy), error);
+  }
+  const multi = structuredClone(raw);
+  multi.entities['golden-horde'].keyframes[1300] = { a: square, b: [[90, 40], [95, 40], [95, 44]] };
+  const stop = multi.stops.findIndex(item => item.time >= 1260 && item.time <= 1370);
+  multi.stops[stop].ask.place = { target: 'golden-horde' };
+  assert.throws(() => normalizeLesson(multi), /several parts/);
+});
+
+test('parts and holes missing from a keyframe grow from and shrink to a point', () => {
+  const square = [[0, 0], [20, 0], [20, 20], [0, 20]];
+  const hole = [[8, 8], [12, 8], [12, 12], [8, 12]];
+  const island = [[30, 0], [36, 0], [36, 6], [30, 6]];
+  const { layout, frames } = shapeFrames([
+    [1900, { main: { outer: square } }],
+    [1950, { main: { outer: square, holes: { hole } }, island: { outer: island } }],
+    [2000, { main: { outer: square } }],
+  ]);
+  assert.deepEqual(layout, [{ name: 'main', holes: ['hole'] }, { name: 'island', holes: [] }]);
+  for (const [, shape] of frames) {
+    assert.equal(shape.length, 2);
+    assert.equal(shape[0].length, 2);
+    assert.equal(shape[0][0].length, RING_POINTS);
+    assert.equal(shape[0][1].length, HOLE_POINTS);
+  }
+  const start = shapeAt(frames, 1900);
+  assert.ok(collapsed(start[0][1]) && collapsed(start[1][0]));
+  assert.equal(liveShape(start).length, 1);
+  assert.equal(liveShape(start)[0].length, 1);
+  const middle = liveShape(shapeAt(frames, 1950));
+  assert.equal(middle.length, 2);
+  assert.ok(!pointInRings([10, 10], middle.flat()), 'the hole is outside');
+  assert.ok(pointInRings([3, 3], middle.flat()) && pointInRings([33, 3], middle.flat()));
+  // Halfway, the island is a smaller copy around its own centre.
+  const growing = shapeAt(frames, 1925)[1][0];
+  const xs = growing.map(p => p[0]);
+  assert.ok(Math.max(...xs) - Math.min(...xs) > 2 && Math.max(...xs) - Math.min(...xs) < 4);
+  assert.ok(collapsed(shapeAt(frames, 2000)[1][0]));
+
+  const label = shapeLabelPoint(middle);
+  assert.ok(pointInRings(label, middle[0]), 'the label sits in the largest part, off the hole');
+  const ring = resample(smooth(square, true), 64, true);
+  const lake = resample(smooth(hole, true), 32, true);
+  assert.ok(regionScore(ring, [ring, lake]).iou < 1 && regionScore(ring, [ring, lake]).coverage === 1);
 });
 
 test('labels sit inside concave shapes, dashes fit closed paths, distances are sane', () => {
@@ -212,8 +282,8 @@ test('sketches score by overlap for regions and by Fréchet distance for routes'
   assert.equal(routeScore([...route].reverse(), route, true).score, 0);
   assert.ok(routeScore(route.map(([x, y]) => [x, y + 3]), route).score < 0.5);
   const square = [[0, 0], [10, 0], [10, 10], [0, 10]];
-  assert.equal(regionScore(square, square).score, 1);
-  const shifted = regionScore(square.map(([x, y]) => [x + 5, y]), square);
+  assert.equal(regionScore(square, [square]).score, 1);
+  const shifted = regionScore(square.map(([x, y]) => [x + 5, y]), [square]);
   assert.ok(shifted.iou > 0.3 && shifted.iou < 0.4 && Math.abs(shifted.coverage - 0.5) < 0.05);
   assert.deepEqual(simplify([[0, 0], [1, 0.001], [2, 0], [3, 5]], 0.01), [[0, 0], [2, 0], [3, 5]]);
 });

@@ -18,6 +18,45 @@ const text = value => typeof value === 'string' && value.trim().length > 0;
 export const ICON_GRID = 24;
 /** At least this many distractors per "what happened" exercise. */
 export const MIN_DISTRACTORS = 3;
+const ring = value => Array.isArray(value) && value.length >= 3 && value.every(lonLat);
+/** Even-odd containment on raw anchors; enough to catch a hole drawn outside its part. */
+const inside = ([x, y], anchors) => {
+  let result = false;
+  for (let i = 0, j = anchors.length - 1; i < anchors.length; j = i++) {
+    const [xi, yi] = anchors[i];
+    const [xj, yj] = anchors[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) result = !result;
+  }
+  return result;
+};
+
+/**
+ * A polygon keyframe: a ring of anchors (one part named main), or named parts,
+ * each a ring or { outer, holes } with named hole rings. Normalized to named
+ * parts of { outer, holes? }. Returns a problem as a string.
+ * @param {unknown} value
+ */
+function keyframeParts(value) {
+  if (Array.isArray(value)) return ring(value) ? { main: { outer: value } } : 'needs at least three [lon, lat] anchors';
+  if (!value || typeof value !== 'object' || !Object.keys(value).length) return 'needs a ring of anchors or named parts';
+  const parts = {};
+  for (const [name, part] of Object.entries(value)) {
+    if (!id.test(name)) return `has an invalid part name ${name}`;
+    const { outer, holes } = Array.isArray(part) ? { outer: part, holes: undefined } : (part ?? {});
+    if (!Array.isArray(part) && Object.keys(part ?? {}).some(key => key !== 'outer' && key !== 'holes')) return `part ${name} takes only outer and holes`;
+    if (!ring(outer)) return `part ${name} needs at least three [lon, lat] anchors`;
+    if (holes === undefined) { parts[name] = { outer }; continue; }
+    if (!holes || typeof holes !== 'object' || Array.isArray(holes) || !Object.keys(holes).length) return `part ${name} needs named holes`;
+    for (const [hole, anchors] of Object.entries(holes)) {
+      if (!id.test(hole)) return `part ${name} has an invalid hole name ${hole}`;
+      if (!ring(anchors)) return `hole ${name}/${hole} needs at least three [lon, lat] anchors`;
+      if (!anchors.every(point => inside(point, outer))) return `hole ${name}/${hole} must lie inside its part`;
+    }
+    parts[name] = { outer, holes };
+  }
+  return parts;
+}
+
 const coreLine = value => text(value) && value.trim().length <= CORE_MAX && !/[.!]$/.test(value.trim());
 
 /**
@@ -90,10 +129,13 @@ export function normalizeLesson(raw) {
       normalized.labelAnchor = entity.labelAnchor;
     }
     if (shape === 'polygon') {
-      const frames = Object.entries(entity.keyframes ?? {}).map(([at, anchors]) => [Number(at), anchors]);
-      if (!frames.length || !frames.every(([at, anchors]) => year(at) && Array.isArray(anchors) && anchors.length >= 3 && anchors.every(lonLat))) {
-        fail(`${where} needs keyframes of at least three [lon, lat] anchors`);
-      }
+      const frames = Object.entries(entity.keyframes ?? {}).map(([at, value]) => {
+        const parts = keyframeParts(value);
+        if (!year(Number(at))) fail(`${where} has a keyframe that is not a year`);
+        if (typeof parts === 'string') fail(`${where} keyframe ${at} ${parts}`);
+        return [Number(at), parts];
+      });
+      if (!frames.length) fail(`${where} needs keyframes`);
       normalized.keyframes = frames.sort((a, b) => a[0] - b[0]);
       if (entity.splitFrom !== undefined) {
         if (rawEntities[entity.splitFrom]?.shape !== 'polygon' || entity.splitFrom === key) fail(`${where} splits from an unknown polygon`);
@@ -166,6 +208,8 @@ export function normalizeLesson(raw) {
         if (!target) fail(`${where} needs a place target entity`);
         if (target.tier === 'contested') fail(`${where} cannot ask to place the contested ${options.target}`);
         if (stop.time < target.span[0] || stop.time > target.span[1]) fail(`${where} places ${options.target} outside its span`);
+        // A sketch is one stroke, so it can outline only one part.
+        if (target.keyframes?.some(([, parts]) => Object.keys(parts).length > 1)) fail(`${where} cannot ask to sketch ${options.target}, which has several parts`);
         ask.place = { target: options.target };
       } else {
         fail(`${where} has an unknown exercise ${type}`);

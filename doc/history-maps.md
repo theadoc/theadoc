@@ -8,11 +8,28 @@ Everything a lesson draws is one of three shapes:
 
 - **point**: a place or event. `at: [lon, lat]` and `radius` in km. The radius is the uncertainty, and it never renders smaller than a few pixels.
 - **line**: a river, route or movement. `path` is a list of `[lon, lat]` anchors or point ids, so a route stays attached to the places it joins. `directed: true` animates the dashes and adds an arrowhead.
-- **polygon**: a realm or region. `keyframes` maps years to anchor lists.
+- **polygon**: a realm or region. `keyframes` maps years to anchor lists, or to named parts with holes (see below).
 
 A smooth Bézier curve runs through the anchors, so a handful of points makes a plausible shape. Shapes are meant to be vague: about 10 to 25 anchors for an empire is plenty.
 
 All shapes share one dashed stroke of fixed width. Colour is free. Fill opacity is the only other lever. The base map is drawn solid, so solid means geography and dashed means the history being taught. Modern capitals are an opt-in reference layer in solid grey.
+
+### Parts and holes
+
+A keyframe can be a single ring of anchors, or named parts. Each part is a ring, or `outer` with named `holes`:
+
+```yaml
+keyframes:
+  1900: [[68, 24], [72, 35], …]            # one ring: a part named main
+  1947:
+    west: [[61, 25], [74, 37], …]          # a part without holes
+    east:
+      outer: [[88, 21], [92, 26], …]
+      holes:
+        enclave: [[89, 23], [90, 23.5], …] # must lie inside its part
+```
+
+Use parts for empires split by sea or by another state (West and East Pakistan, island realms). Use holes for enclaves and princely states inside a realm. Parts and holes are matched across keyframes by name. One that is missing from a keyframe shrinks to its centre on the way there and grows from its centre on the way back. A bare ring is the part `main`, so it morphs into a later `main`. A split child starts each of its parts as the parent part nearest to it, and its holes open from a point. Practice cannot ask to sketch a polygon that has several parts in any keyframe, because a sketch is one stroke. Holes are fine: they count as outside when scoring.
 
 ## Time
 
