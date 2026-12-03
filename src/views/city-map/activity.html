@@ -1,0 +1,43 @@
+<section id="app">
+  <aside id="side">
+    <div id="play">
+      <div id="clock" role="timer" aria-label="Seconds passed">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="face" cx="50" cy="50" r="44"></circle>
+          <g id="ticks"></g>
+          <path id="sweep" d=""></path>
+          <line id="hand" x1="50" y1="50" x2="50" y2="12"></line>
+          <circle class="pivot" cx="50" cy="50" r="3"></circle>
+        </svg>
+        <output id="seconds">0</output>
+      </div>
+      <p data-vizint-how-to-inline>Drag each city by its handle onto the globe. Drag a placed crosshair to move it. Turning the globe is optional: all ten fit on this side.</p>
+      <ol id="cities" aria-label="Cities to place"></ol>
+      <button id="done" type="button" disabled>Done</button>
+    </div>
+    <div id="result" hidden>
+      <p class="took"><b id="took"></b><span>seconds</span></p>
+      <p id="total"></p>
+      <div id="show" role="group" aria-label="Show on the map">
+        <button type="button" data-show="real" aria-pressed="true">Real positions</button>
+        <button type="button" data-show="guess" aria-pressed="false">Your guesses</button>
+      </div>
+      <ol id="bars" aria-label="Distance per city"></ol>
+      <button id="again" type="button">Next round</button>
+    </div>
+    <p id="status" role="status"></p>
+    <div id="credits"></div>
+  </aside>
+  <div id="map">
+    <canvas id="base" aria-hidden="true"></canvas>
+    <svg id="overlay" role="img" aria-label="Globe with the cities you placed"></svg>
+    <div class="zoom" aria-label="Map zoom">
+      <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+      <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+    </div>
+  </div>
+  <div id="ghost" aria-hidden="true" hidden>
+    <svg viewBox="-16 -16 32 32"><g class="cross"><circle r="7"></circle><path d="M-13 0h9M4 0h9M0-13v9M0 4v9"></path></g></svg>
+    <span></span>
+  </div>
+</section>

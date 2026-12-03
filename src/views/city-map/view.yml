@@ -1,0 +1,25 @@
+order: 12
+title: City Map
+tags: [geography, maps, cities]
+previewReady: "#cities li"
+description: Drag ten cities onto the globe as fast as you can, then see how far off each one was. Cities you miss come back sooner.
+sizing: viewport
+libraries: [d3, theadoc/srs]
+datasets:
+  cities:
+    kind: city-points
+    label: Cities
+    options: [world-cities]
+  base:
+    kind: physical-map
+    label: Base map
+    options: [world-physical]
+  borders:
+    kind: country-map
+    label: Borders
+    options: [world-countries]
+source: Cities, base map and borders from Natural Earth.
+media: false
+setup: none
+howTo: inline
+settings: none

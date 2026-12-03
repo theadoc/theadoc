@@ -26,6 +26,26 @@ export function review(cards, key, date, score) {
   cards.set(key, scheduler.next(cards.get(key) ?? createEmptyCard(date), date, rating).card);
 }
 
+/** @typedef {'again' | 'hard' | 'good' | 'easy'} Grade */
+
+/** The four FSRS grades, worst first. */
+export const GRADES = /** @type {const} */ (['again', 'hard', 'good', 'easy']);
+/** @type {Record<Grade, import('ts-fsrs').Grade>} */
+const RATINGS = { again: Rating.Again, hard: Rating.Hard, good: Rating.Good, easy: Rating.Easy };
+
+/**
+ * Reviews the card under `key` with a graded attempt at `date`, for views that
+ * tell more than right from wrong; starts a new card if there is none.
+ * @template K
+ * @param {Map<K, Card>} cards
+ * @param {K} key
+ * @param {Date} date
+ * @param {Grade} grade
+ */
+export function rate(cards, key, date, grade) {
+  cards.set(key, scheduler.next(cards.get(key) ?? createEmptyCard(date), date, RATINGS[grade]).card);
+}
+
 /** Whether a card exists and is due. @param {Card | undefined} card @param {Date} now */
 export const isDue = (card, now) => Boolean(card && card.due.getTime() <= now.getTime());
 
