@@ -58,7 +58,7 @@ const ui = {
   stopText: node('stop-text'), stopMore: node('stop-more'), deeper: /** @type {HTMLDetailsElement} */ (node('stop-deeper')),
   sourceList: node('source-list'), callouts: node('callouts'), toolbar: node('toolbar'),
   draftNote: node('draft-note'), panel: node('panel'), prev: /** @type {HTMLButtonElement} */ (node('prev')), next: /** @type {HTMLButtonElement} */ (node('next')),
-  back: /** @type {HTMLButtonElement} */ (node('back-to-stop')), year: node('year'), pins: node('pins'), track: node('track'),
+  back: /** @type {HTMLButtonElement} */ (node('back-to-stop')), year: node('year'), timeline: node('timeline'), pins: node('pins'), track: node('track'),
   stems: select(/** @type {SVGSVGElement} */ (/** @type {unknown} */ (node('stems')))),
   time: /** @type {HTMLInputElement} */ (node('time')), prompt: node('prompt'), exercise: node('exercise'),
   roundStep: node('round-step'), roundDots: node('round-dots'),
@@ -431,7 +431,7 @@ function drawOverlay() {
   shapesLayer.selectAll('path').data(ids, /** @param {any} d */ d => d).join('path')
     .attr('class', id => [
       'shape', entities[id].shape === 'line' ? 'line' : '',
-      entities[id].directed ? 'marching' : '', focus && !focus.has(id) ? 'muted' : '',
+      entities[id].directed ? 'marching' : '', focus ? (focus.has(id) ? 'emphasized' : 'muted') : '',
     ].join(' '))
     .attr('stroke', id => entities[id].color)
     .attr('fill', id => entities[id].shape === 'line' ? 'none' : entities[id].color)
@@ -633,14 +633,21 @@ new ResizeObserver(() => {
 const avoidObserver = new ResizeObserver(() => { refreshAvoid(); draw(); });
 for (const element of [ui.panel, ui.toolbar, ui.toggle]) avoidObserver.observe(element);
 
-node('zoom-in').addEventListener('click', () => mapSelection.transition().duration(250).call(/** @type {any} */ (zoomBehavior).scaleBy, 1.6));
-node('zoom-out').addEventListener('click', () => mapSelection.transition().duration(250).call(/** @type {any} */ (zoomBehavior).scaleBy, 1 / 1.6));
+function zoomBy(/** @type {number} */ factor) {
+  const target = reducedMotion() ? mapSelection : mapSelection.transition().duration(250);
+  target.call(/** @type {any} */ (zoomBehavior).scaleBy, factor);
+}
+
+node('zoom-in').addEventListener('click', () => zoomBy(1.6));
+node('zoom-out').addEventListener('click', () => zoomBy(1 / 1.6));
 
 // --- Timeline ---------------------------------------------------------------
 
 function syncTimeline() {
   ui.time.value = String(Math.round(time));
-  ui.year.textContent = formatYear(time);
+  const label = formatYear(time);
+  ui.year.textContent = label;
+  ui.time.setAttribute('aria-valuetext', label);
 }
 
 /** @type {import('./pins.mjs').Pin[]} */
@@ -653,7 +660,11 @@ function renderPins() {
   const box = ui.pins.getBoundingClientRect();
   if (!box.width) return;
   const stops = lesson.stops;
-  pinLayout = layoutPins(stops.map(stop => (stop.time - start) / (end - start) * box.width), { width: box.width, size: PIN_SIZE });
+  const focusedPin = ui.pins.contains(document.activeElement)
+    ? /** @type {HTMLElement | null} */ (document.activeElement)?.closest('[data-stops]') : null;
+  const focusedIndex = Number(/** @type {HTMLElement | null} */ (focusedPin)?.dataset.stops?.split(' ')[0]);
+  closeCluster();
+  pinLayout = layoutPins(stops.map(stop => (stop.time - start) / (end - start) * box.width), { width: box.width, size: PIN_SIZE }).sort((a, b) => a.stops[0] - b.stops[0]);
   const middle = box.height / 2;
   ui.pins.replaceChildren(...pinLayout.map(pin => {
     const button = document.createElement('button');
@@ -663,6 +674,7 @@ function renderPins() {
     button.dataset.stops = pin.stops.join(' ');
     if (pin.stops.length > 1) {
       button.classList.add('cluster');
+      button.setAttribute('aria-expanded', 'false');
       button.textContent = String(pin.stops.length);
       const years = pin.stops.map(i => formatYear(stops[i].time));
       button.setAttribute('aria-label', `${pin.stops.length} events, ${years[0]} to ${years.at(-1)}`);
@@ -686,6 +698,10 @@ function renderPins() {
     .attr('x1', d => d.x1).attr('y1', d => d.y1).attr('x2', d => d.x2)
     .attr('y2', d => d.y1 < middle ? middle - 7 : middle + 7);
   updatePins();
+  if (Number.isFinite(focusedIndex)) {
+    const pin = pinLayout.find(pin => pin.stops.includes(focusedIndex));
+    /** @type {HTMLElement | null} */ (ui.pins.querySelector(`[data-stops="${pin?.stops.join(' ')}"]`))?.focus();
+  }
 }
 
 /** Marks the current and the not yet seen events. */
@@ -696,15 +712,30 @@ function updatePins() {
   for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (ui.pins.querySelectorAll('.pin'))) {
     const indices = (button.dataset.stops ?? '').split(' ').map(Number);
     button.classList.toggle('current', indices.includes(current));
-    button.classList.toggle('unseen', indices.every(i => !seen.has(/** @type {Lesson} */ (lesson).stops[i].id)));
+    const unseen = indices.filter(i => !seen.has(/** @type {Lesson} */ (lesson).stops[i].id)).length;
+    button.classList.toggle('unseen', unseen > 0);
+    if (unseen) button.setAttribute('aria-description', indices.length > 1 ? `${unseen} unvisited` : 'Unvisited');
+    else button.removeAttribute('aria-description');
     if (indices.includes(current)) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
   }
   ui.stems.selectAll('line').classed('current', /** @param {any} d */ d => d.stops.includes(current));
 }
 
+let cluster = /** @type {{ trigger: HTMLButtonElement, pop: HTMLElement } | undefined} */ (undefined);
+
+function closeCluster(restoreFocus = false) {
+  if (!cluster) return;
+  const { trigger, pop } = cluster;
+  cluster = undefined;
+  trigger.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) trigger.focus();
+  pop.remove();
+}
+
 /** A cluster pin opens a row of its events. @param {HTMLButtonElement} button @param {number[]} indices */
 function openCluster(button, indices) {
-  ui.track.querySelector('.pin-pop')?.remove();
+  if (cluster?.trigger === button) { closeCluster(true); return; }
+  closeCluster();
   const pop = document.createElement('div');
   pop.className = 'pin-pop';
   pop.setAttribute('role', 'group');
@@ -714,16 +745,18 @@ function openCluster(button, indices) {
     const item = document.createElement('button');
     item.type = 'button';
     item.className = 'pin';
-    item.append(iconOf(stop) ?? document.createTextNode(formatYear(stop.time)));
+    item.dataset.stops = String(i);
+    item.textContent = `${formatYear(stop.time)} · ${stop.title}`;
     item.title = item.ariaLabel = `${formatYear(stop.time)}: ${stop.title}`;
-    item.addEventListener('click', () => { pop.remove(); showStop(i); });
+    item.addEventListener('click', event => { event.stopPropagation(); closeCluster(true); showStop(i); });
     pop.append(item);
   }
-  const above = button.classList.contains('above');
-  pop.style.left = `calc(${button.style.left} + .5rem)`;
-  pop.style[above ? 'bottom' : 'top'] = `calc(100% - ${above ? 0 : PIN_SIZE}px)`;
-  if (!above) pop.style.top = `${ui.track.offsetHeight - 4}px`;
-  ui.track.append(pop);
+  button.after(pop);
+  cluster = { trigger: button, pop };
+  button.setAttribute('aria-expanded', 'true');
+  const left = Math.max(0, Math.min(button.offsetLeft, ui.pins.clientWidth - pop.offsetWidth));
+  pop.style.left = `${left}px`;
+  updatePins();
   fadeIn(pop);
   /** @type {HTMLElement} */ (pop.firstElementChild)?.focus();
 }
@@ -745,9 +778,17 @@ ui.pins.addEventListener('click', event => {
   if (indices.length > 1) openCluster(button, indices);
   else showStop(indices[0]);
 });
+ui.pins.addEventListener('focusout', event => {
+  if (cluster && !cluster.pop.contains(/** @type {Node | null} */ (event.relatedTarget))) closeCluster();
+});
+ui.pins.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && cluster) {
+    event.stopPropagation();
+    closeCluster(true);
+  }
+});
 document.addEventListener('pointerdown', event => {
-  const pop = ui.track.querySelector('.pin-pop');
-  if (pop && !pop.contains(/** @type {Node} */ (event.target)) && !(/** @type {HTMLElement} */ (event.target)).closest('.cluster')) pop.remove();
+  if (cluster && !cluster.pop.contains(/** @type {Node} */ (event.target)) && event.target !== cluster.trigger) closeCluster();
 });
 new ResizeObserver(() => renderPins()).observe(ui.pins);
 
@@ -760,7 +801,8 @@ ui.time.addEventListener('input', () => {
   if (!free) {
     free = true;
     ui.back.hidden = false;
-    ui.back.textContent = `Back to event ${stopIndex + 1}`;
+    ui.back.textContent = `Return to event ${stopIndex + 1}`;
+    ui.timeline.dataset.free = 'true';
     setScene({ visible: null, labelled: null, emphasis: null, callout: null });
     updatePins();
   }
@@ -794,7 +836,9 @@ function showStop(index, animate = true) {
   const stop = lesson.stops[index];
   stopIndex = index;
   free = false;
+  if (document.activeElement === ui.back) ui.time.focus();
   ui.back.hidden = true;
+  delete ui.timeline.dataset.free;
   lessonState?.set('stop', index);
   ui.stopYear.textContent = formatYear(stop.time);
   ui.stopCount.textContent = `${index + 1} / ${lesson.stops.length}`;
@@ -812,8 +856,13 @@ function showStop(index, animate = true) {
     }
     return item;
   }));
-  ui.prev.disabled = index === 0;
-  ui.next.disabled = index === lesson.stops.length - 1;
+  const atStart = index === 0;
+  const atEnd = index === lesson.stops.length - 1;
+  const focused = document.activeElement;
+  ui.prev.disabled = atStart;
+  ui.next.disabled = atEnd;
+  if (atEnd && focused === ui.next && !atStart) ui.prev.focus();
+  if (atStart && focused === ui.prev && !atEnd) ui.next.focus();
   ui.prev.setAttribute('aria-label', index ? `Previous event: ${lesson.stops[index - 1].title}` : 'Previous event');
   ui.next.setAttribute('aria-label', index < lesson.stops.length - 1 ? `Next event: ${lesson.stops[index + 1].title}` : 'Next event');
   const focus = new Set(stop.focus);
@@ -830,7 +879,8 @@ ui.prev.addEventListener('click', () => showStop(Math.max(0, stopIndex - 1)));
 ui.next.addEventListener('click', () => showStop(Math.min((lesson?.stops.length ?? 1) - 1, stopIndex + 1)));
 ui.back.addEventListener('click', () => showStop(stopIndex));
 addEventListener('keydown', event => {
-  if (document.querySelector('dialog[open]') || mode !== 'explore' || event.target instanceof HTMLInputElement) return;
+  if (mode !== 'explore' || document.querySelector('dialog[open]') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (![document.body, appElement, ui.prev, ui.next].includes(/** @type {HTMLElement} */ (event.target))) return;
   if (event.key === 'ArrowRight') ui.next.click();
   if (event.key === 'ArrowLeft') ui.prev.click();
 });
@@ -886,6 +936,7 @@ function setExplore() {
   ui.practice.hidden = true;
   if (lesson) {
     showStop(stopIndex);
+    ui.toggle.focus();
     requestAnimationFrame(renderPins);
   }
 }
@@ -898,6 +949,7 @@ function startPractice() {
   step = 0;
   results = [];
   mode = 'practice';
+  closeCluster();
   free = false;
   appElement.classList.add('practising');
   ui.explore.hidden = true;
@@ -945,7 +997,7 @@ function runStep() {
   else if (exercise.kind === 'what') askWhat(stopById(exercise.stop));
   else if (exercise.kind === 'year') askYear(stopById(exercise.stop));
   else if (exercise.kind === 'place') askPlace(stopById(exercise.stop), exercise.mode);
-  ui.exercise.querySelector('button, .card')?.scrollIntoView({ block: 'nearest' });
+  ui.prompt.focus();
 }
 
 /**
@@ -974,6 +1026,7 @@ ui.redraw.addEventListener('click', () => {
   ui.confirm.disabled = true;
   ui.redraw.hidden = true;
   setScene({ ...scene, sketch: undefined });
+  ui.prompt.focus();
 });
 
 /** The map at a stop's moment, with its events emphasised. @param {Stop} stop @param {Partial<Scene>} [changes] */
@@ -1033,7 +1086,13 @@ function askOrder(stops) {
     const placed = /** @type {string[]} */ (ordering.arrangement.slots);
     const correct = [...stops].sort((a, b) => a.time - b.time).map(stop => stop.id);
     ordering.lock();
-    placed.forEach((id, i) => cards.get(id)?.classList.add(placed[i] === correct[i] ? 'correct' : 'wrong'));
+    placed.forEach((id, i) => {
+      const card = cards.get(id);
+      if (!card) return;
+      const right = id === correct[i];
+      card.classList.add(right ? 'correct' : 'wrong');
+      card.append(Object.assign(document.createElement('span'), { className: 'ordering-result', textContent: right ? 'Originally correct' : 'Originally misplaced' }));
+    });
     root.classList.add('revealed');
     const right = placed.filter((id, i) => id === correct[i]).length;
     answer('order', stops.map(stop => ({ stop, score: placed.indexOf(stop.id) === correct.indexOf(stop.id) ? 1 : 0 })),
@@ -1056,8 +1115,13 @@ function askWhat(stop) {
       const right = option === stop.core;
       for (const other of /** @type {NodeListOf<HTMLButtonElement>} */ (answers.querySelectorAll('button'))) {
         other.disabled = true;
-        if (other.textContent === stop.core) other.classList.add('correct');
-        else if (other === button) other.classList.add('wrong');
+        if (other.textContent === stop.core) {
+          other.classList.add('correct');
+          other.prepend('Correct: ');
+        } else if (other === button) {
+          other.classList.add('wrong');
+          other.prepend('Your answer: ');
+        }
       }
       setScene(stopScene(stop, { callout: revealed(stop) }));
       answer('what', [{ stop, score: right ? 1 : 0 }], right ? 'Yes.' : `Not quite. In ${formatYear(stop.time)}: ${stop.core}.`);
@@ -1086,7 +1150,9 @@ function askYear(stop) {
     answer('year', [{ stop, score }], `${score >= PASS ? 'Yes' : 'Got there'}: ${when}.${wrong.some(Boolean) ? ` ${wrong.reduce((a, b) => a + b, 0)} wrong guesses on the way.` : ''}`);
   };
   /** @param {number} index */
+  const activeRun = run;
   const showStage = index => {
+    if (run !== activeRun) return;
     if (index >= stages.length) { finish(); return; }
     const stage = stages[index];
     const right = correctBlock(stage, stop.time);
@@ -1103,9 +1169,15 @@ function askYear(stop) {
           wrong[index]++;
           button.disabled = true;
           button.classList.add('out');
+          const enabled = [...blocks.querySelectorAll('button:not(:disabled)')];
+          const next = enabled.find(other => button.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING);
+          /** @type {HTMLButtonElement | undefined} */ (next ?? enabled.at(-1))?.focus();
           return;
         }
         button.classList.add('hit');
+        button.append(' ✓');
+        label.tabIndex = -1;
+        label.focus();
         for (const other of /** @type {NodeListOf<HTMLButtonElement>} */ (blocks.querySelectorAll('button'))) other.disabled = true;
         setTimeout(() => {
           fadeOut(element, [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-6px)' }], 140);
@@ -1117,7 +1189,10 @@ function askYear(stop) {
     element.append(label, blocks);
     ui.exercise.append(element);
     fadeIn(element, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }]);
-    /** @type {HTMLButtonElement} */ (blocks.firstElementChild)?.focus();
+    if (index > 0) {
+      label.tabIndex = -1;
+      label.focus();
+    }
   };
   showStage(0);
 }

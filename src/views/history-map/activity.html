@@ -1,10 +1,4 @@
 <section id="app">
-  <div id="map">
-    <canvas id="base" aria-hidden="true"></canvas>
-    <svg id="overlay" role="img" aria-label="Globe with historical regions, routes and places"></svg>
-    <div id="callouts" aria-hidden="true"></div>
-    <button id="practice-toggle" type="button" hidden>Practice what you learned</button>
-  </div>
   <header id="toolbar">
     <button type="button" data-vizint-open-setup aria-controls="theadoc-setup">Change story</button>
     <details id="layers" data-vizint-settings-inline>
@@ -16,15 +10,21 @@
       </div>
     </details>
   </header>
-  <div class="zoom" aria-label="Map zoom">
+  <div class="zoom" role="group" aria-label="Map zoom">
     <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
     <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+  </div>
+  <div id="map">
+    <canvas id="base" aria-hidden="true"></canvas>
+    <svg id="overlay" role="img" aria-label="Globe with historical regions, routes and places"></svg>
+    <div id="callouts" aria-hidden="true"></div>
+    <button id="practice-toggle" type="button" hidden>Practice what you learned</button>
   </div>
   <footer id="panel">
     <div id="explore">
       <div class="stop-head">
         <button id="prev" type="button" aria-label="Previous event">‹</button>
-        <div>
+        <div aria-live="polite" aria-atomic="true">
           <p class="stop-year"><b id="stop-year"></b> <span id="stop-count"></span></p>
           <h2 id="stop-core"></h2>
         </div>
@@ -37,14 +37,13 @@
         <p class="deeper-label">Sources</p>
         <ul id="source-list"></ul>
       </details>
-      <button id="back-to-stop" type="button" hidden></button>
     </div>
     <div id="practice" hidden>
       <div class="practice-head">
         <span id="round-step"></span>
         <ol id="round-dots" aria-hidden="true"></ol>
       </div>
-      <p id="prompt" role="status"></p>
+      <p id="prompt" role="status" tabindex="-1"></p>
       <div id="exercise"></div>
       <div id="actions">
         <button id="confirm" type="button" hidden>Check</button>
@@ -53,13 +52,17 @@
       </div>
     </div>
     <div id="timeline">
-      <output id="year" for="time"></output>
+      <div>
+        <span id="browse-label">Browsing</span>
+        <output id="year" for="time" aria-live="off"></output>
+      </div>
       <div id="track">
         <svg id="stems" aria-hidden="true"></svg>
+        <input id="time" type="range" step="1" aria-label="Map year">
         <div id="pins" role="group" aria-label="Events"></div>
-        <input id="time" type="range" step="1" aria-label="Year">
       </div>
     </div>
+    <button id="back-to-stop" type="button" hidden></button>
   </footer>
 </section>
 
