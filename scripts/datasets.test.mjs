@@ -134,3 +134,16 @@ test('the Africa map only contains African countries, groups and distractors', a
   const pack = await openPack(bytesSource(asBytes((await datasetStore.packDataset('africa-countries')).bytes)));
   assert.equal(pack.meta.mapName, 'map of Africa');
 });
+
+test('no world-physical polygon reads to d3 as more than half the globe', async () => {
+  const { geoArea } = await import('d3');
+  const { readdir, readFile } = await import('node:fs/promises');
+  const dir = new URL('../src/datasets/world-physical/files/', import.meta.url);
+  const files = ['110m.json', '50m.json', ...(await readdir(new URL('10m/', dir))).map(name => `10m/${name}`)];
+  for (const file of files) {
+    const layer = JSON.parse(await readFile(new URL(file, dir), 'utf8'));
+    for (const kind of ['land', 'lakes']) {
+      layer[kind].forEach((coordinates, i) => assert.ok(geoArea({ type: 'Polygon', coordinates }) < 2 * Math.PI, `${file} ${kind} ${i}`));
+    }
+  }
+});

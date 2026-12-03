@@ -8,6 +8,7 @@
 // CELL-degree cells so a view zoomed in to a region reads only a few entries.
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { geoArea } from 'd3';
 
 const CELL = 30;
 const DENSIFY = 1; // Degrees. Cell borders follow parallels, and d3 draws great circles.
@@ -19,6 +20,15 @@ const read = async name => JSON.parse(await readFile(join(source, name), 'utf8')
 const round = value => Math.round(value * 1000) / 1000;
 const quantize = points => points.map(([x, y]) => [round(x), round(y)])
   .filter((point, i, all) => i === 0 || point[0] !== all[i - 1][0] || point[1] !== all[i - 1][1]);
+
+// d3 reads an outer ring clockwise and a hole counter-clockwise. A tiny ring
+// that quantizing flattens can come out the other way round, and d3 then
+// fills everything but it: a lake drawn over the whole globe. No real piece of
+// land or lake covers half the sphere, so such a ring is dropped.
+const covers = ring => geoArea({ type: 'Polygon', coordinates: [ring] });
+const woundRight = (ring, hole) => hole ? covers(ring) > 2 * Math.PI : covers(ring) < 2 * Math.PI;
+/** A polygon without flattened rings, or null when its outer ring goes. */
+const sound = ([outer, ...holes]) => woundRight(outer, false) ? [outer, ...holes.filter(hole => woundRight(hole, true))] : null;
 
 const polygons = geometry => geometry.type === 'Polygon' ? [geometry.coordinates]
   : geometry.type === 'MultiPolygon' ? geometry.coordinates : [];
@@ -101,7 +111,7 @@ function layer(land, lakes, rivers, box) {
     if (!overlaps(bounds(polygon[0]), box)) return [];
     const [outer, ...holes] = polygon.map(ring => clipPolygonRing(ring, box));
     return outer ? [[outer, ...holes.filter(Boolean)]] : [];
-  }).filter(polygon => polygon.length && polygon[0].length >= 4);
+  }).filter(polygon => polygon.length && polygon[0].length >= 4).map(sound).filter(Boolean);
   const clipLines = collection => collection.flatMap(feature => lines(feature.geometry))
     .flatMap(line => box ? clipLine(line, box) : [quantize(line)]).filter(line => line.length >= 2);
   return { land: clipPolygons(land), lakes: clipPolygons(lakes), rivers: clipLines(rivers) };
