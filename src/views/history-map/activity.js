@@ -1169,6 +1169,13 @@ function askYear(stop) {
           wrong[index]++;
           button.disabled = true;
           button.classList.add('out');
+          // Three misses are enough: leave only the right block to pick.
+          if (wrong[index] >= 3) {
+            const buttons = /** @type {HTMLButtonElement[]} */ ([...blocks.querySelectorAll('button')]);
+            for (const other of buttons) if (other !== buttons[right]) { other.disabled = true; other.classList.add('out'); }
+            buttons[right].focus();
+            return;
+          }
           const enabled = [...blocks.querySelectorAll('button:not(:disabled)')];
           const next = enabled.find(other => button.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING);
           /** @type {HTMLButtonElement | undefined} */ (next ?? enabled.at(-1))?.focus();
