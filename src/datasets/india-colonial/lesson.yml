@@ -1,0 +1,1311 @@
+# India under European colonial rule, 1498–1947. From the first Portuguese
+# landing to independence and Partition: European trading posts, the East
+# India Company's conquest, Crown rule, famines and the national movement.
+#
+# Shapes are deliberately rough (see doc/history-maps.md). Company and British
+# territory are drawn as separate parts per presidency, with the largest
+# princely states (Mysore, Awadh, Hyderabad) as holes or gaps; princely states
+# covered about 40% of the area in 1947, far more than the holes show. A
+# point's span is the time it is shown on the map, not a fact to practise.
+# Contested numbers are given as attributed ranges in `more`, never in `core`.
+# sources.md lists each claim with a quote from the pinned source.
+title: India under Colonial Rule
+topic: Colonial India
+domain: [1490, 1950]
+reviewed: false
+layers:
+  posts: European trading posts
+  realms: Indian realms
+  british: Company and British rule
+  wars: Battles and wars
+  famines: Famines
+  movement: The independence movement
+  routes: Routes
+  states: Independent states
+
+sources:
+  vasco:
+    name: "Wikipedia: Vasco da Gama"
+    revision: [Vasco_da_Gama, 1386284964]
+  portuguese-india:
+    name: "Wikipedia: Portuguese India"
+    revision: [Portuguese_India, 1386459858]
+  goa-conquest:
+    name: "Wikipedia: Portuguese conquest of Goa"
+    revision: [Portuguese_conquest_of_Goa, 1379862472]
+  dutch-coromandel:
+    name: "Wikipedia: Dutch Coromandel"
+    revision: [Dutch_Coromandel, 1346015539]
+  pulicat:
+    name: "Wikipedia: Pulicat"
+    revision: [Pulicat, 1387149499]
+  surat:
+    name: "Wikipedia: Surat"
+    revision: [Surat, 1388670336]
+  eic:
+    name: "Wikipedia: East India Company"
+    revision: [East_India_Company, 1389350923]
+  fort-st-george:
+    name: "Wikipedia: Fort St. George"
+    revision: [Fort_St._George, 1388001854]
+  chennai:
+    name: "Wikipedia: Chennai"
+    revision: [Chennai, 1389345393]
+  mumbai:
+    name: "Wikipedia: History of Mumbai"
+    revision: [History_of_Mumbai, 1387142430]
+  french-india:
+    name: "Wikipedia: French India"
+    revision: [French_India, 1387460049]
+  pondicherry:
+    name: "Wikipedia: Pondicherry"
+    revision: [Pondicherry, 1387739039]
+  kolkata:
+    name: "Wikipedia: Kolkata"
+    revision: [Kolkata, 1388327088]
+  charnock:
+    name: "Wikipedia: Job Charnock"
+    revision: [Job_Charnock, 1378501913]
+  aurangzeb:
+    name: "Wikipedia: Aurangzeb"
+    revision: [Aurangzeb, 1388877906]
+  mughal:
+    name: "Wikipedia: Mughal Empire"
+    revision: [Mughal_Empire, 1389336573]
+  carnatic:
+    name: "Wikipedia: Carnatic wars"
+    revision: [Carnatic_wars, 1370610220]
+  plassey:
+    name: "Wikipedia: Battle of Plassey"
+    revision: [Battle_of_Plassey, 1381150568]
+  buxar:
+    name: "Wikipedia: Battle of Buxar"
+    revision: [Battle_of_Buxar, 1381670071]
+  allahabad:
+    name: "Wikipedia: Treaty of Allahabad"
+    revision: [Treaty_of_Allahabad, 1368931189]
+  bengal-1770:
+    name: "Wikipedia: Great Bengal famine of 1770"
+    revision: [Great_Bengal_famine_of_1770, 1388975353]
+  seringapatam:
+    name: "Wikipedia: Siege of Seringapatam (1799)"
+    revision: [Siege_of_Seringapatam_(1799), 1381152210]
+  tipu:
+    name: "Wikipedia: Tipu Sultan"
+    revision: [Tipu_Sultan, 1389025417]
+  maratha:
+    name: "Wikipedia: Maratha Empire"
+    revision: [Maratha_Empire, 1384074876]
+  third-maratha:
+    name: "Wikipedia: Third Anglo-Maratha War"
+    revision: [Third_Anglo-Maratha_War, 1370750299]
+  sikh-war:
+    name: "Wikipedia: Second Anglo-Sikh War"
+    revision: [Second_Anglo-Sikh_War, 1380520880]
+  sikh-empire:
+    name: "Wikipedia: Sikh Empire"
+    revision: [Sikh_Empire, 1387108958]
+  company-rule:
+    name: "Wikipedia: Company rule in India"
+    revision: [Company_rule_in_India, 1387583305]
+  rail:
+    name: "Wikipedia: Rail transport in India"
+    revision: [Rail_transport_in_India, 1387743664]
+  rebellion:
+    name: "Wikipedia: Indian Rebellion of 1857"
+    revision: [Indian_Rebellion_of_1857, 1387566172]
+  goi-act:
+    name: "Wikipedia: Government of India Act 1858"
+    revision: [Government_of_India_Act_1858, 1384052069]
+  raj:
+    name: "Wikipedia: British Raj"
+    revision: [British_Raj, 1386075962]
+  princely:
+    name: "Wikipedia: Princely state"
+    revision: [Princely_state, 1388312968]
+  famine-1876:
+    name: "Wikipedia: Great Famine of 1876–1878"
+    revision: [Great_Famine_of_1876–1878, 1383039393]
+  congress:
+    name: "Wikipedia: Indian National Congress"
+    revision: [Indian_National_Congress, 1388010796]
+  bengal-1905:
+    name: "Wikipedia: Partition of Bengal (1905)"
+    revision: [Partition_of_Bengal_(1905), 1376646077]
+  jallianwala:
+    name: "Wikipedia: Jallianwala Bagh massacre"
+    revision: [Jallianwala_Bagh_massacre, 1385801266]
+  salt-march:
+    name: "Wikipedia: Salt March"
+    revision: [Salt_March, 1388524134]
+  quit-india:
+    name: "Wikipedia: Quit India Movement"
+    revision: [Quit_India_Movement, 1379628188]
+  bengal-1943:
+    name: "Wikipedia: Bengal famine of 1943"
+    revision: [Bengal_famine_of_1943, 1388935956]
+  partition:
+    name: "Wikipedia: Partition of India"
+    revision: [Partition_of_India, 1389067957]
+  radcliffe:
+    name: "Wikipedia: Radcliffe Line"
+    revision: [Radcliffe_Line, 1381369736]
+  independence-act:
+    name: "Wikipedia: Indian Independence Act 1947"
+    revision: [Indian_Independence_Act_1947, 1387364622]
+  hyderabad:
+    name: "Wikipedia: Hyderabad State"
+    revision: [Hyderabad_State, 1385572083]
+  # Scholarly works, cited only for contested figures, and only where the
+  # pinned Wikipedia revision cites them for that figure.
+  dyson-2018:
+    name: "Tim Dyson: A Population History of India (Oxford University Press, 2018)"
+    primaryUrl: https://doi.org/10.1093/oso/9780198829058.001.0001
+  o-grada-2007:
+    name: "Cormac Ó Gráda: Making Famine History (Journal of Economic Literature 45:1, 2007)"
+    primaryUrl: https://doi.org/10.1257/jel.45.1.5
+  talbot-singh-2009:
+    name: "Ian Talbot and Gurharpal Singh: The Partition of India (Cambridge University Press, 2009)"
+    primaryUrl: https://openlibrary.org/isbn/9780521856614
+
+# Event icons: stroke-only paths on a 24×24 grid, drawn in the event's colour.
+icons:
+  ship:
+    paths:
+      - "M3 16h18l-3 4H6z"
+      - "M12 16V3"
+      - "M12 4l6 9h-6"
+      - "M12 6l-5 7h5"
+  town:
+    paths:
+      - "M3 21h18"
+      - "M5 21V11l4-4 4 4v10"
+      - "M13 21v-7l3-3 3 3v7"
+      - "M9 7V3"
+  fort:
+    paths:
+      - "M4 21V8h3v2h3V8h4v2h3V8h3v13z"
+      - "M10 21v-5a2 2 0 0 1 4 0v5"
+  coins:
+    paths:
+      - "M5 6c0 1.5 3 2.5 7 2.5s7-1 7-2.5-3-2.5-7-2.5-7 1-7 2.5"
+      - "M5 6v5c0 1.5 3 2.5 7 2.5s7-1 7-2.5V6"
+      - "M5 11v5c0 1.5 3 2.5 7 2.5s7-1 7-2.5v-5"
+  crown:
+    paths:
+      - "M4 18 3 7l5 4 4-7 4 7 5-4-1 11z"
+      - "M4 21h16"
+  swords:
+    paths:
+      - "M4 4l11 11"
+      - "M20 4 9 15"
+      - "M13 17l4-4"
+      - "M7 13l4 4"
+      - "M4 20l3-3"
+      - "M20 20l-3-3"
+  treaty:
+    paths:
+      - "M6 3h10l3 3v15H6z"
+      - "M9 8h7"
+      - "M9 12h7"
+      - "M9 16h3"
+      - "M14 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0"
+  bowl:
+    paths:
+      - "M3 11h18a9 9 0 0 1-18 0"
+      - "M8 21h8"
+      - "M9 3v4"
+      - "M15 3v4"
+  train:
+    paths:
+      - "M6 3h12v12a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z"
+      - "M6 10h12"
+      - "M9 18l-3 4"
+      - "M15 18l3 4"
+  flame:
+    paths:
+      - "M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z"
+  assembly:
+    paths:
+      - "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"
+      - "M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"
+      - "M12 3v3"
+      - "M12 18v3"
+      - "M3 12h3"
+      - "M18 12h3"
+  split:
+    paths:
+      - "M12 3v18"
+      - "M4 8l4 4-4 4"
+      - "M20 8l-4 4 4 4"
+  memorial:
+    paths:
+      - "M12 3v4"
+      - "M9 21V9h6v12"
+      - "M6 21h12"
+  salt:
+    paths:
+      - "M12 3l7 4v8l-7 4-7-4V7z"
+      - "M5 7l7 4 7-4"
+      - "M12 11v8"
+  voice:
+    paths:
+      - "M3 10v4h4l8 5V5l-8 5z"
+      - "M18 9a4 4 0 0 1 0 6"
+
+entities:
+  # European trading posts and towns
+  calicut:
+    shape: point
+    label: Calicut (Kozhikode)
+    color: "#2e7d32"
+    layer: posts
+    span: [1498, 1500]
+    at: [75.72, 11.38]
+    radius: 15
+    tier: consensus
+    sources: [vasco]
+
+  goa:
+    shape: point
+    label: Goa
+    color: "#2e7d32"
+    layer: posts
+    span: [1510, 1950]
+    at: [73.91, 15.50]
+    radius: 10
+    tier: consensus
+    sources: [goa-conquest, portuguese-india]
+
+  surat:
+    shape: point
+    label: Surat
+    color: "#b22222"
+    layer: posts
+    span: [1612, 1700]
+    at: [72.83, 21.17]
+    radius: 10
+    tier: consensus
+    sources: [surat, eic]
+
+  pulicat:
+    shape: point
+    label: Pulicat
+    color: "#e07b00"
+    layer: posts
+    span: [1613, 1825]
+    at: [80.32, 13.42]
+    radius: 10
+    tier: consensus
+    sources: [pulicat, dutch-coromandel]
+
+  madras:
+    shape: point
+    label: Madras (Chennai)
+    color: "#b22222"
+    layer: posts
+    span: [1639, 1950]
+    at: [80.29, 13.08]
+    radius: 10
+    tier: consensus
+    sources: [fort-st-george, chennai]
+
+  bombay:
+    shape: point
+    label: Bombay (Mumbai)
+    color: "#b22222"
+    layer: posts
+    span: [1661, 1950]
+    at: [72.84, 18.94]
+    radius: 10
+    tier: consensus
+    sources: [mumbai]
+
+  pondicherry:
+    shape: point
+    label: Pondicherry (Puducherry)
+    color: "#1f4e9c"
+    layer: posts
+    span: [1674, 1950]
+    at: [79.83, 11.93]
+    radius: 10
+    tier: consensus
+    sources: [pondicherry, french-india]
+
+  calcutta:
+    shape: point
+    label: Calcutta (Kolkata)
+    color: "#b22222"
+    layer: posts
+    span: [1690, 1950]
+    at: [88.35, 22.57]
+    radius: 10
+    tier: consensus
+    sources: [charnock, kolkata]
+
+  # Battles
+  plassey:
+    shape: point
+    label: Plassey (Palashi)
+    color: "#7a2e2e"
+    layer: wars
+    span: [1757, 1759]
+    at: [88.25, 23.80]
+    radius: 10
+    tier: consensus
+    sources: [plassey]
+
+  wandiwash:
+    shape: point
+    label: Wandiwash (Vandavasi)
+    color: "#7a2e2e"
+    layer: wars
+    span: [1760, 1761]
+    at: [79.60, 12.50]
+    radius: 10
+    tier: consensus
+    sources: [carnatic]
+
+  buxar:
+    shape: point
+    label: Buxar
+    color: "#7a2e2e"
+    layer: wars
+    span: [1764, 1766]
+    at: [83.98, 25.57]
+    radius: 10
+    tier: consensus
+    sources: [buxar, allahabad]
+
+  seringapatam:
+    shape: point
+    label: Seringapatam (Srirangapatna)
+    color: "#7a2e2e"
+    layer: wars
+    span: [1799, 1800]
+    at: [76.68, 12.42]
+    radius: 8
+    tier: consensus
+    sources: [seringapatam]
+
+  meerut:
+    shape: point
+    label: Meerut
+    color: "#7a2e2e"
+    layer: wars
+    span: [1857, 1858]
+    at: [77.71, 28.98]
+    radius: 8
+    tier: consensus
+    sources: [rebellion]
+
+  delhi:
+    shape: point
+    label: Delhi
+    color: "#7a2e2e"
+    layer: wars
+    span: [1857, 1858]
+    at: [77.23, 28.65]
+    radius: 8
+    tier: consensus
+    sources: [rebellion]
+
+  # The independence movement
+  amritsar:
+    shape: point
+    label: Jallianwala Bagh, Amritsar
+    color: "#ef6c00"
+    layer: movement
+    span: [1919, 1920]
+    at: [74.88, 31.62]
+    radius: 6
+    tier: consensus
+    sources: [jallianwala]
+
+  sabarmati:
+    shape: point
+    label: Sabarmati Ashram
+    color: "#ef6c00"
+    layer: movement
+    span: [1930, 1931]
+    at: [72.58, 23.06]
+    radius: 6
+    tier: consensus
+    sources: [salt-march]
+
+  dandi:
+    shape: point
+    label: Dandi
+    color: "#ef6c00"
+    layer: movement
+    span: [1930, 1931]
+    at: [72.62, 21.33]
+    radius: 6
+    tier: consensus
+    sources: [salt-march]
+
+  thane:
+    shape: point
+    label: Thane
+    color: "#455a64"
+    layer: british
+    span: [1853, 1855]
+    at: [72.98, 19.20]
+    radius: 6
+    tier: consensus
+    sources: [rail]
+
+  # Routes
+  da-gama-route:
+    shape: line
+    label: Da Gama's crossing from Malindi
+    color: "#2e7d32"
+    layer: routes
+    span: [1498, 1500]
+    path: [[40.12, -3.22], [50.0, 2.0], [62.0, 7.0], [70.0, 10.0], calicut]
+    directed: true
+    tier: uncertain
+    sources: [vasco]
+
+  railway:
+    shape: line
+    label: Bombay–Thane railway
+    color: "#455a64"
+    layer: british
+    span: [1853, 1950]
+    path: [bombay, [72.86, 19.05], thane]
+    tier: consensus
+    sources: [rail]
+
+  rebels-to-delhi:
+    shape: line
+    label: Rebels march on Delhi
+    color: "#7a2e2e"
+    layer: wars
+    span: [1857, 1858]
+    path: [meerut, [77.45, 28.85], delhi]
+    directed: true
+    tier: consensus
+    sources: [rebellion]
+
+  salt-route:
+    shape: line
+    label: Salt March
+    color: "#ef6c00"
+    layer: movement
+    span: [1930, 1931]
+    path: [sabarmati, [72.86, 22.69], [72.92, 22.30], [73.00, 21.75], [72.90, 21.45], dandi]
+    directed: true
+    tier: uncertain
+    sources: [salt-march]
+
+  # Indian realms
+  mughal-empire:
+    shape: polygon
+    label: Mughal Empire
+    color: "#6a1b9a"
+    layer: realms
+    span: [1600, 1857]
+    tier: uncertain
+    sources: [mughal, aurangzeb]
+    keyframes:
+      1600: [[69.0, 34.5], [71.5, 35.3], [74.5, 34.6], [76.5, 32.8], [78.5, 30.8], [81.0, 29.2], [84.0, 27.4], [88.0, 26.6], [90.5, 25.6], [91.0, 23.5], [89.5, 21.9], [87.0, 21.4], [84.0, 22.0], [80.0, 21.5], [77.0, 20.5], [74.5, 20.0], [72.8, 20.2], [72.5, 21.2], [70.5, 20.8], [68.9, 22.5], [67.0, 24.5], [66.3, 26.5], [67.0, 29.5], [67.5, 32.0]]
+      1700: [[69.0, 34.5], [71.5, 35.3], [74.5, 34.6], [76.5, 32.8], [78.5, 30.8], [81.0, 29.2], [84.0, 27.4], [88.0, 26.6], [91.5, 26.0], [92.5, 24.0], [91.8, 22.3], [89.5, 21.8], [87.0, 21.0], [85.5, 19.7], [84.0, 18.3], [82.0, 16.6], [80.3, 15.0], [80.2, 13.0], [79.0, 11.5], [77.0, 11.5], [75.5, 13.5], [74.2, 15.5], [73.2, 17.5], [72.8, 19.5], [72.5, 21.2], [70.5, 20.8], [68.9, 22.5], [67.0, 24.5], [66.3, 26.5], [67.0, 29.5], [67.5, 32.0]]
+      1720: [[70.0, 33.8], [71.8, 34.8], [74.5, 34.4], [76.5, 32.8], [78.5, 30.8], [81.0, 29.2], [84.0, 27.4], [88.0, 26.6], [91.0, 25.8], [92.0, 24.0], [91.5, 22.4], [89.5, 21.8], [87.0, 21.0], [85.0, 20.0], [82.0, 18.0], [80.0, 16.5], [78.5, 15.0], [76.5, 15.0], [74.5, 16.0], [73.2, 17.8], [72.8, 19.5], [72.5, 21.2], [70.5, 20.8], [68.9, 22.5], [67.5, 24.5], [67.0, 27.0], [68.0, 30.0], [69.0, 32.0]]
+      1760: [[76.4, 29.5], [77.5, 29.9], [78.4, 29.6], [78.8, 28.0], [77.9, 27.2], [76.6, 27.6], [76.0, 28.6]]
+      1857: [[76.6, 29.3], [77.5, 29.6], [78.2, 29.3], [78.5, 28.2], [77.8, 27.6], [76.8, 27.9], [76.3, 28.6]]
+
+  maratha:
+    shape: polygon
+    label: Maratha Empire
+    color: "#e6a100"
+    layer: realms
+    span: [1674, 1818]
+    tier: uncertain
+    sources: [maratha, third-maratha]
+    keyframes:
+      1674: [[73.0, 19.3], [74.0, 19.4], [74.6, 18.6], [74.8, 17.2], [74.2, 15.9], [73.6, 15.9], [73.1, 17.3]]
+      1760: [[72.8, 21.0], [73.5, 23.5], [75.5, 26.0], [77.0, 28.0], [78.5, 27.4], [80.0, 26.0], [82.0, 24.0], [84.5, 22.0], [86.5, 21.5], [85.0, 19.5], [82.0, 18.0], [79.5, 17.5], [77.5, 16.0], [75.5, 14.5], [74.0, 15.0], [73.0, 17.0], [72.8, 19.0]]
+      1805: [[73.0, 21.0], [74.0, 24.0], [76.5, 26.5], [78.5, 26.0], [80.5, 24.0], [82.5, 22.0], [82.0, 20.0], [80.0, 18.0], [77.5, 16.0], [75.5, 14.8], [74.0, 15.0], [73.0, 17.0], [72.8, 19.0]]
+      1818: [[74.0, 22.5], [75.5, 25.5], [77.5, 25.8], [79.0, 24.0], [80.5, 22.0], [79.5, 20.5], [77.0, 20.5], [75.5, 21.0]]
+
+  mysore:
+    shape: polygon
+    label: Kingdom of Mysore
+    color: "#00897b"
+    layer: realms
+    span: [1782, 1799]
+    tier: uncertain
+    sources: [tipu, seringapatam]
+    keyframes:
+      1785: [[74.6, 15.2], [76.5, 15.5], [78.0, 14.5], [78.8, 13.2], [78.3, 11.6], [77.0, 10.8], [76.0, 10.5], [75.2, 11.5], [74.7, 13.0]]
+      1792: [[75.3, 14.2], [76.6, 14.3], [77.8, 13.4], [77.6, 12.0], [76.6, 11.6], [75.7, 12.2], [75.2, 13.2]]
+
+  sikh-empire:
+    shape: polygon
+    label: Sikh Empire
+    color: "#0277bd"
+    layer: realms
+    span: [1799, 1849]
+    tier: uncertain
+    sources: [sikh-empire, sikh-war]
+    keyframes:
+      1799: [[73.8, 32.2], [75.2, 32.2], [75.3, 31.2], [74.0, 30.9]]
+      1839: [[70.6, 33.6], [71.6, 34.8], [73.0, 35.8], [74.5, 36.0], [76.5, 35.0], [77.8, 34.0], [77.0, 32.8], [76.5, 31.5], [75.2, 30.9], [73.5, 30.0], [71.5, 29.3], [70.5, 30.0], [70.0, 31.8]]
+      1849: [[70.6, 33.6], [71.6, 34.8], [73.0, 35.8], [74.5, 36.0], [76.5, 35.0], [77.8, 34.0], [77.0, 32.8], [76.5, 31.5], [75.2, 30.9], [73.5, 30.0], [71.5, 29.3], [70.5, 30.0], [70.0, 31.8]]
+
+  # Company and British rule: one part per presidency; princely states are
+  # gaps between the parts or holes inside them.
+  company-rule:
+    shape: polygon
+    label: East India Company territory
+    color: "#b22222"
+    layer: british
+    span: [1757, 1857]
+    tier: uncertain
+    sources: [company-rule, allahabad, third-maratha, sikh-war, seringapatam]
+    keyframes:
+      1757:
+        bengal: [[88.0, 22.9], [88.7, 22.9], [88.7, 22.1], [88.0, 22.1]]
+        madras: [[79.9, 13.4], [80.4, 13.4], [80.3, 12.5], [79.8, 12.5]]
+      1765:
+        bengal: [[83.5, 27.3], [86.0, 26.6], [88.2, 26.4], [89.8, 26.3], [92.0, 25.0], [92.3, 22.8], [91.8, 22.3], [90.0, 21.8], [88.3, 21.6], [87.0, 21.6], [86.0, 22.5], [84.0, 24.0], [83.3, 25.5]]
+        madras: [[79.6, 13.8], [80.4, 13.8], [80.3, 12.3], [79.6, 12.3]]
+      # Between two keyframes a shape morphs, so each annexation repeats the
+      # previous keyframe the year before: Bombay 1818, Sindh 1843, Punjab 1849, Nagpur
+      # 1854, Awadh 1856.
+      1805: &company-1805
+        bengal: &bengal-1805
+          outer: [[76.8, 29.0], [78.5, 30.0], [80.5, 28.8], [84.0, 27.5], [86.0, 26.6], [88.2, 26.4], [89.8, 26.3], [92.0, 25.0], [92.3, 22.8], [91.8, 22.3], [90.0, 21.8], [88.3, 21.6], [87.0, 20.5], [86.0, 19.8], [84.5, 20.5], [83.5, 23.0], [82.0, 24.8], [80.0, 25.5], [78.5, 26.8], [77.0, 27.8]]
+          holes:
+            awadh: [[80.0, 27.8], [82.5, 27.3], [83.0, 26.3], [81.5, 25.9], [80.2, 26.3]]
+        madras: &madras
+          outer: [[84.5, 19.3], [83.0, 18.0], [80.5, 15.8], [80.3, 13.2], [79.8, 10.3], [79.2, 9.2], [78.2, 8.9], [77.6, 9.4], [77.2, 10.0], [76.2, 10.5], [75.5, 11.8], [74.8, 13.0], [74.4, 14.5], [75.5, 15.2], [77.0, 15.3], [78.0, 15.6], [79.0, 16.5], [81.0, 17.5], [82.5, 18.8], [84.0, 19.8]]
+          holes:
+            mysore: [[75.5, 13.9], [76.6, 14.0], [77.6, 13.2], [77.5, 12.1], [76.6, 11.7], [75.7, 12.3]]
+      1817: *company-1805
+      1818: &company-1818
+        bengal: *bengal-1805
+        madras: *madras
+        bombay: &bombay [[72.6, 21.5], [74.2, 21.6], [75.5, 20.5], [75.5, 18.5], [75.0, 16.5], [74.3, 15.7], [73.6, 15.8], [73.0, 17.5], [72.8, 19.5]]
+      1842: *company-1818
+      1843: &company-1843
+        bengal: *bengal-1805
+        madras: *madras
+        bombay: *bombay
+        sindh: &sindh [[67.0, 24.6], [66.7, 25.5], [67.3, 27.5], [68.3, 28.6], [69.8, 28.4], [70.6, 27.5], [71.0, 26.0], [70.5, 24.6], [69.0, 24.0], [68.2, 23.7]]
+      1848: *company-1843
+      1849: &company-1849
+        bengal: &bengal-1849
+          outer: [[70.5, 33.5], [71.6, 34.5], [73.5, 34.0], [75.0, 32.6], [76.6, 32.2], [77.8, 31.0], [79.0, 30.3], [80.5, 28.8], [84.0, 27.5], [88.0, 26.6], [90.5, 26.8], [93.5, 26.8], [95.8, 27.8], [96.0, 27.0], [94.5, 25.2], [93.5, 24.0], [92.6, 23.5], [92.3, 22.8], [91.8, 22.3], [90.0, 21.8], [88.3, 21.6], [87.0, 20.5], [86.0, 19.8], [84.5, 20.5], [83.5, 23.0], [82.0, 24.8], [80.0, 25.5], [78.0, 26.0], [76.0, 27.5], [74.5, 29.5], [72.5, 29.0], [70.8, 29.5], [70.3, 31.5]]
+          holes:
+            awadh: [[80.0, 27.8], [82.5, 27.3], [83.0, 26.3], [81.5, 25.9], [80.2, 26.3]]
+        madras: *madras
+        bombay: *bombay
+        sindh: *sindh
+      1853: *company-1849
+      1854: &company-1854
+        bengal: *bengal-1849
+        madras: *madras
+        bombay: *bombay
+        sindh: *sindh
+        nagpur: &nagpur [[76.5, 21.3], [78.5, 21.8], [80.5, 22.0], [82.5, 21.5], [82.0, 19.8], [80.5, 19.0], [78.5, 19.6], [77.0, 20.2]]
+      1855: *company-1854
+      1856: &company-1856
+        bengal: [[70.5, 33.5], [71.6, 34.5], [73.5, 34.0], [75.0, 32.6], [76.6, 32.2], [77.8, 31.0], [79.0, 30.3], [80.5, 28.8], [84.0, 27.5], [88.0, 26.6], [90.5, 26.8], [93.5, 26.8], [95.8, 27.8], [96.0, 27.0], [94.5, 25.2], [93.5, 24.0], [92.6, 23.5], [92.3, 22.8], [91.8, 22.3], [90.0, 21.8], [88.3, 21.6], [87.0, 20.5], [86.0, 19.8], [84.5, 20.5], [83.5, 23.0], [82.0, 24.8], [80.0, 25.5], [78.0, 26.0], [76.0, 27.5], [74.5, 29.5], [72.5, 29.0], [70.8, 29.5], [70.3, 31.5]]
+        madras: *madras
+        bombay: *bombay
+        sindh: *sindh
+        nagpur: *nagpur
+      1857: *company-1856
+
+  british-india:
+    shape: polygon
+    label: British India
+    color: "#b22222"
+    layer: british
+    span: [1858, 1946]
+    tier: uncertain
+    sources: [raj, goi-act, princely]
+    keyframes:
+      1858: *company-1856
+      1946: *company-1856
+
+  eastern-bengal:
+    shape: polygon
+    label: Eastern Bengal and Assam
+    color: "#00838f"
+    layer: british
+    span: [1905, 1911]
+    tier: uncertain
+    sources: [bengal-1905]
+    keyframes:
+      1905: [[88.0, 26.5], [89.8, 26.3], [92.0, 26.6], [95.5, 27.8], [96.0, 27.2], [94.0, 25.0], [93.0, 23.5], [92.3, 22.5], [91.8, 22.3], [90.5, 21.9], [89.2, 21.9], [88.7, 23.0], [88.3, 24.5], [88.0, 25.5]]
+
+  # Famines
+  famine-1770:
+    shape: point
+    label: Bengal famine of 1770
+    color: "#5d4037"
+    layer: famines
+    span: [1769, 1771]
+    at: [87.5, 24.5]
+    radius: 300
+    tier: uncertain
+    sources: [bengal-1770]
+
+  famine-1876:
+    shape: polygon
+    label: Great Famine of 1876–1878
+    color: "#5d4037"
+    layer: famines
+    span: [1876, 1878]
+    tier: uncertain
+    sources: [famine-1876]
+    keyframes:
+      1876: [[73.5, 19.5], [77.5, 20.0], [80.5, 18.5], [81.5, 16.5], [80.3, 13.5], [79.0, 11.0], [77.0, 10.5], [75.5, 12.5], [74.5, 15.0], [73.8, 17.0]]
+
+  famine-1943:
+    shape: point
+    label: Bengal famine of 1943
+    color: "#5d4037"
+    layer: famines
+    span: [1943, 1944]
+    at: [89.5, 23.5]
+    radius: 250
+    tier: uncertain
+    sources: [bengal-1943]
+
+  # Independent India and Pakistan. Kashmir, whose accession was disputed,
+  # is left out of both.
+  india-1947:
+    shape: polygon
+    label: India
+    color: "#ff8f00"
+    layer: states
+    span: [1947, 1950]
+    tier: uncertain
+    sources: [partition, radcliffe, hyderabad]
+    keyframes:
+      1947:
+        main:
+          outer: [[68.2, 23.6], [70.5, 24.4], [71.0, 26.5], [72.5, 28.0], [74.0, 29.8], [74.6, 31.1], [75.3, 32.3], [76.5, 32.8], [78.0, 31.8], [79.0, 30.8], [80.5, 29.0], [84.0, 27.5], [88.0, 26.8], [88.0, 26.4], [88.1, 24.9], [88.6, 24.3], [88.8, 22.9], [89.1, 21.7], [87.5, 21.0], [86.5, 20.0], [85.0, 19.2], [82.0, 16.6], [80.2, 15.0], [80.2, 13.0], [79.8, 10.3], [78.2, 8.9], [77.5, 8.1], [76.5, 8.9], [75.7, 11.5], [74.7, 13.5], [73.8, 15.8], [73.0, 18.0], [72.7, 21.0], [70.5, 20.8], [69.0, 22.3]]
+          holes:
+            hyderabad: [[76.0, 19.5], [78.0, 19.9], [80.5, 19.0], [81.0, 17.5], [80.0, 16.3], [78.0, 15.8], [76.5, 16.5], [75.8, 18.0]]
+        northeast: [[89.9, 26.6], [92.0, 26.9], [95.5, 28.0], [96.5, 27.5], [95.0, 26.0], [94.0, 24.0], [93.3, 22.5], [92.6, 23.0], [92.4, 24.2], [92.0, 25.1], [90.5, 25.3]]
+      1948:
+        main: [[68.2, 23.6], [70.5, 24.4], [71.0, 26.5], [72.5, 28.0], [74.0, 29.8], [74.6, 31.1], [75.3, 32.3], [76.5, 32.8], [78.0, 31.8], [79.0, 30.8], [80.5, 29.0], [84.0, 27.5], [88.0, 26.8], [88.0, 26.4], [88.1, 24.9], [88.6, 24.3], [88.8, 22.9], [89.1, 21.7], [87.5, 21.0], [86.5, 20.0], [85.0, 19.2], [82.0, 16.6], [80.2, 15.0], [80.2, 13.0], [79.8, 10.3], [78.2, 8.9], [77.5, 8.1], [76.5, 8.9], [75.7, 11.5], [74.7, 13.5], [73.8, 15.8], [73.0, 18.0], [72.7, 21.0], [70.5, 20.8], [69.0, 22.3]]
+        northeast: [[89.9, 26.6], [92.0, 26.9], [95.5, 28.0], [96.5, 27.5], [95.0, 26.0], [94.0, 24.0], [93.3, 22.5], [92.6, 23.0], [92.4, 24.2], [92.0, 25.1], [90.5, 25.3]]
+
+  pakistan-1947:
+    shape: polygon
+    label: Pakistan
+    color: "#1b5e20"
+    layer: states
+    span: [1947, 1950]
+    tier: uncertain
+    sources: [partition, radcliffe]
+    keyframes:
+      1947:
+        west: [[61.6, 25.2], [66.5, 25.4], [67.3, 24.0], [68.2, 23.6], [70.5, 24.4], [71.0, 26.5], [72.5, 28.0], [74.0, 29.8], [74.6, 31.1], [75.3, 32.3], [74.4, 32.9], [73.6, 34.4], [72.8, 35.2], [71.5, 36.2], [70.5, 34.5], [69.5, 33.5], [69.5, 31.5], [67.0, 31.5], [66.0, 29.8], [63.0, 29.5], [61.0, 29.5]]
+        east: [[88.0, 26.4], [89.8, 26.4], [90.5, 25.2], [92.0, 25.1], [92.4, 24.2], [91.8, 23.0], [92.6, 21.2], [92.3, 20.7], [91.5, 22.3], [90.5, 22.0], [89.1, 21.7], [88.8, 22.9], [88.6, 24.3], [88.1, 24.9]]
+
+stops:
+  - id: calicut
+    time: 1498
+    icon: ship
+    title: Da Gama at Calicut
+    core: Vasco da Gama reaches India by sea at Calicut
+    camera: {fit: [da-gama-route]}
+    focus: [calicut, da-gama-route]
+    text: >-
+      Sailing around the Cape of Good Hope and then across the Indian Ocean from Malindi, his fleet
+      reached Kappad near Calicut (Kozhikode) on 20 May 1498.
+    more: >-
+      It was the first sea route from Europe to India. Unchallenged access to the spice routes
+      boosted the economy of the Portuguese Empire.
+    sources: [vasco]
+    ask:
+      what:
+        distractors:
+          - "Vasco da Gama founds a colony at Goa"
+          - "Vasco da Gama reaches India overland through Persia"
+          - "Portuguese ships conquer Calicut"
+      place: {target: da-gama-route}
+
+  - id: goa
+    time: 1510
+    icon: swords
+    title: Goa taken
+    core: Albuquerque takes Goa from the Sultanate of Bijapur
+    camera: {center: [74.5, 15.5], zoom: 4}
+    focus: [goa]
+    text: >-
+      Goa became the capital of Portuguese India, a chain of coastal bases that included Cochin,
+      Bombay, Daman and Chaul.
+    more: >-
+      Albuquerque's orders were to take Hormuz, Aden and Malacca, not Goa. Goa stayed Portuguese
+      until India annexed it in December 1961.
+    sources: [goa-conquest, portuguese-india]
+    ask:
+      what:
+        distractors:
+          - "Albuquerque takes Calicut from its Zamorin"
+          - "The Mughals take Goa from the Portuguese"
+          - "Albuquerque founds Bombay as his capital"
+      place: {target: goa}
+
+  - id: surat
+    time: 1612
+    icon: coins
+    title: Factory at Surat
+    core: England opens its first Indian factory at Surat
+    camera: {center: [73.5, 21.0], zoom: 4}
+    focus: [surat]
+    text: >-
+      A factory was a trading post. Surat was a busy port of the Mughal Empire, and the same year
+      the East India Company defeated the Portuguese at the Battle of Swally nearby.
+    more: >-
+      The company had been chartered on 31 December 1600. In 1615 James I sent Sir Thomas Roe to
+      the Mughal emperor Jahangir to win the right to reside and set up factories in Surat and
+      elsewhere.
+    sources: [surat, eic]
+    ask:
+      what:
+        distractors:
+          - "The Dutch open their first Indian factory at Surat"
+          - "England opens its first Indian factory at Madras"
+          - "The Mughals close Surat to European traders"
+      place: {target: surat}
+
+  - id: pulicat
+    time: 1613
+    icon: fort
+    title: The Dutch at Pulicat
+    core: The Dutch build Fort Geldria at Pulicat
+    camera: {center: [80.0, 13.5], zoom: 4}
+    focus: [pulicat]
+    text: >-
+      The fort was the Dutch Republic's first settlement in India and the capital of Dutch
+      Coromandel, the Dutch East India Company's governorate on the east coast.
+    more: >-
+      Dutch rule of Pulicat lasted, with two short breaks, until 1825, when Dutch Coromandel was
+      ceded to the British under the Anglo-Dutch Treaty of 1824.
+    sources: [pulicat, dutch-coromandel]
+    ask:
+      what:
+        distractors:
+          - "The Portuguese build a fort at Pulicat"
+          - "The Dutch take Goa from the Portuguese"
+          - "The English build Fort St George at Pulicat"
+      place: {target: pulicat}
+
+  - id: madras
+    time: 1639
+    icon: fort
+    title: Madras
+    core: The Company gets land for a fort at Madras
+    camera: {center: [80.0, 13.0], zoom: 4}
+    focus: [madras]
+    text: >-
+      Francis Day obtained a strip of coast from the local Nayaka. Fort St George, finished in
+      1644, was the first English fortress in India.
+    more: >-
+      The fort was named for St George's Day, on which it was completed. Settlements and trade grew
+      around it, and the city of Madras with them.
+    sources: [fort-st-george, chennai]
+    ask:
+      what:
+        distractors:
+          - "The Company gets land for a fort at Calcutta"
+          - "The French buy land for a fort at Madras"
+          - "The Mughals grant the Company all of Bengal"
+      place: {target: madras}
+
+  - id: bombay
+    time: 1668
+    icon: crown
+    title: Bombay to the Company
+    core: Charles II hands Bombay to the East India Company
+    camera: {center: [73.2, 19.0], zoom: 4}
+    focus: [bombay]
+    text: >-
+      Bombay had come to England in 1661 as part of Catherine of Braganza's dowry when she married
+      Charles II. He passed it to the Company for a rent of £10 a year.
+    more: >-
+      George Oxenden became the first Governor of Bombay under the Company in September 1668.
+    sources: [mumbai, eic]
+    ask:
+      what:
+        distractors:
+          - "Portugal sells Goa to the East India Company"
+          - "Charles II hands Madras to the East India Company"
+          - "The Company buys Bombay from the Mughal emperor"
+      place: {target: bombay}
+
+  - id: pondicherry
+    time: 1674
+    icon: ship
+    title: The French at Pondicherry
+    core: The French East India Company settles at Pondicherry
+    camera: {center: [79.8, 12.5], zoom: 4}
+    focus: [pondicherry]
+    text: >-
+      Pondicherry became the chief French settlement in India. Its governor François Martin built
+      up the town and its trade.
+    more: >-
+      France had acquired the land in 1673. Chandernagore in Bengal followed in 1692. French India
+      became part of the Republic of India, de facto, in 1950 and 1954.
+    sources: [pondicherry, french-india]
+    ask:
+      what:
+        distractors:
+          - "The Dutch East India Company settles at Pondicherry"
+          - "The French East India Company settles at Goa"
+          - "The French take Madras from the English"
+      place: {target: pondicherry}
+
+  - id: calcutta
+    time: 1690
+    icon: town
+    title: Calcutta
+    core: Job Charnock sets up the Company's base at Calcutta
+    camera: {center: [88.4, 22.8], zoom: 5}
+    focus: [calcutta]
+    text: >-
+      The Company had lost a war with the Mughals and had to seek Aurangzeb's pardon. Allowed back
+      into Bengal, Charnock set up his headquarters on 24 August 1690.
+    more: >-
+      Charnock is often called the founder of Calcutta. In 2003 the Calcutta High Court ruled that
+      he ought not to be seen as its sole founder, since a trading centre stood on the site long
+      before.
+    sources: [charnock, kolkata, eic]
+    ask:
+      what:
+        distractors:
+          - "Job Charnock sets up the Company's base at Madras"
+          - "Aurangzeb expels the Company from Bengal for good"
+          - "The French set up a base at Calcutta"
+      place: {target: calcutta}
+
+  - id: aurangzeb
+    time: 1707
+    icon: crown
+    title: Death of Aurangzeb
+    core: Aurangzeb dies with the Mughal Empire at its largest
+    camera: {fit: [mughal-empire]}
+    focus: [mughal-empire]
+    text: >-
+      Under Aurangzeb the empire spanned nearly the whole subcontinent. Its imperial structure
+      lasted only until about 1720.
+    more: >-
+      By 1760 the emperor ruled little more than the region around Delhi. Maratha families extended
+      their conquests into northern and central India.
+    sources: [aurangzeb, mughal, maratha]
+    ask:
+      what:
+        distractors:
+          - "Akbar dies with the Mughal Empire at its largest"
+          - "Aurangzeb dies after losing Delhi to the British"
+          - "Aurangzeb is crowned as the first Mughal emperor"
+      place: {target: mughal-empire}
+
+  - id: plassey
+    time: 1757
+    icon: swords
+    title: Plassey
+    core: Clive defeats the Nawab of Bengal at Plassey
+    camera: {center: [88.3, 23.3], zoom: 5}
+    focus: [plassey, company-rule]
+    text: >-
+      Clive had bribed Mir Jafar, the commander of Siraj-ud-Daulah's army, with the promise of the
+      throne. Mir Jafar's betrayal decided the battle.
+    more: >-
+      Plassey (Palashi) lies on the Hooghly about 150 km north of Calcutta. Siraj-ud-Daulah was the
+      last independent Nawab of Bengal; Mir Jafar was made Nawab after him.
+    sources: [plassey, kolkata]
+    ask:
+      what:
+        distractors:
+          - "The Nawab of Bengal defeats Clive at Plassey"
+          - "Clive defeats the French at Plassey"
+          - "Clive defeats the Mughal emperor at Delhi"
+      place: {target: plassey}
+
+  - id: wandiwash
+    time: 1760
+    icon: swords
+    title: Wandiwash
+    core: The British defeat the French at Wandiwash
+    camera: {center: [79.7, 12.3], zoom: 4}
+    focus: [wandiwash, pondicherry]
+    text: >-
+      Three Carnatic Wars set the British and French companies against each other in the south.
+      After Wandiwash, Pondicherry fell to the British in 1761.
+    more: >-
+      The Third Carnatic War (1757–1763) grew out of the Seven Years' War in Europe. Sir Eyre Coote
+      defeated the Comte de Lally.
+    sources: [carnatic]
+    ask:
+      what:
+        distractors:
+          - "The French defeat the British at Wandiwash"
+          - "The British defeat the Dutch at Pulicat"
+          - "The British defeat Tipu Sultan at Wandiwash"
+      place: {target: wandiwash}
+
+  - id: diwani
+    time: 1765
+    icon: treaty
+    title: The diwani of Bengal
+    core: The Company wins the right to tax Bengal
+    camera: {fit: [company-rule, buxar]}
+    focus: [company-rule, buxar]
+    text: >-
+      After the Company beat the Mughal emperor and his allies at Buxar in 1764, the Treaty of
+      Allahabad gave it the diwani, the right to collect revenue in Bengal, Bihar and Orissa.
+    more: >-
+      Shah Alam II received a tribute of 26 lakh rupees a year. The treaty marked the political and
+      constitutional involvement of the British in India.
+    sources: [allahabad, buxar]
+    ask:
+      what:
+        distractors:
+          - "The Company buys Bengal from the Mughal emperor"
+          - "The Mughal emperor regains the taxes of Bengal"
+          - "The Company wins the right to tax Mysore"
+      place: {target: buxar}
+
+  - id: famine-1770
+    time: 1770
+    icon: bowl
+    title: Bengal famine
+    core: Famine strikes Bengal under Company rule
+    camera: {fit: [famine-1770]}
+    focus: [famine-1770]
+    text: >-
+      After crop failures in 1768 and 1769, the Company gave little relief and did not cut taxes,
+      while its servants built local grain monopolies.
+    more: >-
+      In 1770 the Company's directors estimated that about a third of the population, some ten
+      million people, had died. Dyson (2018) judges ten million very unlikely, noting that there
+      were no demographic data and that many people left rather than died; some scholars put the
+      toll at no less than one million.
+    sources: [bengal-1770, dyson-2018]
+    ask:
+      what:
+        distractors:
+          - "Famine strikes the Deccan under Maratha rule"
+          - "The Company ends a famine with free grain"
+          - "A flood destroys Calcutta"
+      place: {target: famine-1770}
+
+  - id: seringapatam
+    time: 1799
+    icon: swords
+    title: Fall of Tipu Sultan
+    core: Tipu Sultan dies defending Seringapatam
+    camera: {fit: [mysore]}
+    focus: [mysore, seringapatam]
+    text: >-
+      The Company, allied with Hyderabad and the Marathas, stormed his capital and ended the Fourth
+      Anglo-Mysore War. A restored Wodeyar king ruled Mysore under British control.
+    more: >-
+      Tipu had lost half his kingdom, including Malabar, in the Third Anglo-Mysore War. He was a
+      pioneer of rocket artillery.
+    sources: [seringapatam, tipu]
+    ask:
+      what:
+        distractors:
+          - "Tipu Sultan drives the British out of Madras"
+          - "Hyderabad annexes the Kingdom of Mysore"
+          - "Tipu Sultan dies defending Pondicherry"
+      place: {target: mysore}
+
+  - id: marathas
+    time: 1818
+    icon: treaty
+    title: End of the Marathas
+    core: The Peshwa surrenders and Maratha power ends
+    camera: {fit: [maratha, company-rule]}
+    focus: [maratha, company-rule]
+    text: >-
+      The Third Anglo-Maratha War (1817–1819) broke up the Maratha Empire and left the Company in
+      control of most of India. Baji Rao II surrendered on 3 June 1818.
+    more: >-
+      The Peshwa was sent to a small estate at Bithur near Kanpur. Most of his lands became part of
+      the Bombay Presidency.
+    sources: [third-maratha, maratha]
+    ask:
+      what:
+        distractors:
+          - "The Marathas drive the Company out of Bombay"
+          - "The Peshwa surrenders to the Mughal emperor"
+          - "Ranjit Singh conquers the Maratha lands"
+      place: {target: maratha}
+
+  - id: punjab
+    time: 1849
+    icon: crown
+    title: Punjab annexed
+    core: The Company annexes the Sikh Empire's Punjab
+    camera: {fit: [sikh-empire]}
+    focus: [sikh-empire, company-rule]
+    text: >-
+      The Second Anglo-Sikh War ended the empire Ranjit Singh had built from Lahore since 1799. Lord
+      Dalhousie annexed the Punjab after the victory at Gujrat.
+    more: >-
+      At its height the Sikh Empire reached from Gilgit and Tibet in the north to the deserts of
+      Sindh in the south.
+    sources: [sikh-war, sikh-empire]
+    ask:
+      what:
+        distractors:
+          - "The Sikh Empire conquers Delhi"
+          - "The Company annexes Mysore"
+          - "Ranjit Singh captures Lahore"
+      place: {target: sikh-empire}
+
+  - id: railway
+    time: 1853
+    icon: train
+    title: The first train
+    core: The first passenger train runs from Bombay to Thane
+    camera: {center: [72.9, 19.07], zoom: 20}
+    focus: [railway, bombay, thane]
+    text: >-
+      Three steam locomotives, the Sahib, Sindh and Sultan, hauled 14 carriages and 400 people
+      over 34 km.
+    more: >-
+      Eastern India's first passenger train ran from Howrah, near Calcutta, to Hooghly in August
+      1854.
+    sources: [rail]
+    ask:
+      what:
+        distractors:
+          - "The first passenger train runs from Calcutta to Delhi"
+          - "A canal links Bombay with Thane"
+          - "The first telegraph links Bombay and Thane"
+      place: {target: railway}
+
+  - id: rebellion
+    time: 1857
+    icon: flame
+    title: The rebellion of 1857
+    core: Sepoys at Meerut rise and march on Delhi
+    camera: {center: [77.5, 28.8], zoom: 7}
+    focus: [rebels-to-delhi, meerut, delhi]
+    text: >-
+      The mutiny of 10 May 1857 spread to Delhi, where the rebels declared the aged Mughal ruler
+      Bahadur Shah Zafar Emperor of Hindustan.
+    more: >-
+      The revolt spread across the upper Gangetic plain and central India. The Company retook Delhi
+      by the end of September, but needed most of 1858 to end the rebellion. Its name is contested:
+      Sepoy Mutiny, Great Rebellion, First War of Independence.
+    sources: [rebellion]
+    ask:
+      what:
+        distractors:
+          - "Sepoys at Delhi rise and march on Calcutta"
+          - "The Mughal emperor drives the British from Bombay"
+          - "Sikh troops rise against the Company in Lahore"
+      place: {target: rebels-to-delhi}
+
+  - id: crown
+    time: 1858
+    icon: crown
+    title: Crown rule
+    core: Rule of India passes from the Company to the Crown
+    camera: {fit: [british-india]}
+    focus: [british-india]
+    text: >-
+      The Government of India Act 1858 transferred the Company's rule to the British Crown. A
+      Secretary of State for India in London took over its directors' powers.
+    more: >-
+      Queen Victoria was proclaimed Empress of India in 1876, and the Company was dissolved in 1874.
+      Hundreds of princely states kept their own rulers under British paramountcy; in 1947 they
+      covered 40% of the area of India. The gaps and holes in the map show only the largest.
+    sources: [goi-act, raj, princely, eic]
+    ask:
+      what:
+        distractors:
+          - "The Crown hands the rule of India to the Company"
+          - "India becomes independent of the Company"
+          - "The Mughal emperor regains power in Delhi"
+
+  - id: famine-1876
+    time: 1876
+    icon: bowl
+    title: The Great Famine
+    core: Drought brings famine to the Deccan and the south
+    camera: {fit: [famine-1876]}
+    focus: [famine-1876]
+    text: >-
+      It struck the presidencies of Madras and Bombay and the states of Mysore and Hyderabad. The
+      viceroy, Lord Lytton, kept exporting grain to England.
+    more: >-
+      Dyson (2018) sums up the estimates of excess deaths: about 5.6 million in official figures for
+      the British provinces, 9.4 million according to William Digby, who witnessed the famine, and
+      about 8.2 million in a careful estimate by Arup Maharatna.
+    sources: [famine-1876, dyson-2018]
+    ask:
+      what:
+        distractors:
+          - "Drought brings famine to Bengal and Bihar"
+          - "Floods destroy the harvest of the Punjab"
+          - "The Crown abolishes the tax on grain"
+      place: {target: famine-1876}
+
+  - id: congress
+    time: 1885
+    icon: assembly
+    title: Indian National Congress
+    core: The Indian National Congress first meets in Bombay
+    camera: {center: [73.5, 19.0], zoom: 4}
+    focus: [bombay]
+    text: >-
+      72 delegates, mostly lawyers, met from 28 to 31 December 1885. Allan Octavian Hume, a retired
+      British civil servant, organised the meeting.
+    more: >-
+      It was the first modern nationalist movement in the non-European British Empire. From 1920,
+      under Gandhi, the Congress became the principal leader of the independence movement.
+    sources: [congress]
+    ask:
+      what:
+        distractors:
+          - "The Indian National Congress first meets in Delhi"
+          - "The Muslim League first meets in Bombay"
+          - "The Crown opens the first Indian parliament"
+      place: {target: bombay}
+
+  - id: bengal-1905
+    time: 1905
+    icon: split
+    title: Partition of Bengal
+    core: Curzon splits Bengal in two
+    camera: {fit: [eastern-bengal]}
+    focus: [eastern-bengal]
+    text: >-
+      The viceroy separated the largely Muslim east from the largely Hindu west. Protests and the
+      Swadeshi movement followed, and Bengal was reunited in 1911.
+    more: >-
+      Hindus saw the partition as "divide and rule"; Curzon argued for administrative efficiency.
+    sources: [bengal-1905]
+    ask:
+      what:
+        distractors:
+          - "Curzon splits the Punjab in two"
+          - "Bengal becomes independent of British India"
+          - "Curzon joins Bengal and Assam into one province"
+      place: {target: eastern-bengal}
+
+  - id: amritsar
+    time: 1919
+    icon: memorial
+    title: Jallianwala Bagh
+    core: Troops fire on a crowd at Jallianwala Bagh, Amritsar
+    camera: {center: [74.9, 31.6], zoom: 6}
+    focus: [amritsar]
+    text: >-
+      Brigadier-General Reginald Dyer blocked the only exit and ordered his troops to fire on a
+      crowd gathered at the Baisakhi fair to protest the Rowlatt Act.
+    more: >-
+      The Hunter Commission counted 379 dead; the Congress put the toll at about 1,000. Britain has
+      never formally apologised, but expressed deep regret in 2019.
+    sources: [jallianwala]
+    ask:
+      what:
+        distractors:
+          - "Troops fire on a crowd at the Red Fort, Delhi"
+          - "Gandhi is arrested at Jallianwala Bagh, Amritsar"
+          - "Rebels seize the Golden Temple, Amritsar"
+      place: {target: amritsar}
+
+  - id: salt-march
+    time: 1930
+    icon: salt
+    title: The Salt March
+    core: Gandhi marches to Dandi to make salt
+    camera: {fit: [salt-route]}
+    focus: [salt-route, sabarmati, dandi]
+    text: >-
+      Gandhi set out from Sabarmati Ashram with 78 volunteers and walked 387 km in 24 days.
+      Breaking the salt law on 6 April sparked civil disobedience by millions.
+    more: >-
+      The march was a protest against the British salt monopoly and its tax. Growing numbers joined
+      along the way.
+    sources: [salt-march]
+    ask:
+      what:
+        distractors:
+          - "Gandhi marches to Delhi to meet the viceroy"
+          - "Gandhi marches to Bombay to burn British cloth"
+          - "The British build salt works at Dandi"
+      place: {target: salt-route}
+
+  - id: quit-india
+    time: 1942
+    icon: voice
+    title: Quit India
+    core: Gandhi calls on the British to quit India
+    camera: {center: [73.5, 19.0], zoom: 4}
+    focus: [bombay]
+    text: >-
+      In Bombay, Gandhi called on Indians to "Do or Die". The government arrested tens of thousands
+      of leaders and held them until 1945.
+    more: >-
+      Britain had failed to win Indian support for the war with the Cripps Mission. Viceroy
+      Linlithgow called the movement "by far the most serious rebellion since 1857".
+    sources: [quit-india]
+    ask:
+      what:
+        distractors:
+          - "Gandhi calls on Indians to join the British army"
+          - "The British offer India independence in Bombay"
+          - "Nehru calls for a strike in Calcutta"
+      place: {target: bombay}
+
+  - id: famine-1943
+    time: 1943
+    icon: bowl
+    title: Bengal famine of 1943
+    core: Famine strikes Bengal in wartime
+    camera: {fit: [famine-1943]}
+    focus: [famine-1943]
+    text: >-
+      With Burma under Japanese occupation, rice imports were lost. British "denial policies" and
+      wartime inflation left many unable to buy food.
+    more: >-
+      Ó Gráda (2007) reports estimates of 0.8 to 3.8 million deaths and a scholarly consensus of
+      about 2.1 million. Churchill has been criticised for war priorities that kept food from
+      Bengal.
+    sources: [bengal-1943, o-grada-2007]
+    ask:
+      what:
+        distractors:
+          - "Japan invades Bengal"
+          - "Floods destroy Calcutta in wartime"
+          - "Famine strikes the Punjab in wartime"
+      place: {target: famine-1943}
+
+  - id: partition
+    time: 1947
+    icon: split
+    title: Independence and Partition
+    core: British India becomes India and Pakistan
+    camera: {fit: [india-1947, pakistan-1947]}
+    focus: [india-1947, pakistan-1947]
+    text: >-
+      India and Pakistan became independent on 15 August 1947. The Radcliffe Line, published two
+      days later, divided Punjab and Bengal between them.
+    more: >-
+      About 14.5 million people crossed the new borders. Talbot and Singh (2009) note that death
+      toll estimates range from 200,000 to 2 million; most scholars accept about one million.
+      Hyderabad, a princely state inside India, was invaded and annexed in 1948.
+    sources: [independence-act, radcliffe, partition, talbot-singh-2009, hyderabad]
+    ask:
+      what:
+        distractors:
+          - "British India becomes one independent republic"
+          - "Pakistan becomes independent a year after India"
+          - "Bengal becomes an independent country"

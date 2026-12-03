@@ -139,6 +139,8 @@ Every entity has a `tier`:
 - **Names:** use the name of the period, with the modern name in parentheses where it helps, such as "Khanbaliq (Beijing)". Choose one rule per lesson.
 - **Sources:** every entity and every stop cites at least one source. A Wikipedia source is written as `revision: [Title, oldid]` and becomes an artifact with a `primaryUrl` to that exact revision. Its `urls` are the live page and an archive copy. Other sources give `primaryUrl` and optional labelled `urls`. Source names identify artifacts across theadoc apps, so keep them stable.
 - **Revision ids:** look them up with the MediaWiki API (`action=query&prop=revisions&rvprop=ids`).
+- **Scholarly works** may back contested figures, such as famine or war deaths. Cite one only where the pinned Wikipedia revision cites it for that figure. Give its `primaryUrl` as a DOI (`https://doi.org/…`) or, for a book without one, its Open Library record, and check the details there. Name the author in the text: "Dyson (2018) judges …".
+- **Claim ledger:** a story may keep a `sources.md` next to `lesson.yml` that quotes, for every claim, the passage of its source that supports it. The derive step packs only `lesson.json`. See `india-colonial`.
 
 ## Authoring checklist
 

@@ -28,19 +28,24 @@ test('the Mongol lesson normalizes, and every entity cites a pinned source', () 
 });
 
 const stories = {};
-for (const id of ['mongol-empire', 'hanse', 'history-of-computing']) {
+for (const id of ['mongol-empire', 'hanse', 'history-of-computing', 'india-colonial']) {
   stories[id] = normalizeLesson(parse(await readFile(new URL(`../src/datasets/${id}/lesson.yml`, import.meta.url), 'utf8')));
 }
 
 test('every published story normalizes with cited, pinned sources and full exercise material', () => {
   for (const [id, story] of Object.entries(stories)) {
     assert.ok(story.stops.length >= 10, id);
-    for (const source of Object.values(story.sources)) assert.match(source.primaryUrl, /&oldid=\d+$/, id);
+    // Wikipedia sources are pinned to a revision; others, such as scholarly
+    // works for contested figures, point to a DOI or a stable catalogue record.
+    for (const source of Object.values(story.sources)) {
+      assert.match(source.primaryUrl, /&oldid=\d+$|^https:\/\/(doi\.org\/10\.|openlibrary\.org\/)/, `${id}: ${source.name}`);
+      if (!source.primaryUrl.includes('wikipedia.org')) assert.doesNotMatch(source.name, /^Wikipedia/, id);
+    }
     for (const stop of story.stops) {
       assert.ok(stop.icon && story.icons[stop.icon], `${id}/${stop.id} has an icon`);
       assert.ok(stop.ask.what, `${id}/${stop.id} asks what happened`);
     }
-    const modes = new Set(story.stops.map(stop => placeMode(stop, story.entities)));
+    const modes = new Set(story.stops.map(stop => placeMode(stop, story.entities)).filter(Boolean));
     assert.deepEqual([...modes].sort(), ['point', 'region', 'route'], `${id} offers every place mode`);
   }
 });

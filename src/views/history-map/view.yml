@@ -9,7 +9,7 @@ datasets:
   lesson:
     kind: history-lesson
     label: Story
-    options: [mongol-empire, hanse, history-of-computing]
+    options: [mongol-empire, hanse, history-of-computing, india-colonial]
   base:
     kind: physical-map
     label: Base map
@@ -18,7 +18,7 @@ datasets:
     kind: reference-points
     label: Reference
     options: [world-capitals]
-source: Base map from Natural Earth. Lesson texts cite pinned Wikipedia revisions.
+source: Base map from Natural Earth. Lesson texts cite pinned Wikipedia revisions, and scholarly works for contested figures.
 media: false
 setup: screen
 settings: inline
