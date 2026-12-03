@@ -1,4 +1,4 @@
-import { login, logout, session, replica } from './storage.mjs';
+import { listDevices, login, logout, removeAccount, session, signOutDevice, replica } from './storage.mjs';
 
 const opener = document.querySelector('#account-open');
 const dialog = document.querySelector('#account-dialog');
@@ -26,9 +26,56 @@ if (session) {
   document.querySelector('#account-member').hidden = false;
   document.querySelector('#account-name').textContent = session.account.name;
   const status = document.querySelector('#olymp-status');
-  const refresh = async () => { status.textContent = await replica.syncStatus(); };
-  void refresh();
-  setInterval(refresh, 750);
+  const list = document.querySelector('#account-devices');
+  let online = -1;
+  const showDevices = async () => {
+    try {
+      const rows = await listDevices();
+      list.replaceChildren(...rows.map(row => {
+        const item = document.createElement('li');
+        item.className = 'flex items-center justify-between gap-2';
+        const label = document.createElement('span');
+        label.className = 'wrap-anywhere';
+        label.textContent = row.device + (row.current ? ' (this device)' : row.online ? ' · online' : '');
+        item.append(label);
+        if (!row.current) {
+          const revoke = document.createElement('button');
+          revoke.type = 'button';
+          revoke.className = 'btn btn-ghost btn-xs';
+          revoke.textContent = 'Sign out';
+          revoke.setAttribute('aria-label', 'Sign out ' + row.device);
+          revoke.addEventListener('click', async () => {
+            revoke.disabled = true;
+            try { await signOutDevice(row.id); } catch (failure) { error.textContent = failure.message; }
+            await showDevices();
+          });
+          item.append(revoke);
+        }
+        return item;
+      }));
+    } catch (failure) {
+      error.textContent = failure.message;
+    }
+  };
+  const refresh = () => {
+    status.textContent = replica.status;
+    const peers = replica.peers().length;
+    if (dialog.open && peers !== online) void showDevices();
+    online = peers;
+  };
+  refresh();
+  replica.addEventListener('status', refresh);
+  opener.addEventListener('click', () => void showDevices());
+  document.querySelector('#account-delete').addEventListener('click', async () => {
+    if (!confirm(`Delete the account ${session.account.name}? Every device is signed out. Data already on a device stays there but no longer syncs.`)) return;
+    controls.disabled = true;
+    try {
+      await removeAccount();
+    } catch (failure) {
+      error.textContent = failure.message;
+      controls.disabled = false;
+    }
+  });
 } else {
   mode.addEventListener('click', () => {
     setSignup(!signup);

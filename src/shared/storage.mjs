@@ -1,6 +1,6 @@
 import * as tagGuest from './tag-guest.mjs';
 import { compareSamples, expiredTag, isTagKey, tagKey } from './tags.mjs';
-import { entries, Replica, request, signIn } from './olymp/client.js';
+import { deleteAccount, devices, entries, logout as endSession, Replica, revokeDevice, signIn } from './olymp/client.js';
 import { browserStore, remembered } from './olymp/browser.js';
 import * as guest from './guest.mjs';
 
@@ -23,11 +23,20 @@ export async function login(name, password, signup) {
 
 export async function logout() {
   await profileLock(async () => {
-    try {
-      await request(session.origin, 'logout', { session, method: 'POST' });
-    } catch (error) {
-      if (error.status !== 401) throw error;
-    }
+    await endSession(session);
+    replica.close();
+    await remembered.clear(session);
+  });
+  location.reload();
+}
+
+export const listDevices = () => devices(session);
+export const signOutDevice = id => revokeDevice(session, id);
+
+// Deletes the Olymp account. Records stay on each device but no longer sync.
+export async function removeAccount() {
+  await profileLock(async () => {
+    await deleteAccount(session);
     replica.close();
     await remembered.clear(session);
   });

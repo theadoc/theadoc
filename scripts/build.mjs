@@ -47,7 +47,13 @@ function accountDialog() {
           <div id="account-member" hidden>
             <p id="account-name" class="wrap-anywhere font-medium"></p>
             <p id="olymp-status" class="mt-1 text-sm text-base-content/75" role="status"></p>
-            <button class="btn btn-outline mt-4" type="submit">${icon('log-out')} Sign out</button>
+            <h3 class="mt-4 text-sm font-semibold">Devices</h3>
+            <ul id="account-devices" class="mt-2 grid gap-2 text-sm"></ul>
+            <p class="mt-3 text-xs text-base-content/75">Your devices sync with each other while they are online at the same time. Olymp keeps no copy of your data.</p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <button class="btn btn-outline" type="submit">${icon('log-out')} Sign out</button>
+              <button id="account-delete" class="btn btn-ghost text-error" type="button">Delete account</button>
+            </div>
           </div>
         </fieldset>
       </form>

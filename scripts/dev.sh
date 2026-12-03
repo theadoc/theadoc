@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 APP_PORT="${PORT:-8000}"
 ADMIN_PORT="${ADMIN_PORT:-8765}"
 OLLAMA_URL="${VIZINT_OLLAMA_URL:-http://localhost:11434}"
-export OLYMP_ORIGIN="${OLYMP_ORIGIN:-https://gestalter.koljasam.com}"
+export OLYMP_ORIGIN="${OLYMP_ORIGIN:-https://olymp.theadoc.de}"
 
 [ -d node_modules ] && [ node_modules -nt package-lock.json ] || npm ci
 npm run build
