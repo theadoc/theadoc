@@ -32,6 +32,8 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const docked = matchMedia('(max-width: 640px)');
 /** Pause after a right answer before the next exercise, in ms. */
 const ADVANCE_DELAY = 700;
+/** Pause after a right answer when the options carry facts, so their sources can be opened, in ms. */
+const FACT_ADVANCE_DELAY = 2500;
 /** Facts shown with a new region; the rest stay in the dataset. */
 const FACTS_SHOWN = 2;
 
@@ -374,11 +376,14 @@ function ask(id, forced) {
     store.append({ region: id, phase: 'review', score: Number(right) });
     if (!right && wrongId) state.set('confusions', addConfusion(state.get('confusions') ?? {}, id, wrongId));
   };
+  /** Source buttons under the options, locked until the answer is found. @type {HTMLButtonElement[]} */
+  const sources = [];
   const solve = () => {
     solved = true;
     grade(true);
     pickHandler = null;
-    advanceTimer = setTimeout(next, ADVANCE_DELAY);
+    for (const source of sources) source.disabled = false;
+    advanceTimer = setTimeout(next, sources.length ? FACT_ADVANCE_DELAY : ADVANCE_DELAY);
   };
 
   if (question.mode === 'choose') {
@@ -400,7 +405,35 @@ function ask(id, forced) {
           grade(false, option);
         }
       });
-      ui.answers.append(button);
+      const choice = document.createElement('div');
+      choice.className = 'choice';
+      choice.append(button);
+      const facts = lesson.facts[option] ?? [];
+      const fact = facts[Math.floor(Math.random() * facts.length)];
+      if (fact) {
+        // Only the statement: the source names the region and often gives the answer away.
+        const p = document.createElement('p');
+        p.className = 'fact';
+        const text = document.createElement('span');
+        text.textContent = fact.statement;
+        const source = document.createElement('button');
+        source.type = 'button';
+        source.disabled = true;
+        source.setAttribute('aria-label', 'Source');
+        source.title = 'Source, after the answer';
+        source.append(infoIcon());
+        source.addEventListener('click', () => {
+          // Reading the source holds the next exercise until the dialog closes.
+          clearTimeout(advanceTimer);
+          ui.source.addEventListener('close', next, { once: true });
+          ui.sourceBody.replaceChildren(...factDetails(fact));
+          ui.source.showModal();
+        });
+        sources.push(source);
+        p.append(text, source);
+        choice.append(p);
+      }
+      ui.answers.append(choice);
     }
     setLegend([{ swatch: COLORS.target, text: '?' }, ...anchorLegend(question.anchors && !inSlice)]);
     if (inSlice) void showSlice(/** @type {{ axis: string, index: number }} */ (question.slice), { highlight: [id] });

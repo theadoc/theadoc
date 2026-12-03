@@ -137,7 +137,7 @@ Retrieval and every check run in code; the models only choose and phrase.
 2. **Triage (Ollama).** At most 14 papers about a concrete finding in this region. If Ollama is missing, the 14 most cited are used.
 3. **Pick (`claude -p --tools "" --json-schema …`).** Up to 3 striking, varied findings stated in their abstracts.
 4. **Draft (`claude -p`).**
-   - A statement of at most 200 characters, true as worded, attributing single studies ("In a 2000 study, Maguire and colleagues found …").
+   - A statement of at most 100 characters, true as worded, stating the finding directly without authors or years ("London taxi drivers have a larger rear hippocampus"); the source dialog names the study. The lesson build rejects longer statements.
    - A verbatim quote from the abstract.
    - A tier.
 5. **Verify (code).** The quote must occur in the abstract (ignoring case, spacing, quote and dash styles), or the fact is dropped.

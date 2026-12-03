@@ -187,7 +187,7 @@ const PICK = {
 const DRAFT = {
   type: 'object', additionalProperties: false, required: ['claims'],
   properties: { claims: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['index', 'statement', 'quote', 'tier'],
-    properties: { index: { type: 'integer' }, statement: { type: 'string', maxLength: 220 }, quote: { type: 'string', maxLength: 380 },
+    properties: { index: { type: 'integer' }, statement: { type: 'string', maxLength: 100 }, quote: { type: 'string', maxLength: 380 },
       tier: { enum: ['established', 'single-study'] } } } } },
 };
 const CHECK = {
@@ -229,10 +229,11 @@ async function factsFor(region) {
     + shortlist.map(paper).join('\n\n'), PICK));
   const chosen = picks.picks.filter(p => shortlist[p.index]).map(p => shortlist[p.index]);
   if (!chosen.length) return [];
-  const drafts = await cached('draft', { v: 2, label: region.label, ids: chosen.map(c => c.doi ?? c.pmid) }, () => claude(
+  const drafts = await cached('draft', { v: 3, label: region.label, ids: chosen.map(c => c.doi ?? c.pmid) }, () => claude(
     `Write one learner-facing fact about the ${region.label} for each paper below.\n`
-    + '- statement: one or two plain sentences (max 200 characters), true exactly as worded, no hype. A single study must be '
-    + 'attributed ("In a 2000 study, Maguire and colleagues found …"); generalise only what the abstract generalises; say "in rats" etc. when not human.\n'
+    + '- statement: one short plain sentence (max 100 characters), true as worded, no hype. State the finding directly '
+    + '("London taxi drivers have a larger rear hippocampus"), without authors, years or study details: the source is shown separately. '
+    + 'Generalise only what the abstract supports; say "in rats" etc. when not human.\n'
     + '- quote: copy one or two sentences VERBATIM from that abstract that support the statement (max 350 characters). Do not change a single character.\n'
     + '- tier: "established" only for textbook knowledge the abstract presents as such, otherwise "single-study".\n'
     + '- index: the paper number.\n\n' + chosen.map(paper).join('\n\n'), DRAFT));

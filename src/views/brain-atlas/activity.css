@@ -21,6 +21,21 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 #answers button { box-shadow: 0 2px 10px #0006; transition: background-color .15s, opacity .15s; }
 #answers button.wrong { background: #3b3f47; border-color: #3b3f47; color: #9aa0aa; opacity: .7; text-decoration: line-through; cursor: default; }
 #answers button.correct { background: #2f8a48; border-color: #2f8a48; color: white; opacity: 1; }
+/* An option with one fact about its region below it. */
+#answers .choice { align-self: start; display: grid; justify-items: center; align-content: start; gap: .3rem; width: 13rem; max-width: calc(50vw - 2rem); }
+#answers .fact { display: flex; gap: .3rem; align-items: start; margin: 0; padding: .3rem .35rem .3rem .55rem; border-radius: .5rem;
+  background: #000b; color: #d6dae0; font-size: .75rem; line-height: 1.35; transition: opacity .15s; }
+#answers .fact span { flex: 1; }
+#answers .fact button { flex: none; width: 1.4rem; height: 1.4rem; padding: 0; border-radius: 50%; display: grid; place-items: center;
+  background: transparent; border-color: #fff4; color: #d6dae0; box-shadow: none; }
+#answers .fact button:disabled { opacity: .3; }
+#answers .fact button svg { width: .9rem; height: .9rem; }
+#answers .choice:has(.wrong) .fact { opacity: .55; }
+@media (max-width: 640px) {
+  #answers:has(.choice) { width: calc(100% - 1.2rem); max-width: none; bottom: 4.4rem; }
+  #answers .choice { width: calc(50% - .25rem); max-width: none; }
+  #answers .fact { font-size: .7rem; }
+}
 
 .zoom { position: absolute; right: .6rem; bottom: .6rem; display: grid; gap: .3rem; z-index: 5; }
 .zoom button { width: 2.3rem; height: 2.3rem; padding: 0; box-shadow: 0 2px 8px #0005; }
@@ -42,8 +57,6 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 #callout-extras:empty { display: none; }
 .extra { display: flex; gap: .4rem; align-items: start; padding: .35rem .4rem .35rem .6rem; border-radius: .55rem; background: #fffdf8ee; box-shadow: 0 2px 10px #0006; font-size: .82rem; line-height: 1.35; }
 .extra p { margin: 0; flex: 1; }
-/* Three lines at most; the source dialog has the full text. */
-.extra .text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .extra .kind { display: block; color: var(--muted); font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
 .extra button { flex: none; width: 1.6rem; height: 1.6rem; padding: 0; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
 .extra button svg { width: 1rem; height: 1rem; }

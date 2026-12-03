@@ -87,11 +87,14 @@ export function buildLesson({ curriculum, glosses, facts, core, regions }) {
     const region = text(fact.region, `${id}.region`);
     if (!byId.has(region)) throw new Error(`Fact ${id} names unknown region ${region}`);
     if (!TIERS.includes(fact.tier)) throw new Error(`Fact ${id} tier must be one of ${TIERS.join(', ')}`);
+    const statement = text(fact.statement, `${id}.statement`);
+    // Shown whole on cards and under answer options, never cut off.
+    if (statement.length > 100) throw new Error(`Fact ${id} statement is longer than 100 characters`);
     const quote = text(fact.annotation?.text, `${id}.annotation.text`);
     if (quote.length > 400) throw new Error(`Fact ${id} quote is longer than 400 characters`);
     (factOut[region] ??= []).push({
       id,
-      statement: text(fact.statement, `${id}.statement`),
+      statement,
       tier: fact.tier,
       reviewed: fact.reviewed === true,
       attribution: (fact.attributedTo ?? []).map((/** @type {any} */ entity) => text(entity.name, `${id} author`)),

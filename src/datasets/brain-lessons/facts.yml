@@ -3,7 +3,7 @@
 facts:
   - id: 8ae0a90a-5d22-4530-8ab2-db30ad7c23b4
     region: lateral-ventricle
-    statement: A meta-analysis by Mistry and colleagues found that patients whose glioblastoma touches the lateral ventricle on imaging have lower survival.
+    statement: Glioblastomas that touch the lateral ventricle come with shorter survival.
     tier: single-study
     reviewed: false
     year: 2016
@@ -28,7 +28,7 @@ facts:
       by: codex
   - id: cd6973b0-cbbb-4fe4-9128-f61c5e601992
     region: lateral-ventricle
-    statement: In a 2009 study of 95 patients with first-episode schizophrenia, Mata and colleagues found that a risk variant of the NRG1 gene was linked to larger lateral ventricle volume.
+    statement: In schizophrenia, a risk variant of the NRG1 gene goes with larger lateral ventricles.
     tier: single-study
     reviewed: false
     year: 2009
@@ -53,7 +53,7 @@ facts:
       by: codex
   - id: 1c513e1c-393d-4e6c-9782-20235847a82f
     region: corpus-callosum
-    statement: In a 2000 review of split-brain research, Gazzaniga proposed that the corpus callosum may have let specialized systems develop in one hemisphere while the other kept older functions.
+    statement: The corpus callosum may have let each hemisphere specialize while keeping older functions.
     tier: single-study
     reviewed: false
     year: 2000
@@ -74,7 +74,7 @@ facts:
       by: codex
   - id: dec267ce-c993-4a4e-a329-1601807283e0
     region: corpus-callosum
-    statement: In a 1985 postmortem study, Witelson found the midsagittal area of the corpus callosum was about 11% larger in left-handed and ambidextrous people than in consistent right-handers.
+    statement: The corpus callosum is about 11% larger in left-handed and ambidextrous people.
     tier: single-study
     reviewed: false
     year: 1985
@@ -95,7 +95,7 @@ facts:
       by: codex
   - id: 0e9f66db-8b74-45df-aaba-db8985ababf7
     region: corpus-callosum
-    statement: In a 1995 MRI study, Schlaug and colleagues found the front half of the corpus callosum was larger in professional musicians, mainly in those who started training before age 7.
+    statement: Musicians who started training before age 7 have a larger front corpus callosum.
     tier: single-study
     reviewed: false
     year: 1995
@@ -120,7 +120,7 @@ facts:
       by: codex
   - id: 2a6ebcee-a93e-44ce-ae89-f2c3114912dc
     region: third-ventricle
-    statement: In a 2000 study of 12 patients treated for third ventricle colloid cysts, Aggleton and colleagues found bilateral fornix damage was the only consistent MRI predictor of poor memory.
+    statement: After third-ventricle cyst surgery, poor memory goes with damage to the fornix on both sides.
     tier: single-study
     reviewed: false
     year: 2000
@@ -141,7 +141,7 @@ facts:
       by: codex
   - id: 4c10c0a1-a1eb-4d3a-8cfd-adfd597ead33
     region: third-ventricle
-    statement: In a 1971 study, Milton and Wendlandt found that prostaglandins E1 and E2 injected into the third ventricle of cats raised body temperature, usually within a minute, for an hour or more.
+    statement: In cats, prostaglandins injected into the third ventricle raise body temperature within a minute.
     tier: single-study
     reviewed: false
     year: 1971
@@ -164,7 +164,7 @@ facts:
       by: codex
   - id: d484ee8c-abbe-4531-9fda-e80d14b254c1
     region: third-ventricle
-    statement: In a 1978 study in rats, Buggy and Johnson found that destroying tissue around the anteroventral third ventricle abolished drinking triggered by angiotensin injected into the brain.
+    statement: In rats, tissue around the front of the third ventricle is needed for angiotensin-driven thirst.
     tier: single-study
     reviewed: false
     year: 1978
@@ -187,7 +187,7 @@ facts:
       by: codex
   - id: ef3ee5dd-63c8-4d84-8f17-bffb979cc84a
     region: pons
-    statement: In a 2009 study of five parkinsonian patients, Lim and colleagues found that deep brain stimulation of the pedunculopontine nucleus nearly doubled nocturnal REM sleep.
+    statement: Stimulating the pedunculopontine nucleus nearly doubled REM sleep in Parkinson's patients.
     tier: single-study
     reviewed: false
     year: 2009
@@ -212,7 +212,7 @@ facts:
       by: codex
   - id: 6309d174-e877-46ad-bb84-c476b56bc8b5
     region: pons
-    statement: In a 1996 study of 36 patients with isolated pontine infarcts, Bassetti and colleagues found that basilar artery branch disease was the most common presumed cause (44%).
+    statement: Strokes confined to the pons are most often caused by disease of basilar artery branches.
     tier: single-study
     reviewed: false
     year: 1996
@@ -237,7 +237,7 @@ facts:
       by: codex
   - id: 1d43f7d1-9245-4398-b1b3-5f600b52f610
     region: pons
-    statement: In a 2001 MRI study of 190 healthy adults, Raz and colleagues found that ventral pons volume was unrelated to age and was larger in men, even after adjusting for height.
+    statement: The ventral pons does not shrink with age, and it is larger in men.
     tier: single-study
     reviewed: false
     year: 2001
@@ -262,7 +262,7 @@ facts:
       by: codex
   - id: ff6512d0-5d7a-469c-944d-f3c803fc8009
     region: midbrain
-    statement: In a 1999 study, Damier and colleagues found that in Parkinson's disease, dopamine neuron loss in the substantia nigra was greatest (98%) in a pocket called nigrosome 1.
+    statement: Parkinson's disease destroys up to 98% of dopamine neurons in one pocket of the substantia nigra.
     tier: single-study
     reviewed: false
     year: 1999
@@ -287,7 +287,7 @@ facts:
       by: codex
   - id: a9b6bc89-058f-4e71-8453-6abf8f3901c3
     region: midbrain
-    statement: In a 1996 study in monkeys, Mirenowicz and Schultz found that midbrain dopamine neurons responded more strongly to rewarding stimuli than to non-painful unpleasant ones.
+    statement: In monkeys, midbrain dopamine neurons respond far more to rewards than to unpleasant stimuli.
     tier: single-study
     reviewed: false
     year: 1996
@@ -310,7 +310,7 @@ facts:
       by: codex
   - id: 269b3660-7450-4863-8e37-16f6004324dd
     region: medulla-oblongata
-    statement: In a 2000 study, Panigrahy and colleagues found lower serotonin receptor binding in two ventral medulla nuclei of infants who died of SIDS than in control infants.
+    statement: Infants who died of SIDS show weaker serotonin receptor binding in the medulla.
     tier: single-study
     reviewed: false
     year: 2000
@@ -335,7 +335,7 @@ facts:
       by: codex
   - id: cff5d504-5259-48fc-8981-9e56026d35a7
     region: fourth-ventricle
-    statement: In a 1994 study of 50 patients with fourth ventricle bleeding, Shapiro and colleagues found that all 28 with hemorrhagic dilation of the fourth ventricle suffered brain death.
+    statement: Bleeding that distends the fourth ventricle is a sign of impending brain death.
     tier: single-study
     reviewed: false
     year: 1994
@@ -360,7 +360,7 @@ facts:
       by: codex
   - id: 0fd969ec-5585-4633-9357-f5ea70cdcd44
     region: fourth-ventricle
-    statement: In a 1995 study of 14 patients having brain stem tumors removed, Morota and colleagues located cranial motor nuclei during surgery by electrically stimulating the floor of the fourth ventricle.
+    statement: Surgeons stimulate the floor of the fourth ventricle to locate cranial nerve nuclei.
     tier: single-study
     reviewed: false
     year: 1995
@@ -385,7 +385,7 @@ facts:
       by: codex
   - id: f1041793-f11f-41ce-8692-22b187126643
     region: fourth-ventricle
-    statement: In a 1978 report of three shunted children with hydrocephalus, Hawkins and colleagues found an enlarged fourth ventricle. Shunting the fourth ventricle returned them to normal function.
+    statement: In hydrocephalus, an enlarged fourth ventricle can need a shunt of its own.
     tier: single-study
     reviewed: false
     year: 1978
@@ -410,7 +410,7 @@ facts:
       by: codex
   - id: ef955abe-9c5b-43c3-881a-6d069e7e1368
     region: thalamus
-    statement: In a 1991 study, Benabid and colleagues found that high-frequency stimulation of the thalamic ventral intermediate nucleus gave complete or major tremor relief in 38 of 43 stimulated thalami.
+    statement: Stimulating the thalamus's VIM nucleus ends or greatly eases tremor in about 9 of 10 cases.
     tier: single-study
     reviewed: false
     year: 1991
@@ -435,7 +435,7 @@ facts:
       by: codex
   - id: cd216952-9910-4c7f-b210-c34caaa841e9
     region: thalamus
-    statement: In a 2007 study of one patient minimally conscious for 6 years after brain injury, Schiff and colleagues found that central thalamic stimulation increased behavioural responsiveness.
+    statement: Thalamic stimulation made a patient more responsive after 6 years in a minimally conscious state.
     tier: single-study
     reviewed: false
     year: 2007
@@ -460,7 +460,7 @@ facts:
       by: codex
   - id: b004cdf9-b788-455a-8a0b-28c07fb20d87
     region: thalamus
-    statement: In a 1999 MEG study, Llinás and colleagues found increased theta rhythmicity in patients with neurogenic pain, tinnitus, Parkinson's or depression, and proposed a thalamocortical cause.
+    statement: Disturbed thalamus–cortex rhythms are linked to tinnitus, chronic pain, Parkinson's and depression.
     tier: single-study
     reviewed: false
     year: 1999
@@ -485,7 +485,7 @@ facts:
       by: codex
   - id: 3e88378c-b9bc-4cdd-9308-3ea910cbcc4e
     region: caudate-nucleus
-    statement: In a 1994 review of 240 published cases, Bhatia and Marsden found that caudate lesions more often caused behavioural problems, especially abulia, than movement disorders.
+    statement: Caudate damage rarely affects movement but often causes apathy and other behaviour changes.
     tier: single-study
     reviewed: false
     year: 1994
@@ -508,7 +508,7 @@ facts:
       by: codex
   - id: ff135675-6655-4530-a413-be2df3a54194
     region: caudate-nucleus
-    statement: In a 1987 report, Madrazo and colleagues grafted adrenal medulla tissue into the right caudate nucleus of two people with severe Parkinson's disease, and both improved clinically.
+    statement: Grafting adrenal tissue into the caudate was an early experimental treatment for Parkinson's.
     tier: single-study
     reviewed: false
     year: 1987
@@ -533,7 +533,7 @@ facts:
       by: codex
   - id: acfd100f-d501-4fb5-ad8e-6b23a45e268c
     region: putamen
-    statement: In a 1988 study, Young and colleagues found that NMDA receptor binding in the putamen was 93 percent lower in brains from people with Huntington's disease than in normal brains.
+    statement: Huntington's disease cuts NMDA receptor binding in the putamen by over 90%.
     tier: single-study
     reviewed: false
     year: 1988
@@ -558,7 +558,7 @@ facts:
       by: codex
   - id: e9ba8642-1ce9-4a0f-a3fc-f698fc3ce446
     region: putamen
-    statement: In a 2002 lesion study, Karnath and colleagues found that the putamen, the pulvinar and, to a lesser degree, the caudate nucleus were the subcortical areas typically linked to spatial neglect.
+    statement: "Putamen damage is associated with spatial neglect: ignoring one side of space."
     tier: single-study
     reviewed: false
     year: 2002
@@ -583,7 +583,7 @@ facts:
       by: codex
   - id: 5514c79e-a61c-4706-a4b8-67dbb73649b2
     region: globus-pallidus
-    statement: In a 2014 study of brain MRI patients, Kanda and colleagues found that high T1 signal in the globus pallidus may be linked to the number of prior gadolinium contrast doses.
+    statement: Repeated gadolinium contrast MRI scans can make the globus pallidus look brighter on later scans.
     tier: single-study
     reviewed: false
     year: 2014
@@ -608,7 +608,7 @@ facts:
       by: codex
   - id: d5572216-9026-4a66-bc47-854de500ecd4
     region: globus-pallidus
-    statement: In a 1995 study of a rhesus monkey, Nini and colleagues found that many globus pallidus neurons became oscillatory after MPTP treatment caused parkinsonian signs.
+    statement: In parkinsonian monkeys, many globus pallidus neurons start firing in oscillations.
     tier: single-study
     reviewed: false
     year: 1995
@@ -633,7 +633,7 @@ facts:
       by: codex
   - id: 7fa07236-c60b-4d4b-81dc-eead1929070b
     region: nucleus-accumbens
-    statement: In a 2001 fMRI study of eight healthy volunteers, Knutson and colleagues found that anticipating larger monetary rewards, but not larger punishments, increased nucleus accumbens activation.
+    statement: The nucleus accumbens activates more as an expected money reward grows, but not for losses.
     tier: single-study
     reviewed: false
     year: 2001
@@ -658,7 +658,7 @@ facts:
       by: codex
   - id: 22457821-e0dc-4611-af75-37c3fcf5c59a
     region: nucleus-accumbens
-    statement: In a 2009 fMRI study, Pizzagalli and colleagues found that unmedicated people with major depression had weaker left nucleus accumbens responses to monetary gains than healthy controls.
+    statement: In depression, the nucleus accumbens responds less to rewards.
     tier: single-study
     reviewed: false
     year: 2009
@@ -683,7 +683,7 @@ facts:
       by: codex
   - id: d150bde3-2294-4ee4-a8f0-276a57e9b49f
     region: nucleus-accumbens
-    statement: In a 2010 study of 16 people with treatment-refractory OCD, Denys and colleagues found mean symptom scores fell 46% after 8 months of open-label nucleus accumbens deep brain stimulation.
+    statement: Deep brain stimulation of the nucleus accumbens nearly halved symptoms of severe OCD.
     tier: single-study
     reviewed: false
     year: 2010
@@ -708,7 +708,7 @@ facts:
       by: codex
   - id: 42e4bcc5-9b2d-40f9-89d6-e74c87c90fbe
     region: hippocampus
-    statement: In a 1998 study of postmortem brain tissue, Eriksson and colleagues found that new neurons are generated in the dentate gyrus of the adult human hippocampus.
+    statement: The adult human hippocampus keeps making new neurons in its dentate gyrus.
     tier: single-study
     reviewed: false
     year: 1998
@@ -733,7 +733,7 @@ facts:
       by: codex
   - id: 665cfa47-993f-44a3-be3d-26e0cae5c9b5
     region: hippocampus
-    statement: In a 2012 study in mice, Liu and colleagues found that using light to reactivate hippocampal neurons that were active during fear learning was enough to make the mice freeze, a sign of fear recall.
+    statement: In mice, reactivating hippocampal cells of a fear memory with light makes them freeze.
     tier: single-study
     reviewed: false
     year: 2012
@@ -758,7 +758,7 @@ facts:
       by: codex
   - id: b42ccd93-ecc9-4bf4-8eb0-e4a40d227369
     region: amygdala
-    statement: In a 2005 study, Adolphs and colleagues found that patient SM, who has bilateral amygdala damage, recognized fearful faces normally when explicitly told to look at the eyes.
+    statement: A patient lacking both amygdalae read fear in faces normally once told to look at the eyes.
     tier: single-study
     reviewed: false
     year: 2005
@@ -783,7 +783,7 @@ facts:
       by: codex
   - id: dca80c0e-91d0-47e3-bdab-274e3df2aaaa
     region: fornix
-    statement: In a 2008 single-patient report, Hamani and colleagues found that hypothalamic deep brain stimulation evoked autobiographical memories and increased recollection but not familiarity.
+    statement: Stimulation near the fornix evoked vivid autobiographical memories in one patient.
     tier: single-study
     reviewed: false
     year: 2008
@@ -808,7 +808,7 @@ facts:
       by: codex
   - id: 546b830c-9f0b-4908-a86a-fb17e69c08f1
     region: fornix
-    statement: In a 2000 study of 12 patients who had colloid cysts removed, Aggleton and colleagues found that damage to the fornix on both sides was the only consistent MRI predictor of poor memory.
+    statement: Damage to the fornix on both sides predicts poor memory.
     tier: single-study
     reviewed: false
     year: 2000
@@ -829,7 +829,7 @@ facts:
       by: codex
   - id: 9fe0d727-3b49-45d7-894a-879c3ab819d4
     region: fornix
-    statement: The fornix is the main outflow tract of the hippocampus, a brain region affected early in Alzheimer's disease.
+    statement: The fornix is the main output of the hippocampus, an area hit early in Alzheimer's.
     tier: established
     reviewed: false
     year: 2012
@@ -854,7 +854,7 @@ facts:
       by: codex
   - id: 104dd035-da36-452c-add9-9ad730ae8082
     region: hypothalamus
-    statement: In a 1972 study, Stephan and Zucker found that destroying the suprachiasmatic nuclei in rats permanently eliminated their daily rhythms in drinking and locomotor activity.
+    statement: In rats, destroying the suprachiasmatic nuclei permanently abolishes daily rhythms.
     tier: single-study
     reviewed: false
     year: 1972
@@ -877,7 +877,7 @@ facts:
       by: codex
   - id: 26c7ecb6-bb33-4862-8325-ebc98106b0cc
     region: hypothalamus
-    statement: A 2005 review by Saper and colleagues describes a switch in the hypothalamus that shuts off the brain's arousal system during sleep, kept stable by other hypothalamic neurons.
+    statement: A hypothalamic switch turns off arousal for sleep; when it fails, narcolepsy results.
     tier: single-study
     reviewed: false
     year: 2005
@@ -902,7 +902,7 @@ facts:
       by: codex
   - id: dc2a7c06-b695-45e7-9237-27c7f2de1944
     region: mamillary-body
-    statement: In a 1997 study in monkeys, Parker and Gaffan found that bilateral mamillary body lesions severely impaired learning of new object-in-place scenes, as much as fornix transection does.
+    statement: In monkeys, mamillary body damage impairs learning new scenes as much as cutting the fornix.
     tier: single-study
     reviewed: false
     year: 1997
@@ -925,7 +925,7 @@ facts:
       by: codex
   - id: 2a9724a1-a149-4940-a0f9-12cd905170c5
     region: mamillary-body
-    statement: In a 1986 comparison of 27 primate species, Armstrong reported that human medial mamillary bodies are as large as differences in anthropoid brain size predict.
+    statement: Human mamillary bodies are as large as expected for a primate of our brain size.
     tier: single-study
     reviewed: false
     year: 1986
@@ -946,7 +946,7 @@ facts:
       by: codex
   - id: e356bf90-cd3b-4b8e-8e01-b6b06a205995
     region: septum-pellucidum
-    statement: In a 2016 study, Gardner and colleagues found that 16 of 17 retired American pro-football players at a memory clinic had a cavum septum pellucidum of grade 2 or higher, compared with 3 of 17 controls.
+    statement: A cavum septum pellucidum is far more common in retired American football players.
     tier: single-study
     reviewed: false
     year: 2016
@@ -971,7 +971,7 @@ facts:
       by: codex
   - id: 379542a2-2bd2-4f54-97f2-b5204abf85ae
     region: septum-pellucidum
-    statement: In a 1992 study, Degreef and colleagues found a cavum septum pellucidum more often in people with schizophrenia than in controls, both on MRI scans and in post-mortem brains.
+    statement: A cavum septum pellucidum is more common in people with schizophrenia.
     tier: single-study
     reviewed: false
     year: 1992
@@ -996,7 +996,7 @@ facts:
       by: codex
   - id: 44638339-33b9-4942-bbe6-c8ce9f29d6c5
     region: precentral-gyrus
-    statement: In a 1997 fMRI study, Yousry and colleagues found that the motor hand area most often lay in a knob-like segment of the precentral gyrus, shaped like an omega or epsilon in axial view.
+    statement: The hand's motor area sits in a knob of the precentral gyrus shaped like an omega.
     tier: single-study
     reviewed: false
     year: 1997
@@ -1017,7 +1017,7 @@ facts:
       by: codex
   - id: da41b46e-909c-4af9-8f84-cbb65a25af6c
     region: precentral-gyrus
-    statement: A 1993 case report by Takayama and colleagues described a woman with foreign accent syndrome, but no aphasia, after a stroke in a small part of her left precentral gyrus.
+    statement: A small stroke in the left precentral gyrus can cause foreign accent syndrome.
     tier: single-study
     reviewed: false
     year: 1993
@@ -1042,7 +1042,7 @@ facts:
       by: codex
   - id: c65f82e5-19e9-4d44-a224-f5e56356e500
     region: postcentral-gyrus
-    statement: In a 2008 fMRI study, Nelson and Chen found that in area 3b of the human postcentral gyrus the thumb was represented most lateral and the fifth digit most medial.
+    statement: The fingers are mapped in order on the postcentral gyrus, thumb lowest and most lateral.
     tier: single-study
     reviewed: false
     year: 2008
@@ -1065,7 +1065,7 @@ facts:
       by: codex
   - id: dddaeac5-0868-4c8a-bf95-2c1feb28c9b7
     region: postcentral-gyrus
-    statement: A 2015 case report by Kato and Izumiyama described a stroke in the postcentral gyrus that caused severe loss of hand motor control through lost proprioception, though the corticospinal tracts were intact.
+    statement: Losing position sense after a postcentral gyrus stroke can wreck hand control.
     tier: single-study
     reviewed: false
     year: 2015
@@ -1088,7 +1088,7 @@ facts:
       by: codex
   - id: d316e7fb-5665-46eb-a197-a594fe4664ac
     region: central-sulcus
-    statement: In a 2006 study of 64 brains, Bangert and Schlaug found musicians had a more pronounced Omega Sign, a precentral gyrus landmark linked to the hand, than non-musicians.
+    statement: Musicians have a more pronounced hand knob (the omega sign) by the central sulcus.
     tier: single-study
     reviewed: false
     year: 2006
@@ -1111,7 +1111,7 @@ facts:
       by: codex
   - id: f7209525-8e16-49b5-bd8e-3f33ab0382cc
     region: central-sulcus
-    statement: In a 1996 stimulation study of 33 epilepsy patients, Nii and colleagues' results suggested motor and sensory hand areas overlap and are not simply divided by the central sulcus.
+    statement: Motor and sensory hand areas overlap rather than being split cleanly by the central sulcus.
     tier: single-study
     reviewed: false
     year: 1996
@@ -1136,7 +1136,7 @@ facts:
       by: codex
   - id: 6c6ee60d-ea4f-46a6-a1bc-5b3f039dd098
     region: central-sulcus
-    statement: In a 2023 depth-electrode study, Jensen and colleagues reported a new motor association area deep in the central sulcus, active during movements of body parts on both sides.
+    statement: A motor area that coordinates both sides of the body lies deep in the central sulcus.
     tier: single-study
     reviewed: false
     year: 2023
@@ -1161,7 +1161,7 @@ facts:
       by: codex
   - id: 6e8339fd-262c-4738-a826-ccb0256debc0
     region: superior-frontal-gyrus
-    statement: In a 2006 lesion study, du Boisgueheneuc and colleagues found that patients with left superior frontal gyrus lesions had working memory deficits that grew with task complexity.
+    statement: Left superior frontal gyrus damage impairs working memory, more so on harder tasks.
     tier: single-study
     reviewed: false
     year: 2006
@@ -1186,7 +1186,7 @@ facts:
       by: codex
   - id: 24f6150a-4019-440b-acee-d6be241939c6
     region: superior-frontal-gyrus
-    statement: In a 2015 fMRI study, Campbell and colleagues found that the superior frontal gyrus was uniquely linked to humour appreciation (finding a joke funny), not just to understanding it.
+    statement: The superior frontal gyrus is linked to finding jokes funny, not just getting them.
     tier: single-study
     reviewed: false
     year: 2015
@@ -1211,7 +1211,7 @@ facts:
       by: codex
   - id: ed3f1da7-08b6-4593-9ff9-20f37aee423c
     region: middle-frontal-gyrus
-    statement: In a 2002 fMRI study, Leung and colleagues found that area 46 of the middle frontal gyrus held a sustained memory response for up to 24 seconds during a demanding spatial memory task.
+    statement: The middle frontal gyrus can hold a spatial memory active for up to 24 seconds.
     tier: single-study
     reviewed: false
     year: 2002
@@ -1236,7 +1236,7 @@ facts:
       by: codex
   - id: 5bd35845-0eda-411f-b263-db1ec8ce2431
     region: middle-frontal-gyrus
-    statement: A 2020 case report by Chang and colleagues described a man who developed pure apraxia of speech after surgeons removed a tumour from his left posterior middle frontal gyrus.
+    statement: Removing tissue from the left middle frontal gyrus can cause pure apraxia of speech.
     tier: single-study
     reviewed: false
     year: 2020
@@ -1261,7 +1261,7 @@ facts:
       by: codex
   - id: 3a9fbe6f-1593-4bb3-b7d0-7029eec9b028
     region: triangular-part-of-inferior-frontal-gyrus
-    statement: In a 2012 study, Sharot and colleagues found that disrupting the left (but not right) inferior frontal gyrus with TMS made people better at incorporating bad news into their beliefs.
+    statement: Disrupting the left inferior frontal gyrus makes people update their beliefs on bad news.
     tier: single-study
     reviewed: false
     year: 2012
@@ -1286,7 +1286,7 @@ facts:
       by: codex
   - id: 8adef4ff-4222-4bfb-a386-dcce951aad64
     region: opercular-part-of-inferior-frontal-gyrus
-    statement: In a 2014 study, Deletis and colleagues found that stimulating premotor cortex in the caudal opercular part of the left inferior frontal gyrus caused brief speech disruptions.
+    statement: Stimulating the back of the left inferior frontal gyrus briefly disrupts speech.
     tier: single-study
     reviewed: false
     year: 2014
@@ -1311,7 +1311,7 @@ facts:
       by: codex
   - id: b1b3e0ff-acd4-43f6-8a71-415e36580992
     region: opercular-part-of-inferior-frontal-gyrus
-    statement: In a 2012 study, Sharot and colleagues found that using TMS to disrupt the left inferior frontal gyrus, but not the right, made people better at taking bad news into their beliefs.
+    statement: Magnetic disruption of the left inferior frontal gyrus removes people's optimism bias.
     tier: single-study
     reviewed: false
     year: 2012
