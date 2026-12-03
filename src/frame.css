@@ -2,6 +2,9 @@
 /* The site floats a menu button over a view's top-left corner. Full-window
    views keep their controls clear of it with this inset. */
 :root { --theadoc-menu-clearance: 3.75rem; }
+/* The site's notices (the credit on a first visit, a failed save) float over
+   the bottom edge; this is how far up they reach while one shows, else 0. */
+:root { --theadoc-notice-clearance: 0px; }
 * { box-sizing: border-box; }
 body { margin: 0; padding: clamp(.75rem, 3vw, 1.4rem); }
 button, input { font: inherit; }

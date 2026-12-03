@@ -7,7 +7,9 @@ body { padding: 0; background: var(--stage); font-size: 15px; }
 button { border: 1px solid var(--border); border-radius: .6rem; padding: .4rem .75rem; color: var(--text); background: var(--panel); font: inherit; cursor: pointer; }
 button:disabled { opacity: .5; cursor: default; }
 button.primary { background: var(--accent); border-color: var(--accent); color: white; }
-#app { height: 100dvh; position: relative; overflow: hidden; }
+#app { height: 100dvh; position: relative; overflow: hidden; --lift: var(--theadoc-notice-clearance); }
+/* While the site shows a notice (its credit) at the bottom, what sits there moves up above it. */
+#answers, .zoom, #legend, #stage-note, #sheet { transition: bottom .3s ease, margin-bottom .3s ease; }
 /* On wide screens the sheet's parts float on the stage, placed against #app, which has the stage's box. */
 #sheet { display: contents; }
 #sheet-handle { display: none; }
@@ -16,7 +18,7 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 #three canvas { display: block; width: 100%; height: 100%; }
 
 /* Answer options, at the bottom of the stage. */
-#answers { position: absolute; left: 50%; bottom: 2.2rem; align-items: center; transform: translateX(-50%); width: max-content; max-width: calc(100% - 7rem);
+#answers { position: absolute; left: 50%; bottom: calc(2.2rem + var(--lift)); align-items: center; transform: translateX(-50%); width: max-content; max-width: calc(100% - 7rem);
   display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; z-index: 3; }
 #answers:empty { display: none; }
 /* In a find question: which region to click. */
@@ -53,7 +55,7 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 #answers .fact button:disabled { opacity: .35; }
 #answers .fact button svg { width: .9rem; height: .9rem; }
 
-.zoom { position: absolute; right: .6rem; bottom: .6rem; display: grid; gap: .3rem; z-index: 5; }
+.zoom { position: absolute; right: .6rem; bottom: calc(.6rem + var(--lift)); display: grid; gap: .3rem; z-index: 5; }
 .zoom button { width: 2.3rem; height: 2.3rem; padding: 0; justify-self: end; box-shadow: 0 2px 8px #0005; display: grid; place-items: center; }
 .zoom button svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 /* In a slice, a drag pans rather than turns. */
@@ -68,10 +70,10 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
   .nav-hint .fine { display: none; }
   .nav-hint .coarse { display: inline; }
 }
-#legend { position: absolute; left: .6rem; bottom: .5rem; display: flex; flex-wrap: wrap; gap: .3rem .7rem; max-width: 40%; color: #c9ced6; font-size: .75rem; z-index: 2; }
+#legend { position: absolute; left: .6rem; bottom: calc(.5rem + var(--lift)); display: flex; flex-wrap: wrap; gap: .3rem .7rem; max-width: 40%; color: #c9ced6; font-size: .75rem; z-index: 2; }
 #legend:empty { display: none; }
 #legend span::before { content: ""; display: inline-block; width: .7rem; height: .7rem; border-radius: .2rem; margin-right: .3rem; vertical-align: -.05rem; background: var(--swatch); }
-#stage-note { position: absolute; left: .6rem; bottom: 1.8rem; margin: 0; color: #c9ced6; font-size: .8rem; }
+#stage-note { position: absolute; left: .6rem; bottom: calc(1.8rem + var(--lift)); margin: 0; color: #c9ced6; font-size: .8rem; }
 
 /* The new region's card, pinned next to it, with smaller cards below. Moved by script every frame. */
 #callout { position: absolute; left: 0; top: 0; width: min(19rem, calc(100% - 1.2rem)); display: grid; gap: .4rem; z-index: 4; will-change: transform; }
@@ -103,7 +105,7 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 
   #sheet { display: flex; flex-direction: column; gap: .5rem; flex: none; max-height: 60dvh; overflow-y: auto; overscroll-behavior: contain;
     padding: 0 .6rem calc(.7rem + env(safe-area-inset-bottom)); background: #1d2028; border-radius: 1rem 1rem 0 0;
-    box-shadow: 0 -4px 20px #0008; transition: max-height .25s ease; }
+    box-shadow: 0 -4px 20px #0008; margin-bottom: var(--lift); transition: max-height .25s ease, margin-bottom .3s ease; }
   #sheet[data-size="peek"] { max-height: 5rem; overflow: hidden; }
   #sheet[data-size="full"] { max-height: 88dvh; }
   /* Nothing to read: no sheet, all stage. */

@@ -132,6 +132,10 @@ function measure() {
 }
 const observer = new ResizeObserver(() => { measure(); updateCallout(0); });
 for (const el of [ui.stage, ui.answers, ui.zoom, ui.legend, ui.callout]) observer.observe(el);
+// They also move without resizing, when the site's notices come and go.
+ui.stage.parentElement?.addEventListener('transitionend', e => {
+  if (e.propertyName === 'bottom') { measure(); updateCallout(0); }
+});
 
 /** Pins the card (already filled in) to a region in the 3D model or in the slice on show. @param {string} id */
 function pin(id) {

@@ -101,6 +101,8 @@ Use `sizing: viewport` for maps, boards, and other layouts that fill the window.
 
 The site floats its menu button over the view's top-left corner. Viewport views keep controls out of that corner by offsetting them with `var(--theadoc-menu-clearance)` from the shared frame CSS; content views get that room on narrow screens automatically.
 
+The site's notices (the source credit on a first visit, a failed save) float over the bottom edge for a while. While one shows, `var(--theadoc-notice-clearance)` holds how far up it reaches (0 otherwise); viewport views with controls along the bottom add it to their offset so those controls move up out of the way.
+
 ## Setup, settings, and instructions
 
 Declare both fields in every view manifest. Use `setup: screen` when learners choose the material or complete a prerequisite before entry. Use `settings: inline` or `settings: panel` for preferences learners can change during an activity. Declare `none` for each surface the view does not need.

@@ -102,6 +102,17 @@ if (credit && !readState()['host:credit-dismissed']) {
   });
 }
 
+// Tells the view how much of its bottom edge the notices cover, so it can lift
+// what sits there out of their way while they show.
+const notices = document.querySelector('.view-notices');
+let noticeClearance = 0;
+const sendClearance = () => send({ type: 'insets', bottom: noticeClearance });
+new ResizeObserver(() => {
+  const { height } = notices.getBoundingClientRect();
+  noticeClearance = height ? Math.ceil(height + parseFloat(getComputedStyle(notices).bottom)) : 0;
+  sendClearance();
+}).observe(notices);
+
 const saveToast = document.querySelector('#save-toast');
 const saveLine = document.querySelector('#save-line');
 const savedText = session ? 'Progress syncs to your account.' : saveLine.textContent;
@@ -144,7 +155,10 @@ async function sendHistory() {
 window.addEventListener('message', ({ source, origin, data }) => {
   // allow-scripts without allow-same-origin gives the view an opaque origin.
   if (source !== frame.contentWindow || origin !== 'null' || !data) return;
-  if (data.type === 'hello') void sendHistory();
+  if (data.type === 'hello') {
+    sendClearance();
+    void sendHistory();
+  }
   if (data.type === 'remember-tags') {
     const now = Date.now();
     const samples = tagSamples(slug, data.tags, data.signal, data.weight, now);
