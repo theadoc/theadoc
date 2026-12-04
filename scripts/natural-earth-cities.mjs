@@ -6,6 +6,7 @@
 //   node scripts/natural-earth-cities.mjs <ne_50m_populated_places.geojson>
 //
 // Scientific stations are left out. `rank` is the 1-based rank by POP_MAX.
+// `wikidata` is the place's Wikidata item ID, where Natural Earth has one.
 // `label` is the name, plus the country (or the region, within one country)
 // where several places share a name.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -28,6 +29,7 @@ const places = features
     return {
       id: String(p.NE_ID), name, country: clean(p.ADM0NAME), region: p.ADM1NAME ? clean(p.ADM1NAME) : '',
       lon: round(p.LONGITUDE), lat: round(p.LATITUDE), pop: p.POP_MAX, capital: p.ADM0CAP === 1,
+      ...(/^Q\d+$/u.test(p.WIKIDATAID ?? '') ? { wikidata: p.WIKIDATAID } : {}),
     };
   })
   .sort((a, b) => b.pop - a.pop || a.name.localeCompare(b.name));

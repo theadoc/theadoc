@@ -11,7 +11,8 @@
     "distractors": [
       "FR",
       "ES"
-    ]
+    ],
+    "wikidata": "Q228"
   },
   {
     "code": "AE",
@@ -27,7 +28,8 @@
     "distractors": [
       "OM",
       "SA"
-    ]
+    ],
+    "wikidata": "Q878"
   },
   {
     "code": "AF",
@@ -42,7 +44,8 @@
       "UZ",
       "AL",
       "DZ"
-    ]
+    ],
+    "wikidata": "Q889"
   },
   {
     "code": "AG",
@@ -71,7 +74,8 @@
       "VC",
       "TT",
       "TC"
-    ]
+    ],
+    "wikidata": "Q781"
   },
   {
     "code": "AI",
@@ -105,7 +109,8 @@
       "KN",
       "VC",
       "TT"
-    ]
+    ],
+    "wikidata": "Q25228"
   },
   {
     "code": "AL",
@@ -117,7 +122,8 @@
       "ME",
       "MK",
       "RS"
-    ]
+    ],
+    "wikidata": "Q222"
   },
   {
     "code": "AM",
@@ -129,7 +135,8 @@
       "GE",
       "IR",
       "TR"
-    ]
+    ],
+    "wikidata": "Q399"
   },
   {
     "code": "AO",
@@ -141,14 +148,16 @@
       "CD",
       "NA",
       "ZM"
-    ]
+    ],
+    "wikidata": "Q916"
   },
   {
     "code": "AQ",
     "name": "Antarctica",
     "path": "flags/aq.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q51"
   },
   {
     "code": "AR",
@@ -162,14 +171,16 @@
       "BR",
       "CL",
       "PY"
-    ]
+    ],
+    "wikidata": "Q414"
   },
   {
     "code": "AS",
     "name": "American Samoa",
     "path": "flags/as.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q16641"
   },
   {
     "code": "AT",
@@ -188,7 +199,8 @@
       "SK",
       "SI",
       "CH"
-    ]
+    ],
+    "wikidata": "Q40"
   },
   {
     "code": "AU",
@@ -199,7 +211,8 @@
       "NZ",
       "TV"
     ],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q408"
   },
   {
     "code": "AW",
@@ -228,7 +241,8 @@
       "VC",
       "TT",
       "TC"
-    ]
+    ],
+    "wikidata": "Q21203"
   },
   {
     "code": "AX",
@@ -242,7 +256,8 @@
       "NO",
       "SE"
     ],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q5689"
   },
   {
     "code": "AZ",
@@ -255,7 +270,8 @@
       "IR",
       "RU",
       "TR"
-    ]
+    ],
+    "wikidata": "Q227"
   },
   {
     "code": "BA",
@@ -266,7 +282,8 @@
       "HR",
       "ME",
       "RS"
-    ]
+    ],
+    "wikidata": "Q225"
   },
   {
     "code": "BB",
@@ -295,7 +312,8 @@
       "VC",
       "TT",
       "TC"
-    ]
+    ],
+    "wikidata": "Q244"
   },
   {
     "code": "BD",
@@ -305,7 +323,8 @@
     "distractors": [
       "IN",
       "MM"
-    ]
+    ],
+    "wikidata": "Q902"
   },
   {
     "code": "BE",
@@ -318,7 +337,8 @@
       "FR",
       "LU",
       "NL"
-    ]
+    ],
+    "wikidata": "Q31"
   },
   {
     "code": "BF",
@@ -332,7 +352,8 @@
       "ML",
       "NE",
       "TG"
-    ]
+    ],
+    "wikidata": "Q965"
   },
   {
     "code": "BG",
@@ -349,7 +370,8 @@
       "RO",
       "RS",
       "TR"
-    ]
+    ],
+    "wikidata": "Q219"
   },
   {
     "code": "BH",
@@ -358,7 +380,8 @@
     "lookalikes": [
       "QA"
     ],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q398"
   },
   {
     "code": "BI",
@@ -369,7 +392,8 @@
       "CD",
       "RW",
       "TZ"
-    ]
+    ],
+    "wikidata": "Q967"
   },
   {
     "code": "BJ",
@@ -381,14 +405,16 @@
       "NE",
       "NG",
       "TG"
-    ]
+    ],
+    "wikidata": "Q962"
   },
   {
     "code": "BM",
     "name": "Bermuda",
     "path": "flags/bm.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q23635"
   },
   {
     "code": "BN",
@@ -397,7 +423,8 @@
     "lookalikes": [],
     "distractors": [
       "MY"
-    ]
+    ],
+    "wikidata": "Q921"
   },
   {
     "code": "BO",
@@ -414,7 +441,8 @@
       "CL",
       "PY",
       "PE"
-    ]
+    ],
+    "wikidata": "Q750"
   },
   {
     "code": "BR",
@@ -431,7 +459,8 @@
       "SR",
       "UY",
       "VE"
-    ]
+    ],
+    "wikidata": "Q155"
   },
   {
     "code": "BS",
@@ -460,7 +489,8 @@
       "VC",
       "TT",
       "TC"
-    ]
+    ],
+    "wikidata": "Q778"
   },
   {
     "code": "BT",
@@ -470,7 +500,8 @@
     "distractors": [
       "CN",
       "IN"
-    ]
+    ],
+    "wikidata": "Q917"
   },
   {
     "code": "BW",
@@ -481,7 +512,8 @@
       "NA",
       "ZA",
       "ZW"
-    ]
+    ],
+    "wikidata": "Q963"
   },
   {
     "code": "BY",
@@ -494,7 +526,8 @@
       "PL",
       "RU",
       "UA"
-    ]
+    ],
+    "wikidata": "Q184"
   },
   {
     "code": "BZ",
@@ -504,7 +537,8 @@
     "distractors": [
       "GT",
       "MX"
-    ]
+    ],
+    "wikidata": "Q242"
   },
   {
     "code": "CA",
@@ -513,14 +547,16 @@
     "lookalikes": [],
     "distractors": [
       "US"
-    ]
+    ],
+    "wikidata": "Q16"
   },
   {
     "code": "CC",
     "name": "Cocos (Keeling) Islands",
     "path": "flags/cc.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q36004"
   },
   {
     "code": "CD",
@@ -537,7 +573,8 @@
       "TZ",
       "UG",
       "ZM"
-    ]
+    ],
+    "wikidata": "Q974"
   },
   {
     "code": "CF",
@@ -551,7 +588,8 @@
       "CD",
       "SS",
       "SD"
-    ]
+    ],
+    "wikidata": "Q929"
   },
   {
     "code": "CG",
@@ -564,7 +602,8 @@
       "CF",
       "CD",
       "GA"
-    ]
+    ],
+    "wikidata": "Q971"
   },
   {
     "code": "CH",
@@ -577,7 +616,8 @@
       "DE",
       "IT",
       "LI"
-    ]
+    ],
+    "wikidata": "Q39"
   },
   {
     "code": "CI",
@@ -594,7 +634,8 @@
       "GN",
       "LR",
       "ML"
-    ]
+    ],
+    "wikidata": "Q1008"
   },
   {
     "code": "CK",
@@ -605,7 +646,8 @@
       "NZ",
       "TV"
     ],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q26988"
   },
   {
     "code": "CL",
@@ -616,7 +658,8 @@
       "AR",
       "BO",
       "PE"
-    ]
+    ],
+    "wikidata": "Q298"
   },
   {
     "code": "CM",
@@ -634,7 +677,8 @@
       "GQ",
       "GA",
       "NG"
-    ]
+    ],
+    "wikidata": "Q1009"
   },
   {
     "code": "CN",
@@ -657,7 +701,8 @@
       "PK",
       "RU",
       "TJ"
-    ]
+    ],
+    "wikidata": "Q148"
   },
   {
     "code": "CO",
@@ -671,7 +716,8 @@
       "BR",
       "PA",
       "PE"
-    ]
+    ],
+    "wikidata": "Q739"
   },
   {
     "code": "CR",
@@ -681,7 +727,8 @@
     "distractors": [
       "NI",
       "PA"
-    ]
+    ],
+    "wikidata": "Q800"
   },
   {
     "code": "CU",
@@ -712,14 +759,16 @@
       "TT",
       "TC",
       "US"
-    ]
+    ],
+    "wikidata": "Q241"
   },
   {
     "code": "CV",
     "name": "Cape Verde",
     "path": "flags/cv.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q1011"
   },
   {
     "code": "CW",
@@ -748,21 +797,24 @@
       "VC",
       "TT",
       "TC"
-    ]
+    ],
+    "wikidata": "Q25279"
   },
   {
     "code": "CX",
     "name": "Christmas Island",
     "path": "flags/cx.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q31063"
   },
   {
     "code": "CY",
     "name": "Cyprus",
     "path": "flags/cy.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q229"
   },
   {
     "code": "CZ",
@@ -773,7 +825,8 @@
       "AT",
       "PL",
       "SK"
-    ]
+    ],
+    "wikidata": "Q213"
   },
   {
     "code": "DE",
@@ -791,7 +844,8 @@
       "NL",
       "PL",
       "CH"
-    ]
+    ],
+    "wikidata": "Q183"
   },
   {
     "code": "DJ",
@@ -802,7 +856,8 @@
       "ER",
       "ET",
       "SO"
-    ]
+    ],
+    "wikidata": "Q977"
   },
   {
     "code": "DK",
@@ -818,7 +873,8 @@
     ],
     "distractors": [
       "DE"
-    ]
+    ],
+    "wikidata": "Q35"
   },
   {
     "code": "DM",
@@ -847,7 +903,8 @@
       "VC",
       "TT",
       "TC"
-    ]
+    ],
+    "wikidata": "Q784"
   },
   {
     "code": "DO",
@@ -876,7 +933,8 @@
       "VC",
       "TT",
       "TC"
-    ]
+    ],
+    "wikidata": "Q786"
   },
   {
     "code": "DZ",
@@ -894,7 +952,8 @@
       "NE",
       "TN",
       "EH"
-    ]
+    ],
+    "wikidata": "Q262"
   },
   {
     "code": "EC",
@@ -906,7 +965,8 @@
     ],
     "distractors": [
       "PE"
-    ]
+    ],
+    "wikidata": "Q736"
   },
   {
     "code": "EE",
@@ -916,7 +976,8 @@
     "distractors": [
       "LV",
       "RU"
-    ]
+    ],
+    "wikidata": "Q191"
   },
   {
     "code": "EG",
@@ -932,7 +993,8 @@
       "LY",
       "PS",
       "SD"
-    ]
+    ],
+    "wikidata": "Q79"
   },
   {
     "code": "EH",
@@ -949,7 +1011,8 @@
       "DZ",
       "MR",
       "MA"
-    ]
+    ],
+    "wikidata": "Q6250"
   },
   {
     "code": "ER",
@@ -960,7 +1023,8 @@
       "DJ",
       "ET",
       "SD"
-    ]
+    ],
+    "wikidata": "Q986"
   },
   {
     "code": "ES",
@@ -972,7 +1036,8 @@
       "FR",
       "MA",
       "PT"
-    ]
+    ],
+    "wikidata": "Q29"
   },
   {
     "code": "ET",
@@ -990,7 +1055,8 @@
       "SS",
       "SO",
       "SD"
-    ]
+    ],
+    "wikidata": "Q115"
   },
   {
     "code": "FI",
@@ -1006,14 +1072,16 @@
     ],
     "distractors": [
       "RU"
-    ]
+    ],
+    "wikidata": "Q33"
   },
   {
     "code": "FJ",
     "name": "Fiji",
     "path": "flags/fj.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q712"
   },
   {
     "code": "FK",
@@ -1029,14 +1097,16 @@
       "TC",
       "VG"
     ],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q9648"
   },
   {
     "code": "FM",
     "name": "Micronesia",
     "path": "flags/fm.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q702"
   },
   {
     "code": "FO",
@@ -1050,7 +1120,8 @@
       "NO",
       "SE"
     ],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q4628"
   },
   {
     "code": "FR",
@@ -1066,7 +1137,8 @@
       "MC",
       "ES",
       "CH"
-    ]
+    ],
+    "wikidata": "Q142"
   },
   {
     "code": "GA",
@@ -1077,7 +1149,8 @@
       "CM",
       "CG",
       "GQ"
-    ]
+    ],
+    "wikidata": "Q1000"
   },
   {
     "code": "GB",
@@ -1086,7 +1159,8 @@
     "lookalikes": [],
     "distractors": [
       "IE"
-    ]
+    ],
+    "wikidata": "Q145"
   },
   {
     "code": "GD",
@@ -1115,7 +1189,8 @@
       "VC",
       "TT",
       "TC"
-    ]
+    ],
+    "wikidata": "Q769"
   },
   {
     "code": "GE",
@@ -1127,14 +1202,16 @@
       "AZ",
       "RU",
       "TR"
-    ]
+    ],
+    "wikidata": "Q230"
   },
   {
     "code": "GG",
     "name": "Guernsey",
     "path": "flags/gg.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q25230"
   },
   {
     "code": "GH",
@@ -1149,21 +1226,24 @@
       "BF",
       "CI",
       "TG"
-    ]
+    ],
+    "wikidata": "Q117"
   },
   {
     "code": "GI",
     "name": "Gibraltar",
     "path": "flags/gi.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q1410"
   },
   {
     "code": "GL",
     "name": "Greenland",
     "path": "flags/gl.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q223"
   },
   {
     "code": "GM",
@@ -1172,7 +1252,8 @@
     "lookalikes": [],
     "distractors": [
       "SN"
-    ]
+    ],
+    "wikidata": "Q1005"
   },
   {
     "code": "GN",
@@ -1188,7 +1269,8 @@
       "GW",
       "LR",
       "SL"
-    ]
+    ],
+    "wikidata": "Q1006"
   },
   {
     "code": "GQ",
@@ -1198,7 +1280,8 @@
     "distractors": [
       "CM",
       "GA"
-    ]
+    ],
+    "wikidata": "Q983"
   },
   {
     "code": "GR",
@@ -1210,14 +1293,16 @@
       "BG",
       "MK",
       "TR"
-    ]
+    ],
+    "wikidata": "Q41"
   },
   {
     "code": "GS",
     "name": "South Georgia and South Sandwich Islands",
     "path": "flags/gs.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q35086"
   },
   {
     "code": "GT",
@@ -1231,14 +1316,16 @@
     "distractors": [
       "BZ",
       "MX"
-    ]
+    ],
+    "wikidata": "Q774"
   },
   {
     "code": "GU",
     "name": "Guam",
     "path": "flags/gu.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q16635"
   },
   {
     "code": "GW",
@@ -1248,7 +1335,8 @@
     "distractors": [
       "GN",
       "SN"
-    ]
+    ],
+    "wikidata": "Q1007"
   },
   {
     "code": "GY",
@@ -1259,14 +1347,16 @@
       "BR",
       "SR",
       "VE"
-    ]
+    ],
+    "wikidata": "Q734"
   },
   {
     "code": "HK",
     "name": "Hong Kong",
     "path": "flags/hk.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q8646"
   },
   {
     "code": "HN",
@@ -1277,7 +1367,8 @@
       "NI",
       "SV"
     ],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q783"
   },
   {
     "code": "HR",
@@ -1294,7 +1385,8 @@
       "ME",
       "RS",
       "SI"
-    ]
+    ],
+    "wikidata": "Q224"
   },
   {
     "code": "HT",
@@ -1325,7 +1417,8 @@
       "VC",
       "TT",
       "TC"
-    ]
+    ],
+    "wikidata": "Q790"
   },
   {
     "code": "HU",
@@ -1344,7 +1437,8 @@
       "SK",
       "SI",
       "UA"
-    ]
+    ],
+    "wikidata": "Q28"
   },
   {
     "code": "ID",
@@ -1358,7 +1452,8 @@
     "distractors": [
       "MY",
       "PG"
-    ]
+    ],
+    "wikidata": "Q252"
   },
   {
     "code": "IE",
@@ -1371,7 +1466,8 @@
     ],
     "distractors": [
       "GB"
-    ]
+    ],
+    "wikidata": "Q27"
   },
   {
     "code": "IL",
@@ -1384,7 +1480,8 @@
       "LB",
       "PS",
       "SY"
-    ]
+    ],
+    "wikidata": "Q801"
   },
   {
     "code": "IM",
@@ -1396,7 +1493,8 @@
       "GG",
       "AX",
       "FO"
-    ]
+    ],
+    "wikidata": "Q9676"
   },
   {
     "code": "IN",
@@ -1412,7 +1510,8 @@
       "MM",
       "NP",
       "PK"
-    ]
+    ],
+    "wikidata": "Q668"
   },
   {
     "code": "IO",
@@ -1428,7 +1527,8 @@
       "TC",
       "VG"
     ],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q43448"
   },
   {
     "code": "IQ",
@@ -1445,7 +1545,8 @@
       "KW",
       "SA",
       "TR"
-    ]
+    ],
+    "wikidata": "Q796"
   },
   {
     "code": "IR",
@@ -1464,7 +1565,8 @@
       "PK",
       "TR",
       "TM"
-    ]
+    ],
+    "wikidata": "Q794"
   },
   {
     "code": "IS",
@@ -1478,7 +1580,8 @@
       "NO",
       "SE"
     ],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q189"
   },
   {
     "code": "IT",
@@ -1496,14 +1599,16 @@
       "SI",
       "CH",
       "VA"
-    ]
+    ],
+    "wikidata": "Q38"
   },
   {
     "code": "JE",
     "name": "Jersey",
     "path": "flags/je.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q785"
   },
   {
     "code": "JM",
@@ -1532,7 +1637,8 @@
       "VC",
       "TT",
       "TC"
-    ]
+    ],
+    "wikidata": "Q766"
   },
   {
     "code": "JO",
@@ -1550,14 +1656,16 @@
       "IL",
       "SA",
       "SY"
-    ]
+    ],
+    "wikidata": "Q810"
   },
   {
     "code": "JP",
     "name": "Japan",
     "path": "flags/jp.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q17"
   },
   {
     "code": "KE",
@@ -1570,7 +1678,8 @@
       "SO",
       "TZ",
       "UG"
-    ]
+    ],
+    "wikidata": "Q114"
   },
   {
     "code": "KG",
@@ -1582,7 +1691,8 @@
       "KZ",
       "TJ",
       "UZ"
-    ]
+    ],
+    "wikidata": "Q813"
   },
   {
     "code": "KH",
@@ -1593,21 +1703,24 @@
       "LA",
       "TH",
       "VN"
-    ]
+    ],
+    "wikidata": "Q424"
   },
   {
     "code": "KI",
     "name": "Kiribati",
     "path": "flags/ki.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q710"
   },
   {
     "code": "KM",
     "name": "Comoros",
     "path": "flags/km.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q970"
   },
   {
     "code": "KN",
@@ -1636,7 +1749,8 @@
       "VC",
       "TT",
       "TC"
-    ]
+    ],
+    "wikidata": "Q763"
   },
   {
     "code": "KP",
@@ -1647,7 +1761,8 @@
       "CN",
       "RU",
       "KR"
-    ]
+    ],
+    "wikidata": "Q423"
   },
   {
     "code": "KR",
@@ -1656,7 +1771,8 @@
     "lookalikes": [],
     "distractors": [
       "KP"
-    ]
+    ],
+    "wikidata": "Q884"
   },
   {
     "code": "KW",
@@ -1672,7 +1788,8 @@
     "distractors": [
       "IQ",
       "SA"
-    ]
+    ],
+    "wikidata": "Q817"
   },
   {
     "code": "KY",
@@ -1706,7 +1823,8 @@
       "KN",
       "VC",
       "TT"
-    ]
+    ],
+    "wikidata": "Q5785"
   },
   {
     "code": "KZ",
@@ -1719,7 +1837,8 @@
       "RU",
       "TM",
       "UZ"
-    ]
+    ],
+    "wikidata": "Q232"
   },
   {
     "code": "LA",
@@ -1732,7 +1851,8 @@
       "MM",
       "TH",
       "VN"
-    ]
+    ],
+    "wikidata": "Q819"
   },
   {
     "code": "LB",
@@ -1745,7 +1865,8 @@
     "distractors": [
       "IL",
       "SY"
-    ]
+    ],
+    "wikidata": "Q822"
   },
   {
     "code": "LC",
@@ -1774,7 +1895,8 @@
       "VC",
       "TT",
       "TC"
-    ]
+    ],
+    "wikidata": "Q760"
   },
   {
     "code": "LI",
@@ -1786,14 +1908,16 @@
     "distractors": [
       "AT",
       "CH"
-    ]
+    ],
+    "wikidata": "Q347"
   },
   {
     "code": "LK",
     "name": "Sri Lanka",
     "path": "flags/lk.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q854"
   },
   {
     "code": "LR",
@@ -1807,7 +1931,8 @@
       "CI",
       "GN",
       "SL"
-    ]
+    ],
+    "wikidata": "Q1014"
   },
   {
     "code": "LS",
@@ -1816,7 +1941,8 @@
     "lookalikes": [],
     "distractors": [
       "ZA"
-    ]
+    ],
+    "wikidata": "Q1013"
   },
   {
     "code": "LT",
@@ -1832,7 +1958,8 @@
       "LV",
       "PL",
       "EE"
-    ]
+    ],
+    "wikidata": "Q37"
   },
   {
     "code": "LU",
@@ -1847,7 +1974,8 @@
       "BE",
       "FR",
       "DE"
-    ]
+    ],
+    "wikidata": "Q32"
   },
   {
     "code": "LV",
@@ -1862,7 +1990,8 @@
       "EE",
       "LT",
       "RU"
-    ]
+    ],
+    "wikidata": "Q211"
   },
   {
     "code": "LY",
@@ -1876,7 +2005,8 @@
       "NE",
       "SD",
       "TN"
-    ]
+    ],
+    "wikidata": "Q1016"
   },
   {
     "code": "MA",
@@ -1887,7 +2017,8 @@
       "DZ",
       "ES",
       "EH"
-    ]
+    ],
+    "wikidata": "Q1028"
   },
   {
     "code": "MC",
@@ -1900,7 +2031,8 @@
     ],
     "distractors": [
       "FR"
-    ]
+    ],
+    "wikidata": "Q235"
   },
   {
     "code": "MD",
@@ -1913,7 +2045,8 @@
     ],
     "distractors": [
       "UA"
-    ]
+    ],
+    "wikidata": "Q217"
   },
   {
     "code": "ME",
@@ -1925,21 +2058,24 @@
       "BA",
       "HR",
       "RS"
-    ]
+    ],
+    "wikidata": "Q236"
   },
   {
     "code": "MG",
     "name": "Madagascar",
     "path": "flags/mg.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q1019"
   },
   {
     "code": "MH",
     "name": "Marshall Islands",
     "path": "flags/mh.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q709"
   },
   {
     "code": "MK",
@@ -1951,7 +2087,8 @@
       "BG",
       "GR",
       "RS"
-    ]
+    ],
+    "wikidata": "Q221"
   },
   {
     "code": "ML",
@@ -1968,7 +2105,8 @@
       "CI",
       "MR",
       "NE"
-    ]
+    ],
+    "wikidata": "Q912"
   },
   {
     "code": "MM",
@@ -1981,7 +2119,8 @@
       "IN",
       "LA",
       "TH"
-    ]
+    ],
+    "wikidata": "Q836"
   },
   {
     "code": "MN",
@@ -1991,21 +2130,24 @@
     "distractors": [
       "CN",
       "RU"
-    ]
+    ],
+    "wikidata": "Q711"
   },
   {
     "code": "MO",
     "name": "Macao",
     "path": "flags/mo.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q14773"
   },
   {
     "code": "MP",
     "name": "Northern Mariana Islands",
     "path": "flags/mp.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q16644"
   },
   {
     "code": "MR",
@@ -2017,7 +2159,8 @@
       "ML",
       "SN",
       "EH"
-    ]
+    ],
+    "wikidata": "Q1025"
   },
   {
     "code": "MS",
@@ -2051,21 +2194,24 @@
       "KN",
       "VC",
       "TT"
-    ]
+    ],
+    "wikidata": "Q13353"
   },
   {
     "code": "MT",
     "name": "Malta",
     "path": "flags/mt.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q233"
   },
   {
     "code": "MU",
     "name": "Mauritius",
     "path": "flags/mu.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q1027"
   },
   {
     "code": "MV",
@@ -2075,7 +2221,8 @@
       "DZ",
       "PK"
     ],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q826"
   },
   {
     "code": "MW",
@@ -2086,7 +2233,8 @@
       "MZ",
       "TZ",
       "ZM"
-    ]
+    ],
+    "wikidata": "Q1020"
   },
   {
     "code": "MX",
@@ -2101,7 +2249,8 @@
       "BZ",
       "GT",
       "US"
-    ]
+    ],
+    "wikidata": "Q96"
   },
   {
     "code": "MY",
@@ -2115,7 +2264,8 @@
       "BN",
       "ID",
       "TH"
-    ]
+    ],
+    "wikidata": "Q833"
   },
   {
     "code": "MZ",
@@ -2129,7 +2279,8 @@
       "ZM",
       "ZW",
       "SZ"
-    ]
+    ],
+    "wikidata": "Q1029"
   },
   {
     "code": "NA",
@@ -2142,7 +2293,8 @@
       "ZA",
       "ZM",
       "ZW"
-    ]
+    ],
+    "wikidata": "Q1030"
   },
   {
     "code": "NE",
@@ -2159,14 +2311,16 @@
       "LY",
       "ML",
       "NG"
-    ]
+    ],
+    "wikidata": "Q1032"
   },
   {
     "code": "NF",
     "name": "Norfolk Island",
     "path": "flags/nf.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q31057"
   },
   {
     "code": "NG",
@@ -2179,7 +2333,8 @@
       "TD",
       "NE",
       "NI"
-    ]
+    ],
+    "wikidata": "Q1033"
   },
   {
     "code": "NI",
@@ -2192,7 +2347,8 @@
     ],
     "distractors": [
       "CR"
-    ]
+    ],
+    "wikidata": "Q811"
   },
   {
     "code": "NL",
@@ -2206,7 +2362,8 @@
     "distractors": [
       "BE",
       "DE"
-    ]
+    ],
+    "wikidata": "Q55"
   },
   {
     "code": "NO",
@@ -2220,7 +2377,8 @@
       "IS",
       "SE"
     ],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q20"
   },
   {
     "code": "NP",
@@ -2230,21 +2388,24 @@
     "distractors": [
       "CN",
       "IN"
-    ]
+    ],
+    "wikidata": "Q837"
   },
   {
     "code": "NR",
     "name": "Nauru",
     "path": "flags/nr.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q697"
   },
   {
     "code": "NU",
     "name": "Niue",
     "path": "flags/nu.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q34020"
   },
   {
     "code": "NZ",
@@ -2255,7 +2416,8 @@
       "CK",
       "TV"
     ],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q664"
   },
   {
     "code": "OM",
@@ -2266,7 +2428,8 @@
       "SA",
       "AE",
       "YE"
-    ]
+    ],
+    "wikidata": "Q842"
   },
   {
     "code": "PA",
@@ -2276,7 +2439,8 @@
     "distractors": [
       "CO",
       "CR"
-    ]
+    ],
+    "wikidata": "Q804"
   },
   {
     "code": "PE",
@@ -2289,14 +2453,16 @@
       "CL",
       "CO",
       "EC"
-    ]
+    ],
+    "wikidata": "Q419"
   },
   {
     "code": "PF",
     "name": "French Polynesia",
     "path": "flags/pf.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q30971"
   },
   {
     "code": "PG",
@@ -2305,14 +2471,16 @@
     "lookalikes": [],
     "distractors": [
       "ID"
-    ]
+    ],
+    "wikidata": "Q691"
   },
   {
     "code": "PH",
     "name": "Philippines",
     "path": "flags/ph.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q928"
   },
   {
     "code": "PK",
@@ -2327,7 +2495,8 @@
       "CN",
       "IN",
       "IR"
-    ]
+    ],
+    "wikidata": "Q843"
   },
   {
     "code": "PL",
@@ -2346,7 +2515,8 @@
       "RU",
       "SK",
       "UA"
-    ]
+    ],
+    "wikidata": "Q36"
   },
   {
     "code": "PN",
@@ -2362,7 +2532,8 @@
       "TC",
       "VG"
     ],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q35672"
   },
   {
     "code": "PR",
@@ -2392,7 +2563,8 @@
       "VC",
       "TT",
       "TC"
-    ]
+    ],
+    "wikidata": "Q1183"
   },
   {
     "code": "PS",
@@ -2408,7 +2580,8 @@
     "distractors": [
       "EG",
       "IL"
-    ]
+    ],
+    "wikidata": "Q23792"
   },
   {
     "code": "PT",
@@ -2417,14 +2590,16 @@
     "lookalikes": [],
     "distractors": [
       "ES"
-    ]
+    ],
+    "wikidata": "Q45"
   },
   {
     "code": "PW",
     "name": "Palau",
     "path": "flags/pw.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q695"
   },
   {
     "code": "PY",
@@ -2439,7 +2614,8 @@
       "AR",
       "BO",
       "BR"
-    ]
+    ],
+    "wikidata": "Q733"
   },
   {
     "code": "QA",
@@ -2451,7 +2627,8 @@
     "distractors": [
       "KW",
       "OM"
-    ]
+    ],
+    "wikidata": "Q846"
   },
   {
     "code": "RO",
@@ -2467,7 +2644,8 @@
       "HU",
       "RS",
       "UA"
-    ]
+    ],
+    "wikidata": "Q218"
   },
   {
     "code": "RS",
@@ -2487,7 +2665,8 @@
       "ME",
       "MK",
       "RO"
-    ]
+    ],
+    "wikidata": "Q403"
   },
   {
     "code": "RU",
@@ -2513,7 +2692,8 @@
       "NO",
       "PL",
       "UA"
-    ]
+    ],
+    "wikidata": "Q159"
   },
   {
     "code": "RW",
@@ -2525,7 +2705,8 @@
       "CD",
       "TZ",
       "UG"
-    ]
+    ],
+    "wikidata": "Q1037"
   },
   {
     "code": "SA",
@@ -2540,21 +2721,24 @@
       "QA",
       "AE",
       "YE"
-    ]
+    ],
+    "wikidata": "Q851"
   },
   {
     "code": "SB",
     "name": "Solomon Islands",
     "path": "flags/sb.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q685"
   },
   {
     "code": "SC",
     "name": "Seychelles",
     "path": "flags/sc.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q1042"
   },
   {
     "code": "SD",
@@ -2575,7 +2759,8 @@
       "ET",
       "LY",
       "SS"
-    ]
+    ],
+    "wikidata": "Q1049"
   },
   {
     "code": "SE",
@@ -2589,7 +2774,8 @@
       "IS",
       "NO"
     ],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q34"
   },
   {
     "code": "SG",
@@ -2600,7 +2786,8 @@
       "MC",
       "PL"
     ],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q334"
   },
   {
     "code": "SH",
@@ -2616,7 +2803,8 @@
       "TC",
       "VG"
     ],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q34497"
   },
   {
     "code": "SI",
@@ -2632,7 +2820,8 @@
       "HR",
       "HU",
       "IT"
-    ]
+    ],
+    "wikidata": "Q215"
   },
   {
     "code": "SK",
@@ -2649,7 +2838,8 @@
       "HU",
       "PL",
       "UA"
-    ]
+    ],
+    "wikidata": "Q214"
   },
   {
     "code": "SL",
@@ -2660,7 +2850,8 @@
       "GN",
       "LR",
       "BF"
-    ]
+    ],
+    "wikidata": "Q1044"
   },
   {
     "code": "SM",
@@ -2669,7 +2860,8 @@
     "lookalikes": [],
     "distractors": [
       "IT"
-    ]
+    ],
+    "wikidata": "Q238"
   },
   {
     "code": "SN",
@@ -2684,7 +2876,8 @@
       "GM",
       "GW",
       "MR"
-    ]
+    ],
+    "wikidata": "Q1041"
   },
   {
     "code": "SO",
@@ -2695,7 +2888,8 @@
       "DJ",
       "ET",
       "KE"
-    ]
+    ],
+    "wikidata": "Q1045"
   },
   {
     "code": "SR",
@@ -2705,7 +2899,8 @@
     "distractors": [
       "BR",
       "GY"
-    ]
+    ],
+    "wikidata": "Q730"
   },
   {
     "code": "SS",
@@ -2719,14 +2914,16 @@
       "KE",
       "SD",
       "UG"
-    ]
+    ],
+    "wikidata": "Q958"
   },
   {
     "code": "ST",
     "name": "São Tomé and Príncipe",
     "path": "flags/st.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q1039"
   },
   {
     "code": "SV",
@@ -2737,7 +2934,8 @@
       "HN",
       "NI"
     ],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q792"
   },
   {
     "code": "SX",
@@ -2766,7 +2964,8 @@
       "VC",
       "TT",
       "TC"
-    ]
+    ],
+    "wikidata": "Q26273"
   },
   {
     "code": "SY",
@@ -2782,7 +2981,8 @@
       "JO",
       "LB",
       "TR"
-    ]
+    ],
+    "wikidata": "Q858"
   },
   {
     "code": "SZ",
@@ -2791,7 +2991,8 @@
     "lookalikes": [],
     "distractors": [
       "MZ"
-    ]
+    ],
+    "wikidata": "Q1050"
   },
   {
     "code": "TC",
@@ -2825,7 +3026,8 @@
       "KN",
       "VC",
       "TT"
-    ]
+    ],
+    "wikidata": "Q18221"
   },
   {
     "code": "TD",
@@ -2843,7 +3045,8 @@
       "NE",
       "NG",
       "SD"
-    ]
+    ],
+    "wikidata": "Q657"
   },
   {
     "code": "TG",
@@ -2854,7 +3057,8 @@
       "BJ",
       "BF",
       "GH"
-    ]
+    ],
+    "wikidata": "Q945"
   },
   {
     "code": "TH",
@@ -2866,7 +3070,8 @@
       "LA",
       "MY",
       "MM"
-    ]
+    ],
+    "wikidata": "Q869"
   },
   {
     "code": "TJ",
@@ -2882,14 +3087,16 @@
       "CN",
       "KG",
       "UZ"
-    ]
+    ],
+    "wikidata": "Q863"
   },
   {
     "code": "TK",
     "name": "Tokelau",
     "path": "flags/tk.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q36823"
   },
   {
     "code": "TL",
@@ -2898,7 +3105,8 @@
     "lookalikes": [],
     "distractors": [
       "ID"
-    ]
+    ],
+    "wikidata": "Q574"
   },
   {
     "code": "TM",
@@ -2910,7 +3118,8 @@
       "IR",
       "KZ",
       "UZ"
-    ]
+    ],
+    "wikidata": "Q874"
   },
   {
     "code": "TN",
@@ -2922,14 +3131,16 @@
     "distractors": [
       "DZ",
       "LY"
-    ]
+    ],
+    "wikidata": "Q948"
   },
   {
     "code": "TO",
     "name": "Tonga",
     "path": "flags/to.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q678"
   },
   {
     "code": "TR",
@@ -2947,7 +3158,8 @@
       "IR",
       "IQ",
       "SY"
-    ]
+    ],
+    "wikidata": "Q43"
   },
   {
     "code": "TT",
@@ -2976,7 +3188,8 @@
       "KN",
       "VC",
       "TC"
-    ]
+    ],
+    "wikidata": "Q754"
   },
   {
     "code": "TV",
@@ -2987,7 +3200,8 @@
       "CK",
       "NZ"
     ],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q672"
   },
   {
     "code": "TW",
@@ -3000,7 +3214,8 @@
       "ID",
       "MY",
       "HK"
-    ]
+    ],
+    "wikidata": "Q865"
   },
   {
     "code": "TZ",
@@ -3016,7 +3231,8 @@
       "RW",
       "UG",
       "ZM"
-    ]
+    ],
+    "wikidata": "Q924"
   },
   {
     "code": "UA",
@@ -3031,7 +3247,8 @@
       "RO",
       "RU",
       "SK"
-    ]
+    ],
+    "wikidata": "Q212"
   },
   {
     "code": "UG",
@@ -3044,7 +3261,8 @@
       "RW",
       "SS",
       "TZ"
-    ]
+    ],
+    "wikidata": "Q1036"
   },
   {
     "code": "US",
@@ -3058,7 +3276,8 @@
       "CA",
       "CU",
       "MX"
-    ]
+    ],
+    "wikidata": "Q30"
   },
   {
     "code": "UY",
@@ -3069,7 +3288,8 @@
     ],
     "distractors": [
       "BR"
-    ]
+    ],
+    "wikidata": "Q77"
   },
   {
     "code": "UZ",
@@ -3082,7 +3302,8 @@
       "KG",
       "TJ",
       "TM"
-    ]
+    ],
+    "wikidata": "Q265"
   },
   {
     "code": "VA",
@@ -3091,7 +3312,8 @@
     "lookalikes": [],
     "distractors": [
       "IT"
-    ]
+    ],
+    "wikidata": "Q237"
   },
   {
     "code": "VC",
@@ -3120,7 +3342,8 @@
       "KN",
       "TT",
       "TC"
-    ]
+    ],
+    "wikidata": "Q757"
   },
   {
     "code": "VE",
@@ -3134,7 +3357,8 @@
       "GY",
       "GW",
       "SR"
-    ]
+    ],
+    "wikidata": "Q717"
   },
   {
     "code": "VG",
@@ -3168,7 +3392,8 @@
       "KN",
       "VC",
       "TT"
-    ]
+    ],
+    "wikidata": "Q25305"
   },
   {
     "code": "VN",
@@ -3180,21 +3405,24 @@
     "distractors": [
       "KH",
       "LA"
-    ]
+    ],
+    "wikidata": "Q881"
   },
   {
     "code": "VU",
     "name": "Vanuatu",
     "path": "flags/vu.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q686"
   },
   {
     "code": "WS",
     "name": "Samoa",
     "path": "flags/ws.svg",
     "lookalikes": [],
-    "distractors": []
+    "distractors": [],
+    "wikidata": "Q683"
   },
   {
     "code": "YE",
@@ -3208,7 +3436,8 @@
     "distractors": [
       "OM",
       "SA"
-    ]
+    ],
+    "wikidata": "Q805"
   },
   {
     "code": "ZA",
@@ -3222,7 +3451,8 @@
       "NA",
       "ZW",
       "SZ"
-    ]
+    ],
+    "wikidata": "Q258"
   },
   {
     "code": "ZM",
@@ -3237,7 +3467,8 @@
       "NA",
       "TZ",
       "ZW"
-    ]
+    ],
+    "wikidata": "Q953"
   },
   {
     "code": "ZW",
@@ -3249,6 +3480,7 @@
       "MZ",
       "ZA",
       "ZM"
-    ]
+    ],
+    "wikidata": "Q954"
   }
 ]

@@ -1,7 +1,10 @@
 """Write a language's datasets into src/datasets/.
 
 Target dataset tatoeba-<lang> (kind tatoeba-target):
-  flemmas.json        [[flemma, upos], ...] in code point order; a flemma's index is its id
+  flemmas.json        [[flemma, upos], ...] in code point order of the internal
+                      flemma; a flemma's index is its id. Flemmas are written in
+                      display form (normalize.display: "_" becomes a space), the
+                      value of the view's `<lang>-word:` signal refs
   freq.json           {"source", "license", "rank": [rank per flemma index]}; ranks
                       derived from wordfreq are CC BY-SA 4.0, so they live only here
   aliases.json        {old flemma: new flemma} for keys in a learner's history
@@ -123,7 +126,7 @@ def build(lang: Language, learner_names: dict[str, str], model_name: str) -> Non
     shutil.rmtree(target / "files", ignore_errors=True)
     (target / "files" / "bands").mkdir(parents=True)
     files = target / "files"
-    (files / "flemmas.json").write_text(dump_json([[f, upos[f].most_common(1)[0][0] if upos[f] else "X"] for f in flemmas]))
+    (files / "flemmas.json").write_text(dump_json([[normalize.display(f), upos[f].most_common(1)[0][0] if upos[f] else "X"] for f in flemmas]))
     wordfreq = "corpus:wordfreq" in lang.freq
     sources = dict(con.sql(f"select source, count(*) from '{freq}' group by source").fetchall())
     (files / "freq.json").write_text(dump_json({
@@ -133,7 +136,8 @@ def build(lang: Language, learner_names: dict[str, str], model_name: str) -> Non
         "rank": [ranked[f] for f in flemmas],
     }))
     alias_path = CORE / "aliases" / f"{lang.code}.json"
-    (files / "aliases.json").write_text(alias_path.read_text() if alias_path.exists() else "{}")
+    aliases = json.loads(alias_path.read_text()) if alias_path.exists() else {}
+    (files / "aliases.json").write_text(dump_json({normalize.display(old): normalize.display(new) for old, new in aliases.items()}))
     for nn, sentences in sorted(bands.items()):
         (files / "bands" / f"band-{nn:02d}.json").write_text(dump_json(sentences))
 

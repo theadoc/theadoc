@@ -1,4 +1,4 @@
-// Builds the stored files of the world-physical and world-capitals datasets
+// Builds the stored files of the world-physical dataset
 // from Natural Earth GeoJSON (public domain). Run once after downloading the
 // layers listed below from https://github.com/nvkelso/natural-earth-vector:
 //
@@ -141,14 +141,7 @@ for (const scale of ['110m', '50m', '10m']) {
   }
 }
 
-const places = (await read('ne_110m_populated_places.geojson')).features
-  .filter(({ properties }) => properties.ADM0CAP === 1 || properties.adm0cap === 1)
-  .map(({ properties, geometry }) => ({ name: properties.NAME ?? properties.name, country: properties.ADM0NAME ?? properties.adm0name, lon: round(geometry.coordinates[0]), lat: round(geometry.coordinates[1]) }))
-  .sort((a, b) => a.name.localeCompare(b.name));
-await mkdir(new URL('world-capitals/files/', root), { recursive: true });
-await writeFile(new URL('world-capitals/files/points.json', root), JSON.stringify(places));
-
 const total = sizes.reduce((sum, [, size]) => sum + size, 0);
 const cells = sizes.filter(([name]) => name.startsWith('10m/'));
-console.log(`Wrote ${sizes.length} files, ${(total / 1e6).toFixed(1)} MB; 10m cells max ${(Math.max(...cells.map(([, s]) => s)) / 1e6).toFixed(2)} MB; ${places.length} capitals.`);
+console.log(`Wrote ${sizes.length} files, ${(total / 1e6).toFixed(1)} MB; 10m cells max ${(Math.max(...cells.map(([, s]) => s)) / 1e6).toFixed(2)} MB.`);
 for (const [name, size] of sizes.filter(([name]) => !name.startsWith('10m/'))) console.log(name, size);
