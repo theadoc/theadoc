@@ -118,7 +118,7 @@ function drawMarkers() {
   markers.selectAll('circle').data(visible, datum => /** @type {{code: string}} */ (datum).code)
     .join('circle').attr('cx', d => d.point[0]).attr('cy', d => d.point[1])
     .attr('r', 15).attr('fill', 'transparent')
-    .attr('stroke', d => d.active ? color : '#68798b').attr('stroke-width', d => d.active ? 2 : 1)
+    .attr('stroke', d => d.active ? color : 'none').attr('stroke-width', d => d.active ? 2 : null)
     .attr('pointer-events', pickable ? 'all' : 'none').attr('data-pickable', pickable ? '' : null)
     .on('click', (_, d) => { if (pickable) choose(d.code); });
 }
