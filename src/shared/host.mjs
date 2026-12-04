@@ -194,4 +194,9 @@ window.addEventListener('message', ({ source, origin, data }) => {
 
 retry.addEventListener('click', persist);
 frame.src = viewUrl();
+frame.addEventListener('load', () => {
+  const loading = mount.querySelector('.view-loading');
+  loading?.addEventListener('transitionend', () => loading.remove(), { once: true });
+  loading?.classList.add('done');
+}, { once: true });
 mount.append(frame);

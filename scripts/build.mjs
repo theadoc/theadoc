@@ -13,6 +13,9 @@ const read = (path) => readFile(new URL(path, root), 'utf8');
 const output = new URL('dist/', root);
 const lucide = import.meta.resolve('lucide-static/package.json');
 
+const brand = (file) => readFileSync(new URL(`vendor/theadoc-brand/${file}`, root), 'utf8').trim();
+const brandFiles = ['favicon.svg', 'favicon-180.png'];
+
 function icon(name) {
   const svg = readFileSync(new URL(`icons/${name}.svg`, lucide), 'utf8');
   return svg.replace('<svg', '<svg aria-hidden="true" focusable="false"').trimEnd();
@@ -71,7 +74,9 @@ function pageHead(title, prefix, script = '', description = '') {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escapeHTML(title)}</title>${description ? `
+  <title>${escapeHTML(title)}</title>
+  <link rel="icon" href="${prefix}favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="${prefix}favicon-180.png">${description ? `
   <meta name="description" content="${escapeHTML(description)}">` : ''}
   <link rel="stylesheet" href="${prefix}site.css">
   <script type="module" src="${prefix}account.mjs"></script>
@@ -84,10 +89,7 @@ function page(title, prefix, body, script = '') {
 <body class="min-h-screen bg-base-200/55 text-base-content antialiased">
   <header class="border-b border-base-300 bg-base-100">
     <nav class="navbar mx-auto min-h-16 max-w-4xl justify-between px-4 sm:px-8" aria-label="Main">
-      <a class="inline-flex items-center gap-2 rounded-md text-lg font-semibold tracking-tight" href="${prefix || './'}">
-        <span class="grid size-9 place-items-center rounded-lg bg-primary text-primary-content">${icon('waypoints')}</span>
-        theadoc
-      </a>
+      <a class="brand-mark rounded-md text-primary" href="${prefix || './'}">${brand('theadoc.svg')}</a>
       <button id="account-open" class="btn btn-outline btn-sm" type="button" aria-haspopup="dialog" aria-controls="account-dialog" disabled>
         ${icon('user-round')} <span id="account-label">Sign in</span>
       </button>
@@ -112,6 +114,7 @@ function viewPage({ slug, title, description, source, tags }) {
   <h1 class="sr-only">${escapeHTML(title)}</h1>
   <template id="activity-template"><iframe title="${escapeHTML(title)}" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></template>
   <main id="activity" data-entry="${slug}">
+    <div class="view-loading" aria-hidden="true">${brand('theadoc-stacked.svg')}</div>
     <noscript><p class="alert alert-info m-4">Enable JavaScript to use this activity.</p></noscript>
   </main>
   <button id="menu-open" class="view-fab btn btn-circle" type="button" aria-label="Menu" title="Menu"
@@ -166,6 +169,7 @@ await mkdir(output);
 await import('./olymp.mjs');
 await cp(new URL('src/shared/', root), output, { recursive: true });
 await cp(new URL('LICENSE', lucide), new URL('lucide-license.txt', output));
+for (const file of brandFiles) await cp(new URL(`vendor/theadoc-brand/${file}`, root), new URL(file, output));
 await writeLearningPages({ output, page, entries });
 
 // Every pack is published once under its hash. Small ones also travel inside

@@ -7,6 +7,35 @@
 @plugin "daisyui" {
   themes: corporate --default;
 }
+@import "../vendor/theadoc-brand/colors.daisyui.css";
+
+/* The wordmark from theadoc-core/brand, inlined and stroked in currentColor. */
+.brand-mark svg { display: block; height: 1.6rem; width: auto; }
+
+/* While a view loads, its wordmark draws itself, one letter after another.
+   The dash starts inside its gap so round caps show no dots before drawing. */
+.view-loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-primary);
+  background: var(--color-base-100);
+  transition: opacity .25s;
+}
+.view-loading.done { opacity: 0; pointer-events: none; }
+.view-loading svg { width: 6rem; height: auto; }
+.view-loading path { stroke-dasharray: 1 2; stroke-dashoffset: 1.2; animation: draw-stroke .5s ease-out forwards; }
+.view-loading g:nth-child(2) path { animation-delay: .12s; }
+.view-loading g:nth-child(3) path { animation-delay: .24s; }
+.view-loading g:nth-child(4) path { animation-delay: .36s; }
+.view-loading g:nth-child(5) path { animation-delay: .48s; }
+.view-loading g:nth-child(6) path { animation-delay: .6s; }
+.view-loading g:nth-child(7) path { animation-delay: .72s; }
+@keyframes draw-stroke { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .view-loading path { animation: none; stroke-dashoffset: 0; }
+}
 
 /* View pages: the view fills the window; the site's own UI floats over it. */
 #activity {
