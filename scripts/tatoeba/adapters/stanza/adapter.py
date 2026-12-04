@@ -22,7 +22,8 @@ PROCESSORS = "tokenize,mwt,pos,lemma"
 def pipeline(lang: str, **options):
     import stanza
     return stanza.Pipeline(lang, processors=PROCESSORS, verbose=False, use_gpu=True, download_method="reuse_resources",
-                           tokenize_batch_size=2048, pos_batch_size=8192, lemma_batch_size=8192, **options)
+                           tokenize_batch_size=2048, pos_batch_size=8192, lemma_batch_size=8192,
+                           pos_batch_maximum_tokens=1000, **options)
 
 
 def version(lang: str) -> str:

@@ -39,7 +39,7 @@ def test_spans_keep_given_offsets_and_find_the_rest():
 def test_languages_load():
     languages, names = config.load()
     assert set(languages) >= {"ita", "vie", "arz"}
-    assert languages["arz"].dir == "rtl" and languages["arz"].learners == ("deu",)
+    assert languages["arz"].dir == "rtl" and languages["arz"].learners == ("eng", "deu")
     assert names["deu"] == "German"
     assert [config.band(r) for r in (1, 500, 501, 1000, 2001, 4999, 5001)] == [0, 0, 1, 1, 3, 4, 5]
 
@@ -81,8 +81,11 @@ def test_ingest_handles_the_export_quirks(raw):
     languages, _ = config.load()
     out = dump.pairs(languages["arz"])
     (translations,) = duckdb.sql(f"select translations from '{out}'").fetchall()[0]
-    # No direct German translation: the pivot through English is used and marked.
-    assert translations == [{"lang": "deu", "id": 3, "text": "Hallo!", "owner": "cara", "via": "eng"}]
+    # English is linked directly; German has no direct link, so the pivot through English is used and marked.
+    assert sorted(translations, key=lambda t: t["lang"]) == [
+        {"lang": "deu", "id": 3, "text": "Hallo!", "owner": "cara", "via": "eng"},
+        {"lang": "eng", "id": 2, "text": "Hello!", "owner": "ben", "via": "direct"},
+    ]
 
 
 def test_stages_refuse_a_changed_dump(raw):
