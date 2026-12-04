@@ -33,7 +33,7 @@ svg path { fill: none; }
 .exercise { margin-top: .8rem; }
 h2 { margin: 0 0 .45rem; font-size: 1.1rem; }
 #answers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
-#answers button, #next, dialog button {
+#answers button, dialog button {
   min-height: 2.75rem;
   padding: .4rem .55rem;
   border: 1px solid #bccfd0;
@@ -42,12 +42,10 @@ h2 { margin: 0 0 .45rem; font-size: 1.1rem; }
   font-weight: 650;
 }
 #answers button:hover:not(:disabled) { background: #edf7f5; border-color: #00796b; }
-#answers button[data-result="correct"] { background: #e2f4ee; border-color: #00796b; color: #07584c; }
-#answers button[data-result="incorrect"] { background: #faede7; border-color: #a45b40; color: #843d29; }
-.result { display: flex; align-items: start; justify-content: space-between; gap: .5rem 1rem; margin-top: .55rem; }
-#feedback { margin: .25rem 0 0; font-size: .9rem; }
-#next, dialog button { background: #155950; color: white; border-color: transparent; white-space: nowrap; }
-#next:hover, dialog button:hover { background: #10483f; }
+#answers button:disabled { opacity: .48; }
+#answers button[data-result="correct"] { opacity: 1; background: #e2f4ee; border-color: #00796b; color: #07584c; }
+dialog button { background: #155950; color: white; border-color: transparent; white-space: nowrap; }
+dialog button:hover { background: #10483f; }
 
 dialog { width: min(28rem, calc(100% - 2rem)); padding: 1.2rem; border: 1px solid #bccfd0; border-radius: .9rem; color: #172f32; }
 dialog::backdrop { background: rgb(16 39 42 / .45); }
@@ -55,6 +53,5 @@ dialog p { margin: 0 0 .85rem; }
 
 @media (max-width: 27rem) {
   #answers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .result { flex-wrap: wrap; }
   svg text { font-size: 19px; }
 }

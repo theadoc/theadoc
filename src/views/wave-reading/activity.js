@@ -8,8 +8,6 @@ const skills = [
 
 const prompt = /** @type {HTMLElement} */ (document.querySelector('#prompt'));
 const answers = /** @type {HTMLElement} */ (document.querySelector('#answers'));
-const feedback = /** @type {HTMLElement} */ (document.querySelector('#feedback'));
-const next = /** @type {HTMLButtonElement} */ (document.querySelector('#next'));
 const graphDescription = /** @type {Element} */ (document.querySelector('#graph-description'));
 const grid = /** @type {Element} */ (document.querySelector('#grid'));
 const axes = /** @type {Element} */ (document.querySelector('#axes'));
@@ -106,8 +104,6 @@ function show(focus) {
   graphDescription.textContent = `The midline is zero. Peaks at ${Number(firstPeak.toFixed(3))} and ${Number(secondPeak.toFixed(3))} seconds reach ${amplitude}. The wave crosses zero going up${direction}.`;
   guides.replaceChildren();
   prompt.textContent = skill.prompt;
-  feedback.textContent = '';
-  next.hidden = true;
 
   const choices = [target, ...skill.options
     .filter(value => value !== target)
@@ -117,36 +113,36 @@ function show(focus) {
     .map(({ value }) => value)]
     .sort((a, b) => a - b);
 
+  let firstTry = true;
   const buttons = choices.map(value => {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = format(skill.key, value);
     button.addEventListener('click', () => {
-      const correct = value === target;
-      for (const [index, choice] of buttons.entries()) {
-        choice.disabled = true;
-        if (choices[index] === target) choice.dataset.result = 'correct';
+      button.disabled = true;
+      if (value !== target) {
+        firstTry = false;
+        buttons.find(choice => !choice.disabled)?.focus();
+        return;
       }
-      if (!correct) button.dataset.result = 'incorrect';
 
-      let explanation;
+      button.dataset.result = 'correct';
+      for (const choice of buttons) choice.disabled = true;
       if (skill.key === 'amplitude') {
         guide(x(firstPeak), y(0), x(firstPeak), y(amplitude));
-        explanation = 'The guide runs from the midline to a peak.';
       } else if (skill.key === 'frequency') {
         guide(x(firstPeak), y(amplitude), x(secondPeak), y(amplitude));
-        explanation = `The peaks are ${Number(period.toFixed(3))} s apart.`;
       } else {
         guide(x(0), y(0), x(crossing), y(0));
-        explanation = phase === 0 ? 'The upward crossing is at time zero.' :
-          `The upward crossing is ${Number(Math.abs(phase) / 360 * 100).toFixed(1).replace(/\.0$/, '')}% of a period ${crossing < 0 ? 'before' : 'after'} time zero.`;
       }
-      feedback.textContent = `${correct ? 'Correct.' : `Answer: ${format(skill.key, target)}.`} ${explanation}`;
-      updateStrength(skill.key, Number(correct));
-      progress.append({ skill: skill.key, score: Number(correct) });
-      rememberTags(context.tags, { signal: correct ? 'practiced' : 'struggled', weight: 1 });
-      next.hidden = false;
-      next.focus();
+
+      updateStrength(skill.key, Number(firstTry));
+      progress.append({ skill: skill.key, score: Number(firstTry) });
+      rememberTags(context.tags, { signal: firstTry ? 'practiced' : 'struggled', weight: 1 });
+      setTimeout(() => {
+        round += 1;
+        show(document.activeElement === document.body || answers.contains(document.activeElement));
+      }, 700);
     });
     return button;
   });
@@ -160,11 +156,6 @@ for (const button of document.querySelectorAll('.terms button')) {
   button.addEventListener('click', () => dialog.showModal());
   dialog.querySelector('button')?.addEventListener('click', () => dialog.close());
 }
-
-next.addEventListener('click', () => {
-  round += 1;
-  show(true);
-});
 
 void historyReady().then(() => {
   for (const { data } of progress.read()) {
