@@ -9,3 +9,7 @@ source: Half-life regression from Settles and Meeder, “A Trainable Spaced
   θ⊕ = 1, θ⊖ = −1 as the starting point.
 setup: none
 settings: none
+signals:
+  emits:
+    - ns: topic
+      when: a parameter changes (effort 0.3, unscored)

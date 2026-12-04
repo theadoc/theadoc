@@ -6,3 +6,7 @@ source: Inspired by “How a Bézier curve is drawn” in the Gestalts visualiza
   examples.
 setup: none
 settings: none
+signals:
+  emits:
+    - ns: topic
+      when: a control point moves (effort 0.3, unscored)

@@ -11,3 +11,9 @@ datasets:
     options: [world-flags]
 setup: none
 settings: none
+signals:
+  emits:
+    - ns: wikidata
+      when: the first answer to a flag, about the flag's country; score 1 if correct, else 0
+    - ns: topic
+      when: the first answer to a flag; score 1 if correct, else 0

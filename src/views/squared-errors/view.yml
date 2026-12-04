@@ -5,3 +5,7 @@ description: Drag points to see how each vertical gap from the truth becomes the
 tags: [mathematics, statistics, squared error]
 setup: none
 settings: none
+signals:
+  emits:
+    - ns: topic
+      when: a point is dragged (effort 0.3, unscored)

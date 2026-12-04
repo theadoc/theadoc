@@ -19,3 +19,23 @@ media: false
 setup: screen
 settings: none
 previewHash: "#target=tatoeba-arz"
+signals:
+  emits:
+    - ns: topic
+      when: a sentence is graded; score is the grade out of 3
+    - ns: vie-word
+      values: Vietnamese flemma (a lemma, part of speech ignored), as in the tatoeba-vie dataset
+      when: every word of a graded sentence; score is 1 minus the chance that this word made the difference
+    - ns: ita-word
+      values: Italian flemma (a lemma, part of speech ignored), as in the tatoeba-ita dataset
+      when: every word of a graded sentence; score is 1 minus the chance that this word made the difference
+    - ns: arz-word
+      values: Egyptian Arabic flemma (a lemma, part of speech ignored), as in the tatoeba-arz dataset
+      when: every word of a graded sentence; score is 1 minus the chance that this word made the difference
+  reads:
+    - ns: vie-word
+      use: nudge up sentences with words other views saw the learner struggle with
+    - ns: ita-word
+      use: nudge up sentences with words other views saw the learner struggle with
+    - ns: arz-word
+      use: nudge up sentences with words other views saw the learner struggle with

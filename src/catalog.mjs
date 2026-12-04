@@ -3,8 +3,9 @@ import { parse } from 'yaml';
 import { validateInteractions } from './view-interactions.mjs';
 import { validateLibraries, viewLibraries } from '../scripts/activity-libraries.mjs';
 import { datasets } from '../scripts/datasets.mjs';
+import { validateSignals } from '../scripts/signal-manifest.mjs';
 
-const fields = 'order title description tags sizing source sharedScript libraries previewReady previewHash media modelTextures images datasets setup settings'.split(' ');
+const fields = 'order title description tags sizing source sharedScript libraries previewReady previewHash media modelTextures images datasets setup settings signals'.split(' ');
 const segment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function exactFields(value, allowed, what) {
@@ -59,6 +60,7 @@ export async function loadCatalog(root = new URL('views/', import.meta.url)) {
       }
       validateInteractions(data);
       if ('tags' in data) validateTags(data.tags);
+      if ('signals' in data) validateSignals(data.signals);
       if ('sizing' in data && data.sizing !== 'viewport') throw new Error('Expected sizing: viewport');
       for (const file of ['activity.html', 'activity.css', 'activity.js']) requirePath(file);
       for (const field of ['media', 'modelTextures', 'images']) {

@@ -5,3 +5,7 @@ description: Drag predictions to see how squared distances from the truth combin
 tags: [mathematics, statistics, squared error]
 setup: none
 settings: none
+signals:
+  emits:
+    - ns: topic
+      when: a point is dragged (effort 0.3, unscored)

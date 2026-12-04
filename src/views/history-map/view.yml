@@ -23,3 +23,7 @@ media: false
 setup: screen
 settings: inline
 previewHash: "#lesson=mongol-empire"
+signals:
+  reads:
+    - ns: wikidata
+      use: bold the modern capitals whose city or country was practised elsewhere

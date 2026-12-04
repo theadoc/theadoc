@@ -8,3 +8,7 @@ source: Exponential forgetting after Ebbinghaus’s Über das Gedächtnis (1885)
   the half-life form used by Settles and Meeder’s half-life regression (2016).
 setup: none
 settings: none
+signals:
+  emits:
+    - ns: topic
+      when: a handle or slider moves (effort 0.3, unscored)

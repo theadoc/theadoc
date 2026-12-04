@@ -6,6 +6,7 @@ import { Script } from 'node:vm';
 import ts from 'typescript';
 import { entries } from '../src/catalog.mjs';
 import { readActivityScript } from './activity-script.mjs';
+import { buildGraph, renderMarkdown } from './signals-graph.mjs';
 
 
 const diagnostics = [];
@@ -54,4 +55,11 @@ if (diagnostics.length) {
   process.exitCode = 1;
 }
 
-if (!process.exitCode) console.log(`Checked ${entries.length} view scripts.`);
+// Signal declarations must match the code, and the signal graph doc must be current.
+const { graph, problems } = await buildGraph();
+const doc = await readFile(new URL('../doc/signals-graph.md', import.meta.url), 'utf8').catch(() => '');
+if (doc !== renderMarkdown(graph)) problems.push('doc/signals-graph.md is out of date: run npm run signals:graph');
+for (const problem of problems) console.error(problem);
+if (problems.length) process.exitCode = 1;
+
+if (!process.exitCode) console.log(`Checked ${entries.length} view scripts and ${graph.namespaces.length} signal namespaces.`);

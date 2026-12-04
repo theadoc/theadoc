@@ -5,3 +5,7 @@ sourceUrl: https://github.com/joielechong/iso-country-flags-svg-collection
 license: Most flag icons are public domain according to the collection.
 notice: SVGs were minified for the Flags Practice deck. Duplicate and incorrect
   flags were excluded. Country names and distractor lists were curated for the deck.
+refs:
+  - ns: wikidata
+    file: flags.json
+    path: "[].wikidata"

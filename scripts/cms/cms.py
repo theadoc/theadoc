@@ -126,6 +126,28 @@ def datasets_page():
     return render_template("datasets.html", datasets=items, catalog=check())
 
 
+def signal_graph():
+    """The baked signal graph and its problems, from scripts/signals-graph.mjs."""
+    script = REPO / "scripts" / "signals-graph.mjs"
+    try:
+        result = subprocess.run(["node", str(script), "--json"], cwd=REPO, capture_output=True, text=True, timeout=120)
+        return json.loads(result.stdout)
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        return {"graph": {"namespaces": [], "views": [], "topics": [], "cooccurrence": []},
+                "problems": [f"Could not bake the signal graph: {error}"]}
+
+
+@app.get("/signals")
+def signals_page():
+    result = signal_graph()
+    graph = result["graph"]
+    # A two-column drawing: views on the left, namespaces on the right.
+    views = [v for v in graph["views"] if v["emits"] or v["reads"]]
+    rows = max(len(views), len(graph["namespaces"]), 1)
+    return render_template("signals.html", graph=graph, problems=result["problems"], views=views, rows=rows,
+                           catalog=check())
+
+
 @app.get("/preview/<slug>.png")
 def preview(slug):
     if not SLUG.fullmatch(slug):

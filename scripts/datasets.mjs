@@ -6,13 +6,14 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { parse } from 'yaml';
+import { validateDatasetRefs } from './signal-manifest.mjs';
 
 export const datasetRoot = new URL('../src/datasets/', import.meta.url);
 const segment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const pathPart = /^[A-Za-z0-9_][A-Za-z0-9._-]*$/;
 const required = ['title', 'kind', 'source', 'license'];
 const optional = ['sourceUrl', 'licenseUrl', 'notice'];
-const fields = [...required, ...optional, 'meta', 'derive'];
+const fields = [...required, ...optional, 'meta', 'derive', 'refs'];
 const types = { '.svg': 'image/svg+xml', '.json': 'application/json', '.mp3': 'audio/mpeg', '.txt': 'text/plain; charset=utf-8' };
 
 export const isPackPath = path => typeof path === 'string' && path.split('/').every(part => pathPart.test(part));
@@ -39,6 +40,10 @@ export function loadDatasets(root = datasetRoot) {
       if (!segment.test(data.kind)) throw new Error('Expected a kebab-case kind');
       if ('meta' in data && (!data.meta || typeof data.meta !== 'object' || Array.isArray(data.meta))) {
         throw new Error('Expected meta to be a mapping');
+      }
+      if ('refs' in data) {
+        if ('derive' in data) throw new Error('refs are read from stored files; a derived dataset cannot declare them');
+        validateDatasetRefs(data.refs);
       }
       if ('derive' in data) {
         if (data.derive !== 'derive.mjs') throw new Error('Expected derive: derive.mjs');

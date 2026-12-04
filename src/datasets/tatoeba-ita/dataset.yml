@@ -6,3 +6,7 @@ license: "CC BY 2.0 FR; frequency ranks CC BY-SA 4.0"
 licenseUrl: "https://creativecommons.org/licenses/by/2.0/fr/"
 notice: "Each sentence is credited to its Tatoeba contributor in the view. Lemmas from stanza@cdc958511ce1. Frequency ranks (freq.json) derive from wordfreq by Robyn Speer et al., CC BY-SA 4.0. "
 meta: {"language": "ita", "name": "Italian", "dir": "ltr", "mode": "i+1", "dumpDate": "2026-11-28", "adapter": "stanza@cdc958511ce1", "learners": ["eng", "deu"], "bands": [{"band": 0, "sentences": 11722, "maxRank": 500}, {"band": 1, "sentences": 10735, "maxRank": 1000}, {"band": 2, "sentences": 16034, "maxRank": 2000}, {"band": 3, "sentences": 10222, "maxRank": 3000}, {"band": 4, "sentences": 10081, "maxRank": 5000}, {"band": 5, "sentences": 9515, "maxRank": null}], "flemmas": 10738, "tokenFields": ["start", "end", "flemma"], "rowFields": ["sid", "text", "owner", "tokens", "cheap", "llm"]}
+refs:
+  - ns: ita-word
+    file: flemmas.json
+    path: "[][0]"

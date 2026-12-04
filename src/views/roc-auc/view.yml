@@ -4,3 +4,7 @@ tags: [mathematics, statistics, classification]
 previewReady: "#roc-curve[d]"
 setup: none
 settings: none
+signals:
+  emits:
+    - ns: topic
+      when: the threshold moves (effort 0.3, unscored)

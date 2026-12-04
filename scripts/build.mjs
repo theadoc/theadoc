@@ -7,6 +7,7 @@ import { entries } from '../src/catalog.mjs';
 import { validateInteractionMarkup } from '../src/view-interactions.mjs';
 import { readActivityScript } from './activity-script.mjs';
 import { escapeHTML, writeLearningPages } from './learning-pages.mjs';
+import { buildGraph } from './signals-graph.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
@@ -171,6 +172,8 @@ await cp(new URL('src/shared/', root), output, { recursive: true });
 await cp(new URL('LICENSE', lucide), new URL('lucide-license.txt', output));
 for (const file of brandFiles) await cp(new URL(`vendor/theadoc-brand/${file}`, root), new URL(file, output));
 await writeLearningPages({ output, page, entries });
+// The signal graph, for the learner page's namespace descriptions.
+await writeFile(new URL('signals.json', output), JSON.stringify((await buildGraph()).graph));
 
 // Every pack is published once under its hash. Small ones also travel inside
 // the views that use them, up to a per-view budget.

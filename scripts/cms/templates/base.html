@@ -23,7 +23,7 @@
   <header class="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
     <nav class="mx-auto flex max-w-7xl items-center gap-4 px-4 py-2">
       <a href="/" class="font-semibold">theadoc CMS</a>
-      {% for href, label in [('/', 'Views'), ('/datasets', 'Datasets')] %}
+      {% for href, label in [('/', 'Views'), ('/datasets', 'Datasets'), ('/signals', 'Signals')] %}
         <a href="{{ href }}" class="{{ 'text-sky-700 font-medium' if request.path == href or (href == '/' and request.path.startswith('/views')) else 'text-slate-600 hover:text-slate-900' }}">{{ label }}</a>
       {% endfor %}
       <span class="flex-1"></span>

@@ -7,3 +7,7 @@ licenseUrl: https://www.naturalearthdata.com/about/terms-of-use/
 notice: Rebuild the file with scripts/natural-earth-cities.mjs.
 meta:
   label: World cities
+refs:
+  - ns: wikidata
+    file: cities.json
+    path: "[].wikidata"

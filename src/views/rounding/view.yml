@@ -6,3 +6,7 @@ tags: [mathematics, arithmetic, rounding, decimal place value]
 source: Exercise format inspired by Stembridge’s rounding drills (CC BY 4.0).
 setup: none
 settings: none
+signals:
+  emits:
+    - ns: topic
+      when: an answer is chosen; score 1 if correct, else 0

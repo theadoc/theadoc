@@ -18,3 +18,7 @@ datasets:
     options: [tprboard-fra, tprboard-deu, tprboard-ita, tprboard-arb, tprboard-tur, tprboard-vie]
 setup: screen
 settings: none
+signals:
+  emits:
+    - ns: topic
+      when: a task is completed (effort 0.6); score 1 unless a wrong item was touched

@@ -4,3 +4,7 @@ tags: [mathematics, statistics, reliability]
 previewReady: '#responses select'
 setup: none
 settings: none
+signals:
+  emits:
+    - ns: topic
+      when: a cell, preset or reverse-scoring changes (effort 0.3, unscored)

@@ -4,3 +4,7 @@ tags: [mathematics, statistics, agreement]
 previewReady: '#kappa[data-ready]'
 setup: none
 settings: none
+signals:
+  emits:
+    - ns: topic
+      when: a preset is chosen or a count changes (effort 0.3, unscored)

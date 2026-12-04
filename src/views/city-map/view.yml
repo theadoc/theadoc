@@ -22,3 +22,9 @@ source: Cities, base map and borders from Natural Earth.
 media: false
 setup: none
 settings: none
+signals:
+  emits:
+    - ns: wikidata
+      when: each city of a finished round; score is its points out of 1000, by distance
+    - ns: topic
+      when: a round is finished; score is the round's average

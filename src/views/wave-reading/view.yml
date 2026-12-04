@@ -4,3 +4,7 @@ tags: [mathematics, physics, waves, amplitude, frequency, phase, trigonometry]
 setup: none
 settings: none
 previewReady: "#answers button"
+signals:
+  emits:
+    - ns: topic
+      when: a question is answered; score 1 on the first try, else 0

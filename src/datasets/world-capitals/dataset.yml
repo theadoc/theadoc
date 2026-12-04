@@ -6,3 +6,10 @@ license: Public domain
 licenseUrl: https://www.naturalearthdata.com/about/terms-of-use/
 meta:
   label: Modern capitals
+refs:
+  - ns: wikidata
+    file: points.json
+    path: "[].wikidata"
+  - ns: wikidata
+    file: points.json
+    path: "[].countryWikidata"

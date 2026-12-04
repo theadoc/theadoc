@@ -6,3 +6,7 @@ license: Public domain
 licenseUrl: https://www.naturalearthdata.com/about/terms-of-use/
 meta:
   mapName: world map
+refs:
+  - ns: wikidata
+    file: map.geo.json
+    path: "features[].properties.wikidata"

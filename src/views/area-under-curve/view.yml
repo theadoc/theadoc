@@ -4,3 +4,7 @@ tags: [mathematics, calculus, geometry, integration]
 previewReady: "#area[d]"
 setup: none
 settings: none
+signals:
+  emits:
+    - ns: topic
+      when: a limit or the number of rectangles changes (effort 0.3, unscored)
