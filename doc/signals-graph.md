@@ -6,13 +6,13 @@ Signal namespaces in use, who emits and reads them, and which datasets hold thei
 Before a view calls `observe` or `query`, reuse a namespace from here where one fits;
 add a new one only for a new kind of thing. See [signals.md](signals.md).
 
-| Namespace | Values | Emitted by | Read by | Datasets |
-|---|---|---|---|---|
-| `arz-word` | Egyptian Arabic flemma (a lemma, part of speech ignored), as in the tatoeba-arz dataset | tatoeba-reading | tatoeba-reading | tatoeba-arz |
-| `ita-word` | Italian flemma (a lemma, part of speech ignored), as in the tatoeba-ita dataset | tatoeba-reading | tatoeba-reading | tatoeba-ita |
-| `topic` | A view's manifest tag, reported through the runtime's `topics` | world-map, city-map, bezier, tatoeba-reading, mse, squared-errors, rounding, forgetting-curve, half-life-regression, area-under-curve, cohens-kappa, cronbachs-alpha, flags-practice, matthews-correlation-coefficient, roc-auc, tprboard, typing-practice, wave-reading | — | — |
-| `vie-word` | Vietnamese flemma (a lemma, part of speech ignored), as in the tatoeba-vie dataset | tatoeba-reading, typing-practice | tatoeba-reading, typing-practice | tatoeba-vie |
-| `wikidata` | Wikidata item ID of a place (country, city or capital), e.g. Q36 for Poland | world-map, city-map, flags-practice | history-map | world-capitals, world-cities, world-countries, world-flags |
+| Namespace | Title | Values | Emitted by | Read by | Datasets |
+|---|---|---|---|---|---|
+| `arz-word` | Egyptian Arabic words | Egyptian Arabic flemma (a lemma, part of speech ignored), as in the tatoeba-arz dataset | tatoeba-reading | tatoeba-reading | tatoeba-arz |
+| `ita-word` | Italian words | Italian flemma (a lemma, part of speech ignored), as in the tatoeba-ita dataset | tatoeba-reading | tatoeba-reading | tatoeba-ita |
+| `topic` | Topics | A view's manifest tag, reported through the runtime's `topics` | world-map, city-map, bezier, tatoeba-reading, mse, squared-errors, rounding, forgetting-curve, half-life-regression, area-under-curve, cohens-kappa, cronbachs-alpha, flags-practice, matthews-correlation-coefficient, roc-auc, tprboard, typing-practice, wave-reading | — | — |
+| `vie-word` | Vietnamese words | Vietnamese flemma (a lemma, part of speech ignored), as in the tatoeba-vie dataset | tatoeba-reading, typing-practice | tatoeba-reading, typing-practice | tatoeba-vie |
+| `wikidata` | Places | Wikidata item ID of a place (country, city or capital), e.g. Q36 for Poland | world-map, city-map, flags-practice | history-map | world-capitals, world-cities, world-countries, world-flags |
 
 ## `arz-word`
 

@@ -103,7 +103,7 @@ export function nearMiss(a, b) {
 /**
  * @typedef {{ view: string, title: string, when?: string, use?: string, values?: string }} Use
  * @typedef {{ dataset: string, title: string, file: string, path: string, count: number, samples: string[] }} Holding
- * @typedef {{ ns: string, values: string[], emitters: Use[], readers: Use[], datasets: Holding[],
+ * @typedef {{ ns: string, title: string, values: string[], emitters: Use[], readers: Use[], datasets: Holding[],
  *   overlaps: { a: string, b: string, shared: number }[] }} Namespace
  */
 
@@ -114,7 +114,7 @@ export async function buildGraph() {
   /** @type {Map<string, Namespace>} */
   const namespaces = new Map();
   const namespace = (/** @type {string} */ ns) => {
-    if (!namespaces.has(ns)) namespaces.set(ns, { ns, values: [], emitters: [], readers: [], datasets: [], overlaps: [] });
+    if (!namespaces.has(ns)) namespaces.set(ns, { ns, title: '', values: [], emitters: [], readers: [], datasets: [], overlaps: [] });
     return /** @type {Namespace} */ (namespaces.get(ns));
   };
 
@@ -123,8 +123,9 @@ export async function buildGraph() {
     const signals = /** @type {{ emits?: any[], reads?: any[] }} */ (entry.signals ?? {});
     const emits = signals.emits ?? [];
     const reads = signals.reads ?? [];
-    for (const { ns, when, values } of emits) {
+    for (const { ns, when, values, title } of emits) {
       namespace(ns).emitters.push({ view: entry.slug, title: entry.title, when, ...(values ? { values } : {}) });
+      if (title && !namespace(ns).title) namespace(ns).title = title;
       if (values && !namespace(ns).values.includes(values)) namespace(ns).values.push(values);
     }
     for (const { ns, use } of reads) namespace(ns).readers.push({ view: entry.slug, title: entry.title, use });
@@ -191,7 +192,10 @@ export async function buildGraph() {
   }
 
   // Topics come from manifest tags rather than from one view's description.
-  if (namespaces.has('topic')) namespace('topic').values.unshift('A view\'s manifest tag, reported through the runtime\'s `topics`');
+  if (namespaces.has('topic')) {
+    namespace('topic').values.unshift('A view\'s manifest tag, reported through the runtime\'s `topics`');
+    namespace('topic').title ||= 'Topics';
+  }
   const all = [...namespaces.values()].sort((a, b) => a.ns.localeCompare(b.ns));
   for (const item of all) {
     if (item.readers.length && !item.emitters.length) {
@@ -251,11 +255,11 @@ export function renderMarkdown(graph) {
     'Before a view calls `observe` or `query`, reuse a namespace from here where one fits;',
     'add a new one only for a new kind of thing. See [signals.md](signals.md).',
     '',
-    '| Namespace | Values | Emitted by | Read by | Datasets |',
-    '|---|---|---|---|---|',
+    '| Namespace | Title | Values | Emitted by | Read by | Datasets |',
+    '|---|---|---|---|---|---|',
   ];
   for (const item of graph.namespaces) {
-    lines.push(`| \`${item.ns}\` | ${cell(item.values.join('; ') || '')} | ${item.emitters.map(e => e.view).join(', ') || '—'} | ${item.readers.map(r => r.view).join(', ') || '—'} | ${item.datasets.map(d => d.dataset).join(', ') || '—'} |`);
+    lines.push(`| \`${item.ns}\` | ${cell(item.title)} | ${cell(item.values.join('; ') || '')} | ${item.emitters.map(e => e.view).join(', ') || '—'} | ${item.readers.map(r => r.view).join(', ') || '—'} | ${item.datasets.map(d => d.dataset).join(', ') || '—'} |`);
   }
   for (const item of graph.namespaces) {
     lines.push('', `## \`${item.ns}\``, '');

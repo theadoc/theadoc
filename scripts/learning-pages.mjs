@@ -28,4 +28,20 @@ export async function writeLearningPages({ output, page, entries }) {
     <ul id="search-results" class="mt-3 space-y-2"></ul>`, '<script type="module" src="../search.mjs"></script>'));
 
   await writeFile(new URL('search-index.json', searchPath), JSON.stringify(searchItems));
+
+  // The learner's own signals, across all views. See src/shared/me.mjs.
+  const mePath = new URL('me/', output);
+  await mkdir(mePath);
+  await writeFile(new URL('index.html', mePath), page('Your recent learning | theadoc', '../', `
+    <h1 class="text-3xl font-semibold tracking-tight sm:text-5xl">Your recent learning</h1>
+    <p id="me-status" class="mt-4" role="status">Loading…</p>
+    <noscript><p class="mt-2">Enable JavaScript to see your recent learning.</p></noscript>
+    <section id="me-topics" class="mt-8" hidden>
+      <h2 class="text-xl font-semibold">Topics</h2>
+      <p class="text-sm opacity-70">Larger bubbles: more activity lately. Choose one to find more on it.</p>
+      <div id="me-bubbles" class="mt-4"></div>
+    </section>
+    <div id="me-lists"></div>
+    <button id="me-clear" class="btn btn-ghost btn-sm mt-10 text-error" type="button" hidden>Forget recent activity</button>`,
+  '<script type="module" src="../me.mjs"></script>'));
 }

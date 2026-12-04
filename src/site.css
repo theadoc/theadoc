@@ -3,6 +3,7 @@
 @source "../scripts/learning-pages.mjs";
 @source "./shared/account.mjs";
 @source "./shared/search.mjs";
+@source "./shared/me.mjs";
 
 @plugin "daisyui" {
   themes: corporate --default;

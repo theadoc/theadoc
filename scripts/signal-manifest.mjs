@@ -28,7 +28,7 @@ const isText = (/** @type {unknown} */ value) => typeof value === 'string' && va
 export function validateSignals(signals) {
   if (!signals || typeof signals !== 'object' || Array.isArray(signals)) throw new Error('Expected a signals mapping');
   for (const key of Object.keys(signals)) if (!['emits', 'reads'].includes(key)) throw new Error(`Unknown signals field ${key}`);
-  for (const [key, note, extra] of [['emits', 'when', ['values']], ['reads', 'use', []]]) {
+  for (const [key, note, extra] of [['emits', 'when', ['values', 'title']], ['reads', 'use', []]]) {
     const list = /** @type {Record<string, unknown>} */ (signals)[key];
     if (list === undefined) continue;
     if (!Array.isArray(list) || !list.length) throw new Error(`Expected a list of signals.${key}`);
@@ -43,6 +43,7 @@ export function validateSignals(signals) {
       seen.add(item.ns);
       if (!isText(item[note])) throw new Error(`Expected a ${note} note for signals.${key} ${item.ns}`);
       if ('values' in item && !isText(item.values)) throw new Error(`Expected a values description for ${item.ns}`);
+      if ('title' in item && (!isText(item.title) || item.title.length > 40)) throw new Error(`Expected a short title for ${item.ns}`);
     }
   }
 }

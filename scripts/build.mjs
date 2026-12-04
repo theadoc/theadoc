@@ -137,6 +137,7 @@ function viewPage({ slug, title, description, source, tags }) {
       <div class="mt-auto grid gap-3 border-t border-base-300 pt-4">
         <ul class="menu -mx-3 w-auto p-0">
           <li><a class="min-h-11" href="../learn/">${icon('search')} Find learning material</a></li>
+          <li><a class="min-h-11" href="../me/">${icon('activity')} Your recent learning</a></li>
           <li><button id="account-open" class="min-h-11" type="button" aria-haspopup="dialog" aria-controls="account-dialog" disabled>
             ${icon('user-round')} <span id="account-label">Sign in</span>
           </button></li>
@@ -259,7 +260,10 @@ const browseTags = [...tagCounts].filter(([, count]) => count >= 2)
   .sort(([a, aCount], [b, bCount]) => bCount - aCount || a.localeCompare(b)).slice(0, 8);
 await writeFile(new URL('index.html', output), page('theadoc', '', `
   <h1 class="text-3xl font-semibold tracking-tight sm:text-5xl">Explore and practice</h1>
-  <a class="btn btn-outline mt-4" href="./learn/">${icon('search')} Find learning material</a>
+  <div class="mt-4 flex flex-wrap gap-3">
+    <a class="btn btn-outline" href="./learn/">${icon('search')} Find learning material</a>
+    <a class="btn btn-outline" href="./me/">${icon('activity')} Your recent learning</a>
+  </div>
   <nav class="mt-4 flex flex-wrap gap-3" aria-label="Browse by tag">
     ${browseTags.map(([tag]) => `<a class="link " href="./learn/?tag=${encodeURIComponent(tag)}">${escapeHTML(tag)}</a>`).join('')}
   </nav>

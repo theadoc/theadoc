@@ -24,12 +24,15 @@ signals:
     - ns: topic
       when: a sentence is graded; score is the grade out of 3
     - ns: vie-word
+      title: Vietnamese words
       values: Vietnamese flemma (a lemma, part of speech ignored), as in the tatoeba-vie dataset
       when: every word of a graded sentence; score is 1 minus the chance that this word made the difference
     - ns: ita-word
+      title: Italian words
       values: Italian flemma (a lemma, part of speech ignored), as in the tatoeba-ita dataset
       when: every word of a graded sentence; score is 1 minus the chance that this word made the difference
     - ns: arz-word
+      title: Egyptian Arabic words
       values: Egyptian Arabic flemma (a lemma, part of speech ignored), as in the tatoeba-arz dataset
       when: every word of a graded sentence; score is 1 minus the chance that this word made the difference
   reads:

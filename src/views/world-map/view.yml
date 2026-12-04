@@ -18,6 +18,7 @@ previewHash: "#map=world-countries"
 signals:
   emits:
     - ns: wikidata
+      title: Places
       values: Wikidata item ID of a place (country, city or capital), e.g. Q36 for Poland
       when: a country is found; score 1 if found at first try without a reveal, else 0
     - ns: topic
