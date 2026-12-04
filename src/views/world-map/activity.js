@@ -1,13 +1,13 @@
 import { datasetSetup } from 'theadoc';
 import { easeCubicInOut, geoDistance, geoInterpolate, geoOrthographic, geoPath, pointers,
   select, timer, zoom, zoomIdentity } from 'd3';
-import { datasetPicker, datasetSession, loadProblem, rememberTags, progress } from 'theadoc';
+import { datasetPicker, datasetSession, loadProblem, observe, progress, topics } from 'theadoc';
 import { countryAnchor, countryParts, countryVisibility, fitCamera } from './projection.ts';
 import { activityFor, nextExercise, replay } from './scheduler.mjs';
 
 /**
- * @typedef {import('geojson').Feature<import('geojson').Geometry, { code: string, name: string }>} Country
- * @typedef {import('geojson').FeatureCollection<import('geojson').Geometry, { code: string, name: string }>} CountryMap
+ * @typedef {import('geojson').Feature<import('geojson').Geometry, { code: string, name: string, wikidata?: string }>} Country
+ * @typedef {import('geojson').FeatureCollection<import('geojson').Geometry, { code: string, name: string, wikidata?: string }>} CountryMap
  * @typedef {import('./scheduler.mjs').Exercise} Exercise
  * @typedef {{
  *   type: string, country: string, zoom?: number, panIndex?: number, options?: string[],
@@ -333,12 +333,10 @@ function choose(code) {
     showFeedback('wrong');
     return;
   }
-  progress.append({
-    score: Number(!question.misses.size && !question.revealed),
-    country: question.country,
-    activity: activityFor(exercise),
-  });
-  rememberTags([countryName(question.country)], { signal: 'practiced', weight: 1 });
+  const score = Number(!question.misses.size && !question.revealed);
+  progress.append({ score, country: question.country, activity: activityFor(exercise) });
+  const wikidata = features.get(question.country)?.properties.wikidata;
+  observe({ about: [...(wikidata ? [{ ref: `wikidata:${wikidata}`, label: countryName(question.country) }] : []), ...topics], score });
   showFeedback('correct');
   advancing = true;
   const signal = session?.signal;

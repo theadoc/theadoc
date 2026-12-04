@@ -1,8 +1,8 @@
-import { rankTags, tagSamples } from './tags.mjs';
+import { matches, normalizeRef, NAMESPACE, observation } from './signals.mjs';
 // The site's host for every view. A view does all of its own learning logic and
 // works without any host; this one listens, stores what the view reports,
 // returns the learner's history, and keeps the view's preferences.
-import { readProgress, readTags, saveProgress, saveTags, session } from './storage.mjs';
+import { readProgress, readSignals, saveProgress, saveSignals, session } from './storage.mjs';
 
 const mount = document.querySelector('#activity');
 const slug = mount.dataset.entry;
@@ -159,20 +159,24 @@ window.addEventListener('message', ({ source, origin, data }) => {
     sendClearance();
     void sendHistory();
   }
-  if (data.type === 'remember-tags') {
-    const now = Date.now();
-    const samples = tagSamples(slug, data.tags, data.signal, data.weight, now);
-    if (samples.length) {
-      intake = intake.then(() => saveTags(samples, now)).catch(() => {
-        notify('Could not save your recent tags.');
+  // The host stamps the source itself, so a view cannot report as another.
+  if (data.type === 'observe') {
+    const observed = observation(data.observation);
+    if (observed) {
+      const at = Date.now();
+      intake = intake.then(() => saveSignals(slug, observed, at)).catch(() => {
+        notify('Could not save your recent activity.');
       });
     }
   }
-  if (data.type === 'recent-tags' && Number.isSafeInteger(data.request)) {
-    const { request, signal, limit } = data;
-    void intake.then(readTags).then(
-      samples => send({ type: 'tag-results', request, results: rankTags(samples, slug, signal, limit) }),
-      () => send({ type: 'tag-results', request, results: [] }),
+  if (data.type === 'signals' && Number.isSafeInteger(data.request)) {
+    const { request } = data;
+    const ns = [data.ns ?? []].flat().filter(name => typeof name === 'string' && NAMESPACE.test(name)).slice(0, 16);
+    const refs = Array.isArray(data.refs) ? data.refs.slice(0, 1000).map(normalizeRef).filter(Boolean) : undefined;
+    const filter = { ns: ns.length ? ns : undefined, refs };
+    void intake.then(readSignals).then(
+      buckets => send({ type: 'signal-results', request, source: slug, buckets: buckets.filter(bucket => matches(bucket.ref, filter)) }),
+      () => send({ type: 'signal-results', request, source: slug, buckets: [] }),
     );
   }
   if (data.type === 'progress' && typeof data.id === 'string'

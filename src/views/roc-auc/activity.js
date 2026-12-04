@@ -1,4 +1,4 @@
-import { context, rememberTags } from 'theadoc';
+import { observe } from 'theadoc';
 
 const positiveScores = [94, 88, 81, 72, 64, 56, 43, 31];
 const negativeScores = [76, 53, 47, 36, 25, 18, 11, 5];
@@ -52,6 +52,6 @@ function updateThreshold() {
 
 threshold.addEventListener('input', () => {
   updateThreshold();
-  rememberTags(context.tags, { signal: 'practiced', weight: 0.3 });
+  observe({ effort: 0.3 });
 });
 updateThreshold();

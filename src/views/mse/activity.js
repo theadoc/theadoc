@@ -1,4 +1,4 @@
-import { context, rememberTags } from 'theadoc';
+import { observe } from 'theadoc';
 
 const prediction = 5;
 const baseline = 198;
@@ -24,5 +24,5 @@ function draw() {
   calculation.value = `(${squares.join(' + ')}) ÷ ${values.length} ${result}`;
 }
 
-bindVerticalPointDrag(plot, handles, values, units, draw, () => rememberTags(context.tags, { signal: 'practiced', weight: 0.3 }));
+bindVerticalPointDrag(plot, handles, values, units, draw, () => observe({ effort: 0.3 }));
 draw();

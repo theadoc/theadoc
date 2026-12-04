@@ -1,4 +1,4 @@
-import { context, rememberTags } from 'theadoc';
+import { observe } from 'theadoc';
 import { newQuestion } from './questions.mjs';
 
 const questionPrompt = /** @type {HTMLParagraphElement} */ (document.querySelector('#prompt'));
@@ -16,7 +16,7 @@ function answer(choice) {
   options.children[choice].setAttribute('aria-pressed', 'true');
   const correct = choice === question.correct;
   feedback.textContent = correct ? 'Correct.' : `The answer is ${question.options[question.correct]}.`;
-  rememberTags(context.tags, { signal: correct ? 'practiced' : 'struggled', weight: 1 });
+  observe({ score: correct ? 1 : 0 });
   next.hidden = false;
 }
 

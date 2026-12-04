@@ -1,4 +1,4 @@
-import { context, historyReady, progress, rememberTags } from 'theadoc';
+import { historyReady, observe, progress } from 'theadoc';
 
 const skills = [
   { key: 'amplitude', prompt: 'What is the amplitude?', levels: [[1, 2, 3], [0.5, 1, 1.5, 2, 2.5, 3]], options: [0.5, 1, 1.5, 2, 2.5, 3] },
@@ -138,7 +138,7 @@ function show(focus) {
 
       updateStrength(skill.key, Number(firstTry));
       progress.append({ skill: skill.key, score: Number(firstTry) });
-      rememberTags(context.tags, { signal: firstTry ? 'practiced' : 'struggled', weight: 1 });
+      observe({ score: firstTry ? 1 : 0 });
       setTimeout(() => {
         round += 1;
         show(document.activeElement === document.body || answers.contains(document.activeElement));

@@ -1,4 +1,4 @@
-import { historyReady, illustratedChoice, recentTags, rememberTags, state } from 'theadoc';
+import { historyReady, illustratedChoice, observe, query, state, topics } from 'theadoc';
 import { wordToKeystrokes } from './keystrokes.ts';
 import words from './words.mjs';
 
@@ -26,7 +26,11 @@ const tokens = (/** @type {string} */ text) => [...tokenizer.segment(normalize(t
 const lines = [];
 
 async function prepareLines() {
-  const preferred = (await recentTags({ signal: 'struggled' })).map(({ tag }) => tokens(tag)).filter(Boolean);
+  // Words other views saw the learner struggle with come first.
+  const preferred = (await query({ ns: 'vie-word', limit: 200 }))
+    .filter(({ meanScore }) => meanScore !== null && meanScore < 0.5)
+    .sort((a, b) => (a.meanScore ?? 0) - (b.meanScore ?? 0) || b.effort - a.effort)
+    .map(({ ref }) => tokens(ref.slice('vie-word:'.length))).filter(Boolean);
   const pool = Object.entries(words);
   for (let i = 0; i < 10; i++) {
     const ranked = preferred.map(tag => pool.findIndex(([prompt]) => (' ' + tokens(prompt) + ' ').includes(' ' + tag + ' ')));
@@ -145,7 +149,9 @@ function update(provisional) {
   totalChars += target.length;
   correctChars += correct;
   completedWords += lines[line % lines.length].length;
-  rememberTags(lines[line % lines.length].map(([prompt]) => prompt), { signal: 'practiced', weight: 1 });
+  const score = target.length ? correct / target.length : 1;
+  observe({ about: lines[line % lines.length].map(([prompt]) => ({ ref: `vie-word:${prompt}`, label: prompt })), score });
+  observe({ about: topics, score });
   line++;
   input.value = '';
   renderLines();

@@ -1,9 +1,12 @@
 // The `theadoc` module every view can import. It is bundled into the view, so
 // a view stays one self-contained HTML file.
 export {
-  context, embedded, progress, historyReady, state, recentTags, rememberTags,
+  context, embedded, progress, historyReady, state, observe, query, topics,
 } from './view.js';
+export { normalizeRef } from '../shared/signals.mjs';
 /** @typedef {import('./view.js').ProgressEntry} ProgressEntry */
+/** @typedef {import('./view.js').SignalSummary} SignalSummary */
+/** @typedef {import('./view.js').About} About */
 export { DatasetSlot, datasetPicker, slot } from './datasets.js';
 export { datasetSession, loadProblem, scopedState } from './session.js';
 

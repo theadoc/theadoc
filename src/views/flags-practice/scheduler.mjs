@@ -1,6 +1,6 @@
 import { isDue, review } from 'theadoc/srs';
 
-/** @typedef {{code: string, name: string, path: string, lookalikes: string[], distractors: string[]}} Flag */
+/** @typedef {{code: string, name: string, path: string, lookalikes: string[], distractors: string[], wikidata: string}} Flag */
 /** @typedef {import('theadoc/srs').Card} Card */
 /** @typedef {import('theadoc').ProgressEntry} Event */
 

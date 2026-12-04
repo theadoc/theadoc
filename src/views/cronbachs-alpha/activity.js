@@ -1,4 +1,4 @@
-import { context, rememberTags } from 'theadoc';
+import { observe } from 'theadoc';
 
 const items = ['A', 'B', 'C', 'D'];
 const firstItems = [
@@ -51,7 +51,7 @@ const rows = responses.map((_, person) => {
       // Reversing a score again recovers the underlying response.
       responses[person][index] = applyScoring(Number(select.value), item);
       for (const button of presetButtons) button.setAttribute('aria-pressed', 'false');
-      rememberTags(context.tags, { signal: 'practiced', weight: 0.3 });
+      observe({ effort: 0.3 });
       render();
     });
     cell.append(select);
@@ -126,13 +126,13 @@ for (const button of presetButtons) {
     responses = firstItems.map((row, person) => [...row, fourthItem[preset][person]]);
     reverse.checked = false;
     for (const choice of presetButtons) choice.setAttribute('aria-pressed', String(choice === button));
-    rememberTags(context.tags, { signal: 'practiced', weight: 0.3 });
+    observe({ effort: 0.3 });
     render();
   });
 }
 
 reverse.addEventListener('change', () => {
-  rememberTags(context.tags, { signal: 'practiced', weight: 0.3 });
+  observe({ effort: 0.3 });
   render();
 });
 

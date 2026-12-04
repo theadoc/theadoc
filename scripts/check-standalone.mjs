@@ -235,8 +235,8 @@ try {
     await input.fill(prompts.join(' '));
     await page.waitForFunction(async () => {
       try {
-        const { readTags } = await import('/storage.mjs');
-        return (await readTags()).filter(sample => sample.source === 'typing-practice').length >= 3;
+        const { readSignals } = await import('/storage.mjs');
+        return (await readSignals()).filter(bucket => bucket.source === 'typing-practice' && bucket.ref.startsWith('vie-word:')).length >= 3;
       } catch {
         return false;
       }
@@ -247,20 +247,27 @@ try {
     const reader = embedded ?? await page.waitForEvent('framenavigated', {
       predicate: frame => frame.url().includes('/tatoeba-reading/view.html'),
     });
-    const tags = await reader.evaluate(() => new Promise(resolve => {
+    const reply = await reader.evaluate(() => new Promise(resolve => {
       addEventListener('message', function receive(event) {
-        if (event.source !== parent || event.data.type !== 'tag-results' || event.data.request !== 9876) return;
+        if (event.source !== parent || event.data.type !== 'signal-results' || event.data.request !== 9876) return;
         removeEventListener('message', receive);
-        resolve(event.data.results);
+        resolve(event.data);
       });
-      parent.postMessage({ type: 'recent-tags', signal: 'practiced', limit: 50, request: 9876 }, '*');
+      parent.postMessage({ type: 'signals', ns: 'vie-word', request: 9876 }, '*');
     }));
-    assert.ok(prompts.every(prompt => tags.some(({ tag }) => tag === prompt)));
+    assert.equal(reply.source, 'tatoeba-reading');
+    assert.ok(reply.buckets.every(bucket => bucket.ref.startsWith('vie-word:')));
+    assert.ok(prompts.every(prompt => reply.buckets.some(bucket => bucket.source === 'typing-practice'
+      && bucket.ref === `vie-word:${prompt.normalize('NFC').toLowerCase()}` && bucket.scored > 0)));
+    // A view cannot report as another: the host stamps the source.
     await reader.evaluate(() => {
-      parent.postMessage({ type: 'remember-tags', tags: ['xin chào'], signal: 'struggled', weight: 1 }, '*');
+      parent.postMessage({ type: 'observe', observation: { about: ['vie-word:xin chào'], score: 0 }, source: 'typing-practice' }, '*');
+      parent.postMessage({ type: 'observe', observation: { about: ['not a ref'] } }, '*');
     });
-    await page.waitForFunction(async () => (await (await import('/storage.mjs')).readTags())
-      .some(sample => sample.source === 'tatoeba-reading' && sample.tag === 'xin chào'));
+    await page.waitForFunction(async () => (await (await import('/storage.mjs')).readSignals())
+      .some(bucket => bucket.source === 'tatoeba-reading' && bucket.ref === 'vie-word:xin chào' && bucket.scoreSum === 0));
+    assert.ok(!(await page.evaluate(async () => (await (await import('/storage.mjs')).readSignals())
+      .some(bucket => bucket.ref.startsWith('not')))));
     await page.goto(`${origin}typing-practice/`);
     await page.frameLocator('#activity iframe').locator('#typing-input:enabled').waitFor();
     assert.equal(await page.frameLocator('#activity iframe').locator('#current .prompt').first().textContent(), 'xin chào');
@@ -368,16 +375,16 @@ try {
     assert.equal(await focused(), 'practice-toggle');
   });
 
-  await check('history map highlights a recent country only with modern reference enabled', async page => {
+  await check('history map highlights a capital whose country was practised, only with modern reference enabled', async page => {
     await page.goto(`${origin}world-map/`);
     const world = page.frameLocator('#activity iframe');
     await world.locator('[data-vizint-setup] form button').click();
     await world.locator('#answers button').first().waitFor();
     await world.locator('body').evaluate(() => {
-      parent.postMessage({ type: 'remember-tags', tags: ['Poland'], signal: 'practiced', weight: 1 }, '*');
+      parent.postMessage({ type: 'observe', observation: { about: [{ ref: 'wikidata:Q36', label: 'Poland' }], score: 1 } }, '*');
     });
-    await page.waitForFunction(async () => (await (await import('/storage.mjs')).readTags())
-      .some(sample => sample.source === 'world-map' && sample.tag === 'Poland'));
+    await page.waitForFunction(async () => (await (await import('/storage.mjs')).readSignals())
+      .some(bucket => bucket.source === 'world-map' && bucket.ref === 'wikidata:Q36'));
     await page.goto(`${origin}history-map/`);
     const history = page.frameLocator('#activity iframe');
     await history.locator('[data-vizint-setup] label:has(input[value=hanse])').click();

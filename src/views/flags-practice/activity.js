@@ -1,4 +1,4 @@
-import { datasetPicker, datasetSession, loadProblem, progress, rememberTags } from 'theadoc';
+import { datasetPicker, datasetSession, loadProblem, observe, progress, topics } from 'theadoc';
 import { draw, replay } from './scheduler.mjs';
 
 /** @typedef {import('./scheduler.mjs').Flag} Flag */
@@ -61,7 +61,7 @@ datasetSession({
           if (!graded) {
             graded = true;
             progress.append({ country: question.flag.code, score: Number(correct) });
-            rememberTags([question.flag.name], { signal: 'practiced', weight: 1 });
+            observe({ about: [{ ref: `wikidata:${question.flag.wikidata}`, label: question.flag.name }, ...topics], score: Number(correct) });
             upcoming = next(question.flag.code);
             if (upcoming) pack.prefetch([upcoming.flag.path]);
           }

@@ -20,7 +20,7 @@ import { band } from './scoring.mjs';
  * @typedef {import('theadoc/srs').Card} Card
  * @typedef {import('./geometry.mjs').LonLat} LonLat
  * @typedef {{ id: string, name: string, label: string, country: string, lon: number, lat: number, pop: number,
- *   capital: boolean, rank: number }} City
+ *   capital: boolean, rank: number, wikidata?: string }} City
  * @typedef {import('theadoc').ProgressEntry} Event
  * @typedef {{ ids: string[], center: LonLat }} Round
  */

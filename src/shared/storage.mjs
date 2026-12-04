@@ -1,5 +1,5 @@
-import * as tagGuest from './tag-guest.mjs';
-import { compareSamples, expiredTag, isTagKey, tagKey } from './tags.mjs';
+import * as signalGuest from './signal-guest.mjs';
+import { addObservation, bucketKey, expired, isBucket, isBucketKey } from './signals.mjs';
 import { deleteAccount, devices, entries, logout as endSession, Replica, revokeDevice, signIn } from './olymp/client.js';
 import { browserStore, remembered } from './olymp/browser.js';
 import * as guest from './guest.mjs';
@@ -61,30 +61,45 @@ export async function readProgress(view) {
     .flatMap(group => group.versions.filter(version => !version.deleted).map(version => version.value));
 }
 
-export async function readTags() {
-  if (!replica) return tagGuest.readTags();
-  return entries(await replica.records()).filter(group => isTagKey(group.key))
-    .flatMap(group => group.versions.filter(version => !version.deleted).map(version => version.value));
+// A bucket edited on two devices at once keeps both versions until the next
+// write; the one with more observations wins. Signals are hints, so the loss
+// of the other is acceptable.
+function latestBuckets(groups) {
+  const buckets = new Map();
+  for (const group of groups) {
+    if (!isBucketKey(group.key)) continue;
+    const values = group.versions.filter(version => !version.deleted && isBucket(version.value)).map(version => version.value);
+    if (values.length) buckets.set(group.key, values.reduce((a, b) => (b.count > a.count ? b : a)));
+  }
+  return buckets;
 }
 
-export async function saveTags(samples, now) {
+export async function readSignals() {
+  if (!replica) return signalGuest.readSignals();
+  return [...latestBuckets(entries(await replica.records())).values()];
+}
+
+// Adds an observation from the view `source` to the day's buckets and drops
+// buckets past their keeping time.
+export async function saveSignals(source, observed, at) {
   return profileLock(async () => {
     if ((await remembered.read())?.token !== session?.token) throw Error('The active profile changed.');
-    if (!replica) return tagGuest.saveTags(samples, now);
+    if (!replica) return signalGuest.saveSignals(source, observed, at);
     await replica.writeBatch(groups => {
-      const changes = new Map(samples.map(sample => [tagKey(sample), { key: tagKey(sample), value: sample }]));
-      for (const group of groups) {
-        if (!isTagKey(group.key)) continue;
-        const latest = group.versions.filter(version => !version.deleted)
-          .map(version => version.value).sort(compareSamples)[0];
-        if (!latest) continue;
-        const incoming = changes.get(group.key);
-        if (incoming && compareSamples(incoming.value, latest) >= 0) changes.delete(group.key);
-        if (!incoming && expiredTag(latest, now)) {
-          changes.set(group.key, { key: group.key, value: null, deleted: true });
-        }
+      const current = latestBuckets(groups);
+      const changes = [...current].filter(([, bucket]) => expired(bucket, at))
+        .map(([key]) => ({ key, value: null, deleted: true }));
+      for (const bucket of addObservation(key => current.get(key), source, observed, at)) {
+        changes.push({ key: bucketKey(bucket), value: bucket });
       }
-      return [...changes.values()];
+      return changes;
     });
+  });
+}
+
+export async function clearSignals() {
+  return profileLock(async () => {
+    if (!replica) return signalGuest.clearSignals();
+    await replica.writeBatch(groups => [...latestBuckets(groups).keys()].map(key => ({ key, value: null, deleted: true })));
   });
 }

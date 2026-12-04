@@ -1,4 +1,4 @@
-import { context, rememberTags } from 'theadoc';
+import { observe } from 'theadoc';
 
 const limit = /** @type {HTMLInputElement} */ (document.querySelector('#limit'));
 const count = /** @type {HTMLInputElement} */ (document.querySelector('#count'));
@@ -54,7 +54,7 @@ function draw() {
 for (const control of [limit, count]) {
   control.addEventListener('input', () => {
     draw();
-    rememberTags(context.tags, { signal: 'practiced', weight: 0.3 });
+    observe({ effort: 0.3 });
   });
 }
 curve.setAttribute('d', `M ${origin} ${curveTo(Number(limit.max))}`);

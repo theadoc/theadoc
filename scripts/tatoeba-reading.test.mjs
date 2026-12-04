@@ -90,16 +90,13 @@ test('recently read sentences are not repeated', () => {
   assert.equal(choice?.sentence.sid, 1);
 });
 
-test('recent vocabulary boosts eligible whole-phrase matches with accents intact', () => {
-  const model = at([], 500);
-  const sentences = [
-    { ...sentence(1, [0]), text: 'Xin chao!' },
-    { ...sentence(2, [0]), text: 'Xin chàox!' },
-    { ...sentence(3, [0]), text: 'Xin chào!' },
-  ];
-  const options = { mode: 'small-corpus', random: () => 0, practiced: [{ tag: 'xin chào', score: 1 }] };
+test('words other views saw the learner struggle with nudge a sentence up', () => {
+  // At this level every word is known, so only the hints tell the sentences apart.
+  const model = at([], 6000);
+  const sentences = [sentence(1, [0]), sentence(2, [1]), sentence(3, [2])];
+  const options = { mode: 'small-corpus', random: () => 0, hints: new Map([[2, 1], [1, 0.4]]) };
   assert.equal(pick(model, sentences, new Map(), options)?.sentence.sid, 3);
-  assert.equal(pick(model, sentences, new Map(), { ...options, exclude: new Set([3]) })?.sentence.sid, 1);
+  assert.equal(pick(model, sentences, new Map(), { ...options, exclude: new Set([3]) })?.sentence.sid, 2);
 });
 
 test('translation choices preserve a compatible preference when two packs are available', async () => {

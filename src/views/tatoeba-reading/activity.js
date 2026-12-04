@@ -1,7 +1,7 @@
 import { translationChoices } from './languages.mjs';
 import { datasetChoice, datasetSetup, illustratedChoice } from 'theadoc';
-import { progress as store, datasetPicker, datasetSession, loadProblem, recentTags, rememberTags, slot, state } from 'theadoc';
-import { AGAIN, EASY, Model, blame, replay } from './learner.mjs';
+import { progress as store, datasetPicker, datasetSession, loadProblem, normalizeRef, observe, query, slot, state, topics } from 'theadoc';
+import { EASY, Model, blame, replay } from './learner.mjs';
 import { flemmasOf, pick } from './scheduler.mjs';
 
 /**
@@ -14,7 +14,7 @@ import { flemmasOf, pick } from './scheduler.mjs';
  *   meta: Meta, flemmas: [string, string][], ranks: number[], aliases: Record<string, string>,
  *   index: Map<string, number>, sentences: Sentence[], byFlemma: Map<number, number[]>,
  *   translations: Map<number, Translation[]>, bands: Set<number>, packs: { target: import('theadoc').Pack, gloss: import('theadoc').Pack },
- *   learner: string,
+ *   learner: string, refs?: Map<string, number>,
  * }} Language
  */
 
@@ -172,17 +172,38 @@ const begin = () => datasetSession({
   },
 });
 
+/** The signal namespace of the language's words, such as `vie-word`. @param {Language} language */
+const wordNamespace = language => `${language.meta.language}-word`;
+
+/** @param {Language} language @param {number} index */
+const wordRef = (language, index) => `${wordNamespace(language)}:${language.flemmas[index][0]}`;
+
+/**
+ * How much other views saw the learner struggle with each flemma, 0 to 1.
+ * @param {Language} language @param {import('theadoc').SignalSummary[]} summaries
+ */
+function hints(language, summaries) {
+  language.refs ??= new Map(language.flemmas.map((_, index) => [normalizeRef(wordRef(language, index)) ?? '', index]));
+  /** @type {Map<number, number>} */
+  const result = new Map();
+  for (const { ref, meanScore, effort } of summaries) {
+    const index = language.refs.get(ref);
+    if (index !== undefined && meanScore !== null) result.set(index, (1 - meanScore) * Math.min(1, effort));
+  }
+  return result;
+}
+
 async function next() {
   if (!data) return;
   const signal = session?.signal;
   const picker = model();
-  const [, practiced] = await Promise.all([
+  const [, struggled] = await Promise.all([
     loadBands(neededBands(picker)),
-    data.meta.language === 'vie' ? recentTags({ signal: 'practiced' }) : [],
+    query({ ns: wordNamespace(data), limit: 500 }),
   ]);
   if (signal?.aborted || !data) return;
   pickedWith = picker;
-  current = pick(picker, data.sentences, data.byFlemma, { mode: data.meta.mode, practiced });
+  current = pick(picker, data.sentences, data.byFlemma, { mode: data.meta.mode, hints: hints(data, struggled) });
   progress(picker);
   if (!current) {
     card.hidden = revealButton.hidden = grades.hidden = true;
@@ -255,13 +276,7 @@ function grade(level) {
   if (!current || !revealed || !data) return;
   const { meta, flemmas } = data;
   const indexes = flemmasOf(current.sentence);
-  if (meta.language === 'vie' && pickedWith && level < EASY) {
-    const now = new Date();
-    const model = pickedWith;
-    const struggled = blame(indexes.map(index => model.p(index, now)), level)
-      .flatMap((q, k) => q > AGAIN ? [flemmas[indexes[k]][0].replaceAll('_', ' ')] : []);
-    if (struggled.length) rememberTags(struggled, { signal: 'struggled', weight: 1 });
-  }
+  reportWords(data, indexes, level);
   const words = indexes.map(index => flemmas[index][0]);
   const event = store.append({ language: meta.language, sid: current.sentence.sid, grade: level, words });
   const log = /** @type {unknown[]} */ (scoped?.get('predictions') ?? []);
@@ -282,6 +297,27 @@ function grade(level) {
 
 /** @param {number} value */
 const round = value => Math.round(value * 1e4) / 1e4;
+
+/**
+ * Reports the grade as signals: the view's topics scored by the grade, and
+ * each word scored by how unlikely it is to have been what the learner missed.
+ * @param {Language} language @param {number[]} indexes @param {number} level
+ */
+function reportWords(language, indexes, level) {
+  observe({ about: topics, score: level / EASY });
+  const now = new Date();
+  const model = pickedWith ?? new Model(replay(store.read(), scope(), language.ranks), language.ranks);
+  const blamed = blame(indexes.map(index => model.p(index, now)), level);
+  /** @type {Map<number, string[]>} */
+  const byScore = new Map();
+  indexes.forEach((index, k) => {
+    const score = Math.round((1 - blamed[k]) * 10) / 10;
+    byScore.set(score, [...byScore.get(score) ?? [], wordRef(language, index)]);
+  });
+  for (const [score, refs] of byScore) {
+    for (let i = 0; i < refs.length; i += 32) observe({ about: refs.slice(i, i + 32), score });
+  }
+}
 
 revealButton.addEventListener('click', () => reveal());
 for (const button of grades.querySelectorAll('button')) {

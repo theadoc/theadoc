@@ -9,6 +9,8 @@
  * }} ViewContext
  */
 
+import { observation, summarize } from '../shared/signals.mjs';
+
 const element = document.getElementById('theadoc-view');
 
 /**
@@ -123,22 +125,60 @@ addEventListener('message', ({ source, data }) => {
 
 post({ type: 'hello' });
 
-/** @typedef {'practiced' | 'struggled' | 'interested'} TagSignal */
-/** @typedef {{ tag: string, score: number }} TagMatch */
+// Learning signals: what the learner did with which things, as namespaced
+// refs such as `topic:bezier curves`, `vie-word:ăn` or `wikidata:Q64`. Other
+// views read them as hints. See doc/signals.md and doc/signals-graph.md.
 
-/** @param {string[]} tags @param {{signal: TagSignal, weight: number}} options */
-export function rememberTags(tags, { signal, weight }) {
-  post({ type: 'remember-tags', tags, signal, weight });
+/**
+ * @typedef {string | { ref: string, label?: string }} About
+ * @typedef {import('../shared/signals.mjs').Summary} SignalSummary
+ */
+
+/** The view's own topics, from its manifest tags. */
+export const topics = context.tags.map(tag => ({ ref: `topic:${tag}`, label: tag }));
+
+/** @type {Map<string, number>} */
+const lastPlay = new Map();
+const PLAY_GAP = 30_000;
+
+/**
+ * Reports what the learner did. `about` defaults to the view's topics. Give a
+ * `score` from 0 to 1 when the work was assessed; leave it out for playing
+ * around or reading. `effort` from 0 to 1 says how much this counts.
+ * Unscored repeats about the same things within half a minute are dropped, so
+ * a view may call this on every drag.
+ * @param {{ about?: About[], effort?: number, score?: number }} [options]
+ */
+export function observe({ about = topics, effort = 1, score } = {}) {
+  const observed = observation({ about, effort, score });
+  if (!observed) {
+    console.warn('observe: ignored a malformed observation', { about, effort, score });
+    return;
+  }
+  if (!embedded) return;
+  if (score === undefined) {
+    const key = observed.about.map(item => item.ref).join('\n');
+    const now = Date.now();
+    if (now - (lastPlay.get(key) ?? -Infinity) < PLAY_GAP) return;
+    lastPlay.set(key, now);
+  }
+  post({ type: 'observe', observation: observed });
 }
 
-let tagRequest = 0;
+let signalRequest = 0;
 
-/** @param {{signal: TagSignal, limit?: number}} options @returns {Promise<TagMatch[]>} */
-export function recentTags({ signal, limit = 50 }) {
+/**
+ * Signals from other views (and this one with `own`), decayed by age and
+ * summed per ref, most effort first. Empty without a host: use the results
+ * only to rank or highlight, never to decide what is correct.
+ * @param {{ ns?: string | string[], refs?: string[], own?: boolean, limit?: number }} [options]
+ * @returns {Promise<SignalSummary[]>}
+ */
+export function query({ ns, refs, own = false, limit = 50 } = {}) {
   if (!embedded) return Promise.resolve([]);
-  const request = ++tagRequest;
+  const request = ++signalRequest;
   return new Promise(resolve => {
-    /** @param {TagMatch[]} results */
+    /** @param {SignalSummary[]} results */
     function finish(results) {
       clearTimeout(timer);
       removeEventListener('message', receive);
@@ -146,12 +186,12 @@ export function recentTags({ signal, limit = 50 }) {
     }
     /** @param {MessageEvent} event */
     function receive({ source, data }) {
-      if (source === window.parent && data?.type === 'tag-results' && data.request === request) {
-        finish(Array.isArray(data.results) ? data.results : []);
-      }
+      if (source !== window.parent || data?.type !== 'signal-results' || data.request !== request) return;
+      const buckets = Array.isArray(data.buckets) ? data.buckets : [];
+      finish(summarize(buckets, { ns, refs, limit, exclude: own ? undefined : data.source }));
     }
     const timer = setTimeout(() => finish([]), 800);
     addEventListener('message', receive);
-    post({ type: 'recent-tags', request, signal, limit });
+    post({ type: 'signals', request, ns, refs });
   });
 }

@@ -1,5 +1,5 @@
 import katex from 'katex';
-import { context, rememberTags } from 'theadoc';
+import { observe } from 'theadoc';
 
 const left = 56;
 const right = 620;
@@ -148,7 +148,7 @@ function draw() {
 
 function changed() {
   draw();
-  rememberTags(context.tags, { signal: 'practiced', weight: 0.3 });
+  observe({ effort: 0.3 });
 }
 
 /** @param {PointerEvent} event */

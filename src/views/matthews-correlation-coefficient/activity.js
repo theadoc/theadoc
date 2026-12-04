@@ -1,4 +1,4 @@
-import { context, rememberTags } from 'theadoc';
+import { observe } from 'theadoc';
 
 const inputs = [...document.querySelectorAll('input')];
 const bars = document.querySelectorAll(/** @type {'div'} */ ('div.share'));
@@ -62,11 +62,11 @@ function update() {
 
 buttons.forEach((button, index) => button.addEventListener('click', () => {
   inputs.forEach((input, cell) => { input.value = String(presets[index][cell]); });
-  rememberTags(context.tags, { signal: 'practiced', weight: 0.3 });
+  observe({ effort: 0.3 });
   update();
 }));
 main.addEventListener('input', () => {
-  rememberTags(context.tags, { signal: 'practiced', weight: 0.3 });
+  observe({ effort: 0.3 });
   update();
 });
 update();

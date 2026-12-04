@@ -1,7 +1,7 @@
 import {
   easeCubicInOut, geoDistance, geoInterpolate, geoOrthographic, geoPath, pointers, select, timer, zoom, zoomIdentity,
 } from 'd3';
-import { datasetPicker, datasetSession, loadProblem, progress as store } from 'theadoc';
+import { datasetPicker, datasetSession, loadProblem, observe, progress as store, topics } from 'theadoc';
 import { createBaseMap, distanceKm, EARTH_KM } from 'theadoc/globe';
 import { layoutLabels } from './labels.mjs';
 import { buildRound, replay } from './round.mjs';
@@ -579,7 +579,10 @@ function finish() {
     const km = distanceKm(round.placed[id], cityAt(id));
     total += points(km);
     store.append({ city: id, km: Math.round(km * 10) / 10, score: points(km) / MAX_POINTS });
+    const wikidata = byId.get(id)?.wikidata;
+    if (wikidata) observe({ about: [{ ref: `wikidata:${wikidata}`, label: labelOf(id) }], score: points(km) / MAX_POINTS });
   }
+  observe({ about: topics, score: total / (MAX_POINTS * round.ids.length) });
   store.append({ round: { seconds, points: total, cities: round.ids } });
   save();
   showResult();

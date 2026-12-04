@@ -3,7 +3,7 @@ import {
   easeCubicInOut, geoArea, geoCircle, geoDistance, geoInterpolate, geoOrthographic, geoPath,
   pointers, select, timer, zoom, zoomIdentity,
 } from 'd3';
-import { progress as store, datasetPicker, datasetSession, loadProblem, recentTags, slot, state } from 'theadoc';
+import { progress as store, datasetPicker, datasetSession, loadProblem, query, slot, state } from 'theadoc';
 import {
   closedDashes, lerp, liveShape, prepare, regionScore, resolvePath, routeScore, shapeAt, shapeLabelPoint, simplify,
   smooth, toleranceScore, visibleAt,
@@ -79,11 +79,10 @@ let lesson;
 let lessonId = '';
 /** @type {ReturnType<typeof prepare>} */
 let prepared = new Map();
-/** @type {{name: string, country: string, lon: number, lat: number}[]} */
+/** @type {{name: string, country: string, lon: number, lat: number, wikidata?: string, countryWikidata?: string}[]} */
 let capitals = [];
-/** @type {string[]} */
-let recentCountries = [];
-const countryKey = (/** @type {string} */ name) => name.normalize('NFC').toLowerCase().trim().replace(/\s+/gu, ' ');
+/** How much the learner recently practised each place elsewhere, by Wikidata ID. @type {Map<string, number>} */
+let recentPlaces = new Map();
 /** @type {Camera} */
 let camera = { lon: 60, lat: 35, k: 1 };
 let time = 1200;
@@ -396,15 +395,18 @@ function drawOverlay() {
   // Modern capitals: a solid reference layer, distinct from the dashed history.
   const showCapitals = !hiddenLayers.has('reference') && camera.k >= 2.5 && mode === 'explore';
   const dots = showCapitals ? capitals.filter(place => onFront([place.lon, place.lat])) : [];
-  const visibleCountries = new Set(dots.map(place => countryKey(place.country)));
-  const highlighted = new Set(recentCountries.filter(country => visibleCountries.has(country)).slice(0, 2));
+  // The two visible capitals whose city or country was practised most recently elsewhere stand out.
+  const recency = (/** @type {typeof capitals[number]} */ place) => Math.max(
+    recentPlaces.get(place.wikidata ?? '') ?? 0, recentPlaces.get(place.countryWikidata ?? '') ?? 0);
+  const highlighted = new Set(dots.filter(place => recency(place) > 0)
+    .sort((a, b) => recency(b) - recency(a)).slice(0, 2).map(place => place.name));
   referenceLayer.selectAll('g').data(dots, /** @param {any} d */ d => d.name).join(enter => {
     const group = enter.append('g');
     group.append('circle').attr('r', 2.5).attr('fill', '#5d6670');
     group.append('text').attr('x', 5).attr('y', 4).attr('fill', '#5d6670').style('font-weight', '400').style('font-size', '11px');
     return group;
   }).attr('transform', d => `translate(${projection([d.lon, d.lat])})`).select('text')
-    .style('font-weight', d => highlighted.has(countryKey(d.country)) ? '700' : '400')
+    .style('font-weight', d => highlighted.has(d.name) ? '700' : '400')
     .text(d => d.name);
 
   const labelled = scene.labelled;
@@ -1261,7 +1263,7 @@ const begin = () => datasetSession({
   async load({ lesson: lessonPack, base, reference }) {
     const optional = (/** @type {Promise<any> | undefined} */ pending) => pending?.catch(error => { console.warn(error); return undefined; });
     const [data, coarse, points, practiced] = await Promise.all([/** @type {import('theadoc').Pack} */ (lessonPack).json('lesson.json'),
-      optional(base?.json('110m.json')), optional(reference?.json('points.json')), recentTags({ signal: 'practiced' })]);
+      optional(base?.json('110m.json')), optional(reference?.json('points.json')), query({ ns: 'wikidata', limit: 500 })]);
     return { id: lessons.current, lesson: /** @type {Lesson} */ (data), base, coarse, points, practiced };
   },
   start(data, scoped) {
@@ -1273,7 +1275,7 @@ const begin = () => datasetSession({
     ui.draftNote.hidden = lesson.reviewed;
     baseMap.use(data.base, data.coarse);
     capitals = data.points ?? [];
-    recentCountries = data.practiced.map(({ tag }) => countryKey(tag));
+    recentPlaces = new Map(data.practiced.map(({ ref, effort }) => [ref.slice('wikidata:'.length), effort]));
     renderLayers();
     ui.time.min = String(lesson.domain[0]);
     ui.time.max = String(lesson.domain[1]);

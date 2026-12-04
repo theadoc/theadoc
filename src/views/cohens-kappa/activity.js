@@ -1,4 +1,4 @@
-import { context, rememberTags } from 'theadoc';
+import { observe } from 'theadoc';
 
 const presets = {
   balanced: [40, 10, 10, 40],
@@ -94,12 +94,12 @@ function loadPreset(preset) {
 }
 
 buttons.forEach(button => button.addEventListener('click', () => {
-  rememberTags(context.tags, { signal: 'practiced', weight: 0.3 });
+  observe({ effort: 0.3 });
   loadPreset(/** @type {keyof typeof presets} */ (button.dataset.preset));
 }));
 
 counts.forEach(input => input.addEventListener('input', () => {
-  rememberTags(context.tags, { signal: 'practiced', weight: 0.3 });
+  observe({ effort: 0.3 });
   buttons.forEach(button => button.setAttribute('aria-pressed', 'false'));
   render();
 }));

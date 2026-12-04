@@ -1,4 +1,4 @@
-import { context, rememberTags } from 'theadoc';
+import { observe } from 'theadoc';
 
 const baseline = 198;
 const units = 16;
@@ -31,5 +31,5 @@ function draw() {
   });
 }
 
-bindVerticalPointDrag(plot, handles, values, units, draw, () => rememberTags(context.tags, { signal: 'practiced', weight: 0.3 }));
+bindVerticalPointDrag(plot, handles, values, units, draw, () => observe({ effort: 0.3 }));
 draw();

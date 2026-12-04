@@ -102,8 +102,8 @@ test('bundler rejects undeclared imports and paths outside the view folder', asy
     /Activity import .* is unavailable/);
   await assert.rejects(bundleActivity({ filename, source: "import '../private.js';", libraries: [] }),
     /outside its view folder/);
-  const code = await bundleActivity({ filename, source: "import { rememberTags } from 'theadoc';\nrememberTags(['example'], { signal: 'practiced', weight: 1 });", libraries: [] });
-  assert.match(code, /remember-tags/);
+  const code = await bundleActivity({ filename, source: "import { observe } from 'theadoc';\nobserve({ about: ['topic:example'] });", libraries: [] });
+  assert.match(code, /'observe'|"observe"/);
 });
 
 test('local runner with a mock Ollama server', async t => {
