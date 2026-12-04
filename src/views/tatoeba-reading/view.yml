@@ -1,7 +1,7 @@
 order: 30
 tags: [languages, reading, vocabulary]
 title: Sentence reading
-description: Read Tatoeba sentences and mark unfamiliar words so they can come back in later sentences.
+description: Read Tatoeba sentences, rate how much you understood, and meet new words again in later sentences.
 libraries: [theadoc/srs]
 datasets:
   target:
@@ -13,9 +13,9 @@ datasets:
     label: Translations
     options: [tatoeba-gloss-eng, tatoeba-gloss-deu]
 sizing: viewport
-previewReady: "#placement[open] #placement-options button, #sentence:not(:empty)"
+previewReady: "#sentence:not(:empty)"
 source: Sentences and translations from Tatoeba (CC BY 2.0 FR), credited per sentence.
 media: false
 setup: screen
-settings: panel
+settings: none
 previewHash: "#target=tatoeba-arz"

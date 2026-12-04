@@ -1,7 +1,7 @@
 import { translationChoices } from './languages.mjs';
 import { datasetChoice, datasetSetup, illustratedChoice } from 'theadoc';
 import { progress as store, datasetPicker, datasetSession, loadProblem, recentTags, rememberTags, slot, state } from 'theadoc';
-import { Model, replay } from './learner.mjs';
+import { AGAIN, EASY, Model, blame, replay } from './learner.mjs';
 import { flemmasOf, pick } from './scheduler.mjs';
 
 /**
@@ -26,15 +26,9 @@ const card = node('card');
 const answer = node('answer');
 const revealButton = /** @type {HTMLButtonElement} */ (node('reveal'));
 const grades = node('grades');
-const placement = /** @type {HTMLDialogElement} */ (node('placement'));
-node('cancel-placement').onclick = () => placement.close();
-const changeLevel = node('change-level');
-const glossNode = node('gloss');
-const markHint = node('mark-hint');
 const translationCredits = node('translation-credits');
 const sources = /** @type {HTMLDetailsElement} */ (node('sources'));
 
-const LEVELS = [[0, 'None yet'], [500, 'About 500'], [1000, 'About 1,000'], [2000, 'About 2,000'], [3000, '3,000 or more']];
 const PREDICTIONS = 2000;
 const VIA = /** @type {Record<string, string>} */ ({ eng: 'English', deu: 'German' });
 
@@ -51,9 +45,9 @@ let data;
 let scoped;
 /** @type {Choice | undefined} */
 let current;
+/** @type {Model | undefined} The learner model the current sentence was picked with. */
+let pickedWith;
 let revealed = false;
-/** @type {Set<number>} */
-let unknown = new Set();
 
 function setStatus(text = '') {
   statusNode.textContent = text;
@@ -67,7 +61,7 @@ function scope() {
 
 function model() {
   if (!data) throw new Error('No language loaded');
-  return new Model(replay(store.read(), scope()), data.ranks, Number(scoped?.get('placement') ?? 0));
+  return new Model(replay(store.read(), scope(), data.ranks), data.ranks);
 }
 
 // Bands hold sentences by their rarest word. A learner needs the bands up to a
@@ -153,30 +147,20 @@ const begin = () => datasetSession({
       if (language.translations.has(previous.card.sentence.sid)) {
         current = previous.card;
         present(current.sentence);
-        if (previous.revealed) {
-          reveal();
-          unknown = previous.unknown;
-          for (const word of sentenceNode.querySelectorAll('.word')) {
-            const indexes = /** @type {HTMLElement} */ (word).dataset.flemmas?.split(',') ?? [];
-            const marked = indexes.some(index => unknown.has(Number(index)));
-            word.classList.toggle('unknown', marked);
-            word.setAttribute('aria-pressed', String(marked));
-          }
-        }
+        pickedWith = model();
+        if (previous.revealed) reveal();
         return;
       }
       await next();
       if (!signal.aborted && current) setStatus('This sentence has a translation in the selected language. The previous sentence did not.');
       return;
     }
-    if (state.get('placement') === undefined && language.meta.mode !== 'small-corpus') askPlacement();
-    else await next();
+    await next();
   },
   onStatus(status) {
     if (status.state === 'loading') {
-      data = current = undefined;
-      placement.close();
-      card.hidden = revealButton.hidden = grades.hidden = changeLevel.hidden = true;
+      data = current = pickedWith = undefined;
+      card.hidden = revealButton.hidden = grades.hidden = true;
       node('language-pair').textContent = '';
       node('progress').textContent = '';
       node('credit').replaceChildren();
@@ -188,39 +172,18 @@ const begin = () => datasetSession({
   },
 });
 
-function askPlacement(required = true) {
-  if (!data) return;
-  const meta = data.meta;
-  if (required) card.hidden = revealButton.hidden = grades.hidden = changeLevel.hidden = true;
-  node('placement-language').textContent = meta.name;
-  node('placement-options').replaceChildren(...LEVELS.map(([known, label]) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = /** @type {string} */ (label);
-    button.onclick = () => {
-      scoped?.set('placement', known);
-      placement.close();
-      void next();
-    };
-    return button;
-  }));
-  node('cancel-placement').hidden = required;
-  placement.oncancel = event => { if (required) event.preventDefault(); };
-  if (!placement.open) placement.showModal();
-  setStatus();
-}
-
 async function next() {
   if (!data) return;
   const signal = session?.signal;
-  const learner = model();
+  const picker = model();
   const [, practiced] = await Promise.all([
-    loadBands(neededBands(learner)),
+    loadBands(neededBands(picker)),
     data.meta.language === 'vie' ? recentTags({ signal: 'practiced' }) : [],
   ]);
   if (signal?.aborted || !data) return;
-  current = pick(learner, data.sentences, data.byFlemma, { mode: data.meta.mode, practiced });
-  progress(learner);
+  pickedWith = picker;
+  current = pick(picker, data.sentences, data.byFlemma, { mode: data.meta.mode, practiced });
+  progress(picker);
   if (!current) {
     card.hidden = revealButton.hidden = grades.hidden = true;
     setStatus('No sentences left for now. Come back when words are due.');
@@ -229,56 +192,25 @@ async function next() {
   present(current.sentence);
 }
 
-/** @param {Model} learner */
-function progress(learner) {
+/** @param {Model} model */
+function progress(model) {
   const now = new Date();
-  const due = [...learner.cards.keys()].filter(index => learner.due(index, now)).length;
-  node('progress').textContent = `${learner.cards.size} words tracked · ${due} due · ${learner.sentences} sentences read`;
-}
-
-/** Splits the text into plain runs and words, one element per distinct span. @param {Sentence} sentence */
-function render(sentence) {
-  /** @type {Map<string, number[]>} */
-  const spans = new Map();
-  for (const [start, end, index] of sentence.tokens) {
-    const key = `${start}:${end}`;
-    spans.set(key, [...(spans.get(key) ?? []), index]);
-  }
-  const ordered = [...spans].map(([key, indexes]) => {
-    const [start, end] = key.split(':').map(Number);
-    return { start, end, indexes };
-  }).sort((a, b) => a.start - b.start);
-  const parts = [];
-  let cursor = 0;
-  for (const { start, end, indexes } of ordered) {
-    if (start < cursor) continue;
-    if (start > cursor) parts.push(document.createTextNode(sentence.text.slice(cursor, start)));
-    const word = document.createElement('span');
-    word.className = 'word';
-    word.textContent = sentence.text.slice(start, end);
-    word.dataset.flemmas = indexes.join(',');
-    word.dataset.gloss = sentence.tokens.filter(token => token[0] === start).map(token => token[3]).filter(Boolean).join(' ');
-    parts.push(word);
-    cursor = end;
-  }
-  if (cursor < sentence.text.length) parts.push(document.createTextNode(sentence.text.slice(cursor)));
-  sentenceNode.replaceChildren(...parts);
+  const due = [...model.cards.keys()].filter(index => model.due(index, now)).length;
+  // The level is only a starting guess until a few sentences are graded.
+  const level = model.sentences < 5 ? '' : model.known < 50 ? 'Beginner · '
+    : `~${model.known.toLocaleString('en')} words known · `;
+  node('progress').textContent = `${level}${model.cards.size} words tracked · ${due} due · ${model.sentences} sentences read`;
 }
 
 /** @param {Sentence} sentence */
 function present(sentence) {
   revealed = false;
-  unknown = new Set();
-  render(sentence);
-  sentenceNode.classList.remove('marking');
+  sentenceNode.textContent = sentence.text;
   node('translations').replaceChildren();
-  glossNode.textContent = '';
   answer.hidden = grades.hidden = true;
-  card.hidden = revealButton.hidden = changeLevel.hidden = false;
-  markHint.hidden = true;
+  card.hidden = revealButton.hidden = false;
   translationCredits.replaceChildren();
   sources.open = false;
-  changeLevel.hidden = data?.meta.mode === 'small-corpus';
   node('credit').replaceChildren(link(`#${sentence.sid} by ${sentence.owner}`, sentence.sid), ' · CC BY 2.0 FR');
   setStatus();
 }
@@ -308,55 +240,38 @@ function reveal() {
     item.append(via === 'direct' ? '' : `via ${VIA[via] ?? via} · `, link(`#${sid} by ${owner}`, sid));
     return item;
   }));
-  for (const word of sentenceNode.querySelectorAll('.word')) {
-    word.setAttribute('role', 'button');
-    word.setAttribute('tabindex', '0');
-    word.setAttribute('aria-pressed', 'false');
-  }
-  sentenceNode.classList.add('marking');
   const revealHadFocus = document.activeElement === revealButton;
   revealButton.hidden = true;
   answer.hidden = grades.hidden = false;
-  const firstWord = /** @type {HTMLElement | null} */ (sentenceNode.querySelector('.word'));
-  markHint.hidden = !firstWord;
   if (revealHadFocus) sentenceNode.focus({ preventScroll: true });
 }
 
-/** @param {HTMLElement} word */
-function toggle(word) {
-  if (!revealed) return;
-  const indexes = (word.dataset.flemmas ?? '').split(',').filter(Boolean).map(Number);
-  const marked = !word.classList.contains('unknown');
-  word.classList.toggle('unknown', marked);
-  word.setAttribute('aria-pressed', String(marked));
-  for (const index of indexes) {
-    if (marked) unknown.add(index);
-    else unknown.delete(index);
-  }
-  glossNode.textContent = data?.meta.mode === 'small-corpus' && word.dataset.gloss
-    ? `${word.textContent} ≈ ${word.dataset.gloss} (English, aligned automatically)`
-    : '';
-}
-
-/** @param {number} score */
-function grade(score) {
+/**
+ * Records how much of the sentence was understood; the learner model infers
+ * the level and the words from it on replay.
+ * @param {number} level 0 missed, 1 partly, 2 got it, 3 easy
+ */
+function grade(level) {
   if (!current || !revealed || !data) return;
   const { meta, flemmas } = data;
-  if (meta.language === 'vie' && unknown.size) {
-    rememberTags([...unknown].map(index => flemmas[index][0].replaceAll('_', ' ')), { signal: 'struggled', weight: 1 });
+  const indexes = flemmasOf(current.sentence);
+  if (meta.language === 'vie' && pickedWith && level < EASY) {
+    const now = new Date();
+    const model = pickedWith;
+    const struggled = blame(indexes.map(index => model.p(index, now)), level)
+      .flatMap((q, k) => q > AGAIN ? [flemmas[indexes[k]][0].replaceAll('_', ' ')] : []);
+    if (struggled.length) rememberTags(struggled, { signal: 'struggled', weight: 1 });
   }
-  const words = unknown.size || score > 0
-    ? flemmasOf(current.sentence).map(index => ({ word: flemmas[index][0], score: Number(!unknown.has(index)) }))
-    : [];
-  const event = store.append({ language: meta.language, sid: current.sentence.sid, score, words });
+  const words = indexes.map(index => flemmas[index][0]);
+  const event = store.append({ language: meta.language, sid: current.sentence.sid, grade: level, words });
   const log = /** @type {unknown[]} */ (scoped?.get('predictions') ?? []);
   log.push({ event: event.id, pAllKnown: round(current.pAllKnown), pUnderstood: round(current.pUnderstood),
-    nNew: current.nNew, unknown: unknown.size, score });
+    nNew: current.nNew, grade: level });
   scoped?.set('predictions', log.slice(-PREDICTIONS));
   revealed = false;
   current = undefined;
   if (card.contains(document.activeElement)) node('reading').focus({ preventScroll: true });
-  card.hidden = grades.hidden = changeLevel.hidden = true;
+  card.hidden = grades.hidden = true;
   setStatus('Loading…');
   const signal = session?.signal;
   void next().catch(() => {
@@ -368,33 +283,20 @@ function grade(score) {
 /** @param {number} value */
 const round = value => Math.round(value * 1e4) / 1e4;
 
-sentenceNode.addEventListener('click', event => {
-  const word = /** @type {HTMLElement} */ (event.target).closest('.word');
-  if (word instanceof HTMLElement) toggle(word);
-});
-sentenceNode.addEventListener('keydown', event => {
-  const word = /** @type {HTMLElement} */ (event.target).closest('.word');
-  if (word instanceof HTMLElement && (event.key === 'Enter' || event.key === ' ')) {
-    event.preventDefault();
-    toggle(word);
-  }
-});
 revealButton.addEventListener('click', () => reveal());
 for (const button of grades.querySelectorAll('button')) {
   button.addEventListener('click', () => grade(Number(/** @type {HTMLElement} */ (button).dataset.grade)));
 }
-changeLevel.addEventListener('click', () => askPlacement(false));
 document.addEventListener('keydown', event => {
   if (document.querySelector('dialog[open]')) return;
   if (event.altKey || event.ctrlKey || event.metaKey || event.repeat || event.defaultPrevented) return;
-  const onWord = /** @type {HTMLElement} */ (event.target).closest?.('.word');
-  // Buttons and words handle Space and Enter themselves.
-  if ((event.key === ' ' || event.key === 'Enter') && (event.target instanceof HTMLButtonElement || onWord)) return;
+  // Buttons handle Space and Enter themselves.
+  if ((event.key === ' ' || event.key === 'Enter') && event.target instanceof HTMLButtonElement) return;
   if (!revealed && (event.key === ' ' || event.key === 'Enter') && !card.hidden) {
     event.preventDefault();
     reveal();
-  } else if (revealed && ['1', '2', '3'].includes(event.key)) {
-    grade([0, 0.5, 1][Number(event.key) - 1]);
+  } else if (revealed && ['1', '2', '3', '4'].includes(event.key)) {
+    grade(Number(event.key) - 1);
   }
 });
 
@@ -403,14 +305,14 @@ let session;
 const translation = illustratedChoice(/** @type {HTMLFieldSetElement} */ (node('setup-gloss')), [], { required: true });
 let activeTarget = '';
 let activeGloss = '';
-/** @type {{language: string, card: NonNullable<typeof current>, revealed: boolean, unknown: Set<number>} | undefined} */
+/** @type {{language: string, card: NonNullable<typeof current>, revealed: boolean} | undefined} */
 let pendingCard;
 void datasetSetup('target', () => {
   const changedGloss = activeGloss !== glosses.current;
   const target = slot('target').current;
   if (!session) session = begin();
   else if (activeTarget === target && changedGloss) {
-    if (data && current) pendingCard = { language: data.meta.language, card: current, revealed, unknown };
+    if (data && current) pendingCard = { language: data.meta.language, card: current, revealed };
     void session.reload();
   }
   activeTarget = target;

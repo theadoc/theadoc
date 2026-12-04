@@ -12,15 +12,15 @@
  *
  * Two predictions are kept apart. "All words known" is the product of the
  * flemma probabilities. "Understood" also allows one unknown word, which a
- * reader can often guess from context. GUESS is a default until it is
- * calibrated from logged self-grades.
+ * reader can often guess from context (GUESS, shared with the learner model).
  *
  * @typedef {{ sid: number, text: string, owner: string, tokens: number[][], cheap: number, llm: number | null }} Sentence
  * @typedef {{ sentence: Sentence, pAllKnown: number, pUnderstood: number, nNew: number, nDue: number }} Choice
  */
 
+import { GUESS } from './learner.mjs';
+
 export const TARGET = 0.8;
-export const GUESS = 0.7;
 const FRONTIER = 30;
 const PER_FLEMMA = 400;
 const RECENT_MS = 14 * 24 * 3600 * 1000;

@@ -60,17 +60,11 @@ body { margin: 0; padding: 0; background: var(--paper); }
 .review { display: grid; align-content: start; gap: 1.25rem; }
 #sentence, #translations { font-family: Georgia, ui-serif, serif; }
 #sentence { margin: 0; font-size: clamp(1.75rem, 3.5vw, 2.75rem); line-height: 1.5; }
-#sentence .word { border-radius: .15em; }
-#sentence.marking .word { cursor: pointer; }
-#sentence.marking .word:hover { background: var(--tint); }
-#sentence.marking .word.unknown { background: var(--tint); text-decoration: underline solid var(--accent) .06em; text-underline-offset: .15em; }
-#mark-hint, #gloss, #status { color: var(--muted); }
-#mark-hint { margin: .75rem 0 0; font-size: .875rem; }
+#status { color: var(--muted); }
 #translations, #translation-credits { margin: 0; padding: 0; list-style: none; }
 #translations { display: grid; gap: .75rem; font-size: 1.25rem; line-height: 1.5; }
-#gloss { margin: .75rem 0 0; padding-top: .75rem; border-top: 1px solid var(--border); }
-#gloss:empty, #status:empty, #language-pair:empty, #progress:empty { display: none; }
-#grades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+#status:empty, #language-pair:empty, #progress:empty { display: none; }
+#grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
 
 #reading button, #theadoc-setup button {
   min-height: 44px;
@@ -87,12 +81,6 @@ body { margin: 0; padding: 0; background: var(--paper); }
 #reading button:hover, #theadoc-setup button:hover { background: var(--tint); }
 #reading :focus-visible, #theadoc-setup :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 #reading:focus, #sentence:focus { outline: none; }
-#sentence .word:focus-visible {
-  outline: none;
-  background: var(--tint);
-  text-decoration: underline solid var(--accent) .09em;
-  text-underline-offset: .18em;
-}
 
 #reading #reveal, #theadoc-setup button[type="submit"] {
   justify-self: start;
@@ -104,17 +92,18 @@ body { margin: 0; padding: 0; background: var(--paper); }
 
 #reading #reveal:hover, #theadoc-setup button[type="submit"]:hover { background: #293e32; }
 #grades button { padding-inline: .25rem; font-size: .875rem; white-space: nowrap; }
-#placement, #theadoc-setup { color: var(--text); background: var(--panel); border-color: var(--border); }
+#theadoc-setup { color: var(--text); background: var(--panel); border-color: var(--border); }
 
 #sources { color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
 #sources summary { cursor: pointer; width: fit-content; }
 #sources a { color: inherit; }
 #status { margin: 0; }
-#placement[open] { display: grid; gap: .75rem; }
-#placement h2, #placement p { margin: 0; }
-#placement-options { display: flex; flex-wrap: wrap; gap: .5rem; }
 [hidden] { display: none !important; }
 
 @media (width < 760px) {
   #card { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+}
+
+@media (width < 480px) {
+  #grades { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -1,4 +1,4 @@
-// Drives the reading view in a browser: placement, reveal, mark, grade, for each language.
+// Drives the reading view in a browser: reveal and grade, for each language.
 // Usage: node scripts/tatoeba-reading-smoke.mjs   (after npm run build)
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -17,20 +17,16 @@ try {
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     await page.goto(`${origin}tatoeba-reading/view.html#target=${language}`);
-    await page.locator('#placement:not([hidden]) button, #sentence:not(:empty)').first().waitFor({ timeout: 30_000 });
-    if (await page.locator('#placement').isVisible()) await page.locator('#placement button').nth(1).click();
     const seen = [];
     for (let round = 0; round < 4; round++) {
-      await page.locator('#sentence .word').first().waitFor({ timeout: 30_000 });
+      await page.locator('#sentence:not(:empty)').waitFor({ timeout: 30_000 });
       const text = await page.locator('#sentence').textContent();
       assert.ok(!seen.includes(text), `repeated sentence ${text}`);
       seen.push(text);
       assert.equal(await page.locator('#sentence').getAttribute('dir'), dir);
       await page.keyboard.press('Space');
       await page.locator('#translations li').first().waitFor();
-      await page.locator('#sentence .word').first().click();
-      assert.equal(await page.locator('#sentence .word.unknown').count(), 1);
-      await page.keyboard.press(String(1 + (round % 3)));
+      await page.keyboard.press(String(1 + round));
       await page.waitForFunction(previous => document.querySelector('#sentence')?.textContent !== previous, text);
     }
     const progress = await page.locator('#progress').textContent();
