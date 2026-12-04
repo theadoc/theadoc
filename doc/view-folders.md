@@ -32,11 +32,11 @@ libraries: [d3, theadoc/srs]
 - `theadoc/globe`: `distanceKm`, `angle` and `EARTH_KM` for great circles; `createBaseMap` loads a `physical-map` dataset's layers as the zoom needs them and draws them on an orthographic globe in a canvas.
 - `theadoc/srs`: `review` and `PASS` update FSRS cards from attempt scores, `isDue` and `retrievability` read them.
 
-## Progress and tags
+## Progress and signals
 
 `progress.append(data)` stores a JSON object owned by the view. For example, World Map stores the country code, review mode, and score. `progress.read()` returns this view’s entries as `{ id, at, data }`, sorted by time and ID. Use `await historyReady()` before replaying a hosted view. Standalone views use local storage where available and in-memory progress otherwise.
 
-`rememberTags(tags, { signal, weight })` sends plain-text labels to the learner’s shared pool. `await recentTags({ signal, limit })` returns scored labels from other views. See [Tag discovery and recent activity](learning-search.md). Cross-references should affect presentation or selection. The view owns review evidence and scoring.
+`observe({ about, effort, score })` reports what the learner did with which things, named by refs such as `topic:bezier curves` or `wikidata:Q36`. `await query({ ns })` returns summaries of other views’ signals. Declare both in the manifest’s `signals`. See [Learning signals](signals.md) and the namespaces in use in [signals-graph.md](signals-graph.md). Signals should affect presentation or selection. The view owns review evidence and scoring.
 
 `state.get(key)` and `state.set(key, value)` keep preferences. The host scopes progress and preferences to the current view and profile. Olymp sync uses theadoc’s own keys. Guest progress starts in a fresh IndexedDB store.
 

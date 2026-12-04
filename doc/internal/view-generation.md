@@ -204,7 +204,7 @@ libraries: [three]
 
 The build bundles the imports and inlines the result. The bundle supports
 static imports from the declared package entry points, the `theadoc` runtime
-(for example `rememberTags()`, see `doc/view-folders.md`), and modules in the view's
+(for example `observe()`, see `doc/signals.md`), and modules in the view's
 own folder. Keep assets and data offline, and handle missing browser
 capabilities such as WebGL 2 in the activity.
 

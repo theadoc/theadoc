@@ -114,7 +114,9 @@ The view replays its own progress, so the model must run in the browser:
 - retrievability as the probability that the learner knows it
 - a prior from frequency rank and a placement level for flemmas not yet seen
 
-Each review stores its language, sentence ID, self-grade, and individual word scores. A marked unknown word scores zero and other words score one. A missed sentence with no words marked produces only a sentence score.
+Each review stores its language, sentence ID, self-grade, and the sentence's flemmas. The model infers from the grade which words were likely unknown. Older events with hand-marked word scores still replay: a marked unknown word scores zero and other words score one.
+
+Each grade is also reported as [learning signals](signals.md): the view's topics scored by the grade, and every word as a `<lang>-word:` ref (`vie-word`, `ita-word`, `arz-word`) scored by one minus the chance that it made the difference. When picking a sentence, words that other views saw the learner struggle with nudge it up a little (`HINT` in `scheduler.mjs`). Typing practice reads and writes `vie-word` the same way.
 
 The product of flemma retrievabilities caps the predicted chance of understanding a sentence with one new word at that word's probability, which is about 0.4. That conflicts with an i+1 target near 85–90%. "All words known" and "understood" need separate predictions, calibrated from logs. The prototype keeps predictions in a side log.
 
@@ -138,7 +140,7 @@ The product of flemma retrievabilities caps the predicted chance of understandin
 
 ## Decisions
 
-1. **Flemma keys.** Word keys are NFC-normalized and local to the reading view. `tatoeba alias` links keys across parses. Unkeyable forms are treated as free tokens.
+1. **Flemma keys.** Word keys are NFC-normalized. The datasets write them in display form, with spaces between Vietnamese syllables, which is also the value of their signal refs. `tatoeba alias` links keys across parses. Unkeyable forms are treated as free tokens.
 2. **Thresholds per flow.** Decided as the default rule in `scripts/tatoeba/core/tatoeba/report.py`, which a language row can override:
    - `i+1` when the depth at K = 500 is at least 200 of 500
    - otherwise `small-corpus` with at least 500 usable sentences

@@ -18,6 +18,15 @@ meta: { mapName: map of Africa }   # optional data for the view, read as pack.me
 derive: derive.mjs           # or a files/ directory
 ```
 
+A stored dataset whose items carry [signal ref](signals.md) values, such as Wikidata IDs, declares them in `refs`, which the signal graph reads:
+
+```yaml
+refs:
+  - ns: wikidata
+    file: points.json
+    path: "[].wikidata"
+```
+
 A stored dataset keeps its files under `files/`. A derived dataset exports `default async ({ dataset, files }) => Map<path, Uint8Array>` from `derive.mjs`, where `files(id)` returns another dataset's files. `africa-countries` derives from `world-countries` this way. Datasets of one kind share a file layout, so a view reads any of them the same way.
 
 ## Packs
