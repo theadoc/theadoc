@@ -1,8 +1,8 @@
 import { datasetSetup } from 'theadoc';
-import { geoCentroid, geoMercator, geoPath, select, zoom, zoomIdentity, zoomTransform } from 'd3';
+import { easeCubicInOut, geoDistance, geoInterpolate, geoOrthographic, geoPath, pointers,
+  select, timer, zoom, zoomIdentity } from 'd3';
 import { datasetPicker, datasetSession, loadProblem, rememberTags, progress } from 'theadoc';
-import { computeCountryMaxDimension, computeGroupProjection, computeMapProjection,
-  computeMarkerRadius, interpolateScale, toZoomTransform } from './projection.ts';
+import { countryAnchor, countryParts, countryVisibility, fitCamera } from './projection.ts';
 import { activityFor, nextExercise, replay } from './scheduler.mjs';
 
 /**
@@ -22,8 +22,11 @@ const prompt = node('prompt');
 const answers = node('answers');
 const svg = select(map).append('svg').attr('aria-label', 'Interactive world map');
 const land = svg.append('g');
-const marker = land.append('circle').attr('fill', 'none').attr('stroke-width', 2)
-  .attr('vector-effect', 'non-scaling-stroke').style('pointer-events', 'none');
+const ocean = svg.insert('circle', 'g').attr('fill', '#dcefff');
+const markers = svg.append('g');
+const cue = svg.append('path').attr('fill', 'none').attr('stroke-width', 3)
+  .attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round').attr('pointer-events', 'none')
+  .attr('display', 'none').attr('d', 'M-6,-6 L1,0 L-6,6');
 const controls = {
   in: /** @type {HTMLButtonElement} */ (node('zoom-in')),
   out: /** @type {HTMLButtonElement} */ (node('zoom-out')),
@@ -43,8 +46,7 @@ let countries = {};
 /** @type {import('./scheduler.mjs').Groups} */
 let groups = {};
 let mapName = 'map';
-/** @type {import('d3').GeoProjection | undefined} */
-let projection;
+const projection = geoOrthographic().clipAngle(90).precision(0.5);
 /** @type {Exercise | undefined} */
 let exercise;
 /** @type {Question | undefined} */
@@ -60,21 +62,23 @@ let feedback;
 let groupIndex = 0;
 let groupCount = 0;
 let advancing = false;
-let initial = zoomIdentity;
-let transform = zoomIdentity;
-let maxScale = 8;
-/** @type {string | undefined} */
-let markerCode;
-/** @type {import('d3').GeoProjection | undefined} */
-let markerProjection;
-/** @type {[number, number] | null} */
-let markerPosition = null;
-let markerDimension = 0;
-let markerHidden = false;
-/** @type {number | undefined} */
-let drawnWidth;
-/** @type {number | undefined} */
-let drawnHeight;
+/** @typedef {import('./projection.ts').Camera} Camera */
+/** @type {Camera} */
+let initial = { center: [0, 0], k: 1 };
+let camera = initial;
+let previous = zoomIdentity;
+let maxScale = 256;
+let drawnWidth = 0;
+let drawnHeight = 0;
+let regional = false;
+let startLongitude = 0;
+let startLatitude = 0;
+/** @type {ReturnType<typeof timer> | undefined} */
+let flight;
+/** @type {Map<string, ReturnType<typeof countryParts>>} */
+let parts = new Map();
+/** @type {Map<string, [number, number]>} */
+let anchors = new Map();
 let revealed = false;
 let locked = false;
 /** @type {Map<string, HTMLButtonElement>} */
@@ -83,109 +87,176 @@ let answerButtons = new Map();
 /** @param {string} code */
 const countryName = code => features.get(code)?.properties.name ?? code;
 
-function markerStyle() {
-  const shape = question && features.get(question.country);
-  const show = shape && (question?.options || revealed);
-  if (!show || !projection || !question) {
-    marker.attr('display', 'none');
-    return;
+const focalLength = () => Math.min(drawnWidth, drawnHeight) * 0.46;
+const path = geoPath(projection);
+
+function drawMarkers() {
+  const target = question?.country;
+  const showTarget = Boolean(question?.options || revealed || feedback === 'correct');
+  const pickable = Boolean(question && !question.options && !locked);
+  cue.attr('display', 'none');
+  const color = feedback === 'correct' && !question?.options ? success : highlight;
+  /** @type {{code: string, point: [number, number], active: boolean}[]} */
+  const visible = [];
+  if (showTarget && target) {
+    const status = countryVisibility(projection, parts.get(target) ?? []);
+    const anchor = anchors.get(target);
+    if (!status.visible && anchor) drawCue(anchor, color);
+    if (status.marker) visible.push({ code: target, point: status.marker, active: true });
   }
-  if (markerCode !== question.country || markerProjection !== projection) {
-    markerCode = question.country;
-    markerProjection = projection;
-    markerPosition = projection(geoCentroid(shape));
-    markerDimension = computeCountryMaxDimension(projection, shape);
-    markerHidden = false;
+  if (pickable) {
+    for (const [code, polygons] of parts) {
+      if (showTarget && code === target) continue;
+      const { marker } = countryVisibility(projection, polygons);
+      if (marker) visible.push({ code, point: marker, active: false });
+    }
   }
-  const dimension = markerDimension * transform.k;
-  if (dimension > 70) markerHidden = true;
-  if (dimension < 50) markerHidden = false;
-  if (!markerPosition) return;
-  const [x, y] = markerPosition;
-  const radius = computeMarkerRadius(map.clientWidth, map.clientHeight);
-  marker.attr('cx', x).attr('cy', y).attr('r', radius / transform.k)
-    .attr('display', markerHidden ? 'none' : null)
-    .attr('stroke', feedback === 'correct' ? success : highlight);
+  markers.selectAll('circle').data(visible, datum => /** @type {{code: string}} */ (datum).code)
+    .join('circle').attr('cx', d => d.point[0]).attr('cy', d => d.point[1])
+    .attr('r', 15).attr('fill', 'transparent')
+    .attr('stroke', d => d.active ? color : '#68798b').attr('stroke-width', d => d.active ? 2 : 1)
+    .attr('pointer-events', pickable ? 'all' : 'none').attr('data-pickable', pickable ? '' : null)
+    .on('click', (_, d) => { if (pickable) choose(d.code); });
 }
 
-const zoomBehavior = zoom().clickDistance(6).on('zoom', event => {
-  transform = event.transform;
-  land.attr('transform', transform.toString());
-  controls.in.disabled = transform.k >= maxScale - 0.01;
-  controls.out.disabled = transform.k <= 1.01;
-  controls.reset.disabled = Math.abs(transform.k - initial.k) < 0.01
-    && Math.abs(transform.x - initial.x) < 0.5 && Math.abs(transform.y - initial.y) < 0.5;
-  markerStyle();
-});
+/** @param {[number, number]} anchor @param {string} color */
+function drawCue(anchor, color) {
+  const point = projection(anchor);
+  if (!point) return;
+  const x = drawnWidth / 2;
+  const y = drawnHeight / 2;
+  const dx = point[0] - x;
+  const dy = point[1] - y;
+  const bearing = Math.hypot(dx, dy) < 1e-6 ? 0 : Math.atan2(dy, dx);
+  const u = Math.cos(bearing);
+  const v = Math.sin(bearing);
+  const reach = Math.max(0, Math.min(projection.scale() - 9,
+    (x - 10) / Math.abs(u), (y - 10) / Math.abs(v)));
+  cue.attr('display', null).attr('stroke', color)
+    .attr('transform', `translate(${x + reach * u},${y + reach * v}) rotate(${bearing * 180 / Math.PI})`);
+}
+
+function renderCamera() {
+  if (!drawnWidth || !drawnHeight) return;
+  const [lon, lat] = camera.center;
+  projection.rotate([-lon, -lat]).scale(focalLength() * camera.k)
+    .translate([drawnWidth / 2, drawnHeight / 2]).clipExtent([[0, 0], [drawnWidth, drawnHeight]]);
+  ocean.attr('cx', drawnWidth / 2).attr('cy', drawnHeight / 2).attr('r', projection.scale());
+  land.selectAll('path').attr('d', path);
+  controls.in.disabled = camera.k >= maxScale - 0.01;
+  controls.out.disabled = camera.k <= 1.01;
+  controls.reset.disabled = Math.abs(camera.k - initial.k) < 0.01
+    && geoDistance(camera.center, initial.center) < 0.001;
+  drawMarkers();
+}
+
+function stopFlight() {
+  flight?.stop();
+  flight = undefined;
+}
+
+const zoomBehavior = zoom().clickDistance(6).scaleExtent([1, maxScale])
+  .on('start', event => { if (event.sourceEvent) stopFlight(); })
+  .on('zoom', event => {
+    const next = event.transform;
+    let [lon, lat] = camera.center;
+    if (event.sourceEvent && next.k !== previous.k) {
+      const points = pointers(event.sourceEvent, svg.node());
+      if (points.length) {
+        const at = /** @type {[number, number]} */ ([0, 1].map(axis =>
+          points.reduce((sum, point) => sum + point[axis], 0) / points.length));
+        if (Math.hypot(at[0] - drawnWidth / 2, at[1] - drawnHeight / 2) < projection.scale()) {
+          const place = projection.invert?.(at);
+          if (place) [lon, lat] = geoInterpolate(camera.center, place)(1 - previous.k / next.k);
+        }
+      }
+    } else if (event.sourceEvent) {
+      const degrees = 180 / Math.PI / projection.scale();
+      lon -= (next.x - previous.x) * degrees;
+      lat += (next.y - previous.y) * degrees;
+    }
+    camera = { center: [lon, Math.max(-89.9, Math.min(89.9, lat))], k: next.k };
+    previous = next;
+    renderCamera();
+  });
 svg.call(/** @type {any} */ (zoomBehavior)).on('dblclick.zoom', null);
-controls.in.onclick = () => svg.transition().duration(250).call(/** @type {any} */ (zoomBehavior.scaleBy), 1.5);
-controls.out.onclick = () => svg.transition().duration(250).call(/** @type {any} */ (zoomBehavior.scaleBy), 1 / 1.5);
-controls.reset.onclick = () => svg.transition().duration(250).call(/** @type {any} */ (zoomBehavior.transform), initial);
+
+/** @param {Camera} view */
+function setCamera(view) {
+  camera = view;
+  svg.call(/** @type {any} */ (zoomBehavior.transform), zoomIdentity.translate(previous.x, previous.y).scale(view.k));
+}
+
+/** @param {Camera} target @param {boolean} [reveal] */
+function flyTo(target, reveal = false) {
+  stopFlight();
+  const from = camera;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    setCamera(target);
+    return;
+  }
+  const route = geoInterpolate(from.center, target.center);
+  const stages = reveal && geoDistance(from.center, target.center) > Math.PI / 3;
+  const duration = stages ? 850 : 300;
+  flight = timer(elapsed => {
+    const step = Math.min(1, elapsed / duration);
+    const turn = easeCubicInOut(stages ? Math.min(1, step / 0.6) : step);
+    const zoom = easeCubicInOut(stages ? Math.max(0, (step - 0.6) / 0.4) : step);
+    setCamera({ center: route(turn), k: from.k * (target.k / from.k) ** zoom });
+    if (step === 1) stopFlight();
+  });
+}
+
+controls.in.onclick = () => flyTo({ ...camera, k: Math.min(maxScale, camera.k * 1.5) });
+controls.out.onclick = () => flyTo({ ...camera, k: Math.max(1, camera.k / 1.5) });
+controls.reset.onclick = () => flyTo(initial);
 
 function fills() {
   land.selectAll('path').attr('fill', /** @param {any} feature */ feature => feature.properties.code === question?.country
     && (question?.options || revealed || feedback === 'correct')
-    ? feedback === 'correct' && !question?.options ? success : highlight : '#e6e6e6');
-  markerStyle();
+    ? feedback === 'correct' && !question?.options ? success : highlight : '#e6e6e6')
+    .attr('data-pickable', question && !question.options && !locked ? '' : null);
+  drawMarkers();
 }
 
-/** @param {[number, number]} [center] @param {number} [zoomScale] */
-function setInitial(center, zoomScale = 1) {
-  const width = map.clientWidth;
-  const height = map.clientHeight;
-  if (!width || !height || !projection || !question || !geometry) return;
-  const view = { geoData: geometry, width, height, targetCountry: question.country,
-    zoom: question.zoom, panIndex: question.panIndex };
-  initial = question.countries
-    ? toZoomTransform(projection, computeGroupProjection({ ...view, groupCountries: question.countries }))
-    : toZoomTransform(projection, computeMapProjection(view));
-  if (initial.k < 1) initial = zoomIdentity;
-  maxScale = Math.max(8, initial.k * 3);
-  zoomBehavior.scaleExtent([1, maxScale]).translateExtent([[0, 0], [width, height]]);
-  const point = center && projection(center);
-  const k = Math.min(maxScale, zoomScale);
-  const transform = point
-    ? zoomIdentity.translate(width / 2 - point[0] * k, height / 2 - point[1] * k).scale(k)
-    : initial;
-  svg.interrupt().call(/** @type {any} */ (zoomBehavior.transform), transform);
+function initialCamera() {
+  if (!question) return initial;
+  const fit = (/** @type {ReturnType<typeof countryParts>} */ polygons, progress = 1, pan = 4) =>
+    fitCamera(polygons, drawnWidth, drawnHeight, progress, pan);
+  if (question.countries) return fit(question.countries.flatMap(code => parts.get(code) ?? []));
+  const progress = ((question.zoom ?? 100) - 100) / 75;
+  if (progress > 0) return fit(parts.get(question.country) ?? [], progress * 0.6, question.panIndex);
+  if (regional) return fit([...parts.values()].flat());
+  if (question.options) {
+    const anchor = anchors.get(question.country) ?? [0, 0];
+    return { center: geoInterpolate(anchor, [startLongitude, startLatitude])(0.2), k: 1 };
+  }
+  return { center: /** @type {[number, number]} */ ([startLongitude, startLatitude]), k: 1 };
 }
 
 function draw() {
   const width = map.clientWidth;
   const height = map.clientHeight;
   if (!geometry || !width || !height || (width === drawnWidth && height === drawnHeight)) return;
-  const node = svg.node();
-  const previous = node ? zoomTransform(node) : zoomIdentity;
-  const center = drawnWidth && drawnHeight
-    ? projection?.invert?.(previous.invert([drawnWidth / 2, drawnHeight / 2]))
-    : undefined;
   drawnWidth = width;
   drawnHeight = height;
-  svg.attr('width', width).attr('height', height).style('background', '#dcefff');
-  projection = geoMercator().fitSize([width, height], geometry);
-  const path = geoPath(projection);
+  svg.attr('width', width).attr('height', height);
   land.selectAll('path').data(geometry.features, /** @param {any} feature */ feature => feature.properties.code)
-    .join(enter => enter.insert('path', 'circle').attr('stroke', '#787878').attr('stroke-width', 0.65)
-      .attr('vector-effect', 'non-scaling-stroke').on('click', (_, feature) => {
-        if (question && !question.options) choose(feature.properties.code);
-      })).attr('d', path);
-  setInitial(center ?? undefined, previous.k);
+    .join('path').attr('stroke', '#787878').attr('stroke-width', 0.65)
+    .on('click', (_, feature) => { if (!question?.options) choose(feature.properties.code); });
+  initial = initialCamera();
+  renderCamera();
   fills();
 }
-new ResizeObserver(draw).observe(map);
 
 function zoomToAnswer() {
-  const shape = question && features.get(question.country);
-  if (!projection || !shape) return;
-  const width = map.clientWidth;
-  const height = map.clientHeight;
-  const scale = projection.scale();
-  const fit = geoMercator().fitSize([width, height], shape).scale();
-  const k = Math.min(maxScale, Math.max(1, interpolateScale(scale, fit, 1) / scale));
-  const center = projection(geoCentroid(shape));
+  if (!question) return;
+  const polygons = parts.get(question.country) ?? [];
+  const center = anchors.get(question.country);
   if (!center) return;
-  svg.transition().duration(250).call(/** @type {any} */ (zoomBehavior.transform),
-    zoomIdentity.translate(width / 2 - k * center[0], height / 2 - k * center[1]).scale(k));
+  const fit = fitCamera(polygons, drawnWidth, drawnHeight, 0.7);
+  const target = geoDistance(fit.center, center) < Math.PI / 4 ? fit.center : center;
+  flyTo({ center: target, k: fit.k }, true);
 }
 
 /** @param {string} label @param {() => void} action */
@@ -304,8 +375,13 @@ function present() {
   } else {
     button('I have no idea', reveal);
   }
-  land.selectAll('path').attr('data-pickable', options ? null : '');
-  if (!key || groupKey !== key) setInitial();
+  stopFlight();
+  if (!key || groupKey !== key) {
+    startLongitude = Math.random() * 360 - 180;
+    startLatitude = Math.random() * 70 - 35;
+    initial = initialCamera();
+    setCamera(initial);
+  }
   groupKey = key;
   fills();
 }
@@ -316,22 +392,27 @@ const begin = () => datasetSession({
   async load({ map }) {
     const pack = /** @type {import('theadoc').Pack} */ (map);
     const [geo, content, regions] = await Promise.all(['map.geo.json', 'countries.json', 'groups.json'].map(path => pack.json(path)));
-    return { geo: /** @type {CountryMap} */ (geo), content, regions, name: typeof pack.meta.mapName === 'string' ? pack.meta.mapName : 'map' };
+    return { geo: /** @type {CountryMap} */ (geo), content, regions, regional: typeof pack.meta.from === 'string', name: typeof pack.meta.mapName === 'string' ? pack.meta.mapName : 'map' };
   },
-  start({ geo, content, regions, name }) {
+  start({ geo, content, regions, name, regional: isRegional }) {
     geometry = geo;
     features = new Map(geo.features.map(feature => [feature.properties.code, feature]));
     countries = content;
     groups = regions;
     mapName = name;
-    drawnWidth = drawnHeight = undefined;
+    regional = isRegional;
+    parts = new Map(geo.features.map(feature => [feature.properties.code, countryParts(feature)]));
+    anchors = new Map([...parts].map(([code, polygons]) => [code, countryAnchor(polygons)]));
+    drawnWidth = drawnHeight = 0;
     lastCountry = undefined;
     draw();
     selectNext();
   },
   onStatus(status) {
     if (status.state === 'loading') {
+      stopFlight();
       question = exercise = undefined;
+      fills();
       answers.replaceChildren();
       prompt.textContent = 'Loading…';
     } else if (status.state === 'error') {

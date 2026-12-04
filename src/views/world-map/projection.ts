@@ -1,121 +1,101 @@
-import { geoCentroid, geoMercator, geoPath, type GeoProjection, ZoomTransform, zoomIdentity } from 'd3'
-import type { Feature, FeatureCollection } from 'geojson'
+import { geoArea, geoCentroid, geoDistance, geoOrthographic, geoRotation, geoStream } from 'd3'
+import type { GeoProjection } from 'd3'
+import type { Feature, Polygon } from 'geojson'
 
-export const PAN_GRID_SIZE = 3
+type Point = [number, number]
+export type Camera = { center: Point, k: number }
 
-const ZOOM_MIN = 100
-const ZOOM_RANGE = 75
-const ZOOM_COUNTRY_WEIGHT = 0.6
-
-const MARKER_TARGET_RADIUS_PX = 15
-const MARKER_MIN_FRACTION = 0.03
-const MARKER_MAX_FRACTION = 0.14
-
-export function clamp01(value: number): number {
-  return Math.max(0, Math.min(1, value))
+/** Keep islands separate so ocean between them never counts toward marker size. */
+export function countryParts(feature: Feature): Polygon[] {
+  const shape = feature.geometry
+  if (shape.type === 'Polygon') return [shape]
+  if (shape.type !== 'MultiPolygon') return []
+  return shape.coordinates.map(coordinates => ({ type: 'Polygon', coordinates }))
 }
 
-export function zoomProgress(zoomLevel: number | undefined): number {
-  if (!zoomLevel) return 0
-  return clamp01((zoomLevel - ZOOM_MIN) / ZOOM_RANGE)
+export function countryAnchor(parts: Polygon[]): Point {
+  const largest = parts.reduce<Polygon | undefined>(
+    (best, part) => !best || geoArea(part) > geoArea(best) ? part : best, undefined)
+  return largest ? geoCentroid(largest) : [0, 0]
 }
 
-export function interpolateScale(worldScale: number, countryScale: number, progress: number): number {
-  const maxZoomScale = worldScale + (countryScale - worldScale) * ZOOM_COUNTRY_WEIGHT
-  return worldScale + (maxZoomScale - worldScale) * progress
+export function fitCamera(parts: Polygon[], width: number, height: number, progress = 1, pan = 4): Camera {
+  const center = geoCentroid({ type: 'MultiPolygon', coordinates: parts.map(part => part.coordinates) })
+  if (!Number.isFinite(center[0])) return { center: [0, 0], k: 1 }
+  let radius = 0
+  for (const part of parts) {
+    for (const point of part.coordinates[0]) {
+      radius = Math.max(radius, geoDistance(center, point as Point))
+    }
+  }
+  const fitted = Math.max(1, Math.min(256, 0.8 / Math.sin(Math.min(radius, Math.PI / 2))))
+  const k = 1 + (fitted - 1) * Math.max(0, Math.min(1, progress))
+  if (pan === 4 || k === 1) return { center, k }
+  const scale = Math.min(width, height) * 0.46 * k
+  const projection = geoOrthographic().scale(scale).translate([0, 0])
+  const offset: Point = [-(pan % 3 - 1) * width / 3, -(Math.floor(pan / 3) - 1) * height / 3]
+  const factor = Math.min(1, scale * 0.7 / Math.hypot(...offset))
+  const local = projection.invert!([offset[0] * factor, offset[1] * factor])
+  return { center: local ? geoRotation([-center[0], -center[1]]).invert(local) : center, k }
 }
 
-export function panIndexToTranslate(panIndex: number, width: number, height: number): [number, number] {
-  const cellWidth = width / PAN_GRID_SIZE
-  const cellHeight = height / PAN_GRID_SIZE
-  const cellX = panIndex % PAN_GRID_SIZE
-  const cellY = Math.floor(panIndex / PAN_GRID_SIZE)
-  return [cellX * cellWidth + cellWidth / 2, cellY * cellHeight + cellHeight / 2]
+function signedArea(ring: Point[]) {
+  return ring.reduce((sum, [x, y], i) => {
+    const [nextX, nextY] = ring[(i + 1) % ring.length]
+    return sum + x * nextY - y * nextX
+  }, 0) / 2
 }
 
-export function findCountryFeature(geoData: FeatureCollection, countryCode: string): Feature | undefined {
-  return geoData.features.find((feature) => feature.properties?.code === countryCode)
+/** Find an interior point by pairing intersections across the shell and holes. */
+function interiorPoint(rings: Point[][]): Point | undefined {
+  const levels = [...new Set(rings.flatMap(ring => ring.map(point => point[1])))].sort((a, b) => a - b)
+  let best: Point | undefined
+  let widest = 0
+  const middle = (levels[0] + levels[levels.length - 1]) / 2
+  for (let i = 1; i < levels.length; i++) {
+    const y = (levels[i - 1] + levels[i]) / 2
+    const crossings: number[] = []
+    for (const ring of rings) {
+      for (let j = 0; j < ring.length; j++) {
+        const [ax, ay] = ring[j]
+        const [bx, by] = ring[(j + 1) % ring.length]
+        if ((ay > y) !== (by > y)) crossings.push(ax + (bx - ax) * (y - ay) / (by - ay))
+      }
+    }
+    crossings.sort((a, b) => a - b)
+    for (let j = 1; j < crossings.length; j += 2) {
+      const span = crossings[j] - crossings[j - 1]
+      if (span > widest || (span === widest && best && Math.abs(y - middle) < Math.abs(best[1] - middle))) {
+        widest = span
+        best = [(crossings[j] + crossings[j - 1]) / 2, y]
+      }
+    }
+  }
+  return best
 }
 
-export function getCountryDisplayName(geoData: FeatureCollection, countryCode: string): string {
-  return findCountryFeature(geoData, countryCode)?.properties?.name ?? countryCode
-}
-
-export function computeMarkerRadius(width: number, height: number): number {
-  const base = Math.min(width, height)
-  const min = base * MARKER_MIN_FRACTION
-  const max = base * MARKER_MAX_FRACTION
-  return Math.min(Math.max(MARKER_TARGET_RADIUS_PX, min), max)
-}
-
-// Largest bounding-box dimension (width or height) of a feature as projected by `projection`, in
-// projection-space px - i.e. at zoom k=1. Multiplying this by the live d3-zoom `k` gives the
-// country's actual on-screen pixel size, since the zoom transform is a pure scale+translate applied
-// on top of the same projection. Used to decide whether a country's own shape is big enough on
-// screen to make out, or whether a marker circle is needed instead.
-// Countries straddling the antimeridian (e.g. Fiji) get a box spanning the whole map; a width over
-// half the world (Mercator world width is 2π·scale) can't be real, so only the height counts then.
-export function computeCountryMaxDimension(projection: GeoProjection, feature: Feature): number {
-  const bounds = geoPath(projection).bounds(feature)
-  const width = bounds[1][0] - bounds[0][0]
-  const height = bounds[1][1] - bounds[0][1]
-  if (width > Math.PI * projection.scale()) return height
-  return Math.max(width, height)
-}
-
-export function computeGroupProjection(input: {
-  geoData: FeatureCollection
-  width: number
-  height: number
-  groupCountries: string[]
-}): GeoProjection {
-  const features = input.geoData.features.filter((feature) => {
-    const code = feature.properties?.code
-    return code && input.groupCountries.includes(code)
+export function countryVisibility(projection: GeoProjection, parts: Polygon[]) {
+  let strongest: Point[][] = []
+  let area = 0
+  let rings: Point[][] = []
+  let ring: Point[] = []
+  const stream = projection.stream({
+    polygonStart() { rings = [] },
+    polygonEnd() {
+      const size = Math.abs(rings.reduce((sum, points) => sum + signedArea(points), 0))
+      if (size > area) {
+        area = size
+        strongest = rings
+      }
+    },
+    lineStart() { ring = [] },
+    lineEnd() { rings.push(ring) },
+    point(x, y) { ring.push([x, y]) },
+    sphere() {},
   })
-  if (features.length === 0) return geoMercator().fitSize([input.width, input.height], input.geoData)
-
-  const collection: FeatureCollection = { type: 'FeatureCollection', features }
-  return geoMercator().fitSize([input.width, input.height], collection)
-}
-
-// Converts a "pre-cropped" projection (fitted to a country, a country group, or the whole world)
-// into the d3-zoom ZoomTransform that reproduces the same view when applied on top of `baseProjection`
-// (the world projection all map geometry is always drawn with). This is what lets the interactive
-// zoom/pan share one continuous coordinate system with the exercise's own designed starting view:
-// zooming out always bottoms out at the true world view (k=1), and panning works relative to it.
-// Mercator projections without rotation are affine in their raw (pre-scale/translate) space, so
-// matching scale plus a single reference point's mapping fully determines the transform.
-export function toZoomTransform(baseProjection: GeoProjection, targetProjection: GeoProjection): ZoomTransform {
-  const referencePoint: [number, number] = [0, 0]
-  const basePoint = baseProjection(referencePoint)
-  const targetPoint = targetProjection(referencePoint)
-  if (!basePoint || !targetPoint) return zoomIdentity
-
-  const k = targetProjection.scale() / baseProjection.scale()
-  return new ZoomTransform(k, targetPoint[0] - k * basePoint[0], targetPoint[1] - k * basePoint[1])
-}
-
-export function computeMapProjection(input: {
-  geoData: FeatureCollection
-  width: number
-  height: number
-  targetCountry?: string
-  zoom?: number
-  panIndex?: number
-}): GeoProjection {
-  const worldProjection = geoMercator().fitSize([input.width, input.height], input.geoData)
-  const targetFeature = input.targetCountry ? findCountryFeature(input.geoData, input.targetCountry) : undefined
-  if (!targetFeature) return worldProjection
-
-  const progress = zoomProgress(input.zoom)
-  if (progress <= 0) return worldProjection
-
-  const worldScale = worldProjection.scale()
-  const countryScale = geoMercator().fitSize([input.width, input.height], targetFeature).scale()
-  const scale = interpolateScale(worldScale, countryScale, progress)
-  const centroid = geoCentroid(targetFeature)
-  const translate = panIndexToTranslate(input.panIndex ?? 4, input.width, input.height)
-
-  return geoMercator().center(centroid).scale(scale).translate(translate)
+  for (const part of parts) {
+    geoStream(part, stream)
+    if (area >= Math.PI * 100) return { visible: true, marker: undefined }
+  }
+  return { visible: area > 0, marker: interiorPoint(strongest) }
 }

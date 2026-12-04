@@ -19,4 +19,4 @@ button:disabled { opacity: .65; }
 .zoom button { width: 2.5rem; height: 2.5rem; padding: 0; }
 @media (pointer: coarse) { .zoom { display: none; } }
 @media (max-width: 760px) { #prompt { top: 3.4rem; } }
-@media (hover: hover) and (pointer: fine) { path[data-pickable]:hover { filter: brightness(.88); cursor: pointer; } }
+@media (hover: hover) and (pointer: fine) { [data-pickable]:hover { filter: brightness(.88); cursor: pointer; } }
