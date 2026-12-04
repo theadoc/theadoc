@@ -154,7 +154,7 @@ const zoomBehavior = zoom()
     if (sketching()) return event.type === 'wheel' || (event.touches?.length ?? 0) > 1;
     return !(placing() && event.type === 'dblclick');
   })
-  .on('start', event => { if (event.sourceEvent) { flight?.stop(); flight = undefined; moving = true; } })
+  .on('start', event => { if (event.sourceEvent) { flight?.stop(); flight = undefined; moving = true; } else if (!programmatic) moving = true; })
   .on('zoom', event => {
     const next = event.transform;
     if (event.sourceEvent && !programmatic) {

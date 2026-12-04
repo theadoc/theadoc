@@ -91,7 +91,7 @@ const zoomBehavior = zoom()
   // Crosshairs drag themselves; everything else turns and zooms the globe.
   .filter(event => !event.button && !drag && event.type !== 'dblclick'
     && !(event.target instanceof Element && event.target.closest('.crosshair')))
-  .on('start', event => { if (event.sourceEvent) { flight?.stop(); flight = undefined; moving = true; } })
+  .on('start', event => { if (event.sourceEvent) { flight?.stop(); flight = undefined; moving = true; } else if (!programmatic) moving = true; })
   .on('zoom', event => {
     const next = event.transform;
     if (event.sourceEvent && !programmatic) {
@@ -110,6 +110,7 @@ const zoomBehavior = zoom()
       }
     }
     camera.k = next.k;
+    projection.scale(scale()).rotate([-camera.lon, -camera.lat]);
     previous = next;
     draw();
   })
@@ -176,16 +177,22 @@ function readPalette() {
   palette = { ocean: color('--ocean'), land: color('--land'), coast: color('--coast'), river: color('--river'), borders: color('--borders') };
 }
 
+/** @param {import('d3').GeoPath<any, any>} path */
+function drawBorders(path) {
+  if (!borders) return;
+  const coarse = moving || EARTH_KM / scale() > 4;
+  context2d.beginPath();
+  path(coarse ? borders.coarse : borders.full);
+  context2d.strokeStyle = palette.borders;
+  context2d.globalAlpha = 0.45;
+  context2d.lineWidth = 0.6;
+  context2d.stroke();
+  context2d.globalAlpha = 1;
+}
+
 function drawBase() {
   baseMap.draw(context2d, projection, {
-    width, height, moving, palette, river: { width: 0.6, alpha: 0.7 },
-    overLand: path => {
-      if (!borders) return;
-      // Whole continents in view, or the globe turning: the thinned borders do.
-      const coarse = moving || EARTH_KM / scale() > 4;
-      context2d.beginPath(); path(coarse ? borders.coarse : borders.full);
-      context2d.strokeStyle = palette.borders; context2d.globalAlpha = 0.45; context2d.lineWidth = 0.6; context2d.stroke(); context2d.globalAlpha = 1;
-    },
+    width, height, moving, palette, river: { width: 0.6, alpha: 0.7 }, overLand: drawBorders,
   });
 }
 
@@ -461,6 +468,9 @@ function lonLatAtClient(x, y) {
 function beginDrag(event, id, from) {
   if (!round || round.done || drag || event.button) return;
   flight?.stop();
+  flight = undefined;
+  moving = false;
+  draw();
   drag = {
     id, from, pointerId: event.pointerId, start: [event.clientX, event.clientY], moved: false,
     lift: event.pointerType === 'touch' ? TOUCH_LIFT : 0, over: round.placed[id],
@@ -483,7 +493,6 @@ function moveDrag(event) {
     ui.ghost.style.transform = `translate(${x}px, ${y}px)`;
     /** @type {HTMLElement} */ (ui.ghost.querySelector('span')).textContent = labelOf(drag.id);
   }
-  syncList();
   draw();
 }
 
@@ -679,11 +688,13 @@ datasetSession({
     cities = data.rows;
     byId = new Map(cities.map(city => [city.id, city]));
     baseMap.use(data.base, data.coarse);
+    borders = undefined;
+    baseMap.invalidate();
     // Borders are large: load them after the round is up.
     data.bordersPack?.json('map.geo.json').then(geo => {
       if (signal.aborted) return;
       borders = { full: thinned(geo, 0.01), coarse: thinned(geo, 0.25) };
-      draw();
+      baseMap.invalidate();
     }, error => console.warn(error));
     const saved = restore(state.get('round'));
     if (saved) startRound(saved, false);

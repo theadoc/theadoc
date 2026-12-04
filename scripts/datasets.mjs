@@ -1,3 +1,4 @@
+import mapshaper from 'mapshaper';
 // Datasets: static data published separately from views and addressed by the
 // hash of their pack. See doc/datasets.md.
 import { createHash } from 'node:crypto';
@@ -130,7 +131,17 @@ export function createDatasetStore(registry = datasets) {
     if (!packs.has(id)) {
       packs.set(id, (async () => {
         const { title, kind, source, sourceUrl, licenseUrl, license, notice, meta } = get(id);
-        return writePack({ id, kind, title, source, sourceUrl, license, licenseUrl, notice, meta }, await datasetFiles(id));
+        const entries = await datasetFiles(id);
+        const output = new Map(entries);
+        if (kind === 'country-map' && entries.has('map.geo.json')) {
+          const geometry = new TextDecoder().decode(entries.get('map.geo.json'));
+          const simplified = await mapshaper.applyCommands(
+            '-i input.geojson -simplify 20% keep-shapes -o reverse-winding coarse.geojson',
+            { 'input.geojson': geometry },
+          );
+          output.set('map.coarse.geo.json', new TextEncoder().encode(simplified['coarse.geojson']));
+        }
+        return writePack({ id, kind, title, source, sourceUrl, license, licenseUrl, notice, meta }, output);
       })());
     }
     return packs.get(id);

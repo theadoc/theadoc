@@ -41,6 +41,10 @@ node('toolbar').append(datasetPicker('map', { selectable: false }));
 let geometry;
 /** @type {Map<string, Country>} */
 let features = new Map();
+/** @type {Map<string, Country>} */
+let coarseFeatures = new Map();
+let gesturing = false;
+let frame = 0;
 /** @type {import('./scheduler.mjs').Countries} */
 let countries = {};
 /** @type {import('./scheduler.mjs').Groups} */
@@ -93,7 +97,7 @@ const path = geoPath(projection);
 function drawMarkers() {
   const target = question?.country;
   const showTarget = Boolean(question?.options || revealed || feedback === 'correct');
-  const pickable = Boolean(question && !question.options && !locked);
+  const pickable = Boolean(question && !question.options && !locked && !gesturing && !flight);
   cue.attr('display', 'none');
   const color = feedback === 'correct' && !question?.options ? success : highlight;
   /** @type {{code: string, point: [number, number], active: boolean}[]} */
@@ -136,13 +140,27 @@ function drawCue(anchor, color) {
     .attr('transform', `translate(${x + reach * u},${y + reach * v}) rotate(${bearing * 180 / Math.PI})`);
 }
 
-function renderCamera() {
-  if (!drawnWidth || !drawnHeight) return;
+function syncProjection() {
   const [lon, lat] = camera.center;
   projection.rotate([-lon, -lat]).scale(focalLength() * camera.k)
     .translate([drawnWidth / 2, drawnHeight / 2]).clipExtent([[0, 0], [drawnWidth, drawnHeight]]);
+}
+
+function requestRender() {
+  if (frame) return;
+  frame = requestAnimationFrame(() => {
+    frame = 0;
+    renderCamera();
+  });
+}
+
+function renderCamera() {
+  if (!drawnWidth || !drawnHeight) return;
+  const moving = Boolean(gesturing || flight);
+  const simplified = moving && camera.k <= 4 && coarseFeatures.size > 0;
   ocean.attr('cx', drawnWidth / 2).attr('cy', drawnHeight / 2).attr('r', projection.scale());
-  land.selectAll('path').attr('d', path);
+  land.selectAll('path').attr('d', /** @param {any} feature */ feature =>
+    path(simplified ? coarseFeatures.get(feature.properties.code) ?? feature : feature));
   controls.in.disabled = camera.k >= maxScale - 0.01;
   controls.out.disabled = camera.k <= 1.01;
   controls.reset.disabled = Math.abs(camera.k - initial.k) < 0.01
@@ -153,10 +171,15 @@ function renderCamera() {
 function stopFlight() {
   flight?.stop();
   flight = undefined;
+  requestRender();
 }
 
 const zoomBehavior = zoom().clickDistance(6).scaleExtent([1, maxScale])
-  .on('start', event => { if (event.sourceEvent) stopFlight(); })
+  .on('start', event => {
+    if (!event.sourceEvent) return;
+    gesturing = true;
+    stopFlight();
+  })
   .on('zoom', event => {
     const next = event.transform;
     let [lon, lat] = camera.center;
@@ -177,7 +200,13 @@ const zoomBehavior = zoom().clickDistance(6).scaleExtent([1, maxScale])
     }
     camera = { center: [lon, Math.max(-89.9, Math.min(89.9, lat))], k: next.k };
     previous = next;
-    renderCamera();
+    syncProjection();
+    requestRender();
+  })
+  .on('end', event => {
+    if (!event.sourceEvent) return;
+    gesturing = false;
+    requestRender();
   });
 svg.call(/** @type {any} */ (zoomBehavior)).on('dblclick.zoom', null);
 
@@ -216,7 +245,7 @@ function fills() {
     && (question?.options || revealed || feedback === 'correct')
     ? feedback === 'correct' && !question?.options ? success : highlight : '#e6e6e6')
     .attr('data-pickable', question && !question.options && !locked ? '' : null);
-  drawMarkers();
+  requestRender();
 }
 
 function initialCamera() {
@@ -243,9 +272,9 @@ function draw() {
   svg.attr('width', width).attr('height', height);
   land.selectAll('path').data(geometry.features, /** @param {any} feature */ feature => feature.properties.code)
     .join('path').attr('stroke', '#787878').attr('stroke-width', 0.65)
-    .on('click', (_, feature) => { if (!question?.options) choose(feature.properties.code); });
+    .on('click', (_, feature) => { if (!question?.options && !gesturing) choose(feature.properties.code); });
   initial = initialCamera();
-  renderCamera();
+  syncProjection();
   fills();
 }
 
@@ -391,11 +420,16 @@ const begin = () => datasetSession({
   slots: { map: 'required' },
   async load({ map }) {
     const pack = /** @type {import('theadoc').Pack} */ (map);
-    const [geo, content, regions] = await Promise.all(['map.geo.json', 'countries.json', 'groups.json'].map(path => pack.json(path)));
-    return { geo: /** @type {CountryMap} */ (geo), content, regions, regional: typeof pack.meta.from === 'string', name: typeof pack.meta.mapName === 'string' ? pack.meta.mapName : 'map' };
+    const coarsePath = 'map.coarse.geo.json';
+    const [geo, content, regions, coarse] = await Promise.all([
+      pack.json('map.geo.json'), pack.json('countries.json'), pack.json('groups.json'),
+      pack.has(coarsePath) ? pack.json(coarsePath).catch(error => { console.warn(error); }) : undefined,
+    ]);
+    return { geo: /** @type {CountryMap} */ (geo), coarse: /** @type {CountryMap | undefined} */ (coarse), content, regions, regional: typeof pack.meta.from === 'string', name: typeof pack.meta.mapName === 'string' ? pack.meta.mapName : 'map' };
   },
-  start({ geo, content, regions, name, regional: isRegional }) {
+  start({ geo, coarse, content, regions, name, regional: isRegional }) {
     geometry = geo;
+    coarseFeatures = new Map(coarse?.features.map(feature => [feature.properties.code, feature]));
     features = new Map(geo.features.map(feature => [feature.properties.code, feature]));
     countries = content;
     groups = regions;

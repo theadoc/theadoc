@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { createEmptyCard } from 'ts-fsrs';
 import { isDue, rate, review } from '../src/lib/srs/index.mjs';
-import { angle, distanceKm } from 'theadoc/globe';
+import { geoOrthographic } from 'd3';
+import { angle, createBaseMap, distanceKm } from 'theadoc/globe';
 import { meanPoint } from '../src/views/city-map/geometry.mjs';
 import { anyOverlap, layoutLabels } from '../src/views/city-map/labels.mjs';
 import { buildRound, MAX_SEEN, MIN_REVIEWS, replay, ROUND_SIZE, TIERS, tierMatch, VIEW_RADIUS } from '../src/views/city-map/round.mjs';
@@ -165,4 +166,35 @@ test('labels stay inside the bounds near an edge', () => {
   const items = [{ id: 'edge', x: 395, y: 5, w: 80, h: 18 }];
   const { x, y } = /** @type {any} */ (layoutLabels(items, { bounds }).get('edge'));
   assert.ok(x >= 0 && x + 80 <= 400 && y >= 0 && y + 18 <= 300);
+});
+
+test('base map skips redundant paints and refreshes when its inputs change', () => {
+  let paints = 0;
+  let redraws = 0;
+  const previousDpr = Object.getOwnPropertyDescriptor(globalThis, 'devicePixelRatio');
+  Object.defineProperty(globalThis, 'devicePixelRatio', { configurable: true, value: 1 });
+  try {
+    const ctx = {
+      canvas: { width: 0, height: 0 },
+      clearRect() { paints++; },
+      setTransform() {}, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {}, stroke() {},
+    };
+    const projection = geoOrthographic();
+    const map = createBaseMap(() => { redraws++; });
+    const options = { width: 390, height: 500, moving: false, palette: { ocean: '#000' } };
+    map.draw(ctx, projection, options);
+    map.draw(ctx, projection, options);
+    assert.equal(paints, 1);
+    projection.rotate([10, 0]);
+    map.draw(ctx, projection, options);
+    map.draw(ctx, projection, { ...options, moving: true });
+    assert.equal(paints, 3);
+    map.invalidate();
+    assert.equal(redraws, 1);
+    map.draw(ctx, projection, { ...options, moving: true });
+    assert.equal(paints, 4);
+  } finally {
+    if (previousDpr) Object.defineProperty(globalThis, 'devicePixelRatio', previousDpr);
+    else delete globalThis.devicePixelRatio;
+  }
 });

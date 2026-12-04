@@ -23,6 +23,7 @@
     "esbuild": "0.28.2",
     "katex": "0.19.1",
     "lucide-static": "^1.80.0",
+    "mapshaper": "^0.8.18",
     "playwright-core": "1.65.1",
     "tailwindcss": "^4.3.5",
     "three": "0.187.0",

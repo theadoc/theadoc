@@ -18,6 +18,7 @@ import { EARTH_KM } from './sphere.mjs';
  */
 
 const CELL = 30;
+const graticule = geoGraticule10();
 
 /**
  * d3 fills everything outside a ring wound the wrong way round, so one bad
@@ -42,19 +43,26 @@ export function createBaseMap(redraw) {
   let pack;
   /** @type {Map<string, BaseShapes>} */
   const layers = new Map();
-  const loading = new Set();
+  let loading = new Set();
+  /** @type {WeakMap<CanvasRenderingContext2D, unknown[]>} */
+  let painted = new WeakMap();
+
+  function invalidate() {
+    painted = new WeakMap();
+    redraw();
+  }
 
   /** @param {string} path */
   function load(path) {
     if (!pack || layers.has(path) || loading.has(path) || !pack.has(path)) return;
-    const from = pack;
-    loading.add(path);
-    from.json(path).then(data => {
-      if (from !== pack) return;
+    const from = loading;
+    from.add(path);
+    pack.json(path).then(data => {
+      if (from !== loading) return;
       layers.set(path, toShapes(data));
       loading.delete(path);
-      redraw();
-    }, () => loading.delete(path));
+      invalidate();
+    }, () => from.delete(path));
   }
 
   /** The 1:10m cells under the visible half of the globe. @param {import('d3').GeoProjection} projection @param {number} width @param {number} height */
@@ -77,7 +85,7 @@ export function createBaseMap(redraw) {
   /** The layers to draw now. @param {import('d3').GeoProjection} projection @param {number} width @param {number} height @param {boolean} moving */
   function detail(projection, width, height, moving) {
     const kmPerPx = EARTH_KM / projection.scale();
-    const level = kmPerPx > 9 ? '110m' : kmPerPx > 2.6 || moving ? (moving && kmPerPx > 5 ? '110m' : '50m') : '10m';
+    const level = kmPerPx > (moving ? 2.6 : 9) ? '110m' : moving || kmPerPx > 2.6 ? '50m' : '10m';
     load('50m.json');
     if (level === '10m') {
       const cells = visibleCells(projection, width, height).filter(path => pack?.has(path));
@@ -86,23 +94,26 @@ export function createBaseMap(redraw) {
       if (cells.length && ready.length === cells.length) return { shapes: ready.map(path => /** @type {BaseShapes} */ (layers.get(path))), rivers: true };
     }
     const coarse = level !== '110m' && layers.get('50m.json');
-    if (coarse) return { shapes: [coarse], rivers: true };
+    if (coarse) return { shapes: [coarse], rivers: !moving };
     const fallback = layers.get('110m.json');
     return { shapes: fallback ? [fallback] : [], rivers: false };
   }
 
   return {
+    invalidate,
     /**
      * Switches to a dataset, given its already loaded 110m.json. Without
      * either, the globe stays plain ocean.
      * @param {import('theadoc').Pack | undefined} next @param {any} coarse
      */
     use(next, coarse) {
-      if (!next || !coarse || next === pack) return;
-      pack = next;
+      const available = coarse ? next : undefined;
+      if (available === pack) return;
+      pack = available;
       layers.clear();
-      loading.clear();
-      layers.set('110m.json', toShapes(coarse));
+      loading = new Set();
+      if (pack) layers.set('110m.json', toShapes(coarse));
+      invalidate();
     },
 
     /**
@@ -113,7 +124,12 @@ export function createBaseMap(redraw) {
     draw(ctx, projection, { width, height, moving, palette, river = { width: 0.8, alpha: 1 }, overLand }) {
       const ratio = Math.min(2, devicePixelRatio || 1);
       const { canvas } = ctx;
-      if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+      const key = [projection, ...projection.rotate(), ...projection.translate(), projection.scale(),
+        width, height, ratio, moving, river.width, river.alpha, overLand, ...Object.values(palette)];
+      const last = painted.get(ctx);
+      const resized = canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio);
+      if (!resized && last && last.length === key.length && key.every((value, index) => value === last[index])) return;
+      if (resized) {
         canvas.width = Math.round(width * ratio);
         canvas.height = Math.round(height * ratio);
       }
@@ -121,7 +137,7 @@ export function createBaseMap(redraw) {
       ctx.clearRect(0, 0, width, height);
       const path = geoPath(projection, ctx);
       ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = palette.ocean; ctx.fill();
-      ctx.beginPath(); path(geoGraticule10()); ctx.strokeStyle = '#ffffff55'; ctx.lineWidth = 0.6; ctx.stroke();
+      ctx.beginPath(); path(graticule); ctx.strokeStyle = '#ffffff55'; ctx.lineWidth = 0.6; ctx.stroke();
       const { shapes, rivers } = detail(projection, width, height, moving);
       ctx.fillStyle = palette.land;
       ctx.strokeStyle = palette.coast;
@@ -136,6 +152,7 @@ export function createBaseMap(redraw) {
         ctx.globalAlpha = 1;
       }
       ctx.beginPath(); path({ type: 'Sphere' }); ctx.strokeStyle = '#d6e4ec'; ctx.lineWidth = 1.5; ctx.stroke();
+      painted.set(ctx, key);
     },
   };
 }

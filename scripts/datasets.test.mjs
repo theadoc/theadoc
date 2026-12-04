@@ -135,6 +135,25 @@ test('the Africa map only contains African countries, groups and distractors', a
   assert.equal(pack.meta.mapName, 'map of Africa');
 });
 
+test('country packs include smaller, correctly wound motion geometry for every country', async () => {
+  const { geoArea } = await import('d3');
+  const count = coordinates => typeof coordinates[0] === 'number'
+    ? 1 : coordinates.reduce((sum, child) => sum + count(child), 0);
+  for (const id of ['world-countries', 'africa-countries']) {
+    const { bytes } = await datasetStore.packDataset(id);
+    const pack = await openPack(bytesSource(asBytes(bytes)));
+    const full = (await pack.json('map.geo.json')).features;
+    const coarse = (await pack.json('map.coarse.geo.json')).features;
+    const codes = features => features.map(feature => feature.properties.code).sort();
+    const vertices = features => features.reduce((sum, feature) => sum + count(feature.geometry.coordinates), 0);
+    assert.deepEqual(codes(coarse), codes(full), id);
+    assert.ok(vertices(coarse) < vertices(full) / 2, id);
+    for (const feature of coarse) {
+      assert.ok(feature.geometry && geoArea(feature) > 0 && geoArea(feature) < 2 * Math.PI, feature.properties.code);
+    }
+  }
+});
+
 test('no world-physical polygon reads to d3 as more than half the globe', async () => {
   const { geoArea } = await import('d3');
   const { readdir, readFile } = await import('node:fs/promises');
