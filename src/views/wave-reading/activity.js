@@ -156,7 +156,9 @@ function show(focus) {
 
 for (const button of document.querySelectorAll('.terms button')) {
   const dialog = document.getElementById(button.getAttribute('aria-controls') ?? '');
-  if (dialog instanceof HTMLDialogElement) button.addEventListener('click', () => dialog.showModal());
+  if (!(dialog instanceof HTMLDialogElement)) continue;
+  button.addEventListener('click', () => dialog.showModal());
+  dialog.querySelector('button')?.addEventListener('click', () => dialog.close());
 }
 
 next.addEventListener('click', () => {
