@@ -6,7 +6,7 @@ import { isDue, rate, review } from '../src/lib/srs/index.mjs';
 import { angle, distanceKm } from 'theadoc/globe';
 import { meanPoint } from '../src/views/city-map/geometry.mjs';
 import { anyOverlap, layoutLabels } from '../src/views/city-map/labels.mjs';
-import { buildRound, MAX_SEEN, replay, ROUND_SIZE, TIERS, tierMatch, VIEW_RADIUS } from '../src/views/city-map/round.mjs';
+import { buildRound, MAX_SEEN, MIN_REVIEWS, replay, ROUND_SIZE, TIERS, tierMatch, VIEW_RADIUS } from '../src/views/city-map/round.mjs';
 import { band, BANDS, formatKm, points } from '../src/views/city-map/scoring.mjs';
 
 /** @type {import('../src/views/city-map/round.mjs').City[]} */
@@ -99,6 +99,18 @@ test('few due cities: all of them come, the rest is new', () => {
     const round = buildRound({ cities, cards, now: NOW, random: seeded(seed) });
     check(round, cards);
     assert.ok(due.some(id => round.ids.includes(id)), `seed ${seed}`);
+  }
+});
+
+test('a learner who has only seen one side is drawn onto new ground, keeping a few reviews', () => {
+  const paris = /** @type {any} */ (cities.find(city => city.name === 'Paris'));
+  const near = cities.filter(city => angle([paris.lon, paris.lat], [city.lon, city.lat]) < 35 * Math.PI / 180);
+  const cards = cardsFor({ due: near.slice(0, 15).map(city => city.id), resting: near.slice(15).map(city => city.id) });
+  for (let seed = 1; seed <= 20; seed++) {
+    const round = buildRound({ cities, cards, now: NOW, random: seeded(seed) });
+    const { seen, due } = check(round, cards);
+    assert.ok(due >= MIN_REVIEWS && seen <= MAX_SEEN, `seed ${seed}: ${due} due, ${seen} seen`);
+    assert.ok(angle(round.center, [paris.lon, paris.lat]) > 30 * Math.PI / 180, `seed ${seed}: centre stays on Paris`);
   }
 });
 

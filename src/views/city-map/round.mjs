@@ -6,6 +6,11 @@
 // ones. New cities lean towards the most populous. Every round includes a city
 // from each population tier (top 25, 100, 250), and all its cities lie within
 // VIEW_RADIUS of one centre, so they fit on the globe without turning it.
+//
+// The centre is chosen for MIN_REVIEWS due cities in view (more add nothing)
+// and for unseen ground, so the view moves on to sides the learner has not seen
+// instead of returning to where their due cities pile up. Once the whole globe
+// is seen, unseen ground is even everywhere and the most forgotten cities win.
 import { isDue, rate, retrievability } from 'theadoc/srs';
 import { angle } from 'theadoc/globe';
 import { meanPoint, spherePoints } from './geometry.mjs';
@@ -29,6 +34,12 @@ export const TIERS = [25, 100, 250];
 /** Largest distance from the round's centre, in degrees: the visible face, minus a margin at its edge. */
 export const VIEW_RADIUS = 70;
 const CENTERS = 40;
+/**
+ * How a candidate centre is valued once it fills a round and covers the tiers:
+ * per due city in view up to MIN_REVIEWS, for the population-weighted share of
+ * unseen cities in view, and per unit of forgetting (1 - recall) among the due picks.
+ */
+export const WEIGHTS = { review: 30, explore: 300, forgotten: 20 };
 
 /** FSRS cards per city id, from progress entries `{ city, km }`. @param {Event[]} events */
 export function replay(events) {
@@ -75,8 +86,18 @@ export function buildRound({ cities, cards, now = new Date(), random = Math.rand
     const near = (/** @type {City} */ city) => angle(center, at(city)) <= VIEW_RADIUS * Math.PI / 180;
     const picked = pick(due.filter(near), fresh.filter(near), resting.filter(near), cities.filter(near));
     const met = TIERS.filter((_, i) => tierMatch(picked).length > i).length;
-    const overdue = picked.reduce((sum, city) => sum + (isDue(cards.get(city.id), now) ? 2 - /** @type {number} */ (recall.get(city.id)) : 0), 0);
-    const value = (picked.length === ROUND_SIZE ? 1e6 : picked.length * 1e4) + met * 1e3 + overdue * 10 + random();
+    const duePicks = picked.filter(city => isDue(cards.get(city.id), now));
+    const forgotten = duePicks.reduce((sum, city) => sum + 1 - /** @type {number} */ (recall.get(city.id)), 0);
+    let weight = 0, unseen = 0;
+    for (const city of cities) {
+      if (!near(city)) continue;
+      weight += city.rank ** -0.5;
+      if (!cards.has(city.id)) unseen += city.rank ** -0.5;
+    }
+    const value = (picked.length === ROUND_SIZE ? 1e6 : picked.length * 1e4) + met * 1e3
+      + Math.min(duePicks.length, MIN_REVIEWS) * WEIGHTS.review
+      + (weight ? unseen / weight : 0) * WEIGHTS.explore
+      + forgotten * WEIGHTS.forgotten + random();
     if (!best || value > best.value) best = { picked, center, value };
   }
   const { picked, center } = /** @type {NonNullable<typeof best>} */ (best);
