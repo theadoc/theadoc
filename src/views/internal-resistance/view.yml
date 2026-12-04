@@ -1,0 +1,7 @@
+title: Internal resistance
+description: See how current and internal resistance affect a battery’s terminal voltage.
+tags: [physics, electricity, circuits, batteries, internal resistance]
+libraries: [katex]
+previewReady: "#formula .katex"
+setup: none
+settings: none

@@ -1,0 +1,43 @@
+<section class="resistance">
+  <p class="explanation">As current rises, the voltage lost inside the battery rises by Ir. The battery’s open-circuit voltage ε is 6 V.</p>
+  <div id="formula">V = ε − Ir</div>
+  <svg viewBox="0 0 440 224" role="img" aria-labelledby="plot-title plot-description">
+    <title id="plot-title">Terminal voltage versus current</title>
+    <desc id="plot-description">The line starts at 6 V and falls by r volts per ampere. The dot marks the selected current.</desc>
+    <path class="grid" d="M56 24H416 M56 74H416 M56 124H416 M176 24V174 M296 24V174 M416 24V174"/>
+    <path class="axes" d="M56 17V174H422"/>
+    <g text-anchor="end" dominant-baseline="middle">
+      <text x="46" y="24">6</text>
+      <text x="46" y="74">4</text>
+      <text x="46" y="124">2</text>
+      <text x="46" y="174">0</text>
+    </g>
+    <g text-anchor="middle">
+      <text x="56" y="194">0</text>
+      <text x="176" y="194">1</text>
+      <text x="296" y="194">2</text>
+      <text x="416" y="194">3</text>
+      <text x="236" y="217">Current I (A)</text>
+      <text transform="translate(18 99) rotate(-90)">Terminal voltage V (V)</text>
+    </g>
+    <path id="guides" class="guides" d="M56 74H296V174"/>
+    <path id="voltage-line" class="voltage-line" d="M56 24L416 99"/>
+    <circle id="operating-point" r="5" cx="296" cy="74"/>
+  </svg>
+  <div class="controls">
+    <div>
+      <label for="resistance">Internal resistance <var>r</var></label>
+      <output id="resistance-value" for="resistance">1.0 Ω</output>
+      <input id="resistance" type="range" min="0" max="2" step="0.1" value="1">
+    </div>
+    <div>
+      <label for="current">Current <var>I</var></label>
+      <output id="current-value" for="current">2.0 A</output>
+      <input id="current" type="range" min="0" max="3" step="0.1" value="2">
+    </div>
+  </div>
+  <p class="reading">
+    Internal drop <output id="drop" for="resistance current">2.00 V</output>
+    <span>Terminal voltage <output id="terminal" for="resistance current">4.00 V</output></span>
+  </p>
+</section>

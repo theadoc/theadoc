@@ -1,0 +1,62 @@
+.resistance {
+  --accent: #244cb3;
+  max-width: 34rem;
+  margin-inline: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.explanation, #formula {
+  margin: 0 0 .65rem;
+  text-align: center;
+}
+
+#formula { font-size: 1.15rem; }
+
+.resistance svg {
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+  background: #f6f8ff;
+  border-radius: .65rem;
+  font-size: 13px;
+  fill: #34425e;
+}
+
+.resistance path { fill: none; }
+.grid { stroke: #d3ddf2; }
+.axes, .guides { stroke: #647391; }
+.guides { stroke-dasharray: 4 4; }
+.voltage-line { stroke: var(--accent); stroke-width: 2.5; }
+#operating-point { fill: var(--accent); stroke: white; stroke-width: 1.5; }
+
+.controls {
+  display: grid;
+  gap: .55rem 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  margin-top: .75rem;
+}
+
+.controls div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .2rem .5rem;
+}
+
+.controls input {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.reading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .2rem 1.25rem;
+  margin: .65rem 0 0;
+}
+
+.resistance output { font-weight: 650; }
+#terminal { color: var(--accent); }

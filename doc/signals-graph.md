@@ -98,6 +98,7 @@ Views report their manifest `tags` as `topic:` refs. Topics shared by several vi
 - `topic:geometry`: bezier, area-under-curve
 - `topic:learning`: forgetting-curve, half-life-regression
 - `topic:memory`: forgetting-curve, half-life-regression
+- `topic:physics`: internal-resistance, wave-reading
 - `topic:spaced repetition`: forgetting-curve, half-life-regression
 - `topic:squared error`: mse, squared-errors
 
