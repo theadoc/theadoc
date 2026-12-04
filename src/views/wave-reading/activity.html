@@ -1,0 +1,49 @@
+<main class="practice">
+  <header>
+    <h1>Read a sine wave</h1>
+    <div class="terms" role="group" aria-label="Term explanations">
+      <button type="button" aria-haspopup="dialog" aria-controls="amplitude">Amplitude</button>
+      <button type="button" aria-haspopup="dialog" aria-controls="frequency">Frequency</button>
+      <button type="button" aria-haspopup="dialog" aria-controls="phase">Phase</button>
+    </div>
+  </header>
+
+  <div class="graph">
+    <svg id="wave" viewBox="0 0 500 218" role="img" aria-labelledby="graph-title graph-description">
+      <title id="graph-title">Sine wave over time</title>
+      <desc id="graph-description"></desc>
+      <path id="grid" />
+      <path id="axes" />
+      <g id="ticks" aria-hidden="true"></g>
+      <path id="curve" />
+      <g id="guides" aria-hidden="true"></g>
+      <text x="482" y="207" text-anchor="end">Time (s)</text>
+    </svg>
+  </div>
+
+  <section class="exercise" aria-labelledby="prompt">
+    <h2 id="prompt">Loading practice…</h2>
+    <div id="answers" role="group" aria-labelledby="prompt"></div>
+    <div class="result">
+      <p id="feedback" role="status"></p>
+      <button type="button" id="next" hidden>Next wave <span aria-hidden="true">→</span></button>
+    </div>
+  </section>
+</main>
+
+<dialog id="amplitude" aria-labelledby="amplitude-title">
+  <h2 id="amplitude-title">Amplitude</h2>
+  <p>Amplitude is the distance from the midline to a peak. The midline here is zero, so you can read the peak directly from the vertical scale.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<dialog id="frequency" aria-labelledby="frequency-title">
+  <h2 id="frequency-title">Frequency</h2>
+  <p>Frequency counts cycles per second, in hertz (Hz). Measure the time between two consecutive peaks to find the period, then divide 1 by that time. A period of 0.5 seconds gives 2 Hz.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<dialog id="phase" aria-labelledby="phase-title">
+  <h2 id="phase-title">Phase</h2>
+  <p>A sine wave with 0° phase crosses zero going up at time zero. Find the upward zero crossing closest to time zero. A crossing to the left means positive phase. A crossing to the right means negative phase.</p>
+  <p>One full period is 360°. If the crossing is a quarter of a period to the left, the phase is +90°. A half-period shift is shown as 180°.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>

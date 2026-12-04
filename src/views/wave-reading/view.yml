@@ -1,0 +1,6 @@
+title: Read a sine wave
+description: Practice reading amplitude, frequency, and phase from randomized sine waves.
+tags: [mathematics, physics, waves, amplitude, frequency, phase, trigonometry]
+setup: none
+settings: none
+previewReady: "#answers button"

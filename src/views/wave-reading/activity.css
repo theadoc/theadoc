@@ -1,0 +1,60 @@
+:root {
+  background: #f7f9fa;
+  color: #172f32;
+}
+
+.practice { max-width: 39rem; margin-inline: auto; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem 1rem; margin-bottom: .75rem; }
+h1 { margin: 0; font-size: clamp(1.45rem, 4vw, 2rem); letter-spacing: -.04em; line-height: 1.15; }
+.terms { display: flex; flex-wrap: wrap; gap: .15rem .65rem; }
+button { color: inherit; }
+.terms button {
+  min-height: 2.75rem;
+  padding: .25rem .1rem;
+  background: transparent;
+  border: 0;
+  color: #365b5d;
+  font-size: .85rem;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.terms button:hover { color: #007467; }
+
+.graph { border: 1px solid #d5e0e1; border-radius: .9rem; background: white; }
+svg { display: block; width: 100%; }
+svg text { fill: #455e62; font-size: 15px; font-variant-numeric: tabular-nums; }
+svg path { fill: none; }
+#grid { stroke: #e1eaeb; }
+#axes { stroke: #8ca4a7; stroke-width: 1.35; }
+#curve { stroke: #00796b; stroke-width: 2.8; stroke-linecap: round; }
+#guides path { stroke: #74532c; stroke-width: 2; stroke-dasharray: 4 3; }
+#guides circle { fill: #74532c; stroke: white; stroke-width: 1.5; }
+
+.exercise { margin-top: .8rem; }
+h2 { margin: 0 0 .45rem; font-size: 1.1rem; }
+#answers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+#answers button, #next, dialog button {
+  min-height: 2.75rem;
+  padding: .4rem .55rem;
+  border: 1px solid #bccfd0;
+  border-radius: .55rem;
+  background: white;
+  font-weight: 650;
+}
+#answers button:hover:not(:disabled) { background: #edf7f5; border-color: #00796b; }
+#answers button[data-result="correct"] { background: #e2f4ee; border-color: #00796b; color: #07584c; }
+#answers button[data-result="incorrect"] { background: #faede7; border-color: #a45b40; color: #843d29; }
+.result { display: flex; align-items: start; justify-content: space-between; gap: .5rem 1rem; margin-top: .55rem; }
+#feedback { margin: .25rem 0 0; font-size: .9rem; }
+#next, dialog button { background: #155950; color: white; border-color: transparent; white-space: nowrap; }
+#next:hover, dialog button:hover { background: #10483f; }
+
+dialog { width: min(28rem, calc(100% - 2rem)); padding: 1.2rem; border: 1px solid #bccfd0; border-radius: .9rem; color: #172f32; }
+dialog::backdrop { background: rgb(16 39 42 / .45); }
+dialog p { margin: 0 0 .85rem; }
+
+@media (max-width: 27rem) {
+  #answers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .result { flex-wrap: wrap; }
+  svg text { font-size: 19px; }
+}
