@@ -1,0 +1,28 @@
+:root { --ink: #1f2933; --muted: #52606d; --border: #d3dae3; --accent: #2c4bb5; color: var(--ink); }
+
+#app { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem 1.25rem; align-items: start; }
+figure { margin: 0; }
+figcaption { margin-top: .3rem; font-size: .85rem; color: var(--muted); text-align: center; }
+figcaption b { color: var(--ink); }
+canvas { display: block; width: 100%; border-radius: .5rem; }
+
+#spins { aspect-ratio: 1; background: #f6f8ff; box-shadow: 0 0 0 1px var(--border); }
+#side { display: grid; gap: .8rem; }
+#coil { aspect-ratio: 1.35; background: #f6f8ff; box-shadow: 0 0 0 1px var(--border); }
+#pair { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+#pad { aspect-ratio: 1; background: #eef1f7; cursor: grab; touch-action: none; box-shadow: 0 0 0 1px var(--border); }
+#pad:active { cursor: grabbing; }
+#recon { aspect-ratio: 1; background: #000; image-rendering: pixelated; }
+
+#text { grid-column: 1 / -1; }
+#text h2 { margin: 1rem 0 .5rem; font-size: 1.2rem; }
+#text p { margin: 0 0 .7rem; max-width: 46rem; }
+#caption { min-height: 3em; padding: .5rem .75rem; border-radius: .5rem; background: #f1f4fb; font-variant-numeric: tabular-nums; max-width: none !important; }
+#controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+#controls button { min-height: 2.5rem; padding: .35rem .85rem; border: 1px solid #a3b4d4; border-radius: .5rem; background: #f2f5ff; color: var(--ink); font-weight: 600; }
+#controls button:hover:not(:disabled) { background: #e1e8ff; }
+#controls label { display: inline-flex; align-items: center; gap: .4rem; }
+
+@media (max-width: 44rem) {
+  #app { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,11 @@
+title: What an MRI coil measures
+description: Twist the spinning protons of a brain slice into stripes with the gradient coils, add up their arrows as the receiver coil does, and fill k-space one point at a time.
+tags: [physics, medical imaging, mri, fourier analysis, k-space, complex numbers, phase]
+previewReady: "#spins[data-ready]"
+libraries: [theadoc/mri]
+setup: none
+settings: none
+signals:
+  emits:
+    - ns: topic
+      when: the gradient twist changes or a line of k-space is read (effort 0.3, unscored)

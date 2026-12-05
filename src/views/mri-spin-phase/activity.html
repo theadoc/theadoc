@@ -1,0 +1,38 @@
+<div id="app">
+  <figure id="spins-figure">
+    <canvas id="spins" role="img" aria-describedby="caption"></canvas>
+    <figcaption>The slice as 16 × 16 spinning arrows. Length: how much tissue. Angle: how far it has turned.</figcaption>
+  </figure>
+
+  <div id="side">
+    <figure>
+      <canvas id="coil" role="img" aria-label="The receiver coil: all arrows added tip to tail, and their sum."></canvas>
+      <figcaption>The coil hears only the <b>sum</b> of all arrows.</figcaption>
+    </figure>
+    <div id="pair">
+      <figure>
+        <canvas id="pad" tabindex="0" role="slider" aria-label="K-space: the twist set by the gradients. Drag, or use the arrow keys." aria-valuetext=""></canvas>
+        <figcaption><b>K-space</b>: drag to twist</figcaption>
+      </figure>
+      <figure>
+        <canvas id="recon" role="img" aria-label="The image rebuilt from the points of k-space measured so far."></canvas>
+        <figcaption>Image from what was measured</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <section id="text">
+    <p id="caption" aria-live="polite"></p>
+    <div id="controls">
+      <button type="button" id="line">Read this line</button>
+      <button type="button" id="all">Read all of k-space</button>
+      <button type="button" id="clear">Forget the measurements</button>
+      <label><input type="checkbox" id="stripes" checked> Show the stripes</label>
+    </div>
+    <h2>One number from the whole slice</h2>
+    <p>The tissue's hydrogen nuclei spin like tiny compass needles. In the scanner's strong field they all turn at the same rate, so picture each patch of tissue as an arrow frozen at one angle. More tissue, longer arrow.</p>
+    <p>The receiver coil cannot tell where a signal comes from: it picks up all arrows at once, added tip to tail. With every arrow at the same angle they line up, and the sum is just the total amount of tissue.</p>
+    <p>The <b>gradient coils</b> make the field a little stronger on one side, so arrows there turn faster. After a moment the angles twist across the slice into stripes. Where tissue follows the stripes, its arrows add up; where it does not, they point every way and cancel. The length and angle of the sum is one measured value: one point of <b>k-space</b>.</p>
+    <p>A stronger or longer gradient gives a tighter twist, further out in k-space. Measure every twist, and the inverse Fourier transform adds the stripe patterns back together into the image.</p>
+  </section>
+</div>
