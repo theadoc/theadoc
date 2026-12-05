@@ -303,7 +303,8 @@ def describe_options() -> dict:
 def start_run(hypothesis: str, arms: list[dict], fixtures: list[str] | None = None, brief: str | None = None,
               agent_name: str = "", ctx: Context = None) -> dict:
     """Start a run. Give fixtures (benchmark names) or a custom brief, and 1–4 arms such as
-    {"model": "qwen3.5:4b", "examples": "retrieved", "samples": 3}. Name yourself in agent_name."""
+    {"model": "qwen3.5:4b", "examples": "retrieved", "samples": 3}. Slow models need a larger "budget"
+    in seconds (default 120, up to 3600), e.g. 1800 for qwen4:35b-a3b. Name yourself in agent_name."""
     try:
         run_id, started = start({"hypothesis": hypothesis, "arms": arms, "fixtures": fixtures, "brief": brief},
                                 agent_origin(agent_name, ctx))
@@ -521,7 +522,8 @@ def form_spec(form):
         arms.append({"model": form.get(prefix + "model", ""), "examples": form.get(prefix + "examples"),
                      "samples": number(form.get(prefix + "samples"), int),
                      "temperature": number(form.get(prefix + "temperature"), float),
-                     "repair": form.get(prefix + "repair"), "format": form.get(prefix + "format")})
+                     "repair": form.get(prefix + "repair"), "format": form.get(prefix + "format"),
+                     **({"budget": number(form[prefix + "budget"], int)} if form.get(prefix + "budget") else {})})
     spec = {"hypothesis": form.get("hypothesis", ""), "arms": arms}
     if form.get("target") == "brief":
         spec["brief"] = form.get("brief", "")
@@ -599,7 +601,7 @@ def create_run():
             "fixtures": request.form.getlist("fixture"), "brief": request.form.get("brief", ""),
             "arms": [{"enabled": bool(request.form.get(f"arm-{index}-enabled")),
                       **{key: request.form.get(f"arm-{index}-{key}") for key in
-                         ("model", "examples", "samples", "temperature", "repair", "format")}} for index in range(4)]}
+                         ("model", "examples", "samples", "temperature", "repair", "format", "budget")}} for index in range(4)]}
     try:
         run_id, started = start(spec, {"kind": "human", "name": "dashboard"})
     except jobs.SpecError as error:

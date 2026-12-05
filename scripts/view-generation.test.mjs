@@ -11,7 +11,7 @@ import { promisify } from 'node:util';
 import { bundleActivity } from './activity-libraries.mjs';
 import { manifestProblems } from './view-draft-check.mjs';
 import { findExamples } from './view-examples.mjs';
-import { parseFenced, validateSpec } from './view-generation.mjs';
+import { contextLength, parseFenced, validateSpec } from './view-generation.mjs';
 import { accepted, nextRepair, preferredCandidate, tierOf } from './view-repair-policy.mjs';
 
 const exec = promisify(execFile);
@@ -87,7 +87,14 @@ test('run specs are validated and normalized', () => {
   assert.deepEqual(spec.origin, { kind: 'human', name: 'cli' });
   assert.deepEqual(spec.arms.map(arm => [arm.id, arm.samples, arm.examples, arm.temperature]), [['A', 3, 'none', 0.7], ['B', 1, 'none', 0.7]]);
   assert.equal(spec.arms[0].label, 'm · none examples');
+  assert.equal(spec.arms[0].budget, 120);
+  const slow = validateSpec({ hypothesis: 'h', brief: 'b', arms: [{ model: 'm', budget: 1800 }] });
+  assert.equal(slow.arms[0].budget, 1800);
+  assert.equal(slow.arms[0].label, 'm · none examples · 1800 s');
   const bad = [
+    { hypothesis: 'h', fixtures: ['spring'], arms: [{ model: 'm', budget: 5 }] },
+    { hypothesis: 'h', fixtures: ['spring'], arms: [{ model: 'm', budget: 99999 }] },
+    { hypothesis: 'h', fixtures: ['spring'], arms: [{ model: 'm', budget: 90.5 }] },
     { fixtures: ['spring'], arms: [{ model: 'm' }] },
     { hypothesis: 'h', arms: [{ model: 'm' }] },
     { hypothesis: 'h', fixtures: ['nope'], arms: [{ model: 'm' }] },
@@ -98,6 +105,11 @@ test('run specs are validated and normalized', () => {
     { hypothesis: 'h', brief: 'b', arms: [{ model: 'm' }], origin: { kind: 'robot', name: 'x' } },
   ];
   for (const input of bad) assert.throws(() => validateSpec(input), /Invalid run spec/);
+});
+
+test('the context window grows with the prompt', () => {
+  assert.equal(contextLength([{ content: 'short' }]), 8192);
+  assert.equal(contextLength([{ content: 'x'.repeat(3 * 6000) }]), 12288);
 });
 
 test('retrieval excludes the fixture view and falls back to term overlap', async () => {

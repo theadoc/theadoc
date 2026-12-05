@@ -36,7 +36,7 @@
     <legend>Arms</legend>
     <div class="table-scroll">
     <table class="arms">
-      <thead><tr><th scope="col">Arm</th><th scope="col">Model</th><th scope="col">Example view</th><th scope="col">Samples</th><th scope="col">Temperature</th><th scope="col">Repair</th><th scope="col">Reply format</th></tr></thead>
+      <thead><tr><th scope="col">Arm</th><th scope="col">Model</th><th scope="col">Example view</th><th scope="col">Samples</th><th scope="col">Temperature</th><th scope="col">Repair</th><th scope="col">Reply format</th><th scope="col">Budget (s)</th></tr></thead>
       <tbody>
       {% for arm in form.arms %}{% set i = loop.index0 %}
       <tr class="{{ '' if arm.enabled else 'off' }}">
@@ -55,6 +55,7 @@
         <td><select name="arm-{{ i }}-format" aria-label="Arm {{ 'ABCD'[i] }} reply format">
           {% for format in options.formats %}<option{% if format == arm.format %} selected{% endif %}>{{ format }}</option>{% endfor %}
         </select></td>
+        <td><input type="number" name="arm-{{ i }}-budget" min="{{ options.limits.budget[0] }}" max="{{ options.limits.budget[1] }}" step="30" value="{{ arm.budget }}" aria-label="Arm {{ 'ABCD'[i] }} time budget in seconds"></td>
       </tr>
       {% endfor %}
       </tbody>

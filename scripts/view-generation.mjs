@@ -20,11 +20,12 @@ import { accepted, nextRepair, preferredCandidate, regressions, repairBudgetMs, 
 const activityFiles = { markup: 'activity.html', styles: 'activity.css', code: 'activity.js' };
 export const formats = ['fenced', 'json'];
 export const checkedIn = 'checked-in';
-export const limits = { arms: 4, samples: 5, hypothesis: 500, brief: 4000, label: 40, origin: 60, temperature: 1.5 };
-export const armDefaults = { examples: 'none', samples: 3, temperature: 0.7, repair: 'none', format: 'fenced' };
+export const limits = { arms: 4, samples: 5, hypothesis: 500, brief: 4000, label: 40, origin: 60, temperature: 1.5, budget: [30, 3600] };
+export const armDefaults = { examples: 'none', samples: 3, temperature: 0.7, repair: 'none', format: 'fenced', budget: repairBudgetMs / 1000 };
 const common = await readFile(new URL('../src/frame.css', import.meta.url), 'utf8');
 const contract = (await readFile(new URL('./view-generation-contract.md', import.meta.url), 'utf8')).trim();
 const baseOptions = { num_ctx: 8192, num_predict: 4096 };
+const callTimeoutMs = 300_000;
 const endpoint = process.env.VIZINT_OLLAMA_URL ?? 'http://localhost:11434';
 const runIdPattern = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}\.\d{3}Z-[a-f0-9]{8}$/;
 
@@ -108,6 +109,9 @@ export function validateSpec(input) {
     if (typeof value.temperature !== 'number' || !(value.temperature >= 0 && value.temperature <= limits.temperature)) {
       fail(`arm ${id} temperature must be 0–${limits.temperature}`);
     }
+    if (!Number.isInteger(value.budget) || value.budget < limits.budget[0] || value.budget > limits.budget[1]) {
+      fail(`arm ${id} budget must be ${limits.budget[0]}–${limits.budget[1]} seconds`);
+    }
     if (value.label !== undefined && (typeof value.label !== 'string' || value.label.length > limits.label)) {
       fail(`arm ${id} label must be at most ${limits.label} characters`);
     }
@@ -118,7 +122,8 @@ export function validateSpec(input) {
     value.model = value.model.trim();
     value.label = value.label?.trim() || (value.model === checkedIn ? 'Checked-in view'
       : [value.model, `${value.examples} examples`, value.repair !== 'none' && `repair ${value.repair}`,
-        value.format !== 'fenced' && value.format].filter(Boolean).join(' · '));
+        value.format !== 'fenced' && value.format, value.budget !== armDefaults.budget && `${value.budget} s`]
+        .filter(Boolean).join(' · '));
     return value;
   });
   return {
@@ -138,7 +143,7 @@ function git(args) {
   }
 }
 
-async function ollama(path, body, timeout = 300_000) {
+async function ollama(path, body, timeout = callTimeoutMs) {
   const response = await fetch(new URL(path, endpoint), {
     ...(body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
     signal: AbortSignal.timeout(timeout),
@@ -176,7 +181,14 @@ function renderDraft(draft, format) {
     .map(([language, body]) => `\`\`\`${language}\n${body}\n\`\`\``).join('\n');
 }
 
-async function generate({ model, brief, folder, retry, result, deadline, format, temperature, seed, example, allowLibraries }) {
+/** A context window that fits the prompt and the reply, in steps of 4096 tokens and at least the default. */
+export function contextLength(messages, numPredict = baseOptions.num_predict) {
+  const characters = messages.reduce((total, message) => total + message.content.length, 0);
+  return Math.max(baseOptions.num_ctx, Math.ceil((Math.ceil(characters / 3) + numPredict) / 4096) * 4096);
+}
+
+async function generate({ model, brief, folder, retry, result, deadline, callTimeout, format, temperature, seed, example,
+  allowLibraries }) {
   const named = allowLibraries ? [...new Set([
     ...libraryNamesInBrief(brief), ...(retry?.draft?.libraries ?? []),
     ...Object.keys(activityLibraries).filter(name => name === retry?.requestedLibrary),
@@ -202,13 +214,13 @@ Use the supplied reference and write the complete activity. Include the package 
   const allowRequest = allowLibraries && retry?.kind !== 'generate-with-library';
   const request = {
     model, messages, stream: false, think: retry?.think ?? false,
-    options: { ...baseOptions, temperature, seed },
+    options: { ...baseOptions, num_ctx: contextLength(messages), temperature, seed },
     ...(format === 'json' && { format: allowRequest ? { anyOf: [activitySchema, libraryRequestSchema] } : activitySchema }),
   };
   result.options = request.options;
   result.think = request.think;
   await writeFile(join(folder, 'request.json'), JSON.stringify(request, null, 2));
-  const response = await ollama('/api/chat', request, remaining(deadline)).catch(error => {
+  const response = await ollama('/api/chat', request, remaining(deadline, callTimeout)).catch(error => {
     if (Number.isFinite(deadline) && error.name === 'TimeoutError') {
       throw Object.assign(new Error('Repair time budget expired'), { code: 'REPAIR_DEADLINE' });
     }
@@ -308,7 +320,7 @@ async function readView(slug) {
 }
 
 async function attempt({ folder, model, brief, fixture, browser, reference, retry, modelDigest, deadline = Infinity,
-  format, temperature, seed, example, allowLibraries }) {
+  callTimeout = callTimeoutMs, format, temperature, seed, example, allowLibraries }) {
   await mkdir(folder);
   const result = {
     passed: false,
@@ -327,12 +339,14 @@ async function attempt({ folder, model, brief, fixture, browser, reference, retr
       result.requestedModel = model;
       if (modelDigest) result.model = { digest: modelDigest };
       const { response, allowRequest } = await generate({
-        model, brief, folder, retry, result, deadline, format, temperature, seed, example, allowLibraries,
+        model, brief, folder, retry, result, deadline, callTimeout, format, temperature, seed, example, allowLibraries,
       });
       result.generationSeconds = response.total_duration / 1e9;
       result.loadSeconds = response.load_duration / 1e9;
       result.outputTokens = response.eval_count;
       result.promptTokens = response.prompt_eval_count;
+      if (response.eval_duration) result.tokensPerSecond = response.eval_count / (response.eval_duration / 1e9);
+      if (response.prompt_eval_duration) result.promptTokensPerSecond = response.prompt_eval_count / (response.prompt_eval_duration / 1e9);
       result.doneReason = response.done_reason;
       const active = await ollama('/api/ps', undefined, remaining(deadline, 1000)).catch(() => null);
       const loaded = active?.models?.find(item => item.name === model || item.name === model + ':latest');
@@ -402,7 +416,8 @@ async function runSample({ arm, target, row, folder, browser, tags, rows, exampl
     console.log(`${arm.id} ${arm.label} / ${target.name} / sample ${row.sample} / attempt ${row.attempts.length + 1}`);
     const value = await attempt({
       brief: target.brief, fixture: target.fixture, reference: target.reference, browser, folder: attemptFolder,
-      retry, deadline, model: arm.model, modelDigest: installedDigest(tags, arm.model), format: arm.format,
+      retry, deadline, callTimeout: Math.max(callTimeoutMs, arm.budget * 1000),
+      model: arm.model, modelDigest: installedDigest(tags, arm.model), format: arm.format,
       temperature: arm.temperature, seed: row.sample * 1000 + row.attempts.length, example,
       allowLibraries: !target.fixture,
     });
@@ -420,7 +435,7 @@ async function runSample({ arm, target, row, folder, browser, tags, rows, exampl
   row.selectedAttempt = latest.draft ? row.attempts.at(-1).path : null;
   await saveResults(folder, rows);
   const started = performance.now();
-  const deadline = started + repairBudgetMs;
+  const deadline = started + arm.budget * 1000;
   let calls = 0;
   let escalated = false;
   let retry;
@@ -472,7 +487,7 @@ const usage = `Usage:
   node scripts/view-generation.mjs generate "PROMPT" | --brief FILE [--model NAME] [ARM OPTIONS]
   node scripts/view-generation.mjs describe
 Arm options: --examples ${exampleModes.join('|')} --samples 1-${limits.samples} --temperature 0-${limits.temperature}
-             --repair ${repairPolicies.join('|')} --format ${formats.join('|')}
+             --repair ${repairPolicies.join('|')} --format ${formats.join('|')} --budget ${limits.budget.join('-')} (seconds)
 generate defaults to --examples retrieved --repair loop; eval and run use the arm defaults.
 Add --hypothesis TEXT to label a run. Fixtures: ${Object.keys(fixtures).join(', ')}.`;
 
@@ -482,7 +497,7 @@ async function main() {
     allowPositionals: true,
     options: {
       spec: string, model: { type: 'string', multiple: true }, fixture: { type: 'string', multiple: true },
-      brief: string, examples: string, samples: string, temperature: string, repair: string, format: string,
+      brief: string, examples: string, samples: string, temperature: string, repair: string, format: string, budget: string,
       hypothesis: string, help: { type: 'boolean' },
     },
   });
@@ -522,6 +537,7 @@ async function main() {
     const arm = model => Object.fromEntries(Object.entries({
       model, examples: values.examples ?? (generating ? 'retrieved' : undefined), samples: number(values.samples),
       temperature: number(values.temperature), repair: values.repair ?? (generating ? 'loop' : undefined), format: values.format,
+      budget: number(values.budget),
     }).filter(([, value]) => value !== undefined));
     input = {
       hypothesis: values.hypothesis ?? (generating ? 'Generate a draft for a custom brief' : 'Fixture evaluation'),
