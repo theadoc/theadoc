@@ -14,7 +14,7 @@ Set `VIZINT_OLLAMA_URL` to override `http://localhost:11434`. Set
 | --- | --- |
 | `qwen3.5:4b` | The default. Fits in 8 GB of VRAM and answers within the default 120 s budget. |
 | `qwen3.5:9b` | Slower and somewhat stronger. Still fits in the default budget. |
-| `qwen4-q3` | Qwen4-35B-A3B, bartowski's Q3_K_M GGUF imported with `ollama create` (Ollama ≥ 0.40.21). A mixture-of-experts model with about 3B parameters active per token, offloaded partly to the CPU. On an 8 GB laptop GPU with 30 GB of RAM it reads prompts at ~400 tokens/s and writes ~23–28 tokens/s, so a draft takes 2–3 minutes. Give it `--budget 600`. Tools and thinking, no vision. |
+| `qwen4-q3` | Qwen4-35B-A3B, bartowski's Q3_K_M GGUF imported with `ollama create` (Ollama ≥ 0.40.21). A mixture-of-experts model with about 3B parameters active per token, offloaded partly to the CPU. On an 8 GB laptop GPU with 30 GB of RAM it reads prompts at ~400–600 tokens/s and writes ~25–45 tokens/s. In `gen` runs on 2026-12-05 a call took 60–140 s and a sample with one repair 2–3 minutes. Give it `--budget 600`. Tools and thinking, no vision. |
 | `qwen4:35b-a3b` | The official Q4_K_M build, with vision. It does not fit in the free RAM of that machine, so it reads weights back from disk at 2–9 tokens/s. Use it only where vision is the point, with `--budget 3600`. |
 
 Recipe, measurements and download problems for the Qwen4 builds:
