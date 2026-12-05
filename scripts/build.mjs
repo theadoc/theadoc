@@ -129,19 +129,45 @@ function pageHead(title, prefix, script = '', meta = {}) {
 </head>`;
 }
 
-function page(title, prefix, body, script = '', meta = {}, width = 'max-w-4xl') {
+// The header search: suggestions while typing (src/shared/header-search.mjs);
+// submitting opens the search page, which also works without JavaScript.
+function headerSearch(prefix) {
+  return `<form id="site-search" class="site-search" role="search" action="${prefix}learn/" method="get"
+        data-index="${prefix}learn/search-index.json" data-root="${prefix || './'}">
+        <div class="join w-full">
+          <input class="input join-item min-w-0 flex-1" type="search" name="q" placeholder="Search activities"
+            aria-label="Search learning material" role="combobox" aria-autocomplete="list" aria-expanded="false"
+            aria-controls="site-search-list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+          <button class="btn btn-primary join-item" type="submit" aria-label="Search">${icon('search')}</button>
+        </div>
+        <div class="site-search-popup" hidden>
+          <div id="site-search-list" role="listbox" aria-label="Suggestions"></div>
+          <p class="site-search-note" hidden></p>
+        </div>
+        <p class="sr-only" role="status"></p>
+      </form>`;
+}
+
+function page(title, prefix, body, script = '', meta = {}, width = 'max-w-4xl', { search = true } = {}) {
   return `${pageHead(title, prefix, script, meta)}
 <body class="min-h-screen bg-base-200/55 text-base-content antialiased">
   <header class="border-b border-base-300 bg-base-100">
-    <nav class="navbar mx-auto min-h-16 ${width} justify-between px-4 sm:px-8" aria-label="Main">
-      <a class="brand-mark rounded-md text-primary" href="${prefix || './'}">${brand('theadoc.svg')}</a>
-      <button id="account-open" class="btn btn-outline btn-sm" type="button" aria-haspopup="dialog" aria-controls="account-dialog" disabled>
-        ${icon('user-round')} <span id="account-label">Sign in</span>
-      </button>
+    <nav class="navbar relative mx-auto min-h-16 ${width} gap-2 px-3 sm:gap-6 sm:px-8" aria-label="Main">
+      <a class="brand-mark shrink-0 rounded-md text-primary" href="${prefix || './'}" aria-label="theadoc home">
+        <span class="max-sm:hidden">${brand('theadoc.svg')}</span><span class="brand-tile sm:hidden">${brand('favicon.svg')}</span>
+      </a>
+      <div class="flex min-w-0 flex-1 justify-center">${search ? headerSearch(prefix) : ''}</div>
+      <div class="flex shrink-0 items-center gap-1 sm:gap-2">
+        <a class="btn btn-ghost btn-sm btn-square" href="${prefix}me/" aria-label="Your recent learning" title="Your recent learning">${icon('activity')}</a>
+        <button id="account-open" class="btn btn-outline btn-sm max-sm:btn-square" type="button" aria-haspopup="dialog" aria-controls="account-dialog" disabled>
+          ${icon('user-round')} <span id="account-label" class="max-sm:sr-only">Sign in</span>
+        </button>
+      </div>
     </nav>
   </header>
   <main class="mx-auto ${width} px-4 py-8 sm:px-8 sm:py-12">${body}</main>
-  ${accountDialog()}
+  ${accountDialog()}${search ? `
+  <script type="module" src="${prefix}header-search.mjs"></script>` : ''}
 </body>
 </html>
 `;
@@ -325,24 +351,9 @@ function homeRow({ kind, title, views, more, limit }, index) {
   </section>`;
 }
 
-const tagCounts = new Map();
-for (const entry of entries) {
-  for (const tag of new Set((entry.tags ?? []).map(tag => tag.toLowerCase()))) {
-    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
-  }
-}
-const browseTags = [...tagCounts].filter(([, count]) => count >= 2)
-  .sort(([a, aCount], [b, bCount]) => bCount - aCount || a.localeCompare(b)).slice(0, 8);
 await writeFile(new URL('index.html', output), page('theadoc', '', `
-  <h1 class="text-3xl font-semibold tracking-tight sm:text-5xl">Explore and practice</h1>
-  <div class="mt-4 flex flex-wrap gap-3">
-    <a class="btn btn-outline" href="./learn/">${icon('search')} Find learning material</a>
-    <a class="btn btn-outline" href="./me/">${icon('activity')} Your recent learning</a>
-  </div>
-  <nav class="mt-4 flex flex-wrap gap-3" aria-label="Browse by tag">
-    ${browseTags.map(([tag]) => `<a class="link " href="./learn/?tag=${encodeURIComponent(tag)}">${escapeHTML(tag)}</a>`).join('')}
-  </nav>
-  <div class="mt-8 grid gap-10 sm:mt-10">${homeRows.map(homeRow).join('')}</div>`,
+  <h1 class="sr-only">theadoc: interactive visualizations and practice</h1>
+  <div class="grid gap-10">${homeRows.map(homeRow).join('')}</div>`,
   '<script type="module" src="./home.mjs"></script>', {
   description: siteDescription, path: '', ...siteImage(),
   jsonLD: url => ({

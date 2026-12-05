@@ -3,6 +3,7 @@
 @source "../scripts/learning-pages.mjs";
 @source "./shared/account.mjs";
 @source "./shared/search.mjs";
+@source "./shared/header-search.mjs";
 @source "./shared/me.mjs";
 @source "./shared/card.mjs";
 @source "./shared/home.mjs";
@@ -14,6 +15,8 @@
 
 /* The wordmark from theadoc-core/brand, inlined and stroked in currentColor. */
 .brand-mark svg { display: block; height: 1.6rem; width: auto; }
+/* On small screens the header shows the square mark instead of the wordmark. */
+.brand-mark .brand-tile svg { height: 2rem; }
 
 /* While a view loads, its wordmark draws itself, one letter after another.
    The dash starts inside its gap so round caps show no dots before drawing. */
@@ -173,3 +176,48 @@
 }
 .home-arrow[data-step="-1"] { left: -.75rem; }
 .home-arrow[data-step="1"] { right: -.75rem; }
+
+/* Header search: the suggestion list hangs below the field. On small screens
+   it spans the screen width instead, as the field itself is narrow there. */
+.site-search { position: relative; width: 100%; max-width: 36rem; }
+.site-search-popup {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + .375rem);
+  z-index: 30;
+  overflow: hidden;
+  border: 1px solid var(--color-base-300);
+  border-radius: var(--radius-box);
+  background: var(--color-base-100);
+  box-shadow: 0 10px 25px -5px rgb(15 23 42 / .18), 0 4px 10px -6px rgb(15 23 42 / .12);
+}
+@media (max-width: 40rem) {
+  .site-search { position: static; }
+  .site-search-popup { inset-inline: .5rem; top: calc(100% - .25rem); }
+}
+.site-search-popup [role="listbox"] { display: grid; padding: .25rem; }
+.site-search-option {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-height: 2.75rem;
+  padding: .375rem .625rem;
+  border-radius: var(--radius-field);
+  font-size: .875rem;
+}
+.site-search-option img {
+  width: 3.5rem;
+  height: auto;
+  flex-shrink: 0;
+  border: 1px solid var(--color-base-300);
+  border-radius: .25rem;
+  background: var(--color-base-200);
+}
+.site-search-option span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-search-option[aria-selected="true"] { background: var(--color-base-200); }
+#site-search-option-all { color: var(--color-primary); font-weight: 500; }
+#site-search-option-all:not(:first-child) { border-top: 1px solid var(--color-base-200); border-radius: 0 0 var(--radius-field) var(--radius-field); }
+.site-search-note { padding: .75rem 1rem; font-size: .875rem; color: color-mix(in oklab, var(--color-base-content) 75%, transparent); }
+@media (forced-colors: active) {
+  .site-search-option[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+}

@@ -28,7 +28,7 @@ export async function writeLearningPages({ output, page, entries, siteImage }) {
     <ul id="search-results" class="mt-3 space-y-2"></ul>`, '<script type="module" src="../search.mjs"></script>', {
     description: 'Search interactive visualizations and practice activities by title or topic.',
     path: 'learn/', ...siteImage(),
-  }));
+  }, undefined, { search: false }));
 
   await writeFile(new URL('search-index.json', searchPath), JSON.stringify(searchItems));
 
