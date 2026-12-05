@@ -9,7 +9,7 @@ A view is one self-contained HTML file. The build publishes it as `<slug>/view.h
 `activity.js` may import:
 
 - the `theadoc` runtime,
-- the packages declared in `libraries` (`d3`, `three`, `katex`, `ts-fsrs`),
+- the packages declared in `libraries` (`d3`, `three`, `katex`, `ts-fsrs`); with `three`, also its addons under `three/examples/jsm/`,
 - shared libraries declared in `libraries`, such as `theadoc/srs` (see [Shared libraries](#shared-libraries)),
 - modules inside its own folder, such as `./scheduler.mjs` or `./projection.ts`.
 

@@ -60,7 +60,7 @@ export function libraryNamesInBrief(brief) {
 
 export function allowsLibraryImport(allowed, name) {
   return allowed.includes(name)
-    || (allowed.includes('three') && name === 'three/examples/jsm/loaders/GLTFLoader.js');
+    || (allowed.includes('three') && /^three\/examples\/jsm\/[\w/-]+\.js$/.test(name));
 }
 
 export function validateLibraries(names, registry = activityLibraries) {
