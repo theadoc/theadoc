@@ -50,7 +50,10 @@ same arm options as an evaluation, for example `--samples 5`,
 Each sample goes through the same pipeline:
 
 1. The model replies with four fenced blocks: a JSON header (title, intro,
-   tags, signals, libraries), then HTML, CSS and JavaScript. The rules it
+   tags, an `observes` note, libraries), then HTML, CSS and JavaScript.
+   The runner turns `observes` into the manifest's `signals` (namespace
+   `topic`): models asked for the declaration itself wrote a tag where the
+   namespace goes. The rules it
    is given live in
    [`scripts/view-generation-contract.md`](../../scripts/view-generation-contract.md).
    They cover the `theadoc` runtime (`observe`, `progress`, `state`) and

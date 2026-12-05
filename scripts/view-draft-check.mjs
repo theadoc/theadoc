@@ -94,7 +94,12 @@ export function manifestProblems(draft) {
   const signals = draft.signals ?? {};
   try {
     if (Object.keys(signals).length) validateSignals(signals);
-    problems.push(...signalProblems(scanSources([{ name: 'activity.js', text: draft.code ?? '' }]), signals));
+    problems.push(...signalProblems(scanSources([{ name: 'activity.js', text: draft.code ?? '' }]), signals).map(problem =>
+      // Generated drafts declare their topic signal through the header's observes note.
+      /does not declare topic/.test(problem) ? 'The script calls observe, so say when and how it scores in observes'
+        : /declares namespace topic, but|neither observes nor queries/.test(problem)
+          ? 'observes is set, but the script never calls observe: call it on the learner\'s actions or leave observes empty'
+          : problem));
   } catch (error) {
     problems.push(error.message);
   }

@@ -13,4 +13,4 @@ import { observe, progress, state } from 'theadoc';
 - state.get(key) and state.set(key, value) keep preferences such as a chosen difficulty.
 The activity must work when these do nothing.
 
-Manifest: give 3 to 6 short lowercase tags, from broad to specific, such as ["mathematics", "trigonometry", "sine waves"]. When the script calls observe, declare signals as {"emits": [{"ns": "topic", "when": "what the learner did; how score is given"}]}. Without observe, use {}.
+Manifest: give 3 to 6 short lowercase tags, from broad to specific, such as ["mathematics", "trigonometry", "sine waves"]. In observes, say when the script calls observe and how it scores, such as "an answer is checked; score 1 if right, else 0". Leave observes empty only when the script never calls observe.

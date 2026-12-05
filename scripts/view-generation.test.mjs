@@ -18,7 +18,7 @@ const exec = promisify(execFile);
 const runner = fileURLToPath(new URL('./view-generation.mjs', import.meta.url));
 const draft = {
   setup: 'none', settings: 'none',
-  title: 'Example activity', intro: 'Try the example', tags: ['examples', 'testing'], signals: {},
+  title: 'Example activity', intro: 'Try the example', tags: ['examples', 'testing'], observes: '',
   markup: '<p id="report">Waiting</p>',
   styles: 'p { color: black; }', code: 'document.querySelector("#report")?.append(" Ready");', libraries: [],
 };
@@ -27,7 +27,7 @@ const typeError = { ...draft, code: '/** @type {number} */\nconst count = "one";
 const browserCrash = { ...draft, code: 'throw new Error("repair regression");' };
 const fenced = reply => [
   ['json', JSON.stringify({ setup: reply.setup, settings: reply.settings, title: reply.title, intro: reply.intro,
-    tags: reply.tags, signals: reply.signals, libraries: reply.libraries ?? [] })],
+    tags: reply.tags, observes: reply.observes, libraries: reply.libraries ?? [] })],
   ['html', reply.markup], ['css', reply.styles], ['js', reply.code],
 ].map(([language, body]) => `\`\`\`${language}\n${body}\n\`\`\``).join('\n\n');
 
@@ -62,9 +62,10 @@ test('drafts need tags and signals that match their code', () => {
   assert.deepEqual(manifestProblems({ tags: ['a', 'b'], signals: topic, code: observing }), []);
   assert.deepEqual(manifestProblems({ tags: ['a'], signals: {}, code: 'let a = 1;' }), []);
   assert.deepEqual(manifestProblems({ tags: [], code: 'let a = 1;' }), ['Give 3 to 6 tags']);
-  assert.match(manifestProblems({ tags: ['a'], signals: {}, code: observing }).join(), /does not declare topic/);
-  assert.match(manifestProblems({ tags: ['a'], signals: topic, code: 'let a = 1;' }).join(), /never uses it/);
+  assert.match(manifestProblems({ tags: ['a'], signals: {}, code: observing }).join(), /say when and how it scores in observes/);
+  assert.match(manifestProblems({ tags: ['a'], signals: topic, code: 'let a = 1;' }).join(), /never calls observe/);
   assert.match(manifestProblems({ tags: ['a'], signals: { emits: [{ ns: 'Topic' }] }, code: '' }).join(), /Invalid signal namespace/);
+  assert.deepEqual(parseFenced(fenced({ ...draft, observes: 'a click' })).observes, 'a click');
 });
 
 test('fenced replies parse into drafts or library requests', () => {
