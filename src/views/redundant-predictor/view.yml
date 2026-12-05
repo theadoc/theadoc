@@ -1,5 +1,5 @@
 title: A predictor that adds nothing
-description: Fit a plane y = b₀ + b₁x₁ + b₂x₂ through points in 3D and see, from the spread of the data to the error bowl, why the coefficients lose their meaning when x₂ copies x₁.
+description: Fit a plane y = b₀ + b₁x₁ + b₂x₂ through points in 3D and see, from the spread of the data to the error bowl, why coffee gets no fair share of the credit when it always comes with studying.
 tags: [mathematics, statistics, linear regression, multiple regression, least squares, multicollinearity]
 previewReady: "#stage canvas"
 sizing: viewport

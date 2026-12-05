@@ -41,8 +41,8 @@ const WIDE = '#0c8599';
 const THIN = '#c2255c';
 const COLORS = [WIDE, THIN];
 const CAPTIONS = {
-  data: 'Drag to turn. Shadows on the floor show the spread of x₁ and x₂; orange sticks are the errors.',
-  bowl: 'The squared error for every b₁ and b₂. From above, this is the ring plot.',
+  data: 'Each dot is a student: hours and cups on the floor, exam score up. Orange sticks are the errors. Drag to turn.',
+  bowl: 'The squared error for every choice of b₁ (per hour) and b₂ (per cup). From above, this is the ring plot.',
 };
 
 /** @param {string} id */
@@ -162,9 +162,9 @@ el('axes').innerHTML = [-1, 0, 1, 2].map(t =>
   `<path class="${t === 0 ? 'axis' : ''}" d="M${sx(t)} ${PY}v${SIDE}M${PX} ${sy(t)}h${SIDE}"/>` +
   `<text x="${sx(t)}" y="${PY + SIDE + 14}" text-anchor="middle">${minus(t)}</text>` +
   `<text x="${PX - 6}" y="${sy(t) + 4}" text-anchor="end">${minus(t)}</text>`,
-).join('') + `<path d="M${PX} ${PY}h${SIDE}v${SIDE}h${-SIDE}z"/>` +
-  `<text class="name" x="${PX + SIDE}" y="${PY + SIDE + 29}" text-anchor="end">b₁</text>` +
-  `<text class="name" x="12" y="${PY + 12}" text-anchor="middle">b₂</text>`;
+).join('') + `<path d="M${PX} ${PY}h${SIDE}v${SIDE}h${-SIDE}z"/>`;
+el('names').innerHTML = `<text class="name" x="${PX + SIDE}" y="${PY + SIDE + 29}" text-anchor="end">b₁ per hour</text>` +
+  `<text class="name halo" x="${PX + 5}" y="${PY + 15}">b₂ per cup</text>`;
 el('truth').setAttribute('transform', `translate(${sx(TRUE_B1)} ${sy(0)})`);
 
 /** Half the length of a ring's axis, in pixels, capped so an endless valley still draws. @param {number} level @param {number} eigenvalue */
@@ -268,7 +268,7 @@ function update() {
   handle.setAttribute('cy', String(sy(b2)));
   handle.setAttribute('aria-valuetext', `b₁ ${b1.toFixed(2)}, b₂ ${b2.toFixed(2)}`);
   const b0 = intercept();
-  el('equation').textContent = `y = ${b0 < 0 ? '−' : ''}${Math.abs(b0).toFixed(2)} ${signed(b1)}·x₁ ${signed(b2)}·x₂`;
+  el('equation').textContent = `score = ${b0 < 0 ? '−' : ''}${Math.abs(b0).toFixed(2)} ${signed(b1)}·hours ${signed(b2)}·cups`;
   const gap = extra(b1, b2);
   el('sse').textContent = (minimum() + gap).toFixed(2);
   el('gap').textContent = gap < 0.005 ? 'best fit' : `+${gap.toFixed(2)} above best`;
@@ -281,9 +281,9 @@ function refit() {
   fit = analyse(data.x1, x2, data.y);
   const u = unexplained();
   el('info-value').textContent = `${Math.round(u * 100)}%`;
-  el('info-note').textContent = u === 0 ? 'x₂ = x₁: no thin spread, so tilting across it costs nothing.'
-    : u < 0.15 ? 'x₂ ≈ x₁: a thin spread barely pins the plane down.'
-      : 'x₂ varies on its own: both spreads pin the plane down.';
+  el('info-note').textContent = u === 0 ? 'Exactly one cup per hour studied. Is it the coffee or the studying? The data cannot tell.'
+    : u < 0.15 ? 'Coffee almost always comes with studying, so the data can barely tell them apart.'
+      : 'Plenty of coffee without studying, and the other way round: only studying raises the score.';
   drawPlot();
   for (const tilt of tilts) tilt.draw();
   scene3d.refit();
@@ -421,9 +421,9 @@ function buildScene() {
   const at = (a, b, c) => [a, c, -b];
   floorGrid(dataScene, (a, b) => at(a, b, -R));
   dataScene.add(segments([...at(-R, R, -R), ...at(-R, R, R)], '#52606d', 1));
-  label(dataScene, 'x₁', at(R + 0.5, 0, -R));
-  label(dataScene, 'x₂', at(0, R + 0.5, -R));
-  label(dataScene, 'y', at(-R, R, R + 0.5));
+  label(dataScene, 'hours studied (x₁)', at(R + 0.5, 0, -R));
+  label(dataScene, 'cups of coffee (x₂)', at(0, R + 0.5, -R));
+  label(dataScene, 'exam score (y)', at(-R, R, R + 0.5));
 
   const planeGeometry = new BufferGeometry();
   dataScene.add(new Mesh(planeGeometry, new MeshBasicMaterial({
@@ -458,9 +458,9 @@ function buildScene() {
   floorGrid(bowlScene, (a, b) => bowlAt(toB(a), toB(b), 0));
   bowlScene.add(segments([...bowlAt(LOW, LOW + SPAN, 0), ...bowlAt(LOW, LOW + SPAN, BOWL_TOP)], '#52606d', 1));
   bowlScene.add(segments([...bowlAt(LOW, 0, 0), ...bowlAt(LOW + SPAN, 0, 0), ...bowlAt(0, LOW, 0), ...bowlAt(0, LOW + SPAN, 0)], '#7b8794', 1));
-  label(bowlScene, 'b₁', bowlAt(LOW + SPAN + 0.3, 0, 0));
-  label(bowlScene, 'b₂', bowlAt(0, LOW + SPAN + 0.3, 0));
-  label(bowlScene, 'error', bowlAt(LOW, LOW + SPAN, BOWL_TOP * 1.08));
+  label(bowlScene, 'b₁ per hour', bowlAt(LOW + SPAN + 0.3, 0, 0));
+  label(bowlScene, 'b₂ per cup', bowlAt(0, LOW + SPAN + 0.3, 0));
+  label(bowlScene, 'squared error', bowlAt(LOW, LOW + SPAN, BOWL_TOP * 1.08));
   bowlScene.add(new HemisphereLight('#ffffff', '#8a94a6', 2.2));
   const sun = new DirectionalLight('#ffffff', 1.4);
   sun.position.set(3, 10, 6);
@@ -497,7 +497,7 @@ function buildScene() {
     view = next;
     caption.textContent = CAPTIONS[view];
     renderer.domElement.setAttribute('aria-label', view === 'data'
-      ? 'Data points above a floor spanned by x₁ and x₂, with the fitted regression plane'
+      ? 'Students as points: hours studied and cups of coffee on the floor, exam score as height, with the fitted plane'
       : 'The squared error as a surface over b₁ and b₂');
     for (const button of viewButtons) button.setAttribute('aria-pressed', String(button.dataset.view === view));
     labelRenderers.data.domElement.hidden = view !== 'data';

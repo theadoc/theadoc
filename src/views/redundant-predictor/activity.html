@@ -10,7 +10,8 @@
 
   <aside id="panel" aria-label="Model">
     <h1>A predictor that adds nothing</h1>
-    <label for="info">New information in x₂ <output id="info-value" for="info"></output></label>
+    <p class="intro">Does coffee raise exam scores? Here only studying does, but students who study drink coffee.</p>
+    <label for="info">Coffee without studying <output id="info-value" for="info"></output></label>
     <input id="info" type="range" min="0" max="100" step="1" value="0">
     <p id="info-note" class="note"></p>
 
@@ -26,13 +27,14 @@
           <g id="spread-axes"></g>
           <g id="repeats"></g>
         </g>
-        <g id="truth" hidden><path d="M-5 -5L5 5M-5 5L5 -5"/><text x="7" y="-6">true</text></g>
+        <g id="names"></g>
+        <g id="truth" hidden><path d="M-5 -5L5 5M-5 5L5 -5"/><text x="7" y="-6">truth</text></g>
         <circle id="best" r="4"/>
         <circle id="handle" r="8" tabindex="0" role="slider" aria-label="Coefficients b₁ and b₂: arrow keys move them"/>
       </svg>
       <figcaption>
-        <span>Drag the dot to choose b₁ and b₂</span>
-        <button type="button" id="repeat" aria-pressed="false">Repeat 200×</button>
+        <span>Drag to choose b₁, b₂</span>
+        <button type="button" id="repeat" aria-pressed="false">Survey 200 classes</button>
       </figcaption>
     </figure>
 

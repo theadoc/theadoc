@@ -21,6 +21,7 @@ h1 { margin: 0 0 .2rem; font: bold 1.35rem/1.2 Georgia, serif; }
 label { display: flex; justify-content: space-between; font-weight: 650; font-size: .92rem; }
 output { font-variant-numeric: tabular-nums; color: var(--accent); }
 #info { width: 100%; margin: 0; accent-color: var(--accent); }
+.intro { margin: 0; font-size: .88rem; line-height: 1.35; }
 .note { margin: 0; color: var(--muted); font-size: .85rem; line-height: 1.35; min-height: 2.3em; }
 #equation { margin: 0; font: 1.08rem/1.4 Georgia, serif; text-align: center; font-variant-numeric: tabular-nums; }
 figure { margin: 0; }
@@ -29,7 +30,9 @@ svg { display: block; width: 100%; background: #faf9f5; border: 1px solid #deded
 #axes path { stroke: #dedfd8; fill: none; }
 #axes .axis { stroke: #a4aca8; }
 #axes text { font: 11px system-ui, sans-serif; fill: #55645f; }
-#axes .name { font: italic 600 13px Georgia, serif; fill: var(--ink); }
+#names { pointer-events: none; }
+.name { font: italic 600 13px Georgia, serif; fill: var(--ink); }
+.halo { paint-order: stroke; stroke: #faf9f5; stroke-width: 3px; }
 #contours ellipse { fill: var(--error); stroke: #b8400d; stroke-width: 1; fill-opacity: .1; stroke-opacity: .35; }
 #spread-axes line { stroke-width: 3; stroke-linecap: round; }
 #valleys line { stroke: #b8400d; stroke-opacity: .22; stroke-width: 1; }
@@ -53,7 +56,7 @@ svg { display: block; width: 100%; background: #faf9f5; border: 1px solid #deded
 .buttons { display: flex; gap: .5rem; }
 button { min-height: 2.5rem; padding: .35rem .8rem; border: 1px solid var(--border); border-radius: .6rem; background: white; color: var(--ink); }
 button:hover { background: #eef2f8; }
-#repeat { min-height: 2rem; padding: .2rem .6rem; font-size: .8rem; }
+#repeat { white-space: nowrap; min-height: 2rem; padding: .2rem .6rem; font-size: .8rem; }
 #repeat[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: white; }
 
 @media (max-width: 44rem) {
