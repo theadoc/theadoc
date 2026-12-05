@@ -1,0 +1,12 @@
+title: A predictor that adds nothing
+description: Fit a plane y = b₀ + b₁x₁ + b₂x₂ through points in 3D and watch the coefficients lose their meaning as x₂ becomes a copy of x₁.
+tags: [mathematics, statistics, linear regression, multiple regression, least squares, multicollinearity]
+previewReady: "#stage canvas"
+sizing: viewport
+libraries: [three]
+setup: none
+settings: none
+signals:
+  emits:
+    - ns: topic
+      when: the coefficients are dragged or the overlap between the predictors changes (effort 0.3, unscored)

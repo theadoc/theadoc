@@ -1,0 +1,36 @@
+<div id="app">
+  <section id="stage" aria-label="3D scene: data points over the x₁–x₂ floor and the fitted plane">
+    <p id="caption" aria-live="polite"></p>
+    <p id="no-webgl" hidden>This view needs WebGL, which this browser does not offer.</p>
+  </section>
+
+  <aside id="panel" aria-label="Model">
+    <h1>A predictor that adds nothing</h1>
+    <label for="info">New information in x₂ <output id="info-value" for="info"></output></label>
+    <input id="info" type="range" min="0" max="100" step="1" value="0">
+    <p id="info-note" class="note"></p>
+
+    <p id="equation" aria-live="polite"></p>
+
+    <figure>
+      <svg id="coefficients" viewBox="0 0 260 250" aria-label="Coefficient plane: b₁ to the right, b₂ up, with contour lines of the squared error">
+        <defs><clipPath id="plot-clip"><rect x="34" y="8" width="218" height="210"/></clipPath></defs>
+        <g id="axes"></g>
+        <g id="contours" clip-path="url(#plot-clip)"></g>
+        <circle id="best" r="4"/>
+        <circle id="handle" r="8" tabindex="0" role="slider" aria-label="Coefficients b₁ and b₂: arrow keys move them"/>
+      </svg>
+      <figcaption>Drag the dot to choose b₁ and b₂. Rings mark equal squared error; b₀ always follows the best value.</figcaption>
+    </figure>
+
+    <div class="score" role="status">
+      <span>Squared error</span>
+      <strong id="sse"></strong>
+      <span id="gap"></span>
+    </div>
+    <div class="buttons">
+      <button type="button" id="fit">Best fit</button>
+      <button type="button" id="new">New points</button>
+    </div>
+  </aside>
+</div>
