@@ -7,7 +7,7 @@
   --term-0: #2346b8;
   --term-1: #b4530a;
   --good: #2f7a12;
-  --good-tint: #dcf5cc;
+  --good-tint: #e9f6e1;
   --bad: #b42323;
   --bad-tint: #fde3e3;
 }
@@ -114,14 +114,4 @@ mark { background: #fff1b8; padding: 0 .15em; border-radius: .2em; }
   #product input.wrong { animation: none; }
 }
 
-#banner {
-  padding: 1rem 1.25rem;
-  border-radius: .75rem;
-  background: var(--good-tint);
-  color: var(--good);
-  text-align: center;
-}
-#message { margin: 0; font-size: clamp(1.25rem, 4vw, 1.6rem); font-weight: 700; }
-#streak { margin: .25rem 0 0; font-weight: 600; }
-
-#sound-setting { justify-self: center; display: inline-flex; gap: .4rem; align-items: center; color: var(--muted); font-size: .875rem; }
+#tally { margin: 0; text-align: center; color: var(--muted); font-size: .875rem; font-variant-numeric: tabular-nums; }

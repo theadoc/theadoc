@@ -5,7 +5,7 @@ tags: [mathematics, linear algebra, matrices, matrix multiplication, mental arit
 source: Ported from Kolja Sam’s Matrix Multiplication Mentor for 3Blue1Brown’s Summer of Math Exposition 2021.
 previewReady: "#coach h1"
 setup: none
-settings: inline
+settings: none
 signals:
   emits:
     - ns: topic

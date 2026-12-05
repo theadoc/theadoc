@@ -1,6 +1,5 @@
 import { observe, progress, state } from 'theadoc';
-import { EXAMPLE, FIRST_LEVEL, MILESTONES, grade, nextField, nextLevel, randomPair } from './exercise.mjs';
-import { sounds } from './sounds.js';
+import { EXAMPLE, FIRST_LEVEL, grade, nextField, nextLevel, randomPair } from './exercise.mjs';
 
 /**
  * @typedef {import('./exercise.mjs').Pair} Pair
@@ -10,18 +9,13 @@ import { sounds } from './sounds.js';
 
 /** Tutorial steps: welcome, prerequisites, matching, first field, remaining fields, then practice. */
 const PRACTICE = 6;
-const GOOD = ['You got this', 'Wow!', 'Not bad', 'I am so proud of you <3', '<3', 'gj', 'leeets go', 'Impressive!'];
-const BAD = [':(', 'Never give up!', 'Awww', 'Close!', 'Unlucky', 'Happens to the best of us…', 'Better luck next time', '…not over yet'];
 
 /** @param {string} id */
 const node = id => /** @type {HTMLElement} */ (document.getElementById(id));
 const fieldsBar = /** @type {HTMLProgressElement} */ (node('fields'));
 const board = node('board');
 const matrices = node('matrices');
-const banner = node('banner');
-const message = node('message');
-const streakNode = node('streak');
-const sound = /** @type {HTMLInputElement} */ (node('sound'));
+const tally = node('tally');
 const skip = node('skip');
 const match = node('match');
 const unmatch = node('unmatch');
@@ -42,17 +36,7 @@ let missed = [];
 /** @type {HTMLInputElement[]} */
 let inputs = [];
 
-sound.checked = state.get('sound') ?? true;
-sound.addEventListener('change', () => state.set('sound', sound.checked));
 if (exercises > 0) skip.textContent = `Continue practising (exercise ${exercises + 1})`;
-
-/** @param {keyof typeof sounds} name @param {number} [arg] */
-function cue(name, arg = 0) {
-  if (sound.checked) sounds[name](arg);
-}
-
-/** @template T @param {T[]} list */
-const pick = list => list[Math.floor(Math.random() * list.length)];
 
 /** Runs a layout change as a view transition where the browser has one. @param {() => void} change */
 function transition(change) {
@@ -77,7 +61,7 @@ function goTo(next) {
     /** @type {HTMLElement} */ (panel).hidden = Number(/** @type {HTMLElement} */ (panel).dataset.step) !== Math.min(step, PRACTICE);
   }
   board.hidden = step < 3;
-  banner.hidden = fieldsBar.hidden = step < 5;
+  tally.hidden = fieldsBar.hidden = step < 5;
   render();
 }
 
@@ -130,7 +114,7 @@ function render() {
   });
   fieldsBar.max = inputs.length;
   fieldsBar.value = solved.filter(Boolean).length;
-  streakNode.textContent = `Streak: ${streak}`;
+  tally.textContent = `Exercise ${exercises + 1} · streak ${streak}`;
 }
 
 /** @param {Pair} pair */
@@ -150,44 +134,26 @@ function practise() {
   inputs[0]?.focus();
 }
 
-/** @param {'good' | 'bad' | 'neutral'} valence */
-function say(valence) {
-  if (valence === 'good' && MILESTONES.includes(streak)) {
-    message.textContent = 'New milestone!';
-    cue('milestone', MILESTONES.indexOf(streak));
-  } else if (valence === 'good') {
-    message.textContent = Math.random() < 0.5 ? `You are working on exercise ${exercises + 1}` : pick(GOOD);
-  } else {
-    message.textContent = valence === 'bad' ? pick(BAD) : '…';
-  }
-}
-
 /** @param {number} index */
 function check(index) {
   const input = inputs[index];
   const result = grade(input.value, current.product.values[index]);
   input.classList.remove('wrong');
-  if (result === 'pending') {
-    say('neutral');
-  } else if (result === 'wrong') {
+  if (result === 'wrong') {
     void input.offsetWidth; // restart the shake
     input.classList.add('wrong');
     missed[index] = true;
     streak = 0;
-    cue('wrong');
-    say('bad');
-  } else {
+  } else if (result === 'correct') {
     solved[index] = true;
     input.readOnly = true;
     input.classList.add('solved');
     streak++;
     if (solved.every(Boolean)) finish();
     else {
-      if (!MILESTONES.includes(streak)) cue('field');
       if (step === 4) goTo(5);
       inputs[nextField(solved, index)]?.focus();
     }
-    say('good');
   }
   render();
 }
@@ -203,7 +169,6 @@ function finish() {
   level = nextLevel(level);
   state.set('level', level);
   state.set('exercises', exercises);
-  if (!MILESTONES.includes(streak)) cue('matrix');
   busy = true;
   setTimeout(practise, 450);
 }

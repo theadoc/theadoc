@@ -9,9 +9,6 @@ export const EXAMPLE = pair(matrix(2, 2, [1, 2, 3, 4]), matrix(2, 2, [2, -1, 5, 
 
 export const FIRST_LEVEL = Object.freeze({ maxSize: 2, maxValue: 8 });
 
-/** Streak lengths that count as milestones. */
-export const MILESTONES = [4, 8, 12, 20];
-
 /** @param {number} rows @param {number} cols @param {number[]} values @returns {Matrix} */
 export function matrix(rows, cols, values) {
   return { rows, cols, values };
