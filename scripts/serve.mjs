@@ -10,6 +10,7 @@ const upstream = new URL(process.env.OLYMP_ORIGIN || 'http://127.0.0.1:8787');
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
 const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
   '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png',
+  '.xml': 'application/xml', '.txt': 'text/plain',
   '.vzpk': 'application/octet-stream' };
 
 // Views have an opaque origin and read packs in byte ranges, so dataset

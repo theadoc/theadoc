@@ -1,7 +1,8 @@
 import { activityFrame } from './activity-frame.mjs';
 import { bundleActivity, libraryStyles } from './activity-libraries.mjs';
 import { datasetStore } from './datasets.mjs';
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, statSync } from 'node:fs';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { entries } from '../src/catalog.mjs';
 import { validateInteractionMarkup } from '../src/view-interactions.mjs';
@@ -16,6 +17,48 @@ const lucide = import.meta.resolve('lucide-static/package.json');
 
 const brand = (file) => readFileSync(new URL(`vendor/theadoc-brand/${file}`, root), 'utf8').trim();
 const brandFiles = ['favicon.svg', 'favicon-180.png'];
+// The site's public address. Production builds set it; link cards, canonical
+// URLs and the sitemap need absolute URLs, so local builds leave them out.
+const publicOrigin = process.env.VIZINT_PUBLIC_ORIGIN;
+const siteDescription = 'Interactive visualizations and practice across a wide range of fields.';
+const siteCard = { file: 'og.png', source: 'src/og.png' };
+
+// A link card image, with a content hash so chat apps and social sites,
+// which cache cards by URL, pick up a new capture.
+function cardImage(path, source) {
+  const hash = createHash('sha256').update(readFileSync(new URL(source, root))).digest('hex').slice(0, 10);
+  return `${path}?v=${hash}`;
+}
+
+// Link card, canonical URL and structured data for a public page.
+function pageMeta(title, { description = '', path, image, imageSize = [1200, 630], imageAlt = '', noindex = false, jsonLD } = {}) {
+  const tag = (attribute, name, content) => `\n  <meta ${attribute}="${name}" content="${escapeHTML(String(content))}">`;
+  let meta = description ? tag('name', 'description', description) : '';
+  if (noindex) meta += tag('name', 'robots', 'noindex');
+  if (!publicOrigin || path === undefined) return meta;
+  const url = new URL(path, publicOrigin).href;
+  meta += `\n  <link rel="canonical" href="${escapeHTML(url)}">`;
+  meta += tag('property', 'og:type', 'website') + tag('property', 'og:site_name', 'theadoc')
+    + tag('property', 'og:title', title) + tag('property', 'og:url', url);
+  if (description) meta += tag('property', 'og:description', description);
+  if (image) {
+    meta += tag('property', 'og:image', new URL(image, publicOrigin).href)
+      + tag('property', 'og:image:width', imageSize[0]) + tag('property', 'og:image:height', imageSize[1]);
+    if (imageAlt) meta += tag('property', 'og:image:alt', imageAlt);
+  }
+  meta += tag('name', 'twitter:card', image ? 'summary_large_image' : 'summary');
+  if (jsonLD) {
+    const json = JSON.stringify({ '@context': 'https://schema.org', ...jsonLD(url) }).replace(/</g, '\\u003c');
+    meta += `\n  <script type="application/ld+json">${json}</script>`;
+  }
+  return meta;
+}
+
+// Made by npm run previews; a first capture runs before it exists.
+const hasSiteCard = () => statSync(new URL(siteCard.source, root), { throwIfNoEntry: false })?.isFile() ?? false;
+const siteImage = () => hasSiteCard()
+  ? { image: cardImage(siteCard.file, siteCard.source), imageAlt: 'theadoc: interactive learning activities' }
+  : {};
 
 function icon(name) {
   const svg = readFileSync(new URL(`icons/${name}.svg`, lucide), 'utf8');
@@ -69,7 +112,7 @@ function accountDialog() {
   </dialog>`;
 }
 
-function pageHead(title, prefix, script = '', description = '') {
+function pageHead(title, prefix, script = '', meta = {}) {
   return `<!doctype html>
 <html lang="en" data-theme="corporate">
 <head>
@@ -77,16 +120,15 @@ function pageHead(title, prefix, script = '', description = '') {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHTML(title)}</title>
   <link rel="icon" href="${prefix}favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="${prefix}favicon-180.png">${description ? `
-  <meta name="description" content="${escapeHTML(description)}">` : ''}
+  <link rel="apple-touch-icon" href="${prefix}favicon-180.png">${pageMeta(title, meta)}
   <link rel="stylesheet" href="${prefix}site.css">
   <script type="module" src="${prefix}account.mjs"></script>
   ${script}
 </head>`;
 }
 
-function page(title, prefix, body, script = '') {
-  return `${pageHead(title, prefix, script)}
+function page(title, prefix, body, script = '', meta = {}) {
+  return `${pageHead(title, prefix, script, meta)}
 <body class="min-h-screen bg-base-200/55 text-base-content antialiased">
   <header class="border-b border-base-300 bg-base-100">
     <nav class="navbar mx-auto min-h-16 max-w-4xl justify-between px-4 sm:px-8" aria-label="Main">
@@ -105,12 +147,26 @@ function page(title, prefix, body, script = '') {
 
 // A view fills the window. Everything about it lives in a drawer behind one
 // floating menu button; the credit also shows once as a dismissable note.
-function viewPage({ slug, title, description, source, tags }) {
+function viewPage({ slug, title, description, source, tags, preview, og }) {
   const section = (heading, body) => `<section class="grid gap-2">
           <h3 class="text-sm font-semibold">${heading}</h3>
           ${body}
         </section>`;
-  return `${pageHead(`${title} | theadoc`, '../', '<script type="module" src="../host.mjs"></script>', description)}
+  const card = og ? { image: cardImage(`${slug}/og.png`, `src/views/${slug}/og.png`) }
+    : preview ? { image: cardImage(`${slug}/preview.png`, `src/views/${slug}/preview.png`), imageSize: [768, 464] }
+    : siteImage();
+  const meta = {
+    description, path: `${slug}/`, imageAlt: `A screenshot of the ${title} activity`, ...card,
+    jsonLD: url => ({
+      '@type': 'LearningResource', name: title, description, url,
+      ...(publicOrigin && card.image ? { image: new URL(card.image, publicOrigin).href } : {}),
+      ...(tags?.length ? { keywords: tags.join(', ') } : {}),
+      learningResourceType: 'interactive simulation', interactivityType: 'active',
+      isAccessibleForFree: true, inLanguage: 'en',
+      isPartOf: { '@type': 'WebSite', name: 'theadoc', url: new URL('/', publicOrigin).href },
+    }),
+  };
+  return `${pageHead(`${title} | theadoc`, '../', '<script type="module" src="../host.mjs"></script>', meta)}
 <body class="h-dvh overflow-hidden bg-base-100 text-base-content antialiased">
   <h1 class="sr-only">${escapeHTML(title)}</h1>
   <template id="activity-template"><iframe title="${escapeHTML(title)}" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></template>
@@ -172,14 +228,14 @@ await import('./olymp.mjs');
 await cp(new URL('src/shared/', root), output, { recursive: true });
 await cp(new URL('LICENSE', lucide), new URL('lucide-license.txt', output));
 for (const file of brandFiles) await cp(new URL(`vendor/theadoc-brand/${file}`, root), new URL(file, output));
-await writeLearningPages({ output, page, entries });
+if (hasSiteCard()) await cp(new URL(siteCard.source, root), new URL(siteCard.file, output));
+await writeLearningPages({ output, page, entries, siteImage });
 // The signal graph, for the learner page's namespace descriptions.
 await writeFile(new URL('signals.json', output), JSON.stringify((await buildGraph()).graph));
 
 // Every pack is published once under its hash. Small ones also travel inside
 // the views that use them, up to a per-view budget.
 const inlineBudget = Number(process.env.VIZINT_INLINE_BUDGET ?? 1024 * 1024);
-const publicOrigin = process.env.VIZINT_PUBLIC_ORIGIN;
 const packFiles = new Map();
 async function publishPack(id) {
   if (!packFiles.has(id)) {
@@ -247,7 +303,8 @@ for (const entry of entries) {
     context, packs: data.packs, connect, images: entry.images === true, modelTextures: entry.modelTextures === true,
   }));
   if (entry.preview) await cp(new URL(`src/views/${slug}/preview.png`, root), new URL('preview.png', path));
-  await writeFile(new URL('index.html', path), viewPage({ slug, title, description, source, tags: entry.tags }));
+  if (entry.og) await cp(new URL(`src/views/${slug}/og.png`, root), new URL('og.png', path));
+  await writeFile(new URL('index.html', path), viewPage(entry));
 }
 
 const tagCounts = new Map();
@@ -278,6 +335,28 @@ await writeFile(new URL('index.html', output), page('theadoc', '', `
         <p class="text-sm leading-relaxed text-base-content/75">${escapeHTML(description)}</p>
       </div>
     </article>`).join('')}
-  </div>`));
+  </div>`, '', {
+  description: siteDescription, path: '', ...siteImage(),
+  jsonLD: url => ({
+    '@type': 'WebSite', name: 'theadoc', url, description: siteDescription,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: { '@type': 'EntryPoint', urlTemplate: `${new URL('learn/', url).href}?q={search_term_string}` },
+      'query-input': 'required name=search_term_string',
+    },
+  }),
+}));
+
+// Crawlers: everything may be crawled; frames and the learner's own page
+// carry noindex themselves. The sitemap needs absolute URLs.
+const sitemapPaths = ['', 'learn/', ...entries.map(({ slug }) => `${slug}/`)];
+await writeFile(new URL('robots.txt', output), `User-agent: *\nAllow: /\n${publicOrigin ? `\nSitemap: ${new URL('sitemap.xml', publicOrigin).href}\n` : ''}`);
+if (publicOrigin) {
+  await writeFile(new URL('sitemap.xml', output), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapPaths.map(path => `  <url><loc>${escapeHTML(new URL(path, publicOrigin).href)}</loc></url>`).join('\n')}
+</urlset>
+`);
+}
 
 console.log(`Built ${entries.length} views.`);

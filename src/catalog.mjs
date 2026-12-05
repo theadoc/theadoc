@@ -74,8 +74,10 @@ export async function loadCatalog(root = new URL('views/', import.meta.url)) {
       }
       const { order, datasets: _, ...entry } = data;
       if (order !== undefined && !Number.isFinite(order)) throw new Error('Invalid order');
-      const preview = statSync(new URL('preview.png', folder), { throwIfNoEntry: false })?.isFile() ?? false;
-      return { order: order ?? Infinity, entry: { slug, ...entry, datasets: slots, preview } };
+      const isFile = name => statSync(new URL(name, folder), { throwIfNoEntry: false })?.isFile() ?? false;
+      const preview = isFile('preview.png');
+      const og = isFile('og.png');
+      return { order: order ?? Infinity, entry: { slug, ...entry, datasets: slots, preview, og } };
     } catch (error) {
       throw new Error(`${manifest.pathname}: ${error.message}`, { cause: error });
     }

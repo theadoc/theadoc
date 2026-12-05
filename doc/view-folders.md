@@ -114,7 +114,7 @@ Mark inline settings with `data-vizint-settings-inline`. For dialogs use `data-v
 
 Instructions are the view's own: write them where, when and how the view needs them, or leave them out when the activity explains itself.
 
-Give returning learners a Resume action, and preserve explicit dataset links. Preview capture can use `previewHash` to show the running activity. Test the fresh setup separately.
+Give returning learners a Resume action, and preserve explicit dataset links. Preview capture can use `previewHash` to show the running activity. `npm run previews` saves two screenshots: `preview.png` (768×464) for the home page and search, and `og.png` (1200×630) for link cards in social media and chat apps. Test the fresh setup separately.
 
 ### Illustrated settings
 

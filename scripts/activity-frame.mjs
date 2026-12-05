@@ -27,6 +27,7 @@ export function activityFrame({
   ].join('\n');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="${escapeHTML(policy)}">
 <title>${escapeHTML(title)}</title><style>${libraryStyles}\n${common}\n${styles}</style></head>
 <body${sizing === 'viewport' ? '' : ' data-vizint-content'}>${markup}${data}<script>${code.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
