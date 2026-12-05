@@ -1,0 +1,207 @@
+{
+  "photo": "nuWxbu0zJSU",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Im Ofen brennt ein Feuer.",
+          "words": []
+        },
+        {
+          "text": "Der Ofen ist schwarz und steht auf einem Steinboden.",
+          "words": []
+        },
+        {
+          "text": "Rechts neben dem Ofen steht eine Holzkiste mit Brennholz.",
+          "words": []
+        },
+        {
+          "text": "Die Wand hinter dem Ofen ist dunkel, die anderen Wände sind aus hellem Holz.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في نار بالمدفأة",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "نار",
+              "lemma": "نار"
+            },
+            {
+              "form": "ب",
+              "lemma": "ب"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "مدفأة",
+              "lemma": "مدفأة"
+            }
+          ]
+        },
+        {
+          "text": "المدفأة سودا وواقفة على أرض من حجر",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "مدفأة",
+              "lemma": "مدفأة"
+            },
+            {
+              "form": "سودا",
+              "lemma": "أسود"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "واقفة",
+              "lemma": "وقف"
+            },
+            {
+              "form": "على",
+              "lemma": "على"
+            },
+            {
+              "form": "أرض",
+              "lemma": "أرض"
+            },
+            {
+              "form": "من",
+              "lemma": "من"
+            },
+            {
+              "form": "حجر",
+              "lemma": "حجر"
+            }
+          ]
+        },
+        {
+          "text": "جنب المدفأة في صندوق خشب فيه حطب",
+          "words": [
+            {
+              "form": "جنب",
+              "lemma": "جنب"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "مدفأة",
+              "lemma": "مدفأة"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "صندوق",
+              "lemma": "صندوق"
+            },
+            {
+              "form": "خشب",
+              "lemma": "خشب"
+            },
+            {
+              "form": "فيه",
+              "lemma": "فيه"
+            },
+            {
+              "form": "حطب",
+              "lemma": "حطب"
+            }
+          ]
+        },
+        {
+          "text": "الحيطان مصنوعة من خشب فاتح",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "حيطان",
+              "lemma": "حيط"
+            },
+            {
+              "form": "مصنوعة",
+              "lemma": "مصنوع"
+            },
+            {
+              "form": "من",
+              "lemma": "من"
+            },
+            {
+              "form": "خشب",
+              "lemma": "خشب"
+            },
+            {
+              "form": "فاتح",
+              "lemma": "فاتح"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Nella stufa c'è un fuoco acceso.",
+          "words": []
+        },
+        {
+          "text": "La stufa è nera e ha un tubo lungo.",
+          "words": []
+        },
+        {
+          "text": "Accanto alla stufa c'è una cassetta con della legna.",
+          "words": []
+        },
+        {
+          "text": "Il pavimento è fatto di pietra scura.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Có lửa đang cháy trong lò sưởi.",
+          "words": []
+        },
+        {
+          "text": "Lò sưởi màu đen và có một ống khói dài.",
+          "words": []
+        },
+        {
+          "text": "Bên phải lò sưởi có một cái thùng gỗ đựng củi.",
+          "words": []
+        },
+        {
+          "text": "Tường hai bên làm bằng gỗ, còn sàn nhà bằng đá.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

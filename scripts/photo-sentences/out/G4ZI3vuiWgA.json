@@ -1,0 +1,203 @@
+{
+  "photo": "G4ZI3vuiWgA",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Ein roter Traktor fährt durch den Stall.",
+          "words": []
+        },
+        {
+          "text": "Rechts stehen schwarz-weiße Kühe am Zaun.",
+          "words": []
+        },
+        {
+          "text": "Das Dach ist hoch und aus braunem Holz.",
+          "words": []
+        },
+        {
+          "text": "Auf dem Boden liegt viel Stroh.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في تراكتور أحمر بالإسطبل",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "تراكتور",
+              "lemma": "تراكتور"
+            },
+            {
+              "form": "أحمر",
+              "lemma": "أحمر"
+            },
+            {
+              "form": "ب",
+              "lemma": "ب"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "إسطبل",
+              "lemma": "إسطبل"
+            }
+          ]
+        },
+        {
+          "text": "البقرات الأبيض والأسود واقفين عن اليمين",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "بقرات",
+              "lemma": "بقرة"
+            },
+            {
+              "form": "الأبيض",
+              "lemma": "أبيض"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "الأسود",
+              "lemma": "أسود"
+            },
+            {
+              "form": "واقفين",
+              "lemma": "واقف"
+            },
+            {
+              "form": "عن",
+              "lemma": "عن"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "يمين",
+              "lemma": "يمين"
+            }
+          ]
+        },
+        {
+          "text": "السقف عالي وكله خشب",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "سقف",
+              "lemma": "سقف"
+            },
+            {
+              "form": "عالي",
+              "lemma": "عالي"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "كله",
+              "lemma": "كل"
+            },
+            {
+              "form": "خشب",
+              "lemma": "خشب"
+            }
+          ]
+        },
+        {
+          "text": "في كتير قش عالأرض",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "كتير",
+              "lemma": "كتير"
+            },
+            {
+              "form": "قش",
+              "lemma": "قش"
+            },
+            {
+              "form": "ع",
+              "lemma": "ع"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "أرض",
+              "lemma": "أرض"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Un trattore rosso cammina nella stalla.",
+          "words": []
+        },
+        {
+          "text": "A destra ci sono delle mucche bianche e nere.",
+          "words": []
+        },
+        {
+          "text": "Il tetto è alto e ha tante travi di legno.",
+          "words": []
+        },
+        {
+          "text": "Sul pavimento c'è della paglia.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Một chiếc máy kéo màu đỏ đang chạy trong chuồng.",
+          "words": []
+        },
+        {
+          "text": "Bên phải có mấy con bò đen trắng.",
+          "words": []
+        },
+        {
+          "text": "Mái nhà rất cao và làm bằng gỗ.",
+          "words": []
+        },
+        {
+          "text": "Trên sàn có nhiều rơm.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

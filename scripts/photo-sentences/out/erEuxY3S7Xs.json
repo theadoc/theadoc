@@ -1,0 +1,187 @@
+{
+  "photo": "erEuxY3S7Xs",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Der Mann trägt eine braune Mütze.",
+          "words": []
+        },
+        {
+          "text": "Er hat einen langen schwarzen Bart.",
+          "words": []
+        },
+        {
+          "text": "Er hält eine Kamera in der Hand.",
+          "words": []
+        },
+        {
+          "text": "Hinter ihm sind hohe Berge mit Schnee.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "الزلمة لابس طاقية بنية",
+          "words": [
+            {
+              "form": "الزلمة",
+              "lemma": "زلمة"
+            },
+            {
+              "form": "لابس",
+              "lemma": "لبس"
+            },
+            {
+              "form": "طاقية",
+              "lemma": "طاقية"
+            },
+            {
+              "form": "بنية",
+              "lemma": "بني"
+            }
+          ]
+        },
+        {
+          "text": "عنده دقن سودا وطويلة",
+          "words": [
+            {
+              "form": "عنده",
+              "lemma": "عند"
+            },
+            {
+              "form": "دقن",
+              "lemma": "دقن"
+            },
+            {
+              "form": "سودا",
+              "lemma": "أسود"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "طويلة",
+              "lemma": "طويل"
+            }
+          ]
+        },
+        {
+          "text": "هو ماسك كاميرا بإيده",
+          "words": [
+            {
+              "form": "هو",
+              "lemma": "هو"
+            },
+            {
+              "form": "ماسك",
+              "lemma": "مسك"
+            },
+            {
+              "form": "كاميرا",
+              "lemma": "كاميرا"
+            },
+            {
+              "form": "ب",
+              "lemma": "ب"
+            },
+            {
+              "form": "إيده",
+              "lemma": "إيد"
+            }
+          ]
+        },
+        {
+          "text": "ورا الزلمة في جبال عالية وعليها تلج",
+          "words": [
+            {
+              "form": "ورا",
+              "lemma": "ورا"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "زلمة",
+              "lemma": "زلمة"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "جبال",
+              "lemma": "جبل"
+            },
+            {
+              "form": "عالية",
+              "lemma": "عالي"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "عليها",
+              "lemma": "على"
+            },
+            {
+              "form": "تلج",
+              "lemma": "تلج"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "L'uomo porta un cappello marrone.",
+          "words": []
+        },
+        {
+          "text": "Ha la barba scura e guarda a sinistra.",
+          "words": []
+        },
+        {
+          "text": "Tiene una macchina fotografica con le mani.",
+          "words": []
+        },
+        {
+          "text": "Dietro di lui c'è un campo d'erba secca.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Người đàn ông đội một chiếc mũ màu nâu.",
+          "words": []
+        },
+        {
+          "text": "Anh ấy mặc áo khoác lông màu be.",
+          "words": []
+        },
+        {
+          "text": "Anh ấy đang cầm một cái máy ảnh.",
+          "words": []
+        },
+        {
+          "text": "Phía sau có núi cao và một cánh đồng cỏ khô.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

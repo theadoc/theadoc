@@ -1,0 +1,175 @@
+{
+  "photo": "DYlnqMbIN7o",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Auf dem runden Tisch steht eine Schale mit Orangen.",
+          "words": []
+        },
+        {
+          "text": "Um den Tisch stehen weiße Stühle.",
+          "words": []
+        },
+        {
+          "text": "Über dem Tisch hängt eine braune Lampe.",
+          "words": []
+        },
+        {
+          "text": "Durch die große Glastür sieht man eine Terrasse und Bäume.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في صحن فيه برتقال على الطاولة.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "صحن",
+              "lemma": "صحن"
+            },
+            {
+              "form": "فيه",
+              "lemma": "فيه"
+            },
+            {
+              "form": "برتقال",
+              "lemma": "برتقال"
+            },
+            {
+              "form": "على",
+              "lemma": "على"
+            },
+            {
+              "form": "الطاولة",
+              "lemma": "طاولة"
+            }
+          ]
+        },
+        {
+          "text": "الكراسي بيضا وحولين الطاولة.",
+          "words": [
+            {
+              "form": "الكراسي",
+              "lemma": "كرسي"
+            },
+            {
+              "form": "بيضا",
+              "lemma": "أبيض"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "حولين",
+              "lemma": "حولين"
+            },
+            {
+              "form": "الطاولة",
+              "lemma": "طاولة"
+            }
+          ]
+        },
+        {
+          "text": "الثريا معلقة فوق الطاولة.",
+          "words": [
+            {
+              "form": "الثريا",
+              "lemma": "ثريا"
+            },
+            {
+              "form": "معلقة",
+              "lemma": "معلق"
+            },
+            {
+              "form": "فوق",
+              "lemma": "فوق"
+            },
+            {
+              "form": "الطاولة",
+              "lemma": "طاولة"
+            }
+          ]
+        },
+        {
+          "text": "من الباب الزجاج منشوف الشجر.",
+          "words": [
+            {
+              "form": "من",
+              "lemma": "من"
+            },
+            {
+              "form": "الباب",
+              "lemma": "باب"
+            },
+            {
+              "form": "الزجاج",
+              "lemma": "زجاج"
+            },
+            {
+              "form": "منشوف",
+              "lemma": "شاف"
+            },
+            {
+              "form": "الشجر",
+              "lemma": "شجر"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Sul tavolo rotondo c'è una ciotola con delle arance.",
+          "words": []
+        },
+        {
+          "text": "Le sedie sono bianche e morbide.",
+          "words": []
+        },
+        {
+          "text": "Alla parete c'è un quadro con una cornice di legno.",
+          "words": []
+        },
+        {
+          "text": "Fuori dalla porta finestra si vede una terrazza di legno.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Cái bàn tròn làm bằng gỗ.",
+          "words": []
+        },
+        {
+          "text": "Có bốn cái ghế màu trắng quanh bàn.",
+          "words": []
+        },
+        {
+          "text": "Trên bàn có một cái bát đựng cam.",
+          "words": []
+        },
+        {
+          "text": "Ngoài cửa kính là hiên nhà và cây xanh.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

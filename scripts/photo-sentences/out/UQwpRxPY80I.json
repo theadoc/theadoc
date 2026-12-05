@@ -1,0 +1,191 @@
+{
+  "photo": "UQwpRxPY80I",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Der Holztisch ist für das Essen gedeckt.",
+          "words": []
+        },
+        {
+          "text": "Auf jedem Teller liegt eine grüne Serviette.",
+          "words": []
+        },
+        {
+          "text": "In der Mitte steht eine Schüssel mit roten Äpfeln.",
+          "words": []
+        },
+        {
+          "text": "Neben der Vase mit den Blumen stehen zwei Kerzen.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "الطاولة الخشب مجهزة للأكل.",
+          "words": [
+            {
+              "form": "الطاولة",
+              "lemma": "طاولة"
+            },
+            {
+              "form": "الخشب",
+              "lemma": "خشب"
+            },
+            {
+              "form": "مجهزة",
+              "lemma": "مجهز"
+            },
+            {
+              "form": "للأكل",
+              "lemma": "أكل"
+            }
+          ]
+        },
+        {
+          "text": "على كل صحن في فوطة خضرا.",
+          "words": [
+            {
+              "form": "على",
+              "lemma": "على"
+            },
+            {
+              "form": "كل",
+              "lemma": "كل"
+            },
+            {
+              "form": "صحن",
+              "lemma": "صحن"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "فوطة",
+              "lemma": "فوطة"
+            },
+            {
+              "form": "خضرا",
+              "lemma": "أخضر"
+            }
+          ]
+        },
+        {
+          "text": "بنص الطاولة في صحن كبير فيه تفاح أحمر.",
+          "words": [
+            {
+              "form": "ب",
+              "lemma": "ب"
+            },
+            {
+              "form": "نص",
+              "lemma": "نص"
+            },
+            {
+              "form": "الطاولة",
+              "lemma": "طاولة"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "صحن",
+              "lemma": "صحن"
+            },
+            {
+              "form": "كبير",
+              "lemma": "كبير"
+            },
+            {
+              "form": "فيه",
+              "lemma": "في"
+            },
+            {
+              "form": "تفاح",
+              "lemma": "تفاح"
+            },
+            {
+              "form": "أحمر",
+              "lemma": "أحمر"
+            }
+          ]
+        },
+        {
+          "text": "حدّ المزهرية في شمعتين طويلات.",
+          "words": [
+            {
+              "form": "حدّ",
+              "lemma": "حد"
+            },
+            {
+              "form": "المزهرية",
+              "lemma": "مزهرية"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "شمعتين",
+              "lemma": "شمعة"
+            },
+            {
+              "form": "طويلات",
+              "lemma": "طويل"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "La tavola di legno è apparecchiata.",
+          "words": []
+        },
+        {
+          "text": "Ci sono quattro sedie verdi dietro il tavolo.",
+          "words": []
+        },
+        {
+          "text": "Ogni piatto bianco sta su un sottopiatto di paglia.",
+          "words": []
+        },
+        {
+          "text": "Accanto ai piatti ci sono forchette, cucchiai e bicchieri.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Chiếc bàn gỗ đã được bày sẵn để ăn.",
+          "words": []
+        },
+        {
+          "text": "Mỗi cái đĩa trắng có một chiếc khăn ăn màu xanh lá.",
+          "words": []
+        },
+        {
+          "text": "Có một bình hoa đỏ ở bên trái bàn.",
+          "words": []
+        },
+        {
+          "text": "Những chiếc ghế màu xanh đậm đứng sau bàn.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

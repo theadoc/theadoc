@@ -1,0 +1,203 @@
+{
+  "photo": "fk16YQoMf1Y",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Das Haus hat ein grünes Dach.",
+          "words": []
+        },
+        {
+          "text": "Eine Frau geht vor dem Haus über den Platz.",
+          "words": []
+        },
+        {
+          "text": "Aus dem Fenster schaut eine Person.",
+          "words": []
+        },
+        {
+          "text": "Hinter dem Haus sind hohe Berge und viele Bäume.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "البيت إله سقف أخضر.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "بيت",
+              "lemma": "بيت"
+            },
+            {
+              "form": "إله",
+              "lemma": "إله"
+            },
+            {
+              "form": "سقف",
+              "lemma": "سقف"
+            },
+            {
+              "form": "أخضر",
+              "lemma": "أخضر"
+            }
+          ]
+        },
+        {
+          "text": "في ست عم تمشي قدام البيت.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "ست",
+              "lemma": "ست"
+            },
+            {
+              "form": "عم",
+              "lemma": "عم"
+            },
+            {
+              "form": "تمشي",
+              "lemma": "مشى"
+            },
+            {
+              "form": "قدام",
+              "lemma": "قدام"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "بيت",
+              "lemma": "بيت"
+            }
+          ]
+        },
+        {
+          "text": "في واحد بيطل من الشباك.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "واحد",
+              "lemma": "واحد"
+            },
+            {
+              "form": "بيطل",
+              "lemma": "طل"
+            },
+            {
+              "form": "من",
+              "lemma": "من"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "شباك",
+              "lemma": "شباك"
+            }
+          ]
+        },
+        {
+          "text": "ورا البيت في جبال عالية وشجر كتير.",
+          "words": [
+            {
+              "form": "ورا",
+              "lemma": "ورا"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "بيت",
+              "lemma": "بيت"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "جبال",
+              "lemma": "جبل"
+            },
+            {
+              "form": "عالية",
+              "lemma": "عالي"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "شجر",
+              "lemma": "شجر"
+            },
+            {
+              "form": "كتير",
+              "lemma": "كتير"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "La casa ha il tetto verde e i muri di pietra.",
+          "words": []
+        },
+        {
+          "text": "Una donna cammina davanti alla porta.",
+          "words": []
+        },
+        {
+          "text": "Un uomo con il cappello passa a destra.",
+          "words": []
+        },
+        {
+          "text": "Dietro la casa ci sono montagne e alberi verdi.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Ngôi nhà có mái màu xanh lá cây.",
+          "words": []
+        },
+        {
+          "text": "Một người phụ nữ đang đi trước cửa nhà.",
+          "words": []
+        },
+        {
+          "text": "Bên phải có một người đàn ông đội mũ.",
+          "words": []
+        },
+        {
+          "text": "Phía sau nhà có núi cao và nhiều cây.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

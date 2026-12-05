@@ -1,0 +1,199 @@
+{
+  "photo": "sVW9m2yPgYk",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Ein Mann sitzt auf einem Baumstamm am Fluss.",
+          "words": []
+        },
+        {
+          "text": "Er trägt einen braunen Pullover und eine dunkle Hose.",
+          "words": []
+        },
+        {
+          "text": "Im Wasser liegt ein großer Stein.",
+          "words": []
+        },
+        {
+          "text": "Hinter dem Fluss sind ein Wald und hohe Berge.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في زلمة قاعد على جذع شجرة.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "زلمة",
+              "lemma": "زلمة"
+            },
+            {
+              "form": "قاعد",
+              "lemma": "قاعد"
+            },
+            {
+              "form": "على",
+              "lemma": "على"
+            },
+            {
+              "form": "جذع",
+              "lemma": "جذع"
+            },
+            {
+              "form": "شجرة",
+              "lemma": "شجرة"
+            }
+          ]
+        },
+        {
+          "text": "الزلمة لابس كنزة بنية.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "زلمة",
+              "lemma": "زلمة"
+            },
+            {
+              "form": "لابس",
+              "lemma": "لبس"
+            },
+            {
+              "form": "كنزة",
+              "lemma": "كنزة"
+            },
+            {
+              "form": "بنية",
+              "lemma": "بني"
+            }
+          ]
+        },
+        {
+          "text": "الأرض مليانة حصى صغير.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "أرض",
+              "lemma": "أرض"
+            },
+            {
+              "form": "مليانة",
+              "lemma": "مليان"
+            },
+            {
+              "form": "حصى",
+              "lemma": "حصى"
+            },
+            {
+              "form": "صغير",
+              "lemma": "صغير"
+            }
+          ]
+        },
+        {
+          "text": "قدامه نهر وصخرة كبيرة بنص المي.",
+          "words": [
+            {
+              "form": "قدام",
+              "lemma": "قدام"
+            },
+            {
+              "form": "ه",
+              "lemma": "ه"
+            },
+            {
+              "form": "نهر",
+              "lemma": "نهر"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "صخرة",
+              "lemma": "صخرة"
+            },
+            {
+              "form": "كبيرة",
+              "lemma": "كبير"
+            },
+            {
+              "form": "ب",
+              "lemma": "ب"
+            },
+            {
+              "form": "نص",
+              "lemma": "نص"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "مي",
+              "lemma": "مي"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Un uomo è seduto su un tronco sulla riva del fiume.",
+          "words": []
+        },
+        {
+          "text": "Ha una felpa marrone e i pantaloni scuri.",
+          "words": []
+        },
+        {
+          "text": "A terra ci sono tanti sassolini grigi.",
+          "words": []
+        },
+        {
+          "text": "Dietro il fiume ci sono un bosco e delle montagne.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Một người đàn ông ngồi trên khúc gỗ bên bờ sông.",
+          "words": []
+        },
+        {
+          "text": "Anh ấy mặc áo nỉ màu nâu.",
+          "words": []
+        },
+        {
+          "text": "Giữa sông có một hòn đá lớn.",
+          "words": []
+        },
+        {
+          "text": "Phía sau có rừng cây và những ngọn núi.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

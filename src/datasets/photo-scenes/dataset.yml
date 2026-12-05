@@ -1,0 +1,6 @@
+title: Everyday photos
+kind: photo-set
+source: Photos from Unsplash, resized to 1280 px WebP by scripts/photo-sentences/resize.py
+sourceUrl: https://unsplash.com/
+license: Unsplash License
+licenseUrl: https://unsplash.com/license

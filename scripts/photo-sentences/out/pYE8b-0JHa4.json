@@ -1,0 +1,211 @@
+{
+  "photo": "pYE8b-0JHa4",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Eine hohe weiße Säule steht in der Mitte.",
+          "words": []
+        },
+        {
+          "text": "Hinter der Säule ist der Himmel grau.",
+          "words": []
+        },
+        {
+          "text": "Vor der Säule liegt eine alte Mauer aus Steinen.",
+          "words": []
+        },
+        {
+          "text": "Unten sind große braune Steine.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في عمود أبيض عالي بنص الصورة",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "عمود",
+              "lemma": "عمود"
+            },
+            {
+              "form": "أبيض",
+              "lemma": "أبيض"
+            },
+            {
+              "form": "عالي",
+              "lemma": "عالي"
+            },
+            {
+              "form": "ب",
+              "lemma": "ب"
+            },
+            {
+              "form": "نص",
+              "lemma": "نص"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "صورة",
+              "lemma": "صورة"
+            }
+          ]
+        },
+        {
+          "text": "السما رمادية ورا العمود",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "سما",
+              "lemma": "سما"
+            },
+            {
+              "form": "رمادية",
+              "lemma": "رمادي"
+            },
+            {
+              "form": "ورا",
+              "lemma": "ورا"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "عمود",
+              "lemma": "عمود"
+            }
+          ]
+        },
+        {
+          "text": "قدام العمود في جدار قديم من الحجار",
+          "words": [
+            {
+              "form": "قدام",
+              "lemma": "قدام"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "عمود",
+              "lemma": "عمود"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "جدار",
+              "lemma": "جدار"
+            },
+            {
+              "form": "قديم",
+              "lemma": "قديم"
+            },
+            {
+              "form": "من",
+              "lemma": "من"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "حجار",
+              "lemma": "حجر"
+            }
+          ]
+        },
+        {
+          "text": "فوق العمود في زخرفة حلوة",
+          "words": [
+            {
+              "form": "فوق",
+              "lemma": "فوق"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "عمود",
+              "lemma": "عمود"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "زخرفة",
+              "lemma": "زخرفة"
+            },
+            {
+              "form": "حلوة",
+              "lemma": "حلو"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Una colonna bianca e alta si trova tra le rovine.",
+          "words": []
+        },
+        {
+          "text": "Il cielo dietro la colonna è grigio.",
+          "words": []
+        },
+        {
+          "text": "Il capitello in cima ha dei decori.",
+          "words": []
+        },
+        {
+          "text": "Davanti ci sono vecchi muri di pietra.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Có một cột đá trắng rất cao ở giữa ảnh.",
+          "words": []
+        },
+        {
+          "text": "Bầu trời phía sau có màu xám.",
+          "words": []
+        },
+        {
+          "text": "Dưới chân cột là bức tường đá cũ.",
+          "words": []
+        },
+        {
+          "text": "Phía trên cột có hoa văn đẹp.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

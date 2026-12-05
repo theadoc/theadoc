@@ -1,0 +1,199 @@
+{
+  "photo": "wRx6U_PnFjw",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Zwei Schafe stehen auf einem Hügel.",
+          "words": []
+        },
+        {
+          "text": "Das kleine Schaf ist neben dem großen Schaf.",
+          "words": []
+        },
+        {
+          "text": "Die Schafe haben weiße Wolle.",
+          "words": []
+        },
+        {
+          "text": "Vor den Schafen wachsen hohe, grüne Pflanzen.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في خروفين عالجبل",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "خروفين",
+              "lemma": "خروف"
+            },
+            {
+              "form": "ع",
+              "lemma": "على"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "جبل",
+              "lemma": "جبل"
+            }
+          ]
+        },
+        {
+          "text": "الخروف الصغير واقف حد الخروف الكبير",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "خروف",
+              "lemma": "خروف"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "صغير",
+              "lemma": "صغير"
+            },
+            {
+              "form": "واقف",
+              "lemma": "واقف"
+            },
+            {
+              "form": "حد",
+              "lemma": "حد"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "خروف",
+              "lemma": "خروف"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "كبير",
+              "lemma": "كبير"
+            }
+          ]
+        },
+        {
+          "text": "الخرفان بيطلعوا عالكاميرا",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "خرفان",
+              "lemma": "خروف"
+            },
+            {
+              "form": "بيطلعوا",
+              "lemma": "طلع"
+            },
+            {
+              "form": "ع",
+              "lemma": "على"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "كاميرا",
+              "lemma": "كاميرا"
+            }
+          ]
+        },
+        {
+          "text": "العشب أخضر وطويل",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "عشب",
+              "lemma": "عشب"
+            },
+            {
+              "form": "أخضر",
+              "lemma": "أخضر"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "طويل",
+              "lemma": "طويل"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Due pecore sono su una collina.",
+          "words": []
+        },
+        {
+          "text": "La pecora piccola sta vicino alla pecora grande.",
+          "words": []
+        },
+        {
+          "text": "Le pecore guardano verso la fotocamera.",
+          "words": []
+        },
+        {
+          "text": "Il cielo è chiaro e un po' rosa.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Có hai con cừu trên đồi.",
+          "words": []
+        },
+        {
+          "text": "Con cừu nhỏ đứng cạnh con cừu lớn.",
+          "words": []
+        },
+        {
+          "text": "Lông của những con cừu màu trắng.",
+          "words": []
+        },
+        {
+          "text": "Phía trước có nhiều cây cỏ xanh.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

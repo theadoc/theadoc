@@ -1,0 +1,203 @@
+{
+  "photo": "Ma51RWYVTqY",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Ein Fuchs läuft über die Wiese.",
+          "words": []
+        },
+        {
+          "text": "Der fuchs hat orange Fell und spitze Ohren.",
+          "words": []
+        },
+        {
+          "text": "Im Gras sind viele kleine weiße Blumen.",
+          "words": []
+        },
+        {
+          "text": "Hinter dem Fuchs stehen ein Busch, ein großer Stein und dunkle Bäume.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في تعلب ماشي ع الزرع.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "تعلب",
+              "lemma": "تعلب"
+            },
+            {
+              "form": "ماشي",
+              "lemma": "ماشي"
+            },
+            {
+              "form": "ع",
+              "lemma": "ع"
+            },
+            {
+              "form": "الزرع",
+              "lemma": "زرع"
+            }
+          ]
+        },
+        {
+          "text": "التعلب لونه برتقالي وإدانه مدببة.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "تعلب",
+              "lemma": "تعلب"
+            },
+            {
+              "form": "لونه",
+              "lemma": "لون"
+            },
+            {
+              "form": "برتقالي",
+              "lemma": "برتقالي"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "إدانه",
+              "lemma": "إدن"
+            },
+            {
+              "form": "مدببة",
+              "lemma": "مدبب"
+            }
+          ]
+        },
+        {
+          "text": "في زهرات بيضا زغيرة بالعشب.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "زهرات",
+              "lemma": "زهرة"
+            },
+            {
+              "form": "بيضا",
+              "lemma": "أبيض"
+            },
+            {
+              "form": "زغيرة",
+              "lemma": "زغير"
+            },
+            {
+              "form": "ب",
+              "lemma": "ب"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "عشب",
+              "lemma": "عشب"
+            }
+          ]
+        },
+        {
+          "text": "ورا التعلب في شجرات وحجر كبير.",
+          "words": [
+            {
+              "form": "ورا",
+              "lemma": "ورا"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "تعلب",
+              "lemma": "تعلب"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "شجرات",
+              "lemma": "شجرة"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "حجر",
+              "lemma": "حجر"
+            },
+            {
+              "form": "كبير",
+              "lemma": "كبير"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Una volpe cammina sull'erba.",
+          "words": []
+        },
+        {
+          "text": "La volpe ha il pelo arancione e le orecchie a punta.",
+          "words": []
+        },
+        {
+          "text": "Nel prato ci sono tanti piccoli fiori bianchi.",
+          "words": []
+        },
+        {
+          "text": "Dietro la volpe ci sono un cespuglio, una pietra grande e degli alberi scuri.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Một con cáo đang đi trên bãi cỏ.",
+          "words": []
+        },
+        {
+          "text": "Con cáo có bộ lông màu cam và đôi tai nhọn.",
+          "words": []
+        },
+        {
+          "text": "Trên cỏ có nhiều bông hoa nhỏ màu trắng.",
+          "words": []
+        },
+        {
+          "text": "Phía sau con cáo có một bụi cây, một hòn đá to và những cái cây tối màu.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

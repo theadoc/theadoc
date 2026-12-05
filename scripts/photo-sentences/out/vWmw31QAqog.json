@@ -1,0 +1,199 @@
+{
+  "photo": "vWmw31QAqog",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Ein Mädchen kniet im Stroh.",
+          "words": []
+        },
+        {
+          "text": "Das Kalb ist schwarz und weiß.",
+          "words": []
+        },
+        {
+          "text": "Das Mädchen streichelt das Kalb am Kopf.",
+          "words": []
+        },
+        {
+          "text": "In der Hand hat sie eine Flasche mit rotem Deckel.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "البنت قاعدة على القش.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "بنت",
+              "lemma": "بنت"
+            },
+            {
+              "form": "قاعدة",
+              "lemma": "قاعد"
+            },
+            {
+              "form": "على",
+              "lemma": "على"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "قش",
+              "lemma": "قش"
+            }
+          ]
+        },
+        {
+          "text": "العجل صغير وأبيض وأسود.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "عجل",
+              "lemma": "عجل"
+            },
+            {
+              "form": "صغير",
+              "lemma": "صغير"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "أبيض",
+              "lemma": "أبيض"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "أسود",
+              "lemma": "أسود"
+            }
+          ]
+        },
+        {
+          "text": "البنت بتمسح ع راس العجل.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "بنت",
+              "lemma": "بنت"
+            },
+            {
+              "form": "بتمسح",
+              "lemma": "مسح"
+            },
+            {
+              "form": "ع",
+              "lemma": "على"
+            },
+            {
+              "form": "راس",
+              "lemma": "راس"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "عجل",
+              "lemma": "عجل"
+            }
+          ]
+        },
+        {
+          "text": "معها بإيدها قنينة غطاها أحمر.",
+          "words": [
+            {
+              "form": "معها",
+              "lemma": "مع"
+            },
+            {
+              "form": "ب",
+              "lemma": "ب"
+            },
+            {
+              "form": "إيدها",
+              "lemma": "إيد"
+            },
+            {
+              "form": "قنينة",
+              "lemma": "قنينة"
+            },
+            {
+              "form": "غطاها",
+              "lemma": "غطا"
+            },
+            {
+              "form": "أحمر",
+              "lemma": "أحمر"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Una ragazza è inginocchiata sulla paglia.",
+          "words": []
+        },
+        {
+          "text": "Il vitello è bianco e nero e sta sdraiato.",
+          "words": []
+        },
+        {
+          "text": "La ragazza ha i capelli lunghi e biondi.",
+          "words": []
+        },
+        {
+          "text": "Tiene in mano una bottiglia con il tappo rosso.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Cô bé đang ngồi trên đống rơm.",
+          "words": []
+        },
+        {
+          "text": "Con bê nằm cạnh cô bé.",
+          "words": []
+        },
+        {
+          "text": "Con bê có những đốm đen và trắng.",
+          "words": []
+        },
+        {
+          "text": "Cô bé mặc áo phông xám và cầm một cái chai có nắp đỏ.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "photo": "3OnNzf7eayk",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Die Holzhütte steht auf einer Wiese.",
+          "words": []
+        },
+        {
+          "text": "Hinter der Hütte ist ein großer, grauer Berg.",
+          "words": []
+        },
+        {
+          "text": "Rechts neben der Hütte steht ein kleiner Baum.",
+          "words": []
+        },
+        {
+          "text": "Der Himmel ist voller Wolken.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "الكوخ الخشبي على العشب",
+          "words": [
+            {
+              "form": "الكوخ",
+              "lemma": "كوخ"
+            },
+            {
+              "form": "الخشبي",
+              "lemma": "خشبي"
+            },
+            {
+              "form": "على",
+              "lemma": "على"
+            },
+            {
+              "form": "العشب",
+              "lemma": "عشب"
+            }
+          ]
+        },
+        {
+          "text": "ورا الكوخ في جبل كبير ورمادي",
+          "words": [
+            {
+              "form": "ورا",
+              "lemma": "ورا"
+            },
+            {
+              "form": "الكوخ",
+              "lemma": "كوخ"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "جبل",
+              "lemma": "جبل"
+            },
+            {
+              "form": "كبير",
+              "lemma": "كبير"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "رمادي",
+              "lemma": "رمادي"
+            }
+          ]
+        },
+        {
+          "text": "العشب لونه أصفر وبرتقالي",
+          "words": [
+            {
+              "form": "العشب",
+              "lemma": "عشب"
+            },
+            {
+              "form": "لونه",
+              "lemma": "لون"
+            },
+            {
+              "form": "أصفر",
+              "lemma": "أصفر"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "برتقالي",
+              "lemma": "برتقالي"
+            }
+          ]
+        },
+        {
+          "text": "في غيوم بيضا ع الجبل",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "غيوم",
+              "lemma": "غيمة"
+            },
+            {
+              "form": "بيضا",
+              "lemma": "أبيض"
+            },
+            {
+              "form": "ع",
+              "lemma": "على"
+            },
+            {
+              "form": "الجبل",
+              "lemma": "جبل"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "La baita di legno è sul prato.",
+          "words": []
+        },
+        {
+          "text": "Dietro la baita c'è una montagna grande.",
+          "words": []
+        },
+        {
+          "text": "A destra c'è un albero piccolo e verde.",
+          "words": []
+        },
+        {
+          "text": "L'erba è gialla e arancione.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Có một căn nhà gỗ trên đồng cỏ.",
+          "words": []
+        },
+        {
+          "text": "Phía sau nhà có một ngọn núi rất cao.",
+          "words": []
+        },
+        {
+          "text": "Cây nhỏ đứng bên phải căn nhà.",
+          "words": []
+        },
+        {
+          "text": "Trên trời có nhiều mây trắng.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

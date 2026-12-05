@@ -1,0 +1,191 @@
+{
+  "photo": "4lw0eXbii7M",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Ein oranges Auto steht in einer Garage.",
+          "words": []
+        },
+        {
+          "text": "Die Scheinwerfer von dem Auto sind an.",
+          "words": []
+        },
+        {
+          "text": "An der Decke hängen helle Lampen.",
+          "words": []
+        },
+        {
+          "text": "Hinter dem Auto stehen graue Säulen.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في سيارة برتقالية بالكراج.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "سيارة",
+              "lemma": "سيارة"
+            },
+            {
+              "form": "برتقالية",
+              "lemma": "برتقالي"
+            },
+            {
+              "form": "ب",
+              "lemma": "ب"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "كراج",
+              "lemma": "كراج"
+            }
+          ]
+        },
+        {
+          "text": "ضو السيارة شغال.",
+          "words": [
+            {
+              "form": "ضو",
+              "lemma": "ضو"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "سيارة",
+              "lemma": "سيارة"
+            },
+            {
+              "form": "شغال",
+              "lemma": "شغال"
+            }
+          ]
+        },
+        {
+          "text": "في لمبات منورة على السقف.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "لمبات",
+              "lemma": "لمبة"
+            },
+            {
+              "form": "منورة",
+              "lemma": "منور"
+            },
+            {
+              "form": "على",
+              "lemma": "على"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "سقف",
+              "lemma": "سقف"
+            }
+          ]
+        },
+        {
+          "text": "الأرض رمادية والسيارة واقفة عليها.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "أرض",
+              "lemma": "أرض"
+            },
+            {
+              "form": "رمادية",
+              "lemma": "رمادي"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "سيارة",
+              "lemma": "سيارة"
+            },
+            {
+              "form": "واقفة",
+              "lemma": "واقف"
+            },
+            {
+              "form": "عليها",
+              "lemma": "على"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Un'auto arancione è ferma in un parcheggio.",
+          "words": []
+        },
+        {
+          "text": "I fari dell'auto sono accesi.",
+          "words": []
+        },
+        {
+          "text": "Sul soffitto ci sono alcune luci.",
+          "words": []
+        },
+        {
+          "text": "Dietro l'auto ci sono dei pilastri bianchi.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Một chiếc ô tô màu cam đang đỗ trong bãi xe.",
+          "words": []
+        },
+        {
+          "text": "Đèn pha của xe đang sáng.",
+          "words": []
+        },
+        {
+          "text": "Trên trần nhà có mấy bóng đèn.",
+          "words": []
+        },
+        {
+          "text": "Sàn nhà màu xám và rất rộng.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

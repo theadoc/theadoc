@@ -1,0 +1,171 @@
+{
+  "photo": "FyX8iX0WWW8",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Zwei schwarze Vögel sitzen an einem Baumstamm.",
+          "words": []
+        },
+        {
+          "text": "Die Vögel haben einen gelben Schnabel und orange Füße.",
+          "words": []
+        },
+        {
+          "text": "Auf der Rinde wächst grünes Moos.",
+          "words": []
+        },
+        {
+          "text": "Der Hintergrund ist hell und unscharf.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في عصفورين على الشجرة",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "عصفورين",
+              "lemma": "عصفور"
+            },
+            {
+              "form": "على",
+              "lemma": "على"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "شجرة",
+              "lemma": "شجرة"
+            }
+          ]
+        },
+        {
+          "text": "منقار العصفور أصفر",
+          "words": [
+            {
+              "form": "منقار",
+              "lemma": "منقار"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "عصفور",
+              "lemma": "عصفور"
+            },
+            {
+              "form": "أصفر",
+              "lemma": "أصفر"
+            }
+          ]
+        },
+        {
+          "text": "الجذع قديم وفيه طحلب أخضر",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "جذع",
+              "lemma": "جذع"
+            },
+            {
+              "form": "قديم",
+              "lemma": "قديم"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "فيه",
+              "lemma": "في"
+            },
+            {
+              "form": "طحلب",
+              "lemma": "طحلب"
+            },
+            {
+              "form": "أخضر",
+              "lemma": "أخضر"
+            }
+          ]
+        },
+        {
+          "text": "الخلفية ضبابية",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "خلفية",
+              "lemma": "خلفية"
+            },
+            {
+              "form": "ضبابية",
+              "lemma": "ضبابي"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Due uccelli sono su un tronco d'albero.",
+          "words": []
+        },
+        {
+          "text": "Gli uccelli hanno le piume scure e il becco giallo.",
+          "words": []
+        },
+        {
+          "text": "Il tronco è vecchio e ha il muschio verde.",
+          "words": []
+        },
+        {
+          "text": "Dietro gli uccelli lo sfondo è sfocato.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Hai con chim đang đậu trên thân cây.",
+          "words": []
+        },
+        {
+          "text": "Con chim có lông màu đen và mỏ màu vàng.",
+          "words": []
+        },
+        {
+          "text": "Thân cây to và có rêu xanh.",
+          "words": []
+        },
+        {
+          "text": "Phía sau, hình nền bị mờ.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

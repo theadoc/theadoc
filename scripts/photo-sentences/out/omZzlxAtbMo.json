@@ -1,0 +1,191 @@
+{
+  "photo": "omZzlxAtbMo",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Die Pflanze steht in einem Glas mit Wasser.",
+          "words": []
+        },
+        {
+          "text": "Neben dem Glas liegt eine schwarze Kamera.",
+          "words": []
+        },
+        {
+          "text": "An der weißen Wand hängen drei Bilder.",
+          "words": []
+        },
+        {
+          "text": "Die Kamera hat einen braunen Gurt.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في نبتة خضرا بكاسة زجاج.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "نبتة",
+              "lemma": "نبتة"
+            },
+            {
+              "form": "خضرا",
+              "lemma": "أخضر"
+            },
+            {
+              "form": "ب",
+              "lemma": "ب"
+            },
+            {
+              "form": "كاسة",
+              "lemma": "كاسة"
+            },
+            {
+              "form": "زجاج",
+              "lemma": "زجاج"
+            }
+          ]
+        },
+        {
+          "text": "الكاميرا السودا عالطاولة.",
+          "words": [
+            {
+              "form": "الكاميرا",
+              "lemma": "كاميرا"
+            },
+            {
+              "form": "السودا",
+              "lemma": "أسود"
+            },
+            {
+              "form": "ع",
+              "lemma": "ع"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "طاولة",
+              "lemma": "طاولة"
+            }
+          ]
+        },
+        {
+          "text": "الصور معلقة عالحيط الأبيض.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "صور",
+              "lemma": "صورة"
+            },
+            {
+              "form": "معلقة",
+              "lemma": "معلق"
+            },
+            {
+              "form": "ع",
+              "lemma": "ع"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "حيط",
+              "lemma": "حيط"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "أبيض",
+              "lemma": "أبيض"
+            }
+          ]
+        },
+        {
+          "text": "الإطار الأبيض كبير.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "إطار",
+              "lemma": "إطار"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "أبيض",
+              "lemma": "أبيض"
+            },
+            {
+              "form": "كبير",
+              "lemma": "كبير"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "La pianta è in un vaso di vetro.",
+          "words": []
+        },
+        {
+          "text": "La macchina fotografica nera è sul mobile.",
+          "words": []
+        },
+        {
+          "text": "Sul muro bianco ci sono delle foto.",
+          "words": []
+        },
+        {
+          "text": "Una cornice è bianca e un'altra è nera.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Cái cây màu xanh ở trong bình thủy tinh.",
+          "words": []
+        },
+        {
+          "text": "Máy ảnh màu đen đặt trên cái bàn.",
+          "words": []
+        },
+        {
+          "text": "Trên tường có ba bức ảnh.",
+          "words": []
+        },
+        {
+          "text": "Bức ảnh to có khung màu trắng.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

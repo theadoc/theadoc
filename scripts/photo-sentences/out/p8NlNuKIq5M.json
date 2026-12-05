@@ -1,0 +1,187 @@
+{
+  "photo": "p8NlNuKIq5M",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Zwei Hände halten eine alte Kamera.",
+          "words": []
+        },
+        {
+          "text": "Die Kamera ist schwarz und silber.",
+          "words": []
+        },
+        {
+          "text": "Der Mann trägt einen grauen Pullover.",
+          "words": []
+        },
+        {
+          "text": "Er hat einen Ring am Finger und sitzt in einer blauen Jeans.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في إيدين عم يمسكوا كاميرا قديمة.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "إيدين",
+              "lemma": "إيد"
+            },
+            {
+              "form": "عم",
+              "lemma": "عم"
+            },
+            {
+              "form": "يمسكوا",
+              "lemma": "مسك"
+            },
+            {
+              "form": "كاميرا",
+              "lemma": "كاميرا"
+            },
+            {
+              "form": "قديمة",
+              "lemma": "قديم"
+            }
+          ]
+        },
+        {
+          "text": "الكاميرا سودا وفضية.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "كاميرا",
+              "lemma": "كاميرا"
+            },
+            {
+              "form": "سودا",
+              "lemma": "أسود"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "فضية",
+              "lemma": "فضي"
+            }
+          ]
+        },
+        {
+          "text": "الزلمة لابس كنزة رمادية.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "زلمة",
+              "lemma": "زلمة"
+            },
+            {
+              "form": "لابس",
+              "lemma": "لابس"
+            },
+            {
+              "form": "كنزة",
+              "lemma": "كنزة"
+            },
+            {
+              "form": "رمادية",
+              "lemma": "رمادي"
+            }
+          ]
+        },
+        {
+          "text": "في خاتم بإيده وهو قاعد.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "خاتم",
+              "lemma": "خاتم"
+            },
+            {
+              "form": "ب",
+              "lemma": "ب"
+            },
+            {
+              "form": "إيده",
+              "lemma": "إيد"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "هو",
+              "lemma": "هو"
+            },
+            {
+              "form": "قاعد",
+              "lemma": "قاعد"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Due mani tengono una vecchia macchina fotografica.",
+          "words": []
+        },
+        {
+          "text": "La macchina fotografica è nera e argento.",
+          "words": []
+        },
+        {
+          "text": "L'uomo porta un maglione grigio.",
+          "words": []
+        },
+        {
+          "text": "Ha un anello al dito e porta dei jeans blu.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Hai bàn tay đang cầm một chiếc máy ảnh cũ.",
+          "words": []
+        },
+        {
+          "text": "Máy ảnh có màu đen và màu bạc.",
+          "words": []
+        },
+        {
+          "text": "Người đàn ông mặc một chiếc áo len màu xám.",
+          "words": []
+        },
+        {
+          "text": "Anh ấy đeo một chiếc nhẫn ở ngón tay.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

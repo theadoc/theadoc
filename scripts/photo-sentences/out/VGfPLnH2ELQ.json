@@ -1,0 +1,191 @@
+{
+  "photo": "VGfPLnH2ELQ",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Ein Mann hält ein offenes Buch in der Hand.",
+          "words": []
+        },
+        {
+          "text": "Der Mann hat einen langen, grauen Bart.",
+          "words": []
+        },
+        {
+          "text": "Er trägt eine Brille und dunkle Kleidung.",
+          "words": []
+        },
+        {
+          "text": "Vor dem Buch brennt eine kleine Kerze.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "الزلمة عم يمسك كتاب مفتوح.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "زلمة",
+              "lemma": "زلمة"
+            },
+            {
+              "form": "عم",
+              "lemma": "عم"
+            },
+            {
+              "form": "يمسك",
+              "lemma": "مسك"
+            },
+            {
+              "form": "كتاب",
+              "lemma": "كتاب"
+            },
+            {
+              "form": "مفتوح",
+              "lemma": "مفتوح"
+            }
+          ]
+        },
+        {
+          "text": "عنده دقن طويلة وبيضا.",
+          "words": [
+            {
+              "form": "عنده",
+              "lemma": "عند"
+            },
+            {
+              "form": "دقن",
+              "lemma": "دقن"
+            },
+            {
+              "form": "طويلة",
+              "lemma": "طويل"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "بيضا",
+              "lemma": "أبيض"
+            }
+          ]
+        },
+        {
+          "text": "هو لابس نظارات وتياب سودا.",
+          "words": [
+            {
+              "form": "هو",
+              "lemma": "هو"
+            },
+            {
+              "form": "لابس",
+              "lemma": "لابس"
+            },
+            {
+              "form": "نظارات",
+              "lemma": "نظارة"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "تياب",
+              "lemma": "ثوب"
+            },
+            {
+              "form": "سودا",
+              "lemma": "أسود"
+            }
+          ]
+        },
+        {
+          "text": "في شمعة زغيرة مولعة جنب الكتاب.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "شمعة",
+              "lemma": "شمعة"
+            },
+            {
+              "form": "زغيرة",
+              "lemma": "زغير"
+            },
+            {
+              "form": "مولعة",
+              "lemma": "مولع"
+            },
+            {
+              "form": "جنب",
+              "lemma": "جنب"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "كتاب",
+              "lemma": "كتاب"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Un uomo tiene in mano un libro aperto.",
+          "words": []
+        },
+        {
+          "text": "L'uomo ha una barba lunga e grigia.",
+          "words": []
+        },
+        {
+          "text": "Porta gli occhiali e un vestito scuro.",
+          "words": []
+        },
+        {
+          "text": "Accanto al libro c'è una piccola candela accesa.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Người đàn ông đang cầm một quyển sách mở.",
+          "words": []
+        },
+        {
+          "text": "Ông ấy có bộ râu dài và màu xám.",
+          "words": []
+        },
+        {
+          "text": "Ông ấy đeo kính và mặc quần áo tối màu.",
+          "words": []
+        },
+        {
+          "text": "Có một cây nến nhỏ đang cháy trước quyển sách.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

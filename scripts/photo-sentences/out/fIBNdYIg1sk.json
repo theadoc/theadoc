@@ -1,0 +1,195 @@
+{
+  "photo": "fIBNdYIg1sk",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Das Regal ist weiß und hat viele Pflanzen.",
+          "words": []
+        },
+        {
+          "text": "Auf dem Regal stehen rosa Schalen und Vasen.",
+          "words": []
+        },
+        {
+          "text": "Neben dem Regal steht ein Rollwagen mit drei Ablagen.",
+          "words": []
+        },
+        {
+          "text": "Links ist eine weiße Tür mit einem Fenster.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "الرف أبيض وعليه كتير نباتات.",
+          "words": [
+            {
+              "form": "الرف",
+              "lemma": "رف"
+            },
+            {
+              "form": "أبيض",
+              "lemma": "أبيض"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "عليه",
+              "lemma": "على"
+            },
+            {
+              "form": "كتير",
+              "lemma": "كتير"
+            },
+            {
+              "form": "نباتات",
+              "lemma": "نبات"
+            }
+          ]
+        },
+        {
+          "text": "في صحون وجرار زهري عالرف.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "صحون",
+              "lemma": "صحن"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "جرار",
+              "lemma": "جرة"
+            },
+            {
+              "form": "زهري",
+              "lemma": "زهري"
+            },
+            {
+              "form": "ع",
+              "lemma": "على"
+            },
+            {
+              "form": "الرف",
+              "lemma": "رف"
+            }
+          ]
+        },
+        {
+          "text": "جنب الرف في عربية صغيرة بثلاث طبقات.",
+          "words": [
+            {
+              "form": "جنب",
+              "lemma": "جنب"
+            },
+            {
+              "form": "الرف",
+              "lemma": "رف"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "عربية",
+              "lemma": "عربية"
+            },
+            {
+              "form": "صغيرة",
+              "lemma": "صغير"
+            },
+            {
+              "form": "ب",
+              "lemma": "ب"
+            },
+            {
+              "form": "ثلاث",
+              "lemma": "ثلاثة"
+            },
+            {
+              "form": "طبقات",
+              "lemma": "طبقة"
+            }
+          ]
+        },
+        {
+          "text": "الباب الأبيض عاليسار.",
+          "words": [
+            {
+              "form": "الباب",
+              "lemma": "باب"
+            },
+            {
+              "form": "الأبيض",
+              "lemma": "أبيض"
+            },
+            {
+              "form": "ع",
+              "lemma": "على"
+            },
+            {
+              "form": "اليسار",
+              "lemma": "يسار"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Lo scaffale bianco è pieno di piante verdi.",
+          "words": []
+        },
+        {
+          "text": "Sul ripiano ci sono ciotole e vasi rosa.",
+          "words": []
+        },
+        {
+          "text": "Due piante sono appese alla parete di legno.",
+          "words": []
+        },
+        {
+          "text": "Davanti allo scaffale c'è un tavolo bianco con un grande piatto.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Cái giá màu trắng có nhiều cây xanh.",
+          "words": []
+        },
+        {
+          "text": "Trên giá có những cái bát và bình màu hồng.",
+          "words": []
+        },
+        {
+          "text": "Bên trái có một cánh cửa trắng.",
+          "words": []
+        },
+        {
+          "text": "Hai giỏ cây treo trên tấm bảng gỗ.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

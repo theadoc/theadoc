@@ -1,0 +1,167 @@
+{
+  "photo": "7WVpQhFGUqQ",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Der Tisch ist rund und weiß.",
+          "words": []
+        },
+        {
+          "text": "Links unten liegen Spaghetti in einer Schüssel.",
+          "words": []
+        },
+        {
+          "text": "Eine Hand hält eine Gabel über dem Salat.",
+          "words": []
+        },
+        {
+          "text": "Auf dem Tisch stehen zwei Gläser mit Getränken.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "الطاولة مدورة وبيضا",
+          "words": [
+            {
+              "form": "الطاولة",
+              "lemma": "طاولة"
+            },
+            {
+              "form": "مدورة",
+              "lemma": "مدور"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "بيضا",
+              "lemma": "أبيض"
+            }
+          ]
+        },
+        {
+          "text": "في معكرونة بصحن ع الطاولة",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "معكرونة",
+              "lemma": "معكرونة"
+            },
+            {
+              "form": "ب",
+              "lemma": "ب"
+            },
+            {
+              "form": "صحن",
+              "lemma": "صحن"
+            },
+            {
+              "form": "ع",
+              "lemma": "ع"
+            },
+            {
+              "form": "الطاولة",
+              "lemma": "طاولة"
+            }
+          ]
+        },
+        {
+          "text": "الإيد بتمسك شوكة",
+          "words": [
+            {
+              "form": "الإيد",
+              "lemma": "إيد"
+            },
+            {
+              "form": "بتمسك",
+              "lemma": "مسك"
+            },
+            {
+              "form": "شوكة",
+              "lemma": "شوكة"
+            }
+          ]
+        },
+        {
+          "text": "في كاسين عصير ع الطاولة",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "كاسين",
+              "lemma": "كاس"
+            },
+            {
+              "form": "عصير",
+              "lemma": "عصير"
+            },
+            {
+              "form": "ع",
+              "lemma": "ع"
+            },
+            {
+              "form": "الطاولة",
+              "lemma": "طاولة"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Il tavolo è rotondo e bianco.",
+          "words": []
+        },
+        {
+          "text": "Gli spaghetti sono in un piatto bianco.",
+          "words": []
+        },
+        {
+          "text": "Una persona tiene una forchetta in mano.",
+          "words": []
+        },
+        {
+          "text": "C'è una pizza rotonda in mezzo al tavolo.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Cái bàn tròn có nhiều món ăn.",
+          "words": []
+        },
+        {
+          "text": "Một người đang cầm cái nĩa.",
+          "words": []
+        },
+        {
+          "text": "Bát salad có nhiều rau xanh.",
+          "words": []
+        },
+        {
+          "text": "Hai cốc nước uống màu cam ở trên bàn.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

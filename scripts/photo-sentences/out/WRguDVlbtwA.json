@@ -1,0 +1,167 @@
+{
+  "photo": "WRguDVlbtwA",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Der Pilz hat einen orangen Hut.",
+          "words": []
+        },
+        {
+          "text": "Er steht im Wald zwischen grünen Pflanzen.",
+          "words": []
+        },
+        {
+          "text": "Der Stiel ist braun und dick.",
+          "words": []
+        },
+        {
+          "text": "Vor dem Pilz liegt weiches Moos.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "الفطر إله طاقية برتقالية",
+          "words": [
+            {
+              "form": "الفطر",
+              "lemma": "فطر"
+            },
+            {
+              "form": "إله",
+              "lemma": "إله"
+            },
+            {
+              "form": "طاقية",
+              "lemma": "طاقية"
+            },
+            {
+              "form": "برتقالية",
+              "lemma": "برتقالي"
+            }
+          ]
+        },
+        {
+          "text": "الفطر واقف بين النباتات الخضرا",
+          "words": [
+            {
+              "form": "الفطر",
+              "lemma": "فطر"
+            },
+            {
+              "form": "واقف",
+              "lemma": "واقف"
+            },
+            {
+              "form": "بين",
+              "lemma": "بين"
+            },
+            {
+              "form": "النباتات",
+              "lemma": "نبات"
+            },
+            {
+              "form": "الخضرا",
+              "lemma": "أخضر"
+            }
+          ]
+        },
+        {
+          "text": "ساق الفطر بني وتخين",
+          "words": [
+            {
+              "form": "ساق",
+              "lemma": "ساق"
+            },
+            {
+              "form": "الفطر",
+              "lemma": "فطر"
+            },
+            {
+              "form": "بني",
+              "lemma": "بني"
+            },
+            {
+              "form": "وتخين",
+              "lemma": "تخين"
+            }
+          ]
+        },
+        {
+          "text": "في طحلب أخضر تحت الفطر",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "طحلب",
+              "lemma": "طحلب"
+            },
+            {
+              "form": "أخضر",
+              "lemma": "أخضر"
+            },
+            {
+              "form": "تحت",
+              "lemma": "تحت"
+            },
+            {
+              "form": "الفطر",
+              "lemma": "فطر"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Il fungo ha un cappello arancione.",
+          "words": []
+        },
+        {
+          "text": "Il gambo è marrone e un po' scuro.",
+          "words": []
+        },
+        {
+          "text": "Il fungo cresce nel bosco, tra le foglie.",
+          "words": []
+        },
+        {
+          "text": "Sotto c'è del muschio verde.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Cây nấm có cái mũ màu cam.",
+          "words": []
+        },
+        {
+          "text": "Chân nấm màu nâu và khá to.",
+          "words": []
+        },
+        {
+          "text": "Cây nấm mọc trên đất trong rừng.",
+          "words": []
+        },
+        {
+          "text": "Xung quanh nấm có nhiều cỏ và lá xanh.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

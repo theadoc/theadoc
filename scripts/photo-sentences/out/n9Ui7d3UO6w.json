@@ -1,0 +1,195 @@
+{
+  "photo": "n9Ui7d3UO6w",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Der Fernseher hängt an der weißen Wand.",
+          "words": []
+        },
+        {
+          "text": "Im Kamin brennt ein kleines Feuer.",
+          "words": []
+        },
+        {
+          "text": "Auf dem Teppich liegen ein paar Bücher.",
+          "words": []
+        },
+        {
+          "text": "Hinten in der Küche stehen Stühle aus Holz.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في كتب على السجادة",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "كتب",
+              "lemma": "كتاب"
+            },
+            {
+              "form": "على",
+              "lemma": "على"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "سجادة",
+              "lemma": "سجادة"
+            }
+          ]
+        },
+        {
+          "text": "التلفزيون فوق المدفأة",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "تلفزيون",
+              "lemma": "تلفزيون"
+            },
+            {
+              "form": "فوق",
+              "lemma": "فوق"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "مدفأة",
+              "lemma": "مدفأة"
+            }
+          ]
+        },
+        {
+          "text": "على الطاولة الطويلة في شمعتين ولمبة",
+          "words": [
+            {
+              "form": "على",
+              "lemma": "على"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "طاولة",
+              "lemma": "طاولة"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "طويلة",
+              "lemma": "طويل"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "شمعتين",
+              "lemma": "شمعة"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "لمبة",
+              "lemma": "لمبة"
+            }
+          ]
+        },
+        {
+          "text": "في كراسي خشب بالمطبخ",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "كراسي",
+              "lemma": "كرسي"
+            },
+            {
+              "form": "خشب",
+              "lemma": "خشب"
+            },
+            {
+              "form": "ب",
+              "lemma": "ب"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "مطبخ",
+              "lemma": "مطبخ"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Il televisore è appeso sopra il camino.",
+          "words": []
+        },
+        {
+          "text": "Sul tavolino ci sono due candele accese.",
+          "words": []
+        },
+        {
+          "text": "Il divano a sinistra ha un cuscino.",
+          "words": []
+        },
+        {
+          "text": "Ci sono due pouf beige davanti al camino.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Cái ti vi treo trên tường phía trên lò sưởi.",
+          "words": []
+        },
+        {
+          "text": "Trên bàn dài có hai cây nến và một cái đèn.",
+          "words": []
+        },
+        {
+          "text": "Những quyển sách nằm trên tấm thảm lông.",
+          "words": []
+        },
+        {
+          "text": "Bên trái có một cái ghế sô pha kẻ ca rô.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "photo": "CR6sSug5StI",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Zwei Frauen stehen draußen vor einer Treppe.",
+          "words": []
+        },
+        {
+          "text": "Die Frau links trägt ein langes, buntes Kleid.",
+          "words": []
+        },
+        {
+          "text": "Hinter den Frauen ist eine große grüne Hecke.",
+          "words": []
+        },
+        {
+          "text": "Rechts stehen ein runder Tisch und helle Stühle.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في بنتين واقفين عالدرج",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "بنتين",
+              "lemma": "بنت"
+            },
+            {
+              "form": "واقفين",
+              "lemma": "واقف"
+            },
+            {
+              "form": "ع",
+              "lemma": "على"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "درج",
+              "lemma": "درج"
+            }
+          ]
+        },
+        {
+          "text": "البنت اللي عالدرج لابسة فستان أخضر وبرتقالي",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "بنت",
+              "lemma": "بنت"
+            },
+            {
+              "form": "اللي",
+              "lemma": "اللي"
+            },
+            {
+              "form": "ع",
+              "lemma": "على"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "درج",
+              "lemma": "درج"
+            },
+            {
+              "form": "لابسة",
+              "lemma": "لابس"
+            },
+            {
+              "form": "فستان",
+              "lemma": "فستان"
+            },
+            {
+              "form": "أخضر",
+              "lemma": "أخضر"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "برتقالي",
+              "lemma": "برتقالي"
+            }
+          ]
+        },
+        {
+          "text": "السما زرقا وفي غيوم خفيفة",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "سما",
+              "lemma": "سما"
+            },
+            {
+              "form": "زرقا",
+              "lemma": "أزرق"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "غيوم",
+              "lemma": "غيمة"
+            },
+            {
+              "form": "خفيفة",
+              "lemma": "خفيف"
+            }
+          ]
+        },
+        {
+          "text": "جنب الدرج في طاولة وكراسي",
+          "words": [
+            {
+              "form": "جنب",
+              "lemma": "جنب"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "درج",
+              "lemma": "درج"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "طاولة",
+              "lemma": "طاولة"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "كراسي",
+              "lemma": "كرسي"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Due donne posano vicino a una scala nera.",
+          "words": []
+        },
+        {
+          "text": "Hanno due vestiti lunghi con tanti colori.",
+          "words": []
+        },
+        {
+          "text": "Il cielo è azzurro e dietro c'è un'antenna alta.",
+          "words": []
+        },
+        {
+          "text": "Sul tavolo bianco c'è un telefono.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Hai người phụ nữ đang đứng cạnh cầu thang.",
+          "words": []
+        },
+        {
+          "text": "Họ mặc váy dài có nhiều màu sắc.",
+          "words": []
+        },
+        {
+          "text": "Phía sau có bụi cây xanh và một cột ăng-ten cao.",
+          "words": []
+        },
+        {
+          "text": "Bên phải có cái bàn tròn và mấy cái ghế.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

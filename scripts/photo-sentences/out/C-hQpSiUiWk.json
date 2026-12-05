@@ -1,0 +1,207 @@
+{
+  "photo": "C-hQpSiUiWk",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Eine Frau sitzt auf einer Holzbank.",
+          "words": []
+        },
+        {
+          "text": "Sie hat lange braune Haare und eine weiße Bluse.",
+          "words": []
+        },
+        {
+          "text": "Neben der Bank steht ein großer Baum.",
+          "words": []
+        },
+        {
+          "text": "Auf dem Boden liegen kleine grüne Äpfel.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في صبية قاعدة على كرسي خشب",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "صبية",
+              "lemma": "صبية"
+            },
+            {
+              "form": "قاعدة",
+              "lemma": "قاعد"
+            },
+            {
+              "form": "على",
+              "lemma": "على"
+            },
+            {
+              "form": "كرسي",
+              "lemma": "كرسي"
+            },
+            {
+              "form": "خشب",
+              "lemma": "خشب"
+            }
+          ]
+        },
+        {
+          "text": "شعرها طويل وبني وقميصها أبيض",
+          "words": [
+            {
+              "form": "شعرها",
+              "lemma": "شعر"
+            },
+            {
+              "form": "طويل",
+              "lemma": "طويل"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "بني",
+              "lemma": "بني"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "قميصها",
+              "lemma": "قميص"
+            },
+            {
+              "form": "أبيض",
+              "lemma": "أبيض"
+            }
+          ]
+        },
+        {
+          "text": "جنب الكرسي في شجرة كبيرة",
+          "words": [
+            {
+              "form": "جنب",
+              "lemma": "جنب"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "كرسي",
+              "lemma": "كرسي"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "شجرة",
+              "lemma": "شجرة"
+            },
+            {
+              "form": "كبيرة",
+              "lemma": "كبير"
+            }
+          ]
+        },
+        {
+          "text": "الحقل قدامها واسع وفيه عشب يابس",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "حقل",
+              "lemma": "حقل"
+            },
+            {
+              "form": "قدام",
+              "lemma": "قدام"
+            },
+            {
+              "form": "ها",
+              "lemma": "ها"
+            },
+            {
+              "form": "واسع",
+              "lemma": "واسع"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "فيه",
+              "lemma": "في"
+            },
+            {
+              "form": "عشب",
+              "lemma": "عشب"
+            },
+            {
+              "form": "يابس",
+              "lemma": "يابس"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Una ragazza è seduta su una panchina di legno.",
+          "words": []
+        },
+        {
+          "text": "Ha i capelli lunghi e porta una camicia bianca.",
+          "words": []
+        },
+        {
+          "text": "Davanti a lei c'è un grande prato con l'erba secca.",
+          "words": []
+        },
+        {
+          "text": "I rami dell'albero sono sopra la panchina.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Một cô gái đang ngồi trên chiếc ghế gỗ.",
+          "words": []
+        },
+        {
+          "text": "Cô ấy mặc áo sơ mi trắng và có mái tóc dài.",
+          "words": []
+        },
+        {
+          "text": "Bên trái có một cái cây to.",
+          "words": []
+        },
+        {
+          "text": "Phía trước là cánh đồng cỏ khô.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

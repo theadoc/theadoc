@@ -1,0 +1,223 @@
+{
+  "photo": "pGv0P8Ci55E",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Zwei Personen stehen vor einer Theke.",
+          "words": []
+        },
+        {
+          "text": "Der Mann trägt ein schwarzes T-Shirt und eine Kappe.",
+          "words": []
+        },
+        {
+          "text": "Hinter der Theke steht eine Frau an der Kaffeemaschine.",
+          "words": []
+        },
+        {
+          "text": "Über der Theke hängen runde Lampen.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في شخصين واقفين قدام الكاونتر.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "شخصين",
+              "lemma": "شخص"
+            },
+            {
+              "form": "واقفين",
+              "lemma": "واقف"
+            },
+            {
+              "form": "قدام",
+              "lemma": "قدام"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "كاونتر",
+              "lemma": "كاونتر"
+            }
+          ]
+        },
+        {
+          "text": "الشب لابس تيشيرت أسود وكاب.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "شب",
+              "lemma": "شب"
+            },
+            {
+              "form": "لابس",
+              "lemma": "لابس"
+            },
+            {
+              "form": "تيشيرت",
+              "lemma": "تيشيرت"
+            },
+            {
+              "form": "أسود",
+              "lemma": "أسود"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "كاب",
+              "lemma": "كاب"
+            }
+          ]
+        },
+        {
+          "text": "البنت لابسة شورت أبيض وواقفة جنب الكاونتر.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "بنت",
+              "lemma": "بنت"
+            },
+            {
+              "form": "لابسة",
+              "lemma": "لابس"
+            },
+            {
+              "form": "شورت",
+              "lemma": "شورت"
+            },
+            {
+              "form": "أبيض",
+              "lemma": "أبيض"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "واقفة",
+              "lemma": "واقف"
+            },
+            {
+              "form": "جنب",
+              "lemma": "جنب"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "كاونتر",
+              "lemma": "كاونتر"
+            }
+          ]
+        },
+        {
+          "text": "الباب الخشب مفتوح والمحل مضوي.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "باب",
+              "lemma": "باب"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "خشب",
+              "lemma": "خشب"
+            },
+            {
+              "form": "مفتوح",
+              "lemma": "مفتوح"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "محل",
+              "lemma": "محل"
+            },
+            {
+              "form": "مضوي",
+              "lemma": "مضوي"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Un uomo e una donna sono davanti al bancone.",
+          "words": []
+        },
+        {
+          "text": "Il bancone è di legno marrone.",
+          "words": []
+        },
+        {
+          "text": "Sullo scaffale ci sono dei bicchieri e una pianta.",
+          "words": []
+        },
+        {
+          "text": "La porta del bar è aperta.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Hai người đang đứng trước quầy.",
+          "words": []
+        },
+        {
+          "text": "Người đàn ông mặc áo phông đen và đội mũ.",
+          "words": []
+        },
+        {
+          "text": "Cô gái mặc quần soóc màu xanh nhạt.",
+          "words": []
+        },
+        {
+          "text": "Trên tường có một bức tranh nhỏ và mấy cái đèn tròn.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

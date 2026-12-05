@@ -1,0 +1,207 @@
+{
+  "photo": "GTTjUw5cnbA",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Ein rosa Sportwagen steht zwischen zwei großen Hallen.",
+          "words": []
+        },
+        {
+          "text": "Das Auto hat einen großen Flügel hinten.",
+          "words": []
+        },
+        {
+          "text": "Links neben dem Sportwagen steht ein grünes Auto.",
+          "words": []
+        },
+        {
+          "text": "Der Boden ist grau und hat viele Risse.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في سيارة وردية واقفة بين مبنيين كبار",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "سيارة",
+              "lemma": "سيارة"
+            },
+            {
+              "form": "وردية",
+              "lemma": "وردي"
+            },
+            {
+              "form": "واقفة",
+              "lemma": "واقف"
+            },
+            {
+              "form": "بين",
+              "lemma": "بين"
+            },
+            {
+              "form": "مبنيين",
+              "lemma": "مبنى"
+            },
+            {
+              "form": "كبار",
+              "lemma": "كبير"
+            }
+          ]
+        },
+        {
+          "text": "السيارة الوردية إلها جنحة كبيرة من ورا",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "سيارة",
+              "lemma": "سيارة"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "وردية",
+              "lemma": "وردي"
+            },
+            {
+              "form": "إلها",
+              "lemma": "إلها"
+            },
+            {
+              "form": "جنحة",
+              "lemma": "جناح"
+            },
+            {
+              "form": "كبيرة",
+              "lemma": "كبير"
+            },
+            {
+              "form": "من",
+              "lemma": "من"
+            },
+            {
+              "form": "ورا",
+              "lemma": "ورا"
+            }
+          ]
+        },
+        {
+          "text": "ع اليسار في سيارة خضرا",
+          "words": [
+            {
+              "form": "ع",
+              "lemma": "ع"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "يسار",
+              "lemma": "يسار"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "سيارة",
+              "lemma": "سيارة"
+            },
+            {
+              "form": "خضرا",
+              "lemma": "أخضر"
+            }
+          ]
+        },
+        {
+          "text": "الأرض رمادية وفيها شقوق",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "أرض",
+              "lemma": "أرض"
+            },
+            {
+              "form": "رمادية",
+              "lemma": "رمادي"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "فيها",
+              "lemma": "فيها"
+            },
+            {
+              "form": "شقوق",
+              "lemma": "شق"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Un'auto sportiva rosa è ferma tra due grandi capannoni.",
+          "words": []
+        },
+        {
+          "text": "Le ruote dell'auto sono argento e grandi.",
+          "words": []
+        },
+        {
+          "text": "Sulla destra c'è un'altra auto nera.",
+          "words": []
+        },
+        {
+          "text": "Per terra ci sono delle crepe nell'asfalto.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Một chiếc xe thể thao màu hồng đang đỗ giữa hai tòa nhà.",
+          "words": []
+        },
+        {
+          "text": "Chiếc xe có hai bánh xe màu bạc.",
+          "words": []
+        },
+        {
+          "text": "Bên phải có một chiếc xe màu đen.",
+          "words": []
+        },
+        {
+          "text": "Trên mặt đường có nhiều vết nứt.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

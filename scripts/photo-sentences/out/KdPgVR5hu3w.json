@@ -1,0 +1,195 @@
+{
+  "photo": "KdPgVR5hu3w",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Ein Schmetterling sitzt auf einer Hand.",
+          "words": []
+        },
+        {
+          "text": "Der Schmetterling hat weiße und braune Flügel.",
+          "words": []
+        },
+        {
+          "text": "Über der Hand ist ein weißer Pullover.",
+          "words": []
+        },
+        {
+          "text": "Die Sonne scheint auf die Finger.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في فراشة عا إيد.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "فراشة",
+              "lemma": "فراشة"
+            },
+            {
+              "form": "عا",
+              "lemma": "ع"
+            },
+            {
+              "form": "إيد",
+              "lemma": "إيد"
+            }
+          ]
+        },
+        {
+          "text": "الفراشة جناحاتها بيضا وبني.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "فراشة",
+              "lemma": "فراشة"
+            },
+            {
+              "form": "جناحاتها",
+              "lemma": "جناح"
+            },
+            {
+              "form": "بيضا",
+              "lemma": "أبيض"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "بني",
+              "lemma": "بني"
+            }
+          ]
+        },
+        {
+          "text": "الكم الأبيض فوق الإيد.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "كم",
+              "lemma": "كم"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "أبيض",
+              "lemma": "أبيض"
+            },
+            {
+              "form": "فوق",
+              "lemma": "فوق"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "إيد",
+              "lemma": "إيد"
+            }
+          ]
+        },
+        {
+          "text": "الإيد مفتوحة والفراشة ما بتتحرك.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "إيد",
+              "lemma": "إيد"
+            },
+            {
+              "form": "مفتوحة",
+              "lemma": "مفتوح"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "فراشة",
+              "lemma": "فراشة"
+            },
+            {
+              "form": "ما",
+              "lemma": "ما"
+            },
+            {
+              "form": "بتتحرك",
+              "lemma": "تحرك"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Una farfalla è su una mano.",
+          "words": []
+        },
+        {
+          "text": "Le ali della farfalla sono bianche, nere e marroni.",
+          "words": []
+        },
+        {
+          "text": "La manica del maglione è bianca.",
+          "words": []
+        },
+        {
+          "text": "Le dita della mano sono vicine alla farfalla.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Một con bướm đậu trên bàn tay.",
+          "words": []
+        },
+        {
+          "text": "Đôi cánh của con bướm màu trắng, đen và nâu.",
+          "words": []
+        },
+        {
+          "text": "Tay áo len màu trắng ở phía trên bàn tay.",
+          "words": []
+        },
+        {
+          "text": "Ánh nắng chiếu vào các ngón tay.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

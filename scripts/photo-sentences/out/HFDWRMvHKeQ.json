@@ -1,0 +1,211 @@
+{
+  "photo": "HFDWRMvHKeQ",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Auf dem Holzschrank liegen viele Bücher.",
+          "words": []
+        },
+        {
+          "text": "Neben den Büchern steht eine schwarze Lampe.",
+          "words": []
+        },
+        {
+          "text": "Hinter dem Schrank steht ein roter Stuhl.",
+          "words": []
+        },
+        {
+          "text": "Links an der Wand hängt ein Fernseher.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في كتب كتير على الخزانة الخشب",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "كتب",
+              "lemma": "كتاب"
+            },
+            {
+              "form": "كتير",
+              "lemma": "كتير"
+            },
+            {
+              "form": "على",
+              "lemma": "على"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "خزانة",
+              "lemma": "خزانة"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "خشب",
+              "lemma": "خشب"
+            }
+          ]
+        },
+        {
+          "text": "اللمبة السودا واقفة حدب الكتب",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "لمبة",
+              "lemma": "لمبة"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "سودا",
+              "lemma": "أسود"
+            },
+            {
+              "form": "واقفة",
+              "lemma": "واقف"
+            },
+            {
+              "form": "حدب",
+              "lemma": "حدب"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "كتب",
+              "lemma": "كتاب"
+            }
+          ]
+        },
+        {
+          "text": "الكرسي الأحمر ورا الخزانة",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "كرسي",
+              "lemma": "كرسي"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "أحمر",
+              "lemma": "أحمر"
+            },
+            {
+              "form": "ورا",
+              "lemma": "ورا"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "خزانة",
+              "lemma": "خزانة"
+            }
+          ]
+        },
+        {
+          "text": "في تلفزيون كبير على الحيط",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "تلفزيون",
+              "lemma": "تلفزيون"
+            },
+            {
+              "form": "كبير",
+              "lemma": "كبير"
+            },
+            {
+              "form": "على",
+              "lemma": "على"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "حيط",
+              "lemma": "حيط"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Sul mobile di legno ci sono dei libri.",
+          "words": []
+        },
+        {
+          "text": "La lampada nera è vicino ai libri.",
+          "words": []
+        },
+        {
+          "text": "La sedia rossa è accanto a un tavolo bianco.",
+          "words": []
+        },
+        {
+          "text": "Dalla finestra entra tanta luce.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Có nhiều quyển sách trên tủ gỗ.",
+          "words": []
+        },
+        {
+          "text": "Cái đèn màu đen đứng cạnh những quyển sách.",
+          "words": []
+        },
+        {
+          "text": "Chiếc ghế màu đỏ ở phía sau tủ.",
+          "words": []
+        },
+        {
+          "text": "Cái bàn tròn màu trắng ở gần cửa sổ.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

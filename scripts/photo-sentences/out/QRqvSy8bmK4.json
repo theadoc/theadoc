@@ -1,0 +1,199 @@
+{
+  "photo": "QRqvSy8bmK4",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Eine Frau und ein kleines Kind gehen über eine Wiese.",
+          "words": []
+        },
+        {
+          "text": "Die Frau trägt einen langen beigen Mantel.",
+          "words": []
+        },
+        {
+          "text": "Das Kind hat eine rosa Mütze auf dem Kopf.",
+          "words": []
+        },
+        {
+          "text": "Hinter der Wiese sind Bäume und der Himmel ist grau.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "مرا وطفلة زغيرة عم يمشو ع العشب",
+          "words": [
+            {
+              "form": "مرا",
+              "lemma": "مرا"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "طفلة",
+              "lemma": "طفلة"
+            },
+            {
+              "form": "زغيرة",
+              "lemma": "زغير"
+            },
+            {
+              "form": "عم",
+              "lemma": "عم"
+            },
+            {
+              "form": "يمشو",
+              "lemma": "مشى"
+            },
+            {
+              "form": "ع",
+              "lemma": "ع"
+            },
+            {
+              "form": "العشب",
+              "lemma": "عشب"
+            }
+          ]
+        },
+        {
+          "text": "المرا لابسة معطف طويل بيج",
+          "words": [
+            {
+              "form": "المرا",
+              "lemma": "مرا"
+            },
+            {
+              "form": "لابسة",
+              "lemma": "لابس"
+            },
+            {
+              "form": "معطف",
+              "lemma": "معطف"
+            },
+            {
+              "form": "طويل",
+              "lemma": "طويل"
+            },
+            {
+              "form": "بيج",
+              "lemma": "بيج"
+            }
+          ]
+        },
+        {
+          "text": "الطفلة بتمسك إيد المرا",
+          "words": [
+            {
+              "form": "الطفلة",
+              "lemma": "طفلة"
+            },
+            {
+              "form": "بتمسك",
+              "lemma": "مسك"
+            },
+            {
+              "form": "إيد",
+              "lemma": "إيد"
+            },
+            {
+              "form": "المرا",
+              "lemma": "مرا"
+            }
+          ]
+        },
+        {
+          "text": "ورا العشب في شجر والسما رمادية",
+          "words": [
+            {
+              "form": "ورا",
+              "lemma": "ورا"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "عشب",
+              "lemma": "عشب"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "شجر",
+              "lemma": "شجر"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "سما",
+              "lemma": "سما"
+            },
+            {
+              "form": "رمادية",
+              "lemma": "رمادي"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Una donna e una bambina camminano sull'erba.",
+          "words": []
+        },
+        {
+          "text": "La donna ha i capelli lunghi e porta un impermeabile beige.",
+          "words": []
+        },
+        {
+          "text": "La bambina tiene la mano della donna.",
+          "words": []
+        },
+        {
+          "text": "Il cielo è grigio e in fondo ci sono degli alberi.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Một người phụ nữ và một em bé đang đi trên bãi cỏ.",
+          "words": []
+        },
+        {
+          "text": "Người phụ nữ mặc một chiếc áo khoác dài màu be.",
+          "words": []
+        },
+        {
+          "text": "Em bé đội một chiếc mũ màu hồng.",
+          "words": []
+        },
+        {
+          "text": "Bầu trời màu xám và phía xa có nhiều cây.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

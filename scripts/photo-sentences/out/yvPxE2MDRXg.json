@@ -1,0 +1,203 @@
+{
+  "photo": "yvPxE2MDRXg",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Eine Frau steht an einem schwarzen Geländer.",
+          "words": []
+        },
+        {
+          "text": "Sie hat lange braune Haare und trägt eine schwarze Hose.",
+          "words": []
+        },
+        {
+          "text": "Vor ihr sind viele grüne Bäume.",
+          "words": []
+        },
+        {
+          "text": "Hinten sieht man eine große Stadt mit hohen Gebäuden.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "البنت واقفة عند الدرابزين الأسود.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "بنت",
+              "lemma": "بنت"
+            },
+            {
+              "form": "واقفة",
+              "lemma": "واقف"
+            },
+            {
+              "form": "عند",
+              "lemma": "عند"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "درابزين",
+              "lemma": "درابزين"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "أسود",
+              "lemma": "أسود"
+            }
+          ]
+        },
+        {
+          "text": "عندها شعر طويل وبتلبس بنطلون أسود.",
+          "words": [
+            {
+              "form": "عندها",
+              "lemma": "عند"
+            },
+            {
+              "form": "شعر",
+              "lemma": "شعر"
+            },
+            {
+              "form": "طويل",
+              "lemma": "طويل"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "بتلبس",
+              "lemma": "لبس"
+            },
+            {
+              "form": "بنطلون",
+              "lemma": "بنطلون"
+            },
+            {
+              "form": "أسود",
+              "lemma": "أسود"
+            }
+          ]
+        },
+        {
+          "text": "قدامها في شجر أخضر كتير.",
+          "words": [
+            {
+              "form": "قدامها",
+              "lemma": "قدام"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "شجر",
+              "lemma": "شجر"
+            },
+            {
+              "form": "أخضر",
+              "lemma": "أخضر"
+            },
+            {
+              "form": "كتير",
+              "lemma": "كتير"
+            }
+          ]
+        },
+        {
+          "text": "بعيد بنشوف مدينة كبيرة وبنايات عالية.",
+          "words": [
+            {
+              "form": "بعيد",
+              "lemma": "بعيد"
+            },
+            {
+              "form": "بنشوف",
+              "lemma": "شاف"
+            },
+            {
+              "form": "مدينة",
+              "lemma": "مدينة"
+            },
+            {
+              "form": "كبيرة",
+              "lemma": "كبير"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "بنايات",
+              "lemma": "بناية"
+            },
+            {
+              "form": "عالية",
+              "lemma": "عالي"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Una ragazza è in piedi vicino a una ringhiera nera.",
+          "words": []
+        },
+        {
+          "text": "Ha i capelli lunghi e porta una maglietta bianca.",
+          "words": []
+        },
+        {
+          "text": "Sotto la terrazza ci sono molti alberi verdi.",
+          "words": []
+        },
+        {
+          "text": "In lontananza si vede una grande città.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Một cô gái đang đứng cạnh hàng rào màu đen.",
+          "words": []
+        },
+        {
+          "text": "Cô ấy có mái tóc dài và mặc quần đen.",
+          "words": []
+        },
+        {
+          "text": "Phía trước có nhiều cây xanh.",
+          "words": []
+        },
+        {
+          "text": "Ở xa có một thành phố lớn với nhiều toà nhà cao.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

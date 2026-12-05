@@ -1,0 +1,187 @@
+{
+  "photo": "DlODYaOoUzc",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Ein kleiner weißer Lastwagen fährt auf der Straße.",
+          "words": []
+        },
+        {
+          "text": "Das Haus hat drei Stockwerke und viele Fenster.",
+          "words": []
+        },
+        {
+          "text": "Hinter dem Lastwagen steht ein weißer Bus.",
+          "words": []
+        },
+        {
+          "text": "Der Himmel ist blau und über der Straße hängen Kabel.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في شاحنة صغيرة بيضا ع الطريق",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "شاحنة",
+              "lemma": "شاحنة"
+            },
+            {
+              "form": "صغيرة",
+              "lemma": "صغير"
+            },
+            {
+              "form": "بيضا",
+              "lemma": "أبيض"
+            },
+            {
+              "form": "ع",
+              "lemma": "على"
+            },
+            {
+              "form": "الطريق",
+              "lemma": "طريق"
+            }
+          ]
+        },
+        {
+          "text": "البيت الكبير إله تلات طوابق",
+          "words": [
+            {
+              "form": "البيت",
+              "lemma": "بيت"
+            },
+            {
+              "form": "الكبير",
+              "lemma": "كبير"
+            },
+            {
+              "form": "إله",
+              "lemma": "إله"
+            },
+            {
+              "form": "تلات",
+              "lemma": "تلات"
+            },
+            {
+              "form": "طوابق",
+              "lemma": "طابق"
+            }
+          ]
+        },
+        {
+          "text": "الفان الأبيض واقف تحت البيت",
+          "words": [
+            {
+              "form": "الفان",
+              "lemma": "فان"
+            },
+            {
+              "form": "الأبيض",
+              "lemma": "أبيض"
+            },
+            {
+              "form": "واقف",
+              "lemma": "واقف"
+            },
+            {
+              "form": "تحت",
+              "lemma": "تحت"
+            },
+            {
+              "form": "البيت",
+              "lemma": "بيت"
+            }
+          ]
+        },
+        {
+          "text": "السما زرقا وفي أسلاك فوق الشارع",
+          "words": [
+            {
+              "form": "السما",
+              "lemma": "سما"
+            },
+            {
+              "form": "زرقا",
+              "lemma": "أزرق"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "أسلاك",
+              "lemma": "سلك"
+            },
+            {
+              "form": "فوق",
+              "lemma": "فوق"
+            },
+            {
+              "form": "الشارع",
+              "lemma": "شارع"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Un piccolo camion bianco passa sulla strada.",
+          "words": []
+        },
+        {
+          "text": "La casa è alta e ha molte finestre.",
+          "words": []
+        },
+        {
+          "text": "Dietro il camion c'è un furgone bianco.",
+          "words": []
+        },
+        {
+          "text": "La porta della casa è sotto un arco.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Một chiếc xe tải nhỏ màu trắng đang chạy trên đường.",
+          "words": []
+        },
+        {
+          "text": "Ngôi nhà có ba tầng và nhiều cửa sổ.",
+          "words": []
+        },
+        {
+          "text": "Bên phải có một chiếc xe van màu trắng đang đỗ.",
+          "words": []
+        },
+        {
+          "text": "Trên trời có dây điện và bầu trời màu xanh.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

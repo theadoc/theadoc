@@ -1,0 +1,183 @@
+{
+  "photo": "lbnLnzcRF84",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Ein kleiner Vogel sitzt an einer roten Futterstelle.",
+          "words": []
+        },
+        {
+          "text": "Der Vogel hat einen langen, dünnen Schnabel.",
+          "words": []
+        },
+        {
+          "text": "Seine Flügel sind offen.",
+          "words": []
+        },
+        {
+          "text": "Hinter dem Vogel ist alles grün und unscharf.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في عصفور زغير على الموزع الاحمر.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "عصفور",
+              "lemma": "عصفور"
+            },
+            {
+              "form": "زغير",
+              "lemma": "زغير"
+            },
+            {
+              "form": "على",
+              "lemma": "على"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "موزع",
+              "lemma": "موزع"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "احمر",
+              "lemma": "احمر"
+            }
+          ]
+        },
+        {
+          "text": "منقار العصفور طويل ورفيع.",
+          "words": [
+            {
+              "form": "منقار",
+              "lemma": "منقار"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "عصفور",
+              "lemma": "عصفور"
+            },
+            {
+              "form": "طويل",
+              "lemma": "طويل"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "رفيع",
+              "lemma": "رفيع"
+            }
+          ]
+        },
+        {
+          "text": "جناحاته مفتوحين.",
+          "words": [
+            {
+              "form": "جناحاته",
+              "lemma": "جناح"
+            },
+            {
+              "form": "مفتوحين",
+              "lemma": "مفتوح"
+            }
+          ]
+        },
+        {
+          "text": "الخلفية خضرا وغير واضحة.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "خلفية",
+              "lemma": "خلفية"
+            },
+            {
+              "form": "خضرا",
+              "lemma": "اخضر"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "غير",
+              "lemma": "غير"
+            },
+            {
+              "form": "واضحة",
+              "lemma": "واضح"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Un piccolo uccello è vicino a una mangiatoia rossa.",
+          "words": []
+        },
+        {
+          "text": "L'uccello ha il becco lungo e sottile.",
+          "words": []
+        },
+        {
+          "text": "Ha le ali aperte.",
+          "words": []
+        },
+        {
+          "text": "Lo sfondo è verde e sfocato.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Một con chim nhỏ đang đậu ở chỗ cho ăn màu đỏ.",
+          "words": []
+        },
+        {
+          "text": "Con chim có cái mỏ dài và nhọn.",
+          "words": []
+        },
+        {
+          "text": "Đôi cánh của nó đang mở ra.",
+          "words": []
+        },
+        {
+          "text": "Phía sau có màu xanh lá và hơi mờ.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

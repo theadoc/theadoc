@@ -1,0 +1,203 @@
+{
+  "photo": "XkPlhYK3tkw",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Jemand gießt Kaffee aus einer Glaskanne.",
+          "words": []
+        },
+        {
+          "text": "Das Glas steht auf einem runden Holztisch.",
+          "words": []
+        },
+        {
+          "text": "Im Glas sind kleine Blasen.",
+          "words": []
+        },
+        {
+          "text": "Unter dem Glas liegt ein Heft.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في واحد عم يصب قهوة من إبريق زجاج.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "واحد",
+              "lemma": "واحد"
+            },
+            {
+              "form": "عم",
+              "lemma": "عم"
+            },
+            {
+              "form": "يصب",
+              "lemma": "صب"
+            },
+            {
+              "form": "قهوة",
+              "lemma": "قهوة"
+            },
+            {
+              "form": "من",
+              "lemma": "من"
+            },
+            {
+              "form": "إبريق",
+              "lemma": "إبريق"
+            },
+            {
+              "form": "زجاج",
+              "lemma": "زجاج"
+            }
+          ]
+        },
+        {
+          "text": "الكاسة عالطاولة الخشب.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "كاسة",
+              "lemma": "كاسة"
+            },
+            {
+              "form": "ع",
+              "lemma": "ع"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "طاولة",
+              "lemma": "طاولة"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "خشب",
+              "lemma": "خشب"
+            }
+          ]
+        },
+        {
+          "text": "القهوة بنية وفيها فقاعات صغيرة.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "قهوة",
+              "lemma": "قهوة"
+            },
+            {
+              "form": "بنية",
+              "lemma": "بني"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "فيها",
+              "lemma": "في"
+            },
+            {
+              "form": "فقاعات",
+              "lemma": "فقاعة"
+            },
+            {
+              "form": "صغيرة",
+              "lemma": "صغير"
+            }
+          ]
+        },
+        {
+          "text": "تحت الكاسة في مجلة.",
+          "words": [
+            {
+              "form": "تحت",
+              "lemma": "تحت"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "كاسة",
+              "lemma": "كاسة"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "مجلة",
+              "lemma": "مجلة"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Il caffè scende da una caraffa di vetro.",
+          "words": []
+        },
+        {
+          "text": "Il bicchiere è pieno a metà.",
+          "words": []
+        },
+        {
+          "text": "La luce del sole illumina il tavolo.",
+          "words": []
+        },
+        {
+          "text": "Sul tavolo c'è una rivista.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Có người đang rót cà phê vào cốc.",
+          "words": []
+        },
+        {
+          "text": "Cái cốc thủy tinh đặt trên bàn gỗ.",
+          "words": []
+        },
+        {
+          "text": "Cà phê màu nâu và có bọt.",
+          "words": []
+        },
+        {
+          "text": "Ánh nắng chiếu lên mặt bàn.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

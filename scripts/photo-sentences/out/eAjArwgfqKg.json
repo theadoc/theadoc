@@ -1,0 +1,219 @@
+{
+  "photo": "eAjArwgfqKg",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Ein Mann geht mit zwei Hunden über die Straße.",
+          "words": []
+        },
+        {
+          "text": "Er trägt eine Jacke und gelbe Handschuhe.",
+          "words": []
+        },
+        {
+          "text": "Links auf der Straße steht ein blauer Lieferwagen.",
+          "words": []
+        },
+        {
+          "text": "Rechts stehen zwei Menschen vor einem roten Backsteinhaus.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في زلمة بيمشي مع كلبين بالشارع",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "زلمة",
+              "lemma": "زلمة"
+            },
+            {
+              "form": "بيمشي",
+              "lemma": "مشي"
+            },
+            {
+              "form": "مع",
+              "lemma": "مع"
+            },
+            {
+              "form": "كلبين",
+              "lemma": "كلب"
+            },
+            {
+              "form": "ب",
+              "lemma": "ب"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "شارع",
+              "lemma": "شارع"
+            }
+          ]
+        },
+        {
+          "text": "الزلمة لابس جاكيت وكفوف صفرا",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "زلمة",
+              "lemma": "زلمة"
+            },
+            {
+              "form": "لابس",
+              "lemma": "لابس"
+            },
+            {
+              "form": "جاكيت",
+              "lemma": "جاكيت"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "كفوف",
+              "lemma": "كف"
+            },
+            {
+              "form": "صفرا",
+              "lemma": "أصفر"
+            }
+          ]
+        },
+        {
+          "text": "الفان الأزرق واقف ع الجنب",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "فان",
+              "lemma": "فان"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "أزرق",
+              "lemma": "أزرق"
+            },
+            {
+              "form": "واقف",
+              "lemma": "واقف"
+            },
+            {
+              "form": "ع",
+              "lemma": "ع"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "جنب",
+              "lemma": "جنب"
+            }
+          ]
+        },
+        {
+          "text": "البنايات حمرا وفي شجرة بلا ورق",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "بنايات",
+              "lemma": "بناية"
+            },
+            {
+              "form": "حمرا",
+              "lemma": "أحمر"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "شجرة",
+              "lemma": "شجرة"
+            },
+            {
+              "form": "بلا",
+              "lemma": "بلا"
+            },
+            {
+              "form": "ورق",
+              "lemma": "ورق"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Un uomo cammina con due cani sulle strisce pedonali.",
+          "words": []
+        },
+        {
+          "text": "Un cane è nero e l'altro è nero e marrone.",
+          "words": []
+        },
+        {
+          "text": "A sinistra c'è un furgone blu parcheggiato.",
+          "words": []
+        },
+        {
+          "text": "Sul marciapiede c'è una scatola di cartone.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Một người đàn ông đang dắt hai con chó qua đường.",
+          "words": []
+        },
+        {
+          "text": "Ông ấy mặc áo khoác và đội mũ.",
+          "words": []
+        },
+        {
+          "text": "Bên trái có một chiếc xe tải màu xanh.",
+          "words": []
+        },
+        {
+          "text": "Hai người đứng trên vỉa hè cạnh toà nhà gạch đỏ.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

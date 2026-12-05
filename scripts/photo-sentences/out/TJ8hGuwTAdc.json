@@ -1,0 +1,195 @@
+{
+  "photo": "TJ8hGuwTAdc",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Eine schwarze Katze sitzt auf dem Boden.",
+          "words": []
+        },
+        {
+          "text": "Die Katze hat orange Augen.",
+          "words": []
+        },
+        {
+          "text": "Sie schaut direkt in die Kamera.",
+          "words": []
+        },
+        {
+          "text": "Neben der Katze liegen zwei gelbe Blätter.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في قطة سودا قاعدة على الأرض.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "قطة",
+              "lemma": "قطة"
+            },
+            {
+              "form": "سودا",
+              "lemma": "أسود"
+            },
+            {
+              "form": "قاعدة",
+              "lemma": "قاعد"
+            },
+            {
+              "form": "على",
+              "lemma": "على"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "أرض",
+              "lemma": "أرض"
+            }
+          ]
+        },
+        {
+          "text": "عيون القطة برتقالية.",
+          "words": [
+            {
+              "form": "عيون",
+              "lemma": "عين"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "قطة",
+              "lemma": "قطة"
+            },
+            {
+              "form": "برتقالية",
+              "lemma": "برتقالي"
+            }
+          ]
+        },
+        {
+          "text": "القطة عم بتطلع ع الكاميرا.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "قطة",
+              "lemma": "قطة"
+            },
+            {
+              "form": "عم",
+              "lemma": "عم"
+            },
+            {
+              "form": "بتطلع",
+              "lemma": "طلع"
+            },
+            {
+              "form": "ع",
+              "lemma": "على"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "كاميرا",
+              "lemma": "كاميرا"
+            }
+          ]
+        },
+        {
+          "text": "الأرض رمادية وفيها ورقتين صفر.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "أرض",
+              "lemma": "أرض"
+            },
+            {
+              "form": "رمادية",
+              "lemma": "رمادي"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "فيها",
+              "lemma": "فيها"
+            },
+            {
+              "form": "ورقتين",
+              "lemma": "ورقة"
+            },
+            {
+              "form": "صفر",
+              "lemma": "أصفر"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Un gatto nero è seduto per terra.",
+          "words": []
+        },
+        {
+          "text": "Il gatto ha gli occhi arancioni.",
+          "words": []
+        },
+        {
+          "text": "Ha le orecchie dritte e guarda davanti a sé.",
+          "words": []
+        },
+        {
+          "text": "Dietro al gatto ci sono due foglie gialle.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Một con mèo đen đang ngồi trên mặt đất.",
+          "words": []
+        },
+        {
+          "text": "Mắt của con mèo màu cam.",
+          "words": []
+        },
+        {
+          "text": "Con mèo nhìn thẳng vào máy ảnh.",
+          "words": []
+        },
+        {
+          "text": "Phía sau con mèo có hai chiếc lá vàng.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

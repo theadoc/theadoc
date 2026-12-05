@@ -1,0 +1,223 @@
+{
+  "photo": "zXFV-UXdpP8",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Im Wald steht ein gelbes Zelt.",
+          "words": []
+        },
+        {
+          "text": "Das Zelt steht auf einem Holzweg.",
+          "words": []
+        },
+        {
+          "text": "Ein alter Baumstamm liegt auf dem Boden.",
+          "words": []
+        },
+        {
+          "text": "Überall ist grünes Moos und es gibt viele hohe Bäume.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في خيمة صفرا بالغابة.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "خيمة",
+              "lemma": "خيمة"
+            },
+            {
+              "form": "صفرا",
+              "lemma": "أصفر"
+            },
+            {
+              "form": "ب",
+              "lemma": "ب"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "غابة",
+              "lemma": "غابة"
+            }
+          ]
+        },
+        {
+          "text": "الخيمة على ممر من الخشب.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "خيمة",
+              "lemma": "خيمة"
+            },
+            {
+              "form": "على",
+              "lemma": "على"
+            },
+            {
+              "form": "ممر",
+              "lemma": "ممر"
+            },
+            {
+              "form": "من",
+              "lemma": "من"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "خشب",
+              "lemma": "خشب"
+            }
+          ]
+        },
+        {
+          "text": "في جدع شجرة وقع عالأرض.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "جدع",
+              "lemma": "جذع"
+            },
+            {
+              "form": "شجرة",
+              "lemma": "شجرة"
+            },
+            {
+              "form": "وقع",
+              "lemma": "وقع"
+            },
+            {
+              "form": "ع",
+              "lemma": "على"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "أرض",
+              "lemma": "أرض"
+            }
+          ]
+        },
+        {
+          "text": "الأشجار طويلة والأرض مغطاية بالطحلب الأخضر.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "أشجار",
+              "lemma": "شجرة"
+            },
+            {
+              "form": "طويلة",
+              "lemma": "طويل"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "أرض",
+              "lemma": "أرض"
+            },
+            {
+              "form": "مغطاية",
+              "lemma": "مغطى"
+            },
+            {
+              "form": "ب",
+              "lemma": "ب"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "طحلب",
+              "lemma": "طحلب"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "أخضر",
+              "lemma": "أخضر"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "C'è una tenda gialla nel bosco.",
+          "words": []
+        },
+        {
+          "text": "La tenda è su una passerella di legno.",
+          "words": []
+        },
+        {
+          "text": "Un tronco caduto è per terra.",
+          "words": []
+        },
+        {
+          "text": "Gli alberi sono alti e il muschio è verde.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Có một cái lều màu vàng trong rừng.",
+          "words": []
+        },
+        {
+          "text": "Cái lều ở trên một lối đi bằng gỗ.",
+          "words": []
+        },
+        {
+          "text": "Một thân cây đổ nằm trên mặt đất.",
+          "words": []
+        },
+        {
+          "text": "Cây cối rất cao và rêu xanh phủ khắp nơi.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

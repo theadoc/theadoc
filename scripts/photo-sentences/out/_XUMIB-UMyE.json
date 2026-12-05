@@ -1,0 +1,195 @@
+{
+  "photo": "_XUMIB-UMyE",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Mehrere Rentiere laufen über eine Straße.",
+          "words": []
+        },
+        {
+          "text": "Auf dem Boden liegt viel Schnee.",
+          "words": []
+        },
+        {
+          "text": "Die Tiere haben lange Geweihe auf dem Kopf.",
+          "words": []
+        },
+        {
+          "text": "Hinter den Rentieren ist ein Hügel mit kleinen Büschen.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في كتير غزلان بتركض ع الطريق",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "كتير",
+              "lemma": "كتير"
+            },
+            {
+              "form": "غزلان",
+              "lemma": "غزال"
+            },
+            {
+              "form": "بتركض",
+              "lemma": "ركض"
+            },
+            {
+              "form": "ع",
+              "lemma": "ع"
+            },
+            {
+              "form": "الطريق",
+              "lemma": "طريق"
+            }
+          ]
+        },
+        {
+          "text": "الطريق مغطى بالتلج الابيض",
+          "words": [
+            {
+              "form": "الطريق",
+              "lemma": "طريق"
+            },
+            {
+              "form": "مغطى",
+              "lemma": "مغطى"
+            },
+            {
+              "form": "ب",
+              "lemma": "ب"
+            },
+            {
+              "form": "التلج",
+              "lemma": "تلج"
+            },
+            {
+              "form": "الابيض",
+              "lemma": "ابيض"
+            }
+          ]
+        },
+        {
+          "text": "للغزلان قرون طويلة ع راسها",
+          "words": [
+            {
+              "form": "ل",
+              "lemma": "ل"
+            },
+            {
+              "form": "الغزلان",
+              "lemma": "غزال"
+            },
+            {
+              "form": "قرون",
+              "lemma": "قرن"
+            },
+            {
+              "form": "طويلة",
+              "lemma": "طويل"
+            },
+            {
+              "form": "ع",
+              "lemma": "ع"
+            },
+            {
+              "form": "راسها",
+              "lemma": "راس"
+            }
+          ]
+        },
+        {
+          "text": "ورا الغزلان في جبل فيه شجيرات صغيرة",
+          "words": [
+            {
+              "form": "ورا",
+              "lemma": "ورا"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "غزلان",
+              "lemma": "غزال"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "جبل",
+              "lemma": "جبل"
+            },
+            {
+              "form": "فيه",
+              "lemma": "في"
+            },
+            {
+              "form": "شجيرات",
+              "lemma": "شجيرة"
+            },
+            {
+              "form": "صغيرة",
+              "lemma": "صغير"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Alcune renne corrono sulla strada.",
+          "words": []
+        },
+        {
+          "text": "La strada è coperta di neve bianca.",
+          "words": []
+        },
+        {
+          "text": "Le renne hanno corna lunghe e sottili.",
+          "words": []
+        },
+        {
+          "text": "Il sole è basso e fa ombre scure sulla neve.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Một đàn tuần lộc đang chạy trên đường.",
+          "words": []
+        },
+        {
+          "text": "Con đường phủ đầy tuyết trắng.",
+          "words": []
+        },
+        {
+          "text": "Những con tuần lộc có sừng dài trên đầu.",
+          "words": []
+        },
+        {
+          "text": "Phía sau có một ngọn đồi với vài bụi cây nhỏ.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

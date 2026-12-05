@@ -1,0 +1,235 @@
+{
+  "photo": "yRS0X4NnLPw",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Eine Frau und ein Mann gehen durch eine schmale Gasse.",
+          "words": []
+        },
+        {
+          "text": "Die Frau trägt ein hellgrünes Kleid und weiße Sandalen.",
+          "words": []
+        },
+        {
+          "text": "Der Mann hat ein blaues T-Shirt und eine kurze Hose an.",
+          "words": []
+        },
+        {
+          "text": "Beide halten einen Kaffeebecher in der Hand, und die Wände sind bunt bemalt.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في شب وصبية عم يمشو بزقاق ضيق",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "شب",
+              "lemma": "شب"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "صبية",
+              "lemma": "صبية"
+            },
+            {
+              "form": "عم",
+              "lemma": "عم"
+            },
+            {
+              "form": "يمشو",
+              "lemma": "مشى"
+            },
+            {
+              "form": "ب",
+              "lemma": "ب"
+            },
+            {
+              "form": "زقاق",
+              "lemma": "زقاق"
+            },
+            {
+              "form": "ضيق",
+              "lemma": "ضيق"
+            }
+          ]
+        },
+        {
+          "text": "الصبية لابسة فستان أخضر فاتح",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "صبية",
+              "lemma": "صبية"
+            },
+            {
+              "form": "لابسة",
+              "lemma": "لابس"
+            },
+            {
+              "form": "فستان",
+              "lemma": "فستان"
+            },
+            {
+              "form": "أخضر",
+              "lemma": "أخضر"
+            },
+            {
+              "form": "فاتح",
+              "lemma": "فاتح"
+            }
+          ]
+        },
+        {
+          "text": "الشب لابس تيشيرت أزرق وشورت أبيض",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "شب",
+              "lemma": "شب"
+            },
+            {
+              "form": "لابس",
+              "lemma": "لابس"
+            },
+            {
+              "form": "تيشيرت",
+              "lemma": "تيشيرت"
+            },
+            {
+              "form": "أزرق",
+              "lemma": "أزرق"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "شورت",
+              "lemma": "شورت"
+            },
+            {
+              "form": "أبيض",
+              "lemma": "أبيض"
+            }
+          ]
+        },
+        {
+          "text": "كل واحد منهن معه كاسة قهوة وع الحيطان رسومات ملونة",
+          "words": [
+            {
+              "form": "كل",
+              "lemma": "كل"
+            },
+            {
+              "form": "واحد",
+              "lemma": "واحد"
+            },
+            {
+              "form": "منهن",
+              "lemma": "من"
+            },
+            {
+              "form": "معه",
+              "lemma": "مع"
+            },
+            {
+              "form": "كاسة",
+              "lemma": "كاسة"
+            },
+            {
+              "form": "قهوة",
+              "lemma": "قهوة"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "ع",
+              "lemma": "ع"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "حيطان",
+              "lemma": "حيط"
+            },
+            {
+              "form": "رسومات",
+              "lemma": "رسمة"
+            },
+            {
+              "form": "ملونة",
+              "lemma": "ملون"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Un uomo e una donna camminano in un vicolo stretto.",
+          "words": []
+        },
+        {
+          "text": "La donna porta un vestito verde chiaro.",
+          "words": []
+        },
+        {
+          "text": "L'uomo ha una maglietta blu e dei pantaloncini beige.",
+          "words": []
+        },
+        {
+          "text": "I muri del vicolo sono pieni di graffiti colorati.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Một người đàn ông và một người phụ nữ đang đi trong con hẻm hẹp.",
+          "words": []
+        },
+        {
+          "text": "Cô ấy mặc váy màu xanh lá nhạt và đi dép trắng.",
+          "words": []
+        },
+        {
+          "text": "Anh ấy mặc áo phông xanh dương và quần short màu be.",
+          "words": []
+        },
+        {
+          "text": "Hai bên tường có nhiều tranh graffiti rất nhiều màu.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

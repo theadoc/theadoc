@@ -1,0 +1,235 @@
+{
+  "photo": "J8K3LE30CeA",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Auf dem niedrigen Tisch steht eine weiße Tasse.",
+          "words": []
+        },
+        {
+          "text": "Der Laptop liegt auf dem Holztisch.",
+          "words": []
+        },
+        {
+          "text": "Vor dem Tisch steht ein Stuhl mit grauem Kissen.",
+          "words": []
+        },
+        {
+          "text": "Draußen vor dem großen Fenster sieht man Bäume.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في فنجان أبيض عالطاولة.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "فنجان",
+              "lemma": "فنجان"
+            },
+            {
+              "form": "أبيض",
+              "lemma": "أبيض"
+            },
+            {
+              "form": "ع",
+              "lemma": "ع"
+            },
+            {
+              "form": "الطاولة",
+              "lemma": "طاولة"
+            }
+          ]
+        },
+        {
+          "text": "اللابتوب مسكّر وموجود عالطاولة الخشب.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "لابتوب",
+              "lemma": "لابتوب"
+            },
+            {
+              "form": "مسكّر",
+              "lemma": "مسكّر"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "موجود",
+              "lemma": "موجود"
+            },
+            {
+              "form": "ع",
+              "lemma": "ع"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "طاولة",
+              "lemma": "طاولة"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "خشب",
+              "lemma": "خشب"
+            }
+          ]
+        },
+        {
+          "text": "الكرسي قدّام الطاولة وإلو مخدة رمادية.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "كرسي",
+              "lemma": "كرسي"
+            },
+            {
+              "form": "قدّام",
+              "lemma": "قدّام"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "طاولة",
+              "lemma": "طاولة"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "إلو",
+              "lemma": "ل"
+            },
+            {
+              "form": "مخدة",
+              "lemma": "مخدة"
+            },
+            {
+              "form": "رمادية",
+              "lemma": "رمادي"
+            }
+          ]
+        },
+        {
+          "text": "الحيطان من خشب والشمس بتدخل من الشباك.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "حيطان",
+              "lemma": "حيط"
+            },
+            {
+              "form": "من",
+              "lemma": "من"
+            },
+            {
+              "form": "خشب",
+              "lemma": "خشب"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "شمس",
+              "lemma": "شمس"
+            },
+            {
+              "form": "بتدخل",
+              "lemma": "دخل"
+            },
+            {
+              "form": "من",
+              "lemma": "من"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "شباك",
+              "lemma": "شباك"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Sul tavolino c'è una tazza bianca.",
+          "words": []
+        },
+        {
+          "text": "Il computer portatile è chiuso.",
+          "words": []
+        },
+        {
+          "text": "La sedia grigia è senza gambe e sta sul pavimento.",
+          "words": []
+        },
+        {
+          "text": "Il sole illumina la parete di legno.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Trên bàn có một cái cốc màu trắng.",
+          "words": []
+        },
+        {
+          "text": "Chiếc máy tính xách tay đang đóng trên bàn gỗ.",
+          "words": []
+        },
+        {
+          "text": "Cái ghế màu xám đặt ở trên sàn.",
+          "words": []
+        },
+        {
+          "text": "Ngoài cửa sổ lớn có nhiều cây.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

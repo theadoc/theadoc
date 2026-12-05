@@ -1,0 +1,195 @@
+{
+  "photo": "7mvUxzKBASk",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Vor dem Fenster stehen zwei kleine Hocker.",
+          "words": []
+        },
+        {
+          "text": "Die Wand ist aus orangefarbenen Ziegeln.",
+          "words": []
+        },
+        {
+          "text": "Im Café steht eine große Pflanze mit grünen Blättern.",
+          "words": []
+        },
+        {
+          "text": "Auf dem Fenster steht der Name „Brew & Kitchen“.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في نبتة كبيرة جوا المحل.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "نبتة",
+              "lemma": "نبتة"
+            },
+            {
+              "form": "كبيرة",
+              "lemma": "كبير"
+            },
+            {
+              "form": "جوا",
+              "lemma": "جوا"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "محل",
+              "lemma": "محل"
+            }
+          ]
+        },
+        {
+          "text": "الحيط من طوب برتقالي.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "حيط",
+              "lemma": "حيط"
+            },
+            {
+              "form": "من",
+              "lemma": "من"
+            },
+            {
+              "form": "طوب",
+              "lemma": "طوب"
+            },
+            {
+              "form": "برتقالي",
+              "lemma": "برتقالي"
+            }
+          ]
+        },
+        {
+          "text": "الكرسيين الصغار قدام الشباك.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "كرسيين",
+              "lemma": "كرسي"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "صغار",
+              "lemma": "صغير"
+            },
+            {
+              "form": "قدام",
+              "lemma": "قدام"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "شباك",
+              "lemma": "شباك"
+            }
+          ]
+        },
+        {
+          "text": "على الشباك مكتوب اسم المحل.",
+          "words": [
+            {
+              "form": "على",
+              "lemma": "على"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "شباك",
+              "lemma": "شباك"
+            },
+            {
+              "form": "مكتوب",
+              "lemma": "مكتوب"
+            },
+            {
+              "form": "اسم",
+              "lemma": "اسم"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "محل",
+              "lemma": "محل"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Davanti alla vetrina ci sono due sgabelli.",
+          "words": []
+        },
+        {
+          "text": "Il muro è fatto di mattoni arancioni.",
+          "words": []
+        },
+        {
+          "text": "Dietro il vetro c'è una grande pianta verde.",
+          "words": []
+        },
+        {
+          "text": "Sulla vetrina c'è una scritta bianca.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Có hai cái ghế đẩu nhỏ trước cửa kính.",
+          "words": []
+        },
+        {
+          "text": "Bức tường làm bằng gạch màu cam.",
+          "words": []
+        },
+        {
+          "text": "Trong quán có một cây to với nhiều lá xanh.",
+          "words": []
+        },
+        {
+          "text": "Trên kính có dòng chữ màu trắng.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "photo": "yCCj4ZA6q3g",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Der Sand am Strand ist dunkel.",
+          "words": []
+        },
+        {
+          "text": "Eine Person geht neben dem Wasser.",
+          "words": []
+        },
+        {
+          "text": "Links auf dem Hügel stehen viele weiße und gelbe Häuser.",
+          "words": []
+        },
+        {
+          "text": "Der Himmel über dem Meer ist orange.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "الرمل على الشاطئ أسود",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "رمل",
+              "lemma": "رمل"
+            },
+            {
+              "form": "على",
+              "lemma": "على"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "شاطئ",
+              "lemma": "شاطئ"
+            },
+            {
+              "form": "أسود",
+              "lemma": "أسود"
+            }
+          ]
+        },
+        {
+          "text": "في شخص بيمشي ع الرمل",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "شخص",
+              "lemma": "شخص"
+            },
+            {
+              "form": "بيمشي",
+              "lemma": "مشى"
+            },
+            {
+              "form": "ع",
+              "lemma": "على"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "رمل",
+              "lemma": "رمل"
+            }
+          ]
+        },
+        {
+          "text": "البيوت بيضا وصفرا",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "بيوت",
+              "lemma": "بيت"
+            },
+            {
+              "form": "بيضا",
+              "lemma": "أبيض"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "صفرا",
+              "lemma": "أصفر"
+            }
+          ]
+        },
+        {
+          "text": "السما برتقالية فوق البحر",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "سما",
+              "lemma": "سما"
+            },
+            {
+              "form": "برتقالية",
+              "lemma": "برتقالي"
+            },
+            {
+              "form": "فوق",
+              "lemma": "فوق"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "بحر",
+              "lemma": "بحر"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "La spiaggia è scura e le onde sono bianche.",
+          "words": []
+        },
+        {
+          "text": "Una persona cammina vicino al mare.",
+          "words": []
+        },
+        {
+          "text": "Le case sono sulla collina, a sinistra.",
+          "words": []
+        },
+        {
+          "text": "Il cielo ha delle nuvole arancioni.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Bãi biển có cát màu đen.",
+          "words": []
+        },
+        {
+          "text": "Một người đang đi bên cạnh sóng.",
+          "words": []
+        },
+        {
+          "text": "Những ngôi nhà màu trắng nằm trên đồi.",
+          "words": []
+        },
+        {
+          "text": "Bầu trời trên biển có màu cam.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

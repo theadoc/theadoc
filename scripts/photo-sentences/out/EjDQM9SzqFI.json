@@ -1,0 +1,199 @@
+{
+  "photo": "EjDQM9SzqFI",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Ein weißer Kleinbus steht auf der Straße.",
+          "words": []
+        },
+        {
+          "text": "Zwei Personen gehen vor dem Auto vorbei.",
+          "words": []
+        },
+        {
+          "text": "Hinter dem Auto ist eine dunkle Mauer.",
+          "words": []
+        },
+        {
+          "text": "Über der Mauer sieht man große Bäume und einen blauen Himmel.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في سيارة بيضا واقفة على الطريق.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "سيارة",
+              "lemma": "سيارة"
+            },
+            {
+              "form": "بيضا",
+              "lemma": "أبيض"
+            },
+            {
+              "form": "واقفة",
+              "lemma": "واقف"
+            },
+            {
+              "form": "على",
+              "lemma": "على"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "طريق",
+              "lemma": "طريق"
+            }
+          ]
+        },
+        {
+          "text": "اتنين ماشيين قدام السيارة.",
+          "words": [
+            {
+              "form": "اتنين",
+              "lemma": "اتنين"
+            },
+            {
+              "form": "ماشيين",
+              "lemma": "ماشي"
+            },
+            {
+              "form": "قدام",
+              "lemma": "قدام"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "سيارة",
+              "lemma": "سيارة"
+            }
+          ]
+        },
+        {
+          "text": "وراهم في سور غامق.",
+          "words": [
+            {
+              "form": "ورا",
+              "lemma": "ورا"
+            },
+            {
+              "form": "هم",
+              "lemma": "هم"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "سور",
+              "lemma": "سور"
+            },
+            {
+              "form": "غامق",
+              "lemma": "غامق"
+            }
+          ]
+        },
+        {
+          "text": "فوق السور في شجر كبير وسما زرقا.",
+          "words": [
+            {
+              "form": "فوق",
+              "lemma": "فوق"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "سور",
+              "lemma": "سور"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "شجر",
+              "lemma": "شجر"
+            },
+            {
+              "form": "كبير",
+              "lemma": "كبير"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "سما",
+              "lemma": "سما"
+            },
+            {
+              "form": "زرقا",
+              "lemma": "أزرق"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Un furgone bianco è fermo sulla strada.",
+          "words": []
+        },
+        {
+          "text": "Due persone camminano davanti al furgone.",
+          "words": []
+        },
+        {
+          "text": "Dietro il furgone c'è un muro scuro.",
+          "words": []
+        },
+        {
+          "text": "Gli alberi sono alti e il cielo è azzurro.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Một chiếc xe van màu trắng đang đỗ bên đường.",
+          "words": []
+        },
+        {
+          "text": "Hai người đang đi bộ trước xe.",
+          "words": []
+        },
+        {
+          "text": "Phía sau xe có một bức tường tối màu.",
+          "words": []
+        },
+        {
+          "text": "Trên bức tường có những cái cây cao và bầu trời xanh.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

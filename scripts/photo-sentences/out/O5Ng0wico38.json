@@ -1,0 +1,223 @@
+{
+  "photo": "O5Ng0wico38",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Drei Personen stehen im Schnee.",
+          "words": []
+        },
+        {
+          "text": "Der Mann links trägt eine schwarze Jacke und eine graue Hose.",
+          "words": []
+        },
+        {
+          "text": "Die Frau in der Mitte hat eine graue Mütze und einen rosa Schal.",
+          "words": []
+        },
+        {
+          "text": "Hinter ihnen sind ein See und hohe Berge mit Wolken.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في تلات أشخاص واقفين بالتلج.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "تلات",
+              "lemma": "تلات"
+            },
+            {
+              "form": "أشخاص",
+              "lemma": "شخص"
+            },
+            {
+              "form": "واقفين",
+              "lemma": "واقف"
+            },
+            {
+              "form": "بال",
+              "lemma": "ب"
+            },
+            {
+              "form": "تلج",
+              "lemma": "تلج"
+            }
+          ]
+        },
+        {
+          "text": "الزلمة يلي ع اليسار لابس جاكيت أسود.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "زلمة",
+              "lemma": "زلمة"
+            },
+            {
+              "form": "يلي",
+              "lemma": "يلي"
+            },
+            {
+              "form": "ع",
+              "lemma": "ع"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "يسار",
+              "lemma": "يسار"
+            },
+            {
+              "form": "لابس",
+              "lemma": "لابس"
+            },
+            {
+              "form": "جاكيت",
+              "lemma": "جاكيت"
+            },
+            {
+              "form": "أسود",
+              "lemma": "أسود"
+            }
+          ]
+        },
+        {
+          "text": "الشب اللي بالنص عنده طاقية برتقالية.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "شب",
+              "lemma": "شب"
+            },
+            {
+              "form": "اللي",
+              "lemma": "اللي"
+            },
+            {
+              "form": "ب",
+              "lemma": "ب"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "نص",
+              "lemma": "نص"
+            },
+            {
+              "form": "عنده",
+              "lemma": "عند"
+            },
+            {
+              "form": "طاقية",
+              "lemma": "طاقية"
+            },
+            {
+              "form": "برتقالية",
+              "lemma": "برتقالي"
+            }
+          ]
+        },
+        {
+          "text": "ورا الناس في بحيرة وجبال كبيرة.",
+          "words": [
+            {
+              "form": "ورا",
+              "lemma": "ورا"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "ناس",
+              "lemma": "ناس"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "بحيرة",
+              "lemma": "بحيرة"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "جبال",
+              "lemma": "جبل"
+            },
+            {
+              "form": "كبيرة",
+              "lemma": "كبير"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Tre persone sono in piedi sulla neve.",
+          "words": []
+        },
+        {
+          "text": "La donna al centro porta una sciarpa rosa.",
+          "words": []
+        },
+        {
+          "text": "L'uomo a destra ha un cappello arancione.",
+          "words": []
+        },
+        {
+          "text": "Dietro di loro c'è un lago con delle montagne.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Ba người đang đứng trên tuyết.",
+          "words": []
+        },
+        {
+          "text": "Người đàn ông ở giữa đội mũ màu cam.",
+          "words": []
+        },
+        {
+          "text": "Cô gái bên trái quàng một chiếc khăn màu hồng.",
+          "words": []
+        },
+        {
+          "text": "Phía sau có một cái hồ và những ngọn núi cao.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

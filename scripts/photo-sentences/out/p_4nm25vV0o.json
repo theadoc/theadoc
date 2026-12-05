@@ -1,0 +1,207 @@
+{
+  "photo": "p_4nm25vV0o",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Zwei Gleise laufen gerade durch den Wald.",
+          "words": []
+        },
+        {
+          "text": "Links und rechts stehen viele grüne Bäume.",
+          "words": []
+        },
+        {
+          "text": "Zwischen den Schienen liegen kleine Steine.",
+          "words": []
+        },
+        {
+          "text": "Das Bild sieht von oben auf die Gleise.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في سكتين قطار بيمشوا مستقيم بين الشجر.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "سكتين",
+              "lemma": "سكة"
+            },
+            {
+              "form": "قطار",
+              "lemma": "قطار"
+            },
+            {
+              "form": "بيمشوا",
+              "lemma": "مشى"
+            },
+            {
+              "form": "مستقيم",
+              "lemma": "مستقيم"
+            },
+            {
+              "form": "بين",
+              "lemma": "بين"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "شجر",
+              "lemma": "شجر"
+            }
+          ]
+        },
+        {
+          "text": "الشجر أخضر وكتير عالجهتين.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "شجر",
+              "lemma": "شجر"
+            },
+            {
+              "form": "أخضر",
+              "lemma": "أخضر"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "كتير",
+              "lemma": "كتير"
+            },
+            {
+              "form": "ع",
+              "lemma": "على"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "جهتين",
+              "lemma": "جهة"
+            }
+          ]
+        },
+        {
+          "text": "بين السكتين في حجار صغيرة.",
+          "words": [
+            {
+              "form": "بين",
+              "lemma": "بين"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "سكتين",
+              "lemma": "سكة"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "حجار",
+              "lemma": "حجر"
+            },
+            {
+              "form": "صغيرة",
+              "lemma": "صغير"
+            }
+          ]
+        },
+        {
+          "text": "ما في قطار عالسكة.",
+          "words": [
+            {
+              "form": "ما",
+              "lemma": "ما"
+            },
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "قطار",
+              "lemma": "قطار"
+            },
+            {
+              "form": "ع",
+              "lemma": "على"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "سكة",
+              "lemma": "سكة"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "La ferrovia passa in mezzo agli alberi.",
+          "words": []
+        },
+        {
+          "text": "Gli alberi sono verdi e molto alti.",
+          "words": []
+        },
+        {
+          "text": "Ci sono due binari paralleli.",
+          "words": []
+        },
+        {
+          "text": "Non c'è nessun treno sui binari.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Đường ray chạy thẳng giữa khu rừng.",
+          "words": []
+        },
+        {
+          "text": "Hai bên đường có rất nhiều cây xanh.",
+          "words": []
+        },
+        {
+          "text": "Trên đường ray không có tàu.",
+          "words": []
+        },
+        {
+          "text": "Những viên đá nhỏ nằm cạnh đường ray.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}

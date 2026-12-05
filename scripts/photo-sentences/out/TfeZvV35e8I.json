@@ -1,0 +1,235 @@
+{
+  "photo": "TfeZvV35e8I",
+  "level": "A2",
+  "model": "sonnet",
+  "descriptions": [
+    {
+      "language": "German",
+      "sentences": [
+        {
+          "text": "Zwei Kinder stehen auf einem Kiesweg.",
+          "words": []
+        },
+        {
+          "text": "Das linke Kind trägt einen braunen Hut und ein rotes T-Shirt.",
+          "words": []
+        },
+        {
+          "text": "Das rechte Kind hat einen grünen Helm auf dem Kopf.",
+          "words": []
+        },
+        {
+          "text": "Viele Seifenblasen fliegen vor den Bäumen und neben dem Auto.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Levantine Arabic",
+      "sentences": [
+        {
+          "text": "في ولدين واقفين ع الحصى.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "ولدين",
+              "lemma": "ولد"
+            },
+            {
+              "form": "واقفين",
+              "lemma": "واقف"
+            },
+            {
+              "form": "ع",
+              "lemma": "ع"
+            },
+            {
+              "form": "الحصى",
+              "lemma": "حصى"
+            }
+          ]
+        },
+        {
+          "text": "الولد اللي ع اليسار لابس قبعة بنية.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "ولد",
+              "lemma": "ولد"
+            },
+            {
+              "form": "اللي",
+              "lemma": "اللي"
+            },
+            {
+              "form": "ع",
+              "lemma": "ع"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "يسار",
+              "lemma": "يسار"
+            },
+            {
+              "form": "لابس",
+              "lemma": "لابس"
+            },
+            {
+              "form": "قبعة",
+              "lemma": "قبعة"
+            },
+            {
+              "form": "بنية",
+              "lemma": "بني"
+            }
+          ]
+        },
+        {
+          "text": "الولد التاني حاطط خوذة خضرا ع راسه.",
+          "words": [
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "ولد",
+              "lemma": "ولد"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "تاني",
+              "lemma": "تاني"
+            },
+            {
+              "form": "حاطط",
+              "lemma": "حاطط"
+            },
+            {
+              "form": "خوذة",
+              "lemma": "خوذة"
+            },
+            {
+              "form": "خضرا",
+              "lemma": "أخضر"
+            },
+            {
+              "form": "ع",
+              "lemma": "ع"
+            },
+            {
+              "form": "راسه",
+              "lemma": "راس"
+            }
+          ]
+        },
+        {
+          "text": "في فقاعات كتير بالهوا وسيارة زرقا ورا الولاد.",
+          "words": [
+            {
+              "form": "في",
+              "lemma": "في"
+            },
+            {
+              "form": "فقاعات",
+              "lemma": "فقاعة"
+            },
+            {
+              "form": "كتير",
+              "lemma": "كتير"
+            },
+            {
+              "form": "ب",
+              "lemma": "ب"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "هوا",
+              "lemma": "هوا"
+            },
+            {
+              "form": "و",
+              "lemma": "و"
+            },
+            {
+              "form": "سيارة",
+              "lemma": "سيارة"
+            },
+            {
+              "form": "زرقا",
+              "lemma": "أزرق"
+            },
+            {
+              "form": "ورا",
+              "lemma": "ورا"
+            },
+            {
+              "form": "ال",
+              "lemma": "ال"
+            },
+            {
+              "form": "ولاد",
+              "lemma": "ولد"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "Italian",
+      "sentences": [
+        {
+          "text": "Due bambini stanno in piedi su una strada di ghiaia.",
+          "words": []
+        },
+        {
+          "text": "Ognuno tiene in mano un gioco per fare le bolle di sapone.",
+          "words": []
+        },
+        {
+          "text": "Il bambino a sinistra ha dei pantaloncini di jeans chiari.",
+          "words": []
+        },
+        {
+          "text": "Dietro di loro ci sono alberi alti e un'auto scura.",
+          "words": []
+        }
+      ]
+    },
+    {
+      "language": "Vietnamese",
+      "sentences": [
+        {
+          "text": "Hai em bé đang đứng trên đường sỏi.",
+          "words": []
+        },
+        {
+          "text": "Em bé bên trái đội một cái mũ nâu.",
+          "words": []
+        },
+        {
+          "text": "Em bé bên phải mặc áo phông màu xám và quần short xanh.",
+          "words": []
+        },
+        {
+          "text": "Có rất nhiều bong bóng xà phòng bay quanh hai em.",
+          "words": []
+        }
+      ]
+    }
+  ]
+}
