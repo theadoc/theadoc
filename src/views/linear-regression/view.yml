@@ -1,0 +1,5 @@
+title: Fit a regression line
+description: Tilt and shift a line through a cloud of points to find the smallest total area of the residual squares.
+tags: [mathematics, statistics, linear regression, least squares]
+setup: none
+settings: none

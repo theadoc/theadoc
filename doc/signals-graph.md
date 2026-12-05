@@ -117,8 +117,8 @@ Values: Wikidata item ID of a place (country, city or capital), e.g. Q36 for Pol
 
 Views report their manifest `tags` as `topic:` refs. Topics shared by several views:
 
-- `topic:mathematics`: bezier, imaginary-numbers, mse, squared-errors, rounding, matrix-multiplication, area-under-curve, cohens-kappa, cronbachs-alpha, matthews-correlation-coefficient, roc-auc, time-frequency-domain, wave-reading
-- `topic:statistics`: mse, squared-errors, half-life-regression, cohens-kappa, cronbachs-alpha, matthews-correlation-coefficient, roc-auc
+- `topic:mathematics`: bezier, imaginary-numbers, mse, squared-errors, rounding, matrix-multiplication, area-under-curve, cohens-kappa, cronbachs-alpha, linear-regression, matthews-correlation-coefficient, roc-auc, time-frequency-domain, wave-reading
+- `topic:statistics`: mse, squared-errors, half-life-regression, cohens-kappa, cronbachs-alpha, linear-regression, matthews-correlation-coefficient, roc-auc
 - `topic:languages`: minimal-pairs-practice, tatoeba-reading, photo-reading, tprboard, typing-practice
 - `topic:geography`: world-map, history-map, city-map, flags-practice
 - `topic:vocabulary`: tatoeba-reading, photo-reading, tprboard, typing-practice
@@ -139,7 +139,7 @@ Views report their manifest `tags` as `topic:` refs. Topics shared by several vi
 
 Topics that appear together in more than one view:
 
-- `topic:mathematics` with `topic:statistics`: 6 views
+- `topic:mathematics` with `topic:statistics`: 7 views
 - `topic:languages` with `topic:vocabulary`: 4 views
 - `topic:geography` with `topic:maps`: 3 views
 - `topic:amplitude` with `topic:frequency`: 2 views

@@ -1,0 +1,19 @@
+<h1>Fit a regression line</h1>
+<p class="intro">Each square spans the vertical gap from a point to your line. Adjust the line to make the squares’ total area as small as possible.</p>
+<div class="workbench">
+  <svg id="plot" viewBox="0 0 420 340" role="img" aria-label="Scatterplot with your line in blue and the squared gaps shaded in orange">
+    <g id="grid"></g><g id="squares"></g><path id="line"></path><g id="points"></g>
+  </svg>
+  <div class="panel">
+    <label for="slope">Slope <output for="slope" id="slope-value"></output></label>
+    <input id="slope" type="range" min="-1.5" max="1.5" step="0.05" value="0">
+    <label for="intercept">Height at x = 0 <output for="intercept" id="intercept-value"></output></label>
+    <input id="intercept" type="range" min="-3" max="3" step="0.05" value="0">
+    <div class="score" role="status">
+      <span>Total square area</span>
+      <strong id="total"></strong>
+      <span id="gap"></span>
+    </div>
+    <button id="new" type="button">New points</button>
+  </div>
+</div>
