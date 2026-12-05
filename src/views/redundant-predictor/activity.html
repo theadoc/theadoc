@@ -1,5 +1,9 @@
 <div id="app">
-  <section id="stage" aria-label="3D scene: data points over the x₁–x₂ floor and the fitted plane">
+  <section id="stage" aria-label="3D scene">
+    <div id="views" role="group" aria-label="What the 3D scene shows">
+      <button type="button" data-view="data" aria-pressed="true">Data</button>
+      <button type="button" data-view="bowl" aria-pressed="false">Error bowl</button>
+    </div>
     <p id="caption" aria-live="polite"></p>
     <p id="no-webgl" hidden>This view needs WebGL, which this browser does not offer.</p>
   </section>
@@ -13,19 +17,38 @@
     <p id="equation" aria-live="polite"></p>
 
     <figure>
-      <svg id="coefficients" viewBox="0 0 260 250" aria-label="Coefficient plane: b₁ to the right, b₂ up, with contour lines of the squared error">
-        <defs><clipPath id="plot-clip"><rect x="34" y="8" width="218" height="210"/></clipPath></defs>
+      <svg id="coefficients" viewBox="0 0 260 250" aria-label="Coefficient plane: b₁ to the right, b₂ up, with rings of equal squared error">
+        <defs><clipPath id="plot-clip"><rect x="34" y="8" width="210" height="210"/></clipPath></defs>
         <g id="axes"></g>
-        <g id="contours" clip-path="url(#plot-clip)"></g>
+        <g clip-path="url(#plot-clip)">
+          <g id="contours"></g>
+          <g id="valleys"></g>
+          <g id="spread-axes"></g>
+          <g id="repeats"></g>
+        </g>
+        <g id="truth" hidden><path d="M-5 -5L5 5M-5 5L5 -5"/><text x="7" y="-6">true</text></g>
         <circle id="best" r="4"/>
         <circle id="handle" r="8" tabindex="0" role="slider" aria-label="Coefficients b₁ and b₂: arrow keys move them"/>
       </svg>
-      <figcaption>Drag the dot to choose b₁ and b₂. Rings mark equal squared error; b₀ always follows the best value.</figcaption>
+      <figcaption>
+        <span>Drag the dot to choose b₁ and b₂</span>
+        <button type="button" id="repeat" aria-pressed="false">Repeat 200×</button>
+      </figcaption>
     </figure>
 
+    <div class="tilts">
+      <figure class="tilt" style="--color: var(--wide)">
+        <figcaption><span class="key"></span>along the wide spread</figcaption>
+        <svg id="tilt-wide" viewBox="0 0 140 84" aria-hidden="true"><path class="base"/><path class="curve"/><circle r="5.5" tabindex="0" role="slider" aria-label="Tilt along the wide spread"/></svg>
+      </figure>
+      <figure class="tilt" style="--color: var(--thin)">
+        <figcaption><span class="key"></span>along the thin spread</figcaption>
+        <svg id="tilt-thin" viewBox="0 0 140 84" aria-hidden="true"><path class="base"/><path class="curve"/><circle r="5.5" tabindex="0" role="slider" aria-label="Tilt along the thin spread"/></svg>
+      </figure>
+    </div>
+
     <div class="score" role="status">
-      <span>Squared error</span>
-      <strong id="sse"></strong>
+      <span>Squared error <strong id="sse"></strong></span>
       <span id="gap"></span>
     </div>
     <div class="buttons">

@@ -73,7 +73,7 @@ Values: A view's manifest tag, reported through the runtime's `topics`
 - Emitted by **cronbachs-alpha**: a cell, preset or reverse-scoring changes (effort 0.3, unscored)
 - Emitted by **flags-practice**: the first answer to a flag; score 1 if correct, else 0
 - Emitted by **matthews-correlation-coefficient**: a preset is chosen or a count changes (effort 0.3, unscored)
-- Emitted by **redundant-predictor**: the coefficients are dragged or the overlap between the predictors changes (effort 0.3, unscored)
+- Emitted by **redundant-predictor**: the coefficients, the overlap between the predictors, the 3D scene or the repeats change (effort 0.3, unscored)
 - Emitted by **roc-auc**: the threshold moves (effort 0.3, unscored)
 - Emitted by **time-frequency-domain**: a wave parameter or the viewpoint changes (effort 0.3, unscored)
 - Emitted by **tprboard**: a task is completed (effort 0.6); score 1 unless a wrong item was touched
