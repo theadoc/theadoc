@@ -1,6 +1,6 @@
 import { datasetSetup } from 'theadoc';
 import { progress as store, datasetSession, loadProblem, normalizeRef, observe, query, topics } from 'theadoc';
-import { byPhoto, lastRead, photoHints, pickPhoto } from './picker.mjs';
+import { byPhoto, lastRead, pickSentence, sentenceHint } from './picker.mjs';
 
 /**
  * @typedef {import('./picker.mjs').Sentence} Sentence
@@ -10,7 +10,7 @@ import { byPhoto, lastRead, photoHints, pickPhoto } from './picker.mjs';
  *   meta: Meta, sentences: Sentence[], photos: Map<string, Photo>, byPhoto: Map<string, number[]>,
  *   pack: import('theadoc').Pack,
  * }} Language
- * @typedef {{ photo: string, step: number }} Card step indexes the photo's sentences
+ * @typedef {import('./picker.mjs').Card} Card
  */
 
 const EASY = 3;
@@ -73,7 +73,7 @@ const begin = () => datasetSession({
 /** The signal namespace of the language's words, such as `ita-word`. @param {Language} language */
 const wordNamespace = language => `${language.meta.language}-word`;
 
-/** The first sentence of a newly picked photo. @returns {Promise<Card | undefined>} */
+/** A sentence on another photo. @returns {Promise<Card | undefined>} */
 async function nextCard() {
   if (!data) return undefined;
   const language = data;
@@ -92,9 +92,8 @@ async function nextCard() {
       if (hint) byWord.set(word, hint);
     }
   }
-  const photo = pickPhoto([...language.byPhoto.keys()], lastRead(store.read(), language.meta.language),
-    photoHints(language.sentences, byWord), { current: current?.photo });
-  return photo ? { photo, step: 0 } : undefined;
+  return pickSentence(language.byPhoto, lastRead(store.read(), language.meta.language),
+    index => sentenceHint(language.sentences[index], byWord), { current: current?.photo });
 }
 
 /** @param {Card | undefined} next @param {AbortSignal} [signal] */
@@ -125,9 +124,8 @@ async function show(next, signal) {
 
 function progressLine() {
   if (!data || !current) return;
-  const steps = data.byPhoto.get(current.photo)?.length ?? 0;
   const read = store.read().filter(entry => /** @type {{ language?: string }} */ (entry.data)?.language === data?.meta.language).length;
-  node('progress').textContent = `${data.meta.name} · sentence ${current.step + 1} of ${steps} · ${read} read`;
+  node('progress').textContent = `${data.meta.name} · ${read} read`;
 }
 
 /** @param {number} level 0 missed, 1 partly, 2 got it, 3 easy */
@@ -142,10 +140,9 @@ async function grade(level) {
   observe({ about: topics, score });
   const refs = sentence.words.map(word => `${wordNamespace(language)}:${word}`);
   for (let i = 0; i < refs.length; i += 32) observe({ about: refs.slice(i, i + 32), score });
-  const steps = language.byPhoto.get(at.photo)?.length ?? 0;
   busy = true;
   try {
-    await show(at.step + 1 < steps ? { photo: at.photo, step: at.step + 1 } : await nextCard());
+    await show(await nextCard());
   } finally {
     busy = false;
   }

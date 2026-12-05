@@ -1,14 +1,14 @@
 # Photo reading
 
-The learner sees a photo and one simple sentence about it in the language they're learning, and rates how much they understood: Missed it, Partly, Got it or Easy (keys 1–4). There is no translation; the photo is the help. A photo's sentences come one after another with the photo staying on screen, then the next photo is picked.
+The learner sees a photo and one simple sentence about it in the language they're learning, and rates how much they understood: Missed it, Partly, Got it or Easy (keys 1–4). There is no translation; the photo is the help. Every rating moves on to a sentence about another photo.
 
-## Choosing the next photo
+## Choosing the next sentence
 
-`picker.mjs` picks at random among photos not read in this language in the last 14 days; when every photo was read recently, it takes the one read longest ago. Each photo's weight is 1 plus how much other views saw the learner struggle with its words (`query` on `<lang>-word`, summed over the photo's distinct words). The current photo is never picked again right away.
+`picker.mjs` picks at random among the sentences on other photos than the current one that were not read in this language in the last 14 days. A photo seen recently can come back with a sentence not yet read. When every sentence was read recently, it takes the one read longest ago. Each sentence's weight is 1 plus how much other views saw the learner struggle with its words (`query` on `<lang>-word`, summed over the sentence's distinct words).
 
 ## Progress and signals
 
-Each grade appends `{ language, photo, sentence, grade, words }` to progress. The scoped state `card` keeps the current photo and sentence for Resume.
+Each grade appends `{ language, photo, sentence, grade, words }` to progress. `sentence` is the sentence's index among its photo's sentences. The scoped state `card` keeps the current photo and sentence for Resume.
 
 Each grade reports the view's topics and every word of the sentence as `<lang>-word:<lemma>`, all scored grade / 3. Italian and Vietnamese use the same lemmas as Sentence reading, so the two views see each other's words.
 
