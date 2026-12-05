@@ -43,6 +43,8 @@ The site host validates each observation, stamps the reporting view as its sourc
 
 ## Declarations
 
+Local view generation asks models for these declarations through `scripts/view-generation-contract.md`. Keep it in step with this section.
+
 A view declares the namespaces it emits and reads in `view.yml`. The notes say what the signal means, for people and agents choosing what to read:
 
 ```yaml

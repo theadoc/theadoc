@@ -38,6 +38,8 @@ libraries: [d3, theadoc/srs]
 
 `observe({ about, effort, score })` reports what the learner did with which things, named by refs such as `topic:bezier curves` or `wikidata:Q36`. `await query({ ns })` returns summaries of other views’ signals. Declare both in the manifest’s `signals`. See [Learning signals](signals.md) and the namespaces in use in [signals-graph.md](signals-graph.md). Signals should affect presentation or selection. The view owns review evidence and scoring.
 
+Local view generation gives models a short version of these rules in `scripts/view-generation-contract.md`. Update it when the runtime or the manifest changes.
+
 `state.get(key)` and `state.set(key, value)` keep preferences. The host scopes progress and preferences to the current view and profile. Olymp sync uses theadoc’s own keys. Guest progress starts in a fresh IndexedDB store.
 
 ## Manifest

@@ -1,12 +1,25 @@
 # Local view generation
 
 Run these commands from the repo root after installing Node dependencies.
-Start Ollama with `qwen3.5:4b` and/or `qwen3.5:9b` available. An
+Start Ollama with at least one of the models below available. An
 embedding model such as `embeddinggemma` or `qwen3-embedding` enables
 semantic example retrieval. Without one, retrieval falls back to term
 overlap. The runner uses local Chrome, or the executable in `CHROME_PATH`.
 Set `VIZINT_OLLAMA_URL` to override `http://localhost:11434`. Set
 `VIZINT_EMBED_MODEL` to choose the embedding model.
+
+## Models
+
+| Model | Notes |
+| --- | --- |
+| `qwen3.5:4b` | The default. Fits in 8 GB of VRAM and answers within the default 120 s budget. |
+| `qwen3.5:9b` | Slower and somewhat stronger. Still fits in the default budget. |
+| `qwen4:35b-a3b` | A mixture-of-experts model with about 3B parameters active per token. Ollama reports vision, tools and thinking. On an 8 GB laptop GPU, about 5 GB sits in VRAM and the rest in RAM, which gives roughly 8–9 tokens/s. A full draft then takes several minutes, so give it `--budget 1800`. |
+
+Each attempt records `tokensPerSecond` and `promptTokensPerSecond` in
+its `result.json`. Use them to choose a budget for a new model or
+machine. Experiments that the newer models make possible are listed in
+[view-generation-next.md](view-generation-next.md).
 
 ```sh
 mise run gen "Show how changing the mass affects a spring's oscillation"
@@ -14,7 +27,7 @@ mise run gen "Show how changing the mass affects a spring's oscillation"
 
 Use `mise run gen --brief /path/to/brief.txt` for a prompt saved in a file.
 `gen` draws three samples with a retrieved example view and keeps every
-draft. It exits nonzero if no sample loads and type-checks. It accepts the
+draft. Add `--model qwen4:35b-a3b --budget 1800` to use another model. It exits nonzero if no sample loads and type-checks. It accepts the
 same arm options as an evaluation, for example `--samples 5`,
 `--examples none` or `--repair once`.
 
@@ -23,7 +36,12 @@ same arm options as an evaluation, for example `--samples 5`,
 Each sample goes through the same pipeline:
 
 1. The model replies with four fenced blocks: a JSON header (title, intro,
-   libraries), then HTML, CSS and JavaScript. The `json` reply format
+   tags, signals, libraries), then HTML, CSS and JavaScript. The rules it
+   is given live in
+   [`scripts/view-generation-contract.md`](../../scripts/view-generation-contract.md).
+   They cover the `theadoc` runtime (`observe`, `progress`, `state`) and
+   the manifest. Keep that file short: small models read all of it on
+   every call. The `json` reply format
    (structured output with escaped code) remains available as an arm option.
 2. The typing codemod in
    [`scripts/activity-codemod.mjs`](../../scripts/activity-codemod.mjs)
@@ -37,6 +55,11 @@ Each sample goes through the same pipeline:
    The model's original is kept as `activity.raw.js`.
 3. Strict `checkJs`, a syntax check, and a sandboxed offline browser load
    follow. Benchmark fixtures also assert numbers and interactions.
+4. A manifest check validates the tags and signals. It compares the
+   declared namespaces with the code's `observe` and `query` calls, as
+   `npm run check:views` does for checked-in views. A failing manifest
+   does not lower the tier, but the draft is not accepted and repair
+   gets the diagnostic.
 
 The result is one tier:
 
@@ -47,10 +70,11 @@ The result is one tier:
 | starts | The activity loads without errors. Custom briefs top out here, since they have no interaction checks. |
 | broken | Anything else. |
 
-A custom-brief draft counts as accepted when it starts and type-checks.
-Review a draft's code, visuals and teaching content before copying it into
-`src/views/<slug>/`. Add a description and tags, then run `npm run check:views`
-and `mise run build` before publishing.
+A custom-brief draft counts as accepted when it starts, type-checks and
+has a valid manifest. Review a draft's code, visuals and teaching content
+before copying it into `src/views/<slug>/`. Check its description, tags
+and signals, then run `npm run check:views` and `mise run build` before
+publishing.
 
 `node scripts/activity-codemod.mjs --report` re-checks every saved draft with the current
 codemod, without model calls. Use it after changing the codemod.
@@ -68,12 +92,13 @@ brief, and compares up to four arms. An arm is a generation setup:
 | `temperature` | 0–1.5; sample *k* uses seed *k*·1000 | 0.7 |
 | `repair` | `none`, `once`, `loop` | `none` |
 | `format` | `fenced`, `json` | `fenced` |
+| `budget` | 30–3600 seconds for a sample's follow-up calls; also raises the per-call timeout above 300 s | 120 |
 
 For each fixture, the runner shuffles the arm order and records it. Then it
 draws every sample of every arm. `checked-in` runs the repository's own view
 for a fixture that has one, as a control. `repair once` sends the best draft
 and its diagnostics back once. `repair loop` allows three follow-up calls
-within 120 seconds and may escalate to thinking mode.
+within the arm's budget and may escalate to thinking mode.
 
 Example views:
 
