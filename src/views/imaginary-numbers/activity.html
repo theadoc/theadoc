@@ -1,4 +1,3 @@
-<nav id="steps" aria-label="Steps"></nav>
 <div id="app">
   <svg id="plane" viewBox="0 0 440 440" role="img" aria-labelledby="caption">
     <defs>
@@ -15,28 +14,27 @@
     <path id="trail"/>
     <line id="ghost" x1="220" y1="220" x2="220" y2="220" marker-end="url(#ghost-head)"/>
     <line id="arrow" x1="220" y1="220" x2="220" y2="220" marker-end="url(#head)"/>
-    <circle id="answer" r="16" hidden/>
-    <circle id="point" r="9"/>
+    <circle id="point" r="9" tabindex="0" role="slider" aria-label="The number. Drag it, or use the arrow keys to move it."/>
     <text id="label" text-anchor="middle" dominant-baseline="middle"></text>
-    <g id="guess" tabindex="0" role="slider" aria-label="Your prediction. Use the arrow keys to move it." hidden>
-      <circle r="15" class="target"/>
-      <circle r="8"/>
-    </g>
   </svg>
 
-  <section id="text" aria-live="polite">
-    <h2 id="title"></h2>
-    <div id="body"></div>
-    <div id="ops" role="group" aria-label="Multiply"></div>
-    <p id="caption"></p>
-    <div id="practice-controls" hidden>
-      <button type="button" id="check">Check</button>
-      <button type="button" id="another" hidden>Another one</button>
-      <p id="tally"></p>
+  <section id="text">
+    <h2>Multiplying as turning</h2>
+    <p>Draw a number as an arrow from zero. Multiplying by −1 sends it to the other side of zero: picture it as a half turn.</p>
+    <p>No number on the line gives −1 when multiplied by itself: a positive times a positive is positive, and a negative times a negative too.
+      Two equal steps that together make a half turn would each be a quarter turn, and a quarter turn leaves the line.</p>
+    <p>So add a second line through zero, at a right angle, and call the number one step up <b>i</b>.
+      Multiplying by i turns any arrow a quarter turn counterclockwise and keeps its distance from zero.
+      Twice is a half turn, so i&nbsp;×&nbsp;i&nbsp;=&nbsp;−1.</p>
+    <p>Drag the point anywhere, such as to 2&nbsp;+&nbsp;i, two steps right and one up, and turn it.</p>
+    <div id="ops" role="group" aria-label="Multiply">
+      <button type="button" class="op" data-op="-1">× (−1)</button>
+      <button type="button" class="op" data-op="i">× i</button>
+      <button type="button" class="op" data-op="-i">× (−i)</button>
     </div>
-    <div id="pager">
-      <button type="button" id="back">Back</button>
-      <button type="button" id="next">Next</button>
-    </div>
+    <p id="caption" aria-live="polite"></p>
+    <p class="aside">The numbers on the vertical line are called imaginary, an old name from when they seemed suspicious, as negative numbers once did.
+      With the familiar numbers they make up the complex numbers, which add and multiply by the usual rules;
+      only, you can no longer say which of two of them is bigger.</p>
   </section>
 </div>

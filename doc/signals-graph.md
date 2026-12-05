@@ -61,7 +61,7 @@ Values: A view's manifest tag, reported through the runtime's `topics`
 - Emitted by **bezier**: a control point moves (effort 0.3, unscored)
 - Emitted by **tatoeba-reading**: a sentence is graded; score is the grade out of 3
 - Emitted by **photo-reading**: a sentence is graded; score is the grade out of 3
-- Emitted by **imaginary-numbers**: a number is turned or dragged (effort 0.3, unscored); a prediction is checked, score 1 if it is right, else 0
+- Emitted by **imaginary-numbers**: a number is turned or dragged (effort 0.3, unscored)
 - Emitted by **mse**: a point is dragged (effort 0.3, unscored)
 - Emitted by **squared-errors**: a point is dragged (effort 0.3, unscored)
 - Emitted by **rounding**: an answer is chosen; score 1 if correct, else 0
