@@ -1,0 +1,19 @@
+# The rows of the front page, top to bottom. See scripts/home-rows.mjs.
+#   recent:  views this learner opened lately, filled in by the browser
+#   added:   newest views, by the commit that added them
+#   updated: views whose code changed after they were added, not shown as new
+#   views:   a hand-picked list, in this order
+#   tags:    one row per tag, views in catalog order
+limit: 20                     # most cards in a row; a row may set its own
+rows:
+  - { kind: recent, title: Continue where you left off }
+  - { kind: added, title: New, limit: 8 }
+  - { kind: updated, title: Recently updated, limit: 8 }
+  - kind: views
+    title: "fMRI: from signal to statistics"
+    views: [brain-atlas, wave-reading, time-frequency-domain, imaginary-numbers,
+      mri-spin-phase, frequency-encoding, k-space, fmri-activation, matrix-multiplication,
+      linear-regression, squared-errors, mse, redundant-predictor, roc-auc,
+      matthews-correlation-coefficient]
+  - kind: tags
+    tags: [mathematics, statistics, physics, languages, geography]

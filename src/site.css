@@ -4,6 +4,8 @@
 @source "./shared/account.mjs";
 @source "./shared/search.mjs";
 @source "./shared/me.mjs";
+@source "./shared/card.mjs";
+@source "./shared/home.mjs";
 
 @plugin "daisyui" {
   themes: corporate --default;
@@ -140,3 +142,34 @@
 @media (forced-colors: active) {
   .view-fab, .view-drawer, .view-toast { border-color: CanvasText; }
 }
+
+/* Front page rows: cards in one line that scroll sideways and snap to a card.
+   On small screens a row runs to the screen edges. Works without JavaScript;
+   src/shared/home.mjs adds arrow buttons for mouse users. */
+.home-section { min-width: 0; }
+.home-scroller { position: relative; }
+.home-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(17rem, 78vw);
+  gap: 1rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1rem;
+  scrollbar-width: thin;
+  margin-inline: -1rem;
+  padding: .25rem 1rem .75rem;
+}
+@media (min-width: 40rem) {
+  .home-row { margin-inline: -2rem; padding-inline: 2rem; scroll-padding-inline: 2rem; }
+}
+.home-card { scroll-snap-align: start; }
+.home-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  translate: 0 -50%;
+}
+.home-arrow[data-step="-1"] { left: -.75rem; }
+.home-arrow[data-step="1"] { right: -.75rem; }

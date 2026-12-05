@@ -9,6 +9,8 @@ import { validateInteractionMarkup } from '../src/view-interactions.mjs';
 import { readActivityScript } from './activity-script.mjs';
 import { escapeHTML, writeLearningPages } from './learning-pages.mjs';
 import { buildGraph } from './signals-graph.mjs';
+import { loadHomeRows } from './home-rows.mjs';
+import { cardHTML } from '../src/shared/card.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
@@ -127,18 +129,18 @@ function pageHead(title, prefix, script = '', meta = {}) {
 </head>`;
 }
 
-function page(title, prefix, body, script = '', meta = {}) {
+function page(title, prefix, body, script = '', meta = {}, width = 'max-w-4xl') {
   return `${pageHead(title, prefix, script, meta)}
 <body class="min-h-screen bg-base-200/55 text-base-content antialiased">
   <header class="border-b border-base-300 bg-base-100">
-    <nav class="navbar mx-auto min-h-16 max-w-4xl justify-between px-4 sm:px-8" aria-label="Main">
+    <nav class="navbar mx-auto min-h-16 ${width} justify-between px-4 sm:px-8" aria-label="Main">
       <a class="brand-mark rounded-md text-primary" href="${prefix || './'}">${brand('theadoc.svg')}</a>
       <button id="account-open" class="btn btn-outline btn-sm" type="button" aria-haspopup="dialog" aria-controls="account-dialog" disabled>
         ${icon('user-round')} <span id="account-label">Sign in</span>
       </button>
     </nav>
   </header>
-  <main class="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">${body}</main>
+  <main class="mx-auto ${width} px-4 py-8 sm:px-8 sm:py-12">${body}</main>
   ${accountDialog()}
 </body>
 </html>
@@ -307,6 +309,22 @@ for (const entry of entries) {
   await writeFile(new URL('index.html', path), viewPage(entry));
 }
 
+// The front page: rows of cards that scroll sideways. See src/home.yml.
+const homeRows = loadHomeRows(entries, root);
+function homeRow({ kind, title, views, more, limit }, index) {
+  const id = `row-${index}`;
+  const cards = views.map(({ slug, title, description, preview }) =>
+    cardHTML({ path: `${slug}/`, title, description, preview: preview ? `${slug}/preview.png` : undefined }));
+  return `
+  <section class="home-section" aria-labelledby="${id}"${kind === 'recent' ? ` data-row="recent" data-limit="${limit}" hidden` : ''}>
+    <div class="flex items-baseline justify-between gap-4">
+      <h2 id="${id}" class="text-xl font-semibold">${escapeHTML(title)}</h2>
+      ${more ? `<a class="link link-primary shrink-0 text-sm" href="./${escapeHTML(more)}">See all</a>` : ''}
+    </div>
+    <div class="home-scroller mt-3"><ul class="home-row">${cards.join('')}</ul></div>
+  </section>`;
+}
+
 const tagCounts = new Map();
 for (const entry of entries) {
   for (const tag of new Set((entry.tags ?? []).map(tag => tag.toLowerCase()))) {
@@ -324,18 +342,8 @@ await writeFile(new URL('index.html', output), page('theadoc', '', `
   <nav class="mt-4 flex flex-wrap gap-3" aria-label="Browse by tag">
     ${browseTags.map(([tag]) => `<a class="link " href="./learn/?tag=${encodeURIComponent(tag)}">${escapeHTML(tag)}</a>`).join('')}
   </nav>
-  <div class="mt-6 grid gap-5 sm:mt-8 sm:grid-cols-2">${entries.map(({ slug, title, description, preview }) => `
-    <article class="card relative rounded-xl border border-base-300 bg-base-100 transition-colors hover:border-primary focus-within:border-primary">
-      ${preview ? `<img class="h-auto w-full rounded-t-xl border-b border-base-300 bg-base-200 object-cover" src="./${slug}/preview.png" width="768" height="464" alt="" decoding="async">` : ''}
-      <div class="card-body gap-2 p-5">
-        <div class="flex items-start justify-between gap-3">
-          <h2 class="card-title leading-snug"><a class="after:absolute after:inset-0 after:rounded-xl" href="./${slug}/">${escapeHTML(title)}</a></h2>
-          <span class="shrink-0 text-primary">${icon('arrow-right')}</span>
-        </div>
-        <p class="text-sm leading-relaxed text-base-content/75">${escapeHTML(description)}</p>
-      </div>
-    </article>`).join('')}
-  </div>`, '', {
+  <div class="mt-8 grid gap-10 sm:mt-10">${homeRows.map(homeRow).join('')}</div>`,
+  '<script type="module" src="./home.mjs"></script>', {
   description: siteDescription, path: '', ...siteImage(),
   jsonLD: url => ({
     '@type': 'WebSite', name: 'theadoc', url, description: siteDescription,
@@ -345,7 +353,7 @@ await writeFile(new URL('index.html', output), page('theadoc', '', `
       'query-input': 'required name=search_term_string',
     },
   }),
-}));
+}, 'max-w-7xl'));
 
 // Crawlers: everything may be crawled; frames and the learner's own page
 // carry noindex themselves. The sitemap needs absolute URLs.

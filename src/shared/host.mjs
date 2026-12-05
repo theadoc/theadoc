@@ -2,7 +2,7 @@ import { matches, normalizeRef, NAMESPACE, observation } from './signals.mjs';
 // The site's host for every view. A view does all of its own learning logic and
 // works without any host; this one listens, stores what the view reports,
 // returns the learner's history, and keeps the view's preferences.
-import { readProgress, readSignals, saveProgress, saveSignals, session } from './storage.mjs';
+import { markOpened, readProgress, readSignals, saveProgress, saveSignals, session } from './storage.mjs';
 
 const mount = document.querySelector('#activity');
 const slug = mount.dataset.entry;
@@ -204,3 +204,23 @@ frame.addEventListener('load', () => {
   loading?.classList.add('done');
 }, { once: true });
 mount.append(frame);
+
+// The front page's recent row. Reloads within a few minutes count as one open,
+// so they don't add sync traffic.
+const openedKey = `theadoc-opened-at/${profile}/${slug}`;
+const openedAt = Date.now();
+let lastOpened = 0;
+try {
+  lastOpened = Number(localStorage.getItem(openedKey));
+} catch {
+  // Without local storage every load counts.
+}
+if (!(openedAt - lastOpened < 10 * 60_000)) {
+  markOpened(slug, openedAt).then(() => {
+    try {
+      localStorage.setItem(openedKey, String(openedAt));
+    } catch {
+      // As above.
+    }
+  }, () => {});
+}

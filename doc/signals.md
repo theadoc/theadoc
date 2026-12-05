@@ -39,6 +39,8 @@ const struggled = await query({ ns: 'vie-word', limit: 200 });
 
 The site host validates each observation, stamps the reporting view as its source, so a view cannot report as another, and adds it to one bucket per source view, ref and UTC day: `{ v: 1, source, ref, label, day, effort, scored, scoreSum, count, last }`. Buckets are stored under `theadoc/signal/v1/` + `JSON.stringify([source, ref, day])`: in Olymp for a signed-in learner, so they sync, otherwise in the `theadoc-signals` IndexedDB of the browser. Buckets older than 90 days are deleted on the next write. When two devices change the same bucket while apart, the version with more observations wins and the other is lost, which is acceptable for hints.
 
+Which views a learner opened is not a signal. The host keeps it separately for the front page's recent row, one `{ view, at }` record per view under `theadoc/opened/v1/` + `JSON.stringify(view)` in Olymp, or in the `theadoc-opened` IndexedDB for a guest, at most 100 views. "Forget recent activity" on `/me/` clears both.
+
 `query` asks the host for the matching buckets and sums them in the view with `summarize` from `src/shared/signals.mjs`. The learner page `/me/` reads the same buckets: topics as bubbles by recent effort, and per namespace the things the learner keeps getting wrong.
 
 ## Declarations

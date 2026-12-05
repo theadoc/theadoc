@@ -1,7 +1,7 @@
 // The learner page: what the learner did lately across all views, read from
 // their signals (see doc/signals.md). Topics show as bubbles sized by recent
 // effort; every other namespace lists the things most often gotten wrong.
-import { clearSignals, readSignals } from './storage.mjs';
+import { clearOpened, clearSignals, readOpened, readSignals } from './storage.mjs';
 import { summarize } from './signals.mjs';
 
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -109,7 +109,8 @@ async function show() {
   const summaries = summarize(buckets);
   if (!summaries.length) {
     status.textContent = 'Nothing yet. What you do in the activities shows up here.';
-    clear.hidden = true;
+    // Opened views alone still fill the front page's recent row.
+    clear.hidden = !(await readOpened().catch(() => [])).length;
     return;
   }
   status.textContent = 'Recent activity counts most; older activity fades over about a week.';
@@ -123,9 +124,9 @@ async function show() {
 }
 
 clear.addEventListener('click', async () => {
-  if (!confirm('Forget all recent activity? Your progress in each activity stays.')) return;
+  if (!confirm('Forget all recent activity, including which activities you opened lately? Your progress in each activity stays.')) return;
   try {
-    await clearSignals();
+    await Promise.all([clearSignals(), clearOpened()]);
     location.reload();
   } catch {
     status.textContent = 'Could not clear your recent activity.';

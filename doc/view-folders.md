@@ -53,7 +53,9 @@ description: Use the hundredths digit to choose the value rounded to one decimal
 tags: [mathematics, arithmetic, rounding]
 ```
 
-Use `order` for homepage placement, `media: true` for audio and video from blob URLs, and `modelTextures: true` for views that decode embedded glTF textures from blob URLs.
+Use `order` to place a view among others in catalog order, as in the front page's tag rows, `media: true` for audio and video from blob URLs, and `modelTextures: true` for views that decode embedded glTF textures from blob URLs.
+
+The front page's rows are set in `src/home.yml`: hand-picked rows name their views there, tag rows take a manifest's `tags`, and the New and Recently updated rows come from git history (see `scripts/home-rows.mjs`).
 
 ## Datasets
 

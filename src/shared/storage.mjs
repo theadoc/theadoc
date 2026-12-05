@@ -3,6 +3,7 @@ import { addObservation, bucketKey, expired, isBucket, isBucketKey } from './sig
 import { deleteAccount, devices, entries, logout as endSession, Replica, revokeDevice, signIn } from './olymp/client.js';
 import { browserStore, remembered } from './olymp/browser.js';
 import * as guest from './guest.mjs';
+import * as openedGuest from './opened-guest.mjs';
 
 export const session = await remembered.read();
 export const replica = session && new Replica(session, browserStore(session));
@@ -101,5 +102,50 @@ export async function clearSignals() {
   return profileLock(async () => {
     if (!replica) return signalGuest.clearSignals();
     await replica.writeBatch(groups => [...latestBuckets(groups).keys()].map(key => ({ key, value: null, deleted: true })));
+  });
+}
+
+// When the learner last opened each view, for the front page's recent row.
+// One record per view, overwritten on each open; only the newest are kept.
+const openedPrefix = 'theadoc/opened/v1/';
+const KEEP_OPENED = 100;
+
+function latestOpened(groups) {
+  const opened = new Map();
+  for (const group of groups) {
+    if (!group.key.startsWith(openedPrefix)) continue;
+    for (const version of group.versions) {
+      const value = version.value;
+      if (version.deleted || typeof value?.view !== 'string' || !Number.isFinite(value.at)) continue;
+      if (!(opened.get(group.key)?.at >= value.at)) opened.set(group.key, value);
+    }
+  }
+  return opened;
+}
+
+/** @returns {Promise<{ view: string, at: number }[]>} newest first */
+export async function readOpened() {
+  const opened = replica ? [...latestOpened(entries(await replica.records())).values()] : await openedGuest.readOpened();
+  return opened.sort((a, b) => b.at - a.at);
+}
+
+export async function markOpened(view, at) {
+  return profileLock(async () => {
+    if ((await remembered.read())?.token !== session?.token) throw Error('The active profile changed.');
+    if (!replica) return openedGuest.markOpened(view, at, KEEP_OPENED);
+    await replica.writeBatch(groups => {
+      const key = openedPrefix + JSON.stringify(view);
+      const stale = [...latestOpened(groups)].filter(([other]) => other !== key)
+        .sort(([, a], [, b]) => b.at - a.at).slice(KEEP_OPENED - 1)
+        .map(([other]) => ({ key: other, value: null, deleted: true }));
+      return [{ key, value: { view, at } }, ...stale];
+    });
+  });
+}
+
+export async function clearOpened() {
+  return profileLock(async () => {
+    if (!replica) return openedGuest.clearOpened();
+    await replica.writeBatch(groups => [...latestOpened(groups).keys()].map(key => ({ key, value: null, deleted: true })));
   });
 }
