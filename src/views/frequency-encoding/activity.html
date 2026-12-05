@@ -1,0 +1,38 @@
+<div id="app">
+  <section id="text">
+    <h2>Position becomes pitch</h2>
+    <p>Hydrogen nuclei in a magnetic field ring like tuning forks, and the stronger the field, the higher the pitch. Below are a few patches of tissue along one line through the body. Taller patch, more tissue, louder.</p>
+    <p>In an even field they all ring at one pitch, and the receiver hears one loud tone: it cannot tell where anything is. A <b>gradient</b> makes the field a bit stronger to the right, so each place rings at its own pitch, and the signal becomes a chord.</p>
+  </section>
+
+  <figure class="plot">
+    <figcaption><b>Tissue</b> along the line, and the pitch each place rings at. Drag the patches.</figcaption>
+    <canvas id="tissue" role="img" aria-describedby="caption"></canvas>
+  </figure>
+
+  <div id="controls">
+    <label id="gradient-label">Gradient <output id="gradient-value"></output>
+      <input type="range" id="gradient" min="0" max="1" step="0.05" value="1">
+    </label>
+    <button type="button" id="listen">▶ Listen</button>
+    <button type="button" id="add">Add a patch</button>
+    <button type="button" id="remove">Remove one</button>
+  </div>
+
+  <figure class="plot">
+    <figcaption><b>Signal</b> the coil receives: all patches at once (first 60 ms)</figcaption>
+    <canvas id="signal" role="img" aria-label="The received signal over time."></canvas>
+  </figure>
+
+  <figure class="plot">
+    <figcaption><b>Fourier transform</b> of the signal: how loud each pitch is</figcaption>
+    <canvas id="spectrum" role="img" aria-label="The spectrum of the signal, on the same axis as the tissue line."></canvas>
+  </figure>
+
+  <p id="caption" aria-live="polite"></p>
+
+  <section class="aside">
+    <p>With the gradient at full strength the pitch axis lines up with the line through the body: the Fourier transform of the signal <em>is</em> a picture of the tissue along that line. Weaker gradients squeeze the patches into a narrow band of pitches, and nearby ones merge.</p>
+    <p>A real scanner works in radio frequencies near 64 or 128&nbsp;MHz, not in hearing range, and it reads a whole slice: one direction as here, by pitch (frequency encoding), the other by twisting the phase of the spins before each read (phase encoding). Together they fill k-space, and an inverse Fourier transform makes the image.</p>
+  </section>
+</div>
