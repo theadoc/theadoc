@@ -1,0 +1,12 @@
+order: 61
+title: Matrix multiplication
+description: Learn to multiply matrices by hand with a colour-coded walkthrough, then practise on matrices that grow harder.
+tags: [mathematics, linear algebra, matrices, matrix multiplication, mental arithmetic]
+source: Ported from Kolja Sam’s Matrix Multiplication Mentor for 3Blue1Brown’s Summer of Math Exposition 2021.
+previewReady: "#coach h1"
+setup: none
+settings: inline
+signals:
+  emits:
+    - ns: topic
+      when: a result matrix is complete; score is the share of its fields answered without a wrong entry

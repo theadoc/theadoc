@@ -12,7 +12,7 @@ add a new one only for a new kind of thing. See [signals.md](signals.md).
 | `arz-word` | Egyptian Arabic words | Egyptian Arabic flemma (a lemma, part of speech ignored), as in the tatoeba-arz dataset | tatoeba-reading | tatoeba-reading | tatoeba-arz |
 | `deu-word` | German words | German lemma, case-folded with Unicode full case folding, as in the photo-deu dataset | photo-reading | photo-reading | photo-deu |
 | `ita-word` | Italian words | Italian flemma (a lemma, part of speech ignored), as in the tatoeba-ita dataset | tatoeba-reading, photo-reading | tatoeba-reading, photo-reading | photo-ita, tatoeba-ita |
-| `topic` | Topics | A view's manifest tag, reported through the runtime's `topics` | world-map, city-map, bezier, tatoeba-reading, photo-reading, mse, squared-errors, rounding, forgetting-curve, half-life-regression, area-under-curve, cohens-kappa, cronbachs-alpha, flags-practice, matthews-correlation-coefficient, roc-auc, tprboard, typing-practice, wave-reading | — | — |
+| `topic` | Topics | A view's manifest tag, reported through the runtime's `topics` | world-map, city-map, bezier, tatoeba-reading, photo-reading, mse, squared-errors, rounding, matrix-multiplication, forgetting-curve, half-life-regression, area-under-curve, cohens-kappa, cronbachs-alpha, flags-practice, matthews-correlation-coefficient, roc-auc, tprboard, typing-practice, wave-reading | — | — |
 | `vie-word` | Vietnamese words | Vietnamese flemma (a lemma, part of speech ignored), as in the tatoeba-vie dataset | tatoeba-reading, photo-reading, typing-practice | tatoeba-reading, photo-reading, typing-practice | photo-vie, tatoeba-vie |
 | `wikidata` | Places | Wikidata item ID of a place (country, city or capital), e.g. Q36 for Poland | world-map, city-map, flags-practice | history-map | world-capitals, world-cities, world-countries, world-flags |
 
@@ -64,6 +64,7 @@ Values: A view's manifest tag, reported through the runtime's `topics`
 - Emitted by **mse**: a point is dragged (effort 0.3, unscored)
 - Emitted by **squared-errors**: a point is dragged (effort 0.3, unscored)
 - Emitted by **rounding**: an answer is chosen; score 1 if correct, else 0
+- Emitted by **matrix-multiplication**: a result matrix is complete; score is the share of its fields answered without a wrong entry
 - Emitted by **forgetting-curve**: a handle or slider moves (effort 0.3, unscored)
 - Emitted by **half-life-regression**: a parameter changes (effort 0.3, unscored)
 - Emitted by **area-under-curve**: a limit or the number of rectangles changes (effort 0.3, unscored)
@@ -114,7 +115,7 @@ Values: Wikidata item ID of a place (country, city or capital), e.g. Q36 for Pol
 
 Views report their manifest `tags` as `topic:` refs. Topics shared by several views:
 
-- `topic:mathematics`: bezier, mse, squared-errors, rounding, area-under-curve, cohens-kappa, cronbachs-alpha, matthews-correlation-coefficient, roc-auc, wave-reading
+- `topic:mathematics`: bezier, mse, squared-errors, rounding, matrix-multiplication, area-under-curve, cohens-kappa, cronbachs-alpha, matthews-correlation-coefficient, roc-auc, wave-reading
 - `topic:statistics`: mse, squared-errors, half-life-regression, cohens-kappa, cronbachs-alpha, matthews-correlation-coefficient, roc-auc
 - `topic:languages`: minimal-pairs-practice, tatoeba-reading, photo-reading, tprboard, typing-practice
 - `topic:geography`: world-map, history-map, city-map, flags-practice

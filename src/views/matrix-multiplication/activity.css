@@ -1,0 +1,127 @@
+:root {
+  --ink: #17253c;
+  --muted: #4b5870;
+  --line: #d6dbe6;
+  --panel: #f6f8fc;
+  --accent: #344dc9;
+  --term-0: #2346b8;
+  --term-1: #b4530a;
+  --good: #2f7a12;
+  --good-tint: #dcf5cc;
+  --bad: #b42323;
+  --bad-tint: #fde3e3;
+}
+
+#mentor { display: grid; gap: 1rem; }
+[hidden] { display: none !important; }
+
+#fields {
+  appearance: none;
+  width: 100%;
+  height: .85rem;
+  border: none;
+  border-radius: 1rem;
+  background: var(--line);
+  overflow: hidden;
+}
+#fields::-webkit-progress-bar { background: var(--line); border-radius: 1rem; }
+#fields::-webkit-progress-value { background: var(--good); border-radius: 1rem; transition: width .25s; }
+#fields::-moz-progress-bar { background: var(--good); border-radius: 1rem; }
+
+#coach {
+  padding: .25rem 1.25rem;
+  border: 2px solid var(--line);
+  border-radius: .75rem;
+  background: var(--panel);
+}
+#coach h1 { margin: .75rem 0 0; font-size: clamp(1.35rem, 4vw, 1.75rem); }
+#coach a { color: var(--accent); }
+.term-0 { color: var(--term-0); font-weight: 750; }
+.term-1 { color: var(--term-1); font-weight: 750; }
+mark { background: #fff1b8; padding: 0 .15em; border-radius: .2em; }
+
+.actions { display: flex; flex-direction: column; align-items: center; gap: .5rem; margin: 1rem 0; }
+.primary {
+  min-width: min(18rem, 100%);
+  padding: .65rem 1rem;
+  border: 2px solid var(--line);
+  border-bottom-width: 5px;
+  border-radius: .9rem;
+  background: white;
+  color: var(--ink);
+  font-weight: 650;
+  transition: background .1s, border-color .1s;
+}
+.primary:hover { background: #e8edff; border-color: var(--accent); }
+.primary:active { border-bottom-width: 2px; margin-top: 3px; }
+.link { border: none; background: none; color: var(--muted); font-size: .875rem; text-decoration: underline; }
+
+#board { overflow-x: auto; padding: .5rem 0; }
+#matrices { display: grid; justify-content: center; align-items: center; width: max-content; margin-inline: auto; }
+#matrices.linear { grid-template-areas: "a times b equals product"; }
+#matrices.matched { grid-template-areas: ". b" "a product"; gap: .25rem; }
+#matrices.matched .symbol { display: none; }
+#a { grid-area: a; view-transition-name: matrix-a; }
+#b { grid-area: b; view-transition-name: matrix-b; }
+#product { grid-area: product; view-transition-name: matrix-product; }
+#times { grid-area: times; }
+#equals { grid-area: equals; }
+.symbol { margin: 0 clamp(.5rem, 3vw, 1.75rem); font-size: 1.75rem; color: var(--muted); }
+
+.matrix {
+  display: grid;
+  gap: .4rem;
+  align-items: center;
+  justify-items: center;
+  margin: .5rem;
+  padding: .25rem .5rem;
+  border-inline: 3px solid var(--ink);
+  border-radius: .5rem;
+}
+.cell {
+  min-width: 2.5rem;
+  margin: .45rem;
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+#product input {
+  width: clamp(3.5rem, 15vw, 5.5rem);
+  padding: .3rem;
+  border: 2px solid var(--line);
+  border-radius: .6rem;
+  background: white;
+  color: var(--ink);
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#product input:focus { outline: none; border-color: var(--accent); }
+#product input:focus::placeholder { color: transparent; }
+#product input:disabled { background: #e4e8f0; }
+#product input.highlighted { border-color: #e0b400; background: #fff8d6; }
+#product input.solved { border-color: var(--good); background: var(--good-tint); color: var(--good); }
+#product input.wrong { border-color: var(--bad); background: var(--bad-tint); color: var(--bad); animation: shake .2s; }
+
+@keyframes shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #product input.wrong { animation: none; }
+}
+
+#banner {
+  padding: 1rem 1.25rem;
+  border-radius: .75rem;
+  background: var(--good-tint);
+  color: var(--good);
+  text-align: center;
+}
+#message { margin: 0; font-size: clamp(1.25rem, 4vw, 1.6rem); font-weight: 700; }
+#streak { margin: .25rem 0 0; font-weight: 600; }
+
+#sound-setting { justify-self: center; display: inline-flex; gap: .4rem; align-items: center; color: var(--muted); font-size: .875rem; }

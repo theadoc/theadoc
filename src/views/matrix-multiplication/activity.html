@@ -1,0 +1,62 @@
+<main id="mentor">
+  <progress id="fields" max="1" value="0" aria-label="Fields solved in this matrix" hidden></progress>
+
+  <section id="coach">
+    <div data-step="1">
+      <h1>Matrix multiplication mentor</h1>
+      <p>So you want to learn, or practise, multiplying matrices by hand. When you first start out, it is easy to make little errors that are hard to retrace, or to be confused by the method.</p>
+      <p>This mentor walks you through one example and then lets you practise until you can multiply matrices in your sleep. It is also great practice for mental arithmetic.</p>
+      <div class="actions">
+        <button type="button" class="primary" data-go="2">I’m in!</button>
+        <button type="button" class="link" id="skip">Skip the tutorial and jump right in</button>
+      </div>
+    </div>
+
+    <div data-step="2" hidden>
+      <p>This mentor assumes you know what a matrix is: a grid of numbers with rows and columns. If that is new, <a href="https://www.khanacademy.org/math/precalculus/x9e81a4f98389efdf:matrices" target="_blank" rel="noopener">Khan Academy’s introduction to matrices</a> is a good start.</p>
+      <p>Ready? Get the first pair of matrices.</p>
+      <div class="actions">
+        <button type="button" class="primary" data-go="3">Show matrices</button>
+      </div>
+    </div>
+
+    <div data-step="3" hidden>
+      <p>Multiplying matrices is easy once you have it. First, match every row of the first matrix with every column of the second. That sounds odd, but there is a trick you can use on paper too.</p>
+      <div class="actions">
+        <button type="button" class="primary" id="match">Match matrices</button>
+        <button type="button" class="primary" data-go="4" hidden>Go to the next step</button>
+        <button type="button" class="link" id="unmatch" hidden>Swap the layout back</button>
+      </div>
+    </div>
+
+    <div data-step="4" hidden>
+      <p>Now every field of the result sits where a row of the first matrix and a column of the second “point” at it. Its value is their dot product: multiply the matching values (first with first, second with second, and so on) and add the products up.</p>
+      <p>Multiply the two <b class="term-0">blue</b> values and the two <b class="term-1">orange</b> values, add both results, and type the sum into the <mark>highlighted</mark> field.</p>
+    </div>
+
+    <div data-step="5" hidden>
+      <p>Good work! Now do the same for the three remaining fields.</p>
+    </div>
+
+    <div data-step="6" hidden>
+      <p>You have the basics down. Practise with as many exercises as you like; they get harder as you go, so keep at it!</p>
+    </div>
+  </section>
+
+  <div id="board" hidden>
+    <div id="matrices" class="linear">
+      <div class="matrix" id="a" role="table" aria-label="First matrix"></div>
+      <span class="symbol" id="times" aria-hidden="true">×</span>
+      <div class="matrix" id="b" role="table" aria-label="Second matrix"></div>
+      <span class="symbol" id="equals" aria-hidden="true">=</span>
+      <div class="matrix" id="product" role="group" aria-label="Result"></div>
+    </div>
+  </div>
+
+  <div id="banner" hidden>
+    <p id="message" role="status">Good luck!</p>
+    <p id="streak">Streak: 0</p>
+  </div>
+
+  <label id="sound-setting" data-vizint-settings-inline><input type="checkbox" id="sound" checked> Sounds</label>
+</main>
