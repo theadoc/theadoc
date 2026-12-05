@@ -1,0 +1,19 @@
+<main id="lab">
+  <h1>Proton spin and the bar magnet</h1>
+  <p>A proton’s intrinsic spin gives it a magnetic moment. Trace the arrows around each object to see the dipole field they share.</p>
+  <div id="dipoles">
+    <figure><figcaption>Bar magnet</figcaption><svg id="magnet" viewBox="-150 -100 300 200" role="img"></svg></figure>
+    <figure><figcaption>Proton</figcaption><svg id="proton" viewBox="-150 -100 300 200" role="img"></svg></figure>
+  </div>
+  <div class="legend"><span>⟶ Magnetic moment</span><span>↶ Object’s field lines</span></div>
+  <section>
+    <h2>Put the proton in an external field</h2>
+    <div class="controls">
+      <label>Applied field <output id="tesla" for="strength"></output><input id="strength" type="range" min="0" max="3" value="1.5" step="0.1"></label>
+      <button id="flip" type="button">Flip spin ⇄</button>
+    </div>
+    <p id="result" aria-live="polite"></p>
+  </section>
+  <p class="note">Outside a bar magnet, field lines run from north to south. The gold arrow points toward the north end. For the proton it shows the magnetic moment associated with the selected spin state. The loops show the same field pattern at different scales.</p>
+  <p class="note">Spin is intrinsic angular momentum. Measuring its component along the applied field gives one of two values, +ℏ/2 or −ℏ/2. Their energy gap grows in proportion to the field strength.</p>
+</main>

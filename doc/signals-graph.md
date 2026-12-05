@@ -124,7 +124,7 @@ Values: Wikidata item ID of a place (country, city or capital), e.g. Q36 for Pol
 Views report their manifest `tags` as `topic:` refs. Topics shared by several views:
 
 - `topic:mathematics`: bezier, imaginary-numbers, mse, squared-errors, rounding, matrix-multiplication, eigenvectors, area-under-curve, cohens-kappa, cronbachs-alpha, linear-regression, matthews-correlation-coefficient, redundant-predictor, roc-auc, time-frequency-domain, wave-reading
-- `topic:physics`: field-distortion, fmri-activation, frequency-encoding, internal-resistance, k-space, magnetic-field, mri-spin-phase, time-frequency-domain, wave-reading
+- `topic:physics`: field-distortion, fmri-activation, frequency-encoding, internal-resistance, k-space, magnetic-field, mri-spin-phase, proton-spin, time-frequency-domain, wave-reading
 - `topic:statistics`: mse, squared-errors, half-life-regression, cohens-kappa, cronbachs-alpha, linear-regression, matthews-correlation-coefficient, redundant-predictor, roc-auc
 - `topic:fourier analysis`: fmri-activation, frequency-encoding, k-space, mri-spin-phase, time-frequency-domain
 - `topic:languages`: minimal-pairs-practice, tatoeba-reading, photo-reading, tprboard, typing-practice
@@ -133,7 +133,9 @@ Views report their manifest `tags` as `topic:` refs. Topics shared by several vi
 - `topic:geography`: world-map, history-map, city-map, flags-practice
 - `topic:medical imaging`: fmri-activation, frequency-encoding, k-space, mri-spin-phase
 - `topic:vocabulary`: tatoeba-reading, photo-reading, tprboard, typing-practice
+- `topic:electromagnetism`: field-distortion, magnetic-field, proton-spin
 - `topic:k-space`: fmri-activation, k-space, mri-spin-phase
+- `topic:magnetic field`: field-distortion, magnetic-field, proton-spin
 - `topic:maps`: world-map, history-map, city-map
 - `topic:phase`: mri-spin-phase, time-frequency-domain, wave-reading
 - `topic:waves`: frequency-encoding, time-frequency-domain, wave-reading
@@ -142,14 +144,12 @@ Views report their manifest `tags` as `topic:` refs. Topics shared by several vi
 - `topic:classification`: matthews-correlation-coefficient, roc-auc
 - `topic:complex numbers`: imaginary-numbers, mri-spin-phase
 - `topic:countries`: world-map, flags-practice
-- `topic:electromagnetism`: field-distortion, magnetic-field
 - `topic:fmri`: field-distortion, fmri-activation
 - `topic:geometry`: bezier, area-under-curve
 - `topic:learning`: forgetting-curve, half-life-regression
 - `topic:least squares`: linear-regression, redundant-predictor
 - `topic:linear algebra`: matrix-multiplication, eigenvectors
 - `topic:linear regression`: linear-regression, redundant-predictor
-- `topic:magnetic field`: field-distortion, magnetic-field
 - `topic:matrices`: matrix-multiplication, eigenvectors
 - `topic:memory`: forgetting-curve, half-life-regression
 - `topic:neuroscience`: brain-atlas, fmri-activation
@@ -168,6 +168,8 @@ Topics that appear together in more than one view:
 - `topic:languages` with `topic:vocabulary`: 4 views
 - `topic:medical imaging` with `topic:mri`: 4 views
 - `topic:medical imaging` with `topic:physics`: 4 views
+- `topic:electromagnetism` with `topic:magnetic field`: 3 views
+- `topic:electromagnetism` with `topic:physics`: 3 views
 - `topic:fourier analysis` with `topic:frequency`: 3 views
 - `topic:fourier analysis` with `topic:k-space`: 3 views
 - `topic:frequency` with `topic:waves`: 3 views
@@ -175,6 +177,7 @@ Topics that appear together in more than one view:
 - `topic:k-space` with `topic:medical imaging`: 3 views
 - `topic:k-space` with `topic:mri`: 3 views
 - `topic:k-space` with `topic:physics`: 3 views
+- `topic:magnetic field` with `topic:physics`: 3 views
 - `topic:phase` with `topic:physics`: 3 views
 - `topic:physics` with `topic:waves`: 3 views
 - `topic:amplitude` with `topic:frequency`: 2 views
@@ -188,8 +191,6 @@ Topics that appear together in more than one view:
 - `topic:classification` with `topic:mathematics`: 2 views
 - `topic:classification` with `topic:statistics`: 2 views
 - `topic:countries` with `topic:geography`: 2 views
-- `topic:electromagnetism` with `topic:magnetic field`: 2 views
-- `topic:electromagnetism` with `topic:physics`: 2 views
 - `topic:fmri` with `topic:mri`: 2 views
 - `topic:fmri` with `topic:physics`: 2 views
 - `topic:fourier analysis` with `topic:phase`: 2 views
@@ -209,7 +210,6 @@ Topics that appear together in more than one view:
 - `topic:linear algebra` with `topic:matrices`: 2 views
 - `topic:linear regression` with `topic:mathematics`: 2 views
 - `topic:linear regression` with `topic:statistics`: 2 views
-- `topic:magnetic field` with `topic:physics`: 2 views
 - `topic:mathematics` with `topic:matrices`: 2 views
 - `topic:mathematics` with `topic:phase`: 2 views
 - `topic:mathematics` with `topic:physics`: 2 views

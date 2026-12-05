@@ -1,0 +1,6 @@
+title: Proton spin and the bar magnet
+description: Flip a proton’s spin to reverse its dipole field, then vary an applied field to explore the energy of its two spin states.
+tags: [physics, electromagnetism, magnetic field, quantum mechanics, proton spin, magnetic resonance]
+setup: none
+settings: none
+previewReady: "#dipoles[data-ready]"
