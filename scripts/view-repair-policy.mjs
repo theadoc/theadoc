@@ -14,9 +14,10 @@ export function tierOf(checks) {
   return checks.type === 'pass' ? 'publishable' : 'working';
 }
 
-/** Accepted by every check available for the brief. */
+/** Accepted by every check available for the brief, with a valid manifest. */
 export function accepted(checks) {
   const tier = tierOf(checks);
+  if (checks?.manifest === 'fail') return false;
   return tier === 'publishable' || (tier === 'starts' && checks.fixture === 'unverified' && checks.type === 'pass');
 }
 

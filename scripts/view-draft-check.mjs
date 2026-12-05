@@ -7,6 +7,9 @@ import { fixActivity } from './activity-codemod.mjs';
 import { activityFrame } from './activity-frame.mjs';
 import { activityProgram } from './activity-program.mjs';
 import { bundleActivity, libraryStyles } from './activity-libraries.mjs';
+import { validateTags } from '../src/catalog.mjs';
+import { validateSignals } from './signal-manifest.mjs';
+import { scanSources, signalProblems } from './signals-graph.mjs';
 
 const common = await readFile(new URL('../src/frame.css', import.meta.url), 'utf8');
 
@@ -78,7 +81,27 @@ async function checkBrowser(draft, folder, browser, fixture, checks, diagnostics
   }
 }
 
-export async function checkDraft(draft, folder, browser, fixture, result, deadline, { codemod = true } = {}) {
+/** Problems with a draft's tags and signals, and with how its code uses signals. */
+export function manifestProblems(draft) {
+  const problems = [];
+  const tags = draft.tags ?? [];
+  try {
+    validateTags(tags);
+    if (!tags.length) problems.push('Give 3 to 6 tags');
+  } catch (error) {
+    problems.push(error.message);
+  }
+  const signals = draft.signals ?? {};
+  try {
+    if (Object.keys(signals).length) validateSignals(signals);
+    problems.push(...signalProblems(scanSources([{ name: 'activity.js', text: draft.code ?? '' }]), signals));
+  } catch (error) {
+    problems.push(error.message);
+  }
+  return problems;
+}
+
+export async function checkDraft(draft, folder, browser, fixture, result, deadline, { codemod = true, manifest: checkManifest = false } = {}) {
   const { checks, diagnostics } = result;
   if (['setup', 'settings'].some(field => field in draft)) {
     try {
@@ -87,6 +110,11 @@ export async function checkDraft(draft, folder, browser, fixture, result, deadli
       diagnostics.push(error.message);
       return error.message;
     }
+  }
+  if (checkManifest) {
+    const problems = manifestProblems(draft);
+    checks.manifest = problems.length ? 'fail' : 'pass';
+    for (const message of problems) diagnostics.push({ stage: 'manifest', message });
   }
   const filename = join(folder, 'activity.js');
   const libraries = draft.libraries ?? [];

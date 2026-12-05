@@ -15,7 +15,7 @@ function exactFields(value, allowed, what) {
   }
 }
 
-function validateTags(tags) {
+export function validateTags(tags) {
   if (!Array.isArray(tags) || tags.length > 32 || tags.some(tag =>
     typeof tag !== 'string' || !tag.trim() || tag.length > 160)) throw new Error('Expected flat text tags');
 }

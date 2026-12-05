@@ -27,12 +27,22 @@ const SAMPLES = 5;
  */
 export async function scanView(slug) {
   const folder = new URL(`src/views/${slug}/`, root);
+  const files = [];
+  for (const name of await readdir(folder)) {
+    if (['.js', '.mjs', '.ts'].includes(extname(name))) files.push({ name, text: await readFile(new URL(name, folder), 'utf8') });
+  }
+  return scanSources(files);
+}
+
+/**
+ * What the given scripts do with signals, as `scanView` reports it.
+ * @param {{ name: string, text: string }[]} files
+ */
+export function scanSources(files) {
   /** @type {Set<string>} */ const refs = new Set();
   /** @type {Set<string>} */ const queried = new Set();
   const found = { refs, queried, topics: false, dynamic: false, observes: false, queries: false };
-  for (const name of await readdir(folder)) {
-    if (!['.js', '.mjs', '.ts'].includes(extname(name))) continue;
-    const text = await readFile(new URL(name, folder), 'utf8');
+  for (const { name, text } of files) {
     const source = ts.createSourceFile(name, text, ts.ScriptTarget.Latest, true);
     // Ref literals count only where a ref is expected: inside observe, query
     // or normalizeRef calls, and as the value of a `ref` property.
@@ -107,6 +117,32 @@ export function nearMiss(a, b) {
  *   overlaps: { a: string, b: string, shared: number }[] }} Namespace
  */
 
+/**
+ * Where a view's code and its manifest `signals` disagree.
+ * @param {ReturnType<typeof scanSources>} scan
+ * @param {{ emits?: { ns: string }[], reads?: { ns: string }[] }} signals
+ */
+export function signalProblems(scan, signals) {
+  const emits = signals.emits ?? [];
+  const reads = signals.reads ?? [];
+  const problems = [];
+  const declared = new Set([...emits, ...reads].map(item => item.ns));
+  for (const ns of scan.refs) if (!declared.has(ns)) problems.push(`code uses namespace ${ns}, which view.yml signals does not declare`);
+  for (const ns of scan.queried) {
+    if (!reads.some(item => item.ns === ns)) problems.push(`code queries namespace ${ns}, which view.yml signals.reads does not declare`);
+  }
+  if (scan.topics && !emits.some(item => item.ns === 'topic')) problems.push('code reports the view\'s topics, but view.yml signals.emits does not declare topic');
+  if (scan.queries && !reads.length) problems.push('code queries signals, but view.yml declares no signals.reads');
+  if (!scan.dynamic) {
+    for (const ns of declared) {
+      const used = scan.refs.has(ns) || scan.queried.has(ns) || (ns === 'topic' && scan.topics);
+      if (!used) problems.push(`view.yml declares namespace ${ns}, but the code never uses it`);
+    }
+  }
+  if (declared.size && !scan.observes && !scan.queries) problems.push('view.yml declares signals, but the code neither observes nor queries');
+  return problems;
+}
+
 /** Bakes the graph and lists what is wrong with it. */
 export async function buildGraph() {
   /** @type {string[]} */
@@ -131,21 +167,7 @@ export async function buildGraph() {
     for (const { ns, use } of reads) namespace(ns).readers.push({ view: entry.slug, title: entry.title, use });
 
     const scan = await scanView(entry.slug);
-    const declared = new Set([...emits, ...reads].map(item => item.ns));
-    const where = `src/views/${entry.slug}`;
-    for (const ns of scan.refs) if (!declared.has(ns)) problems.push(`${where}: code uses namespace ${ns}, which view.yml signals does not declare`);
-    for (const ns of scan.queried) {
-      if (!reads.some(item => item.ns === ns)) problems.push(`${where}: code queries namespace ${ns}, which view.yml signals.reads does not declare`);
-    }
-    if (scan.topics && !emits.some(item => item.ns === 'topic')) problems.push(`${where}: code reports the view's topics, but view.yml signals.emits does not declare topic`);
-    if (scan.queries && !reads.length) problems.push(`${where}: code queries signals, but view.yml declares no signals.reads`);
-    if (!scan.dynamic) {
-      for (const ns of declared) {
-        const used = scan.refs.has(ns) || scan.queried.has(ns) || (ns === 'topic' && scan.topics);
-        if (!used) problems.push(`${where}: view.yml declares namespace ${ns}, but the code never uses it`);
-      }
-    }
-    if (declared.size && !scan.observes && !scan.queries) problems.push(`${where}: view.yml declares signals, but the code neither observes nor queries`);
+    problems.push(...signalProblems(scan, signals).map(problem => `src/views/${entry.slug}: ${problem}`));
     views.push({ slug: entry.slug, title: entry.title, tags: entry.tags ?? [], emits: emits.map(item => item.ns), reads: reads.map(item => item.ns) });
   }
 

@@ -23,6 +23,7 @@ export const checkedIn = 'checked-in';
 export const limits = { arms: 4, samples: 5, hypothesis: 500, brief: 4000, label: 40, origin: 60, temperature: 1.5 };
 export const armDefaults = { examples: 'none', samples: 3, temperature: 0.7, repair: 'none', format: 'fenced' };
 const common = await readFile(new URL('../src/frame.css', import.meta.url), 'utf8');
+const contract = (await readFile(new URL('./view-generation-contract.md', import.meta.url), 'utf8')).trim();
 const baseOptions = { num_ctx: 8192, num_predict: 4096 };
 const endpoint = process.env.VIZINT_OLLAMA_URL ?? 'http://localhost:11434';
 const runIdPattern = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}\.\d{3}Z-[a-f0-9]{8}$/;
@@ -31,10 +32,19 @@ const interactionFields = Object.keys(interactionModes);
 const interactions = value => Object.fromEntries(interactionFields.map(field => [field, value?.[field]]));
 
 const activitySchema = {
-  type: 'object', required: ['title', 'intro', 'markup', 'styles', 'code', 'libraries', ...interactionFields], additionalProperties: false,
+  type: 'object', required: ['title', 'intro', 'tags', 'signals', 'markup', 'styles', 'code', 'libraries', ...interactionFields],
+  additionalProperties: false,
   properties: {
     ...Object.fromEntries(Object.entries(interactionModes).map(([field, values]) => [field, { type: 'string', enum: values }])),
     ...Object.fromEntries(['title', 'intro', 'markup', 'styles', 'code'].map(key => [key, { type: 'string' }])),
+    tags: { type: 'array', items: { type: 'string' } },
+    signals: {
+      type: 'object', additionalProperties: false,
+      properties: { emits: { type: 'array', items: {
+        type: 'object', required: ['ns', 'when'], additionalProperties: false,
+        properties: { ns: { type: 'string' }, when: { type: 'string' } },
+      } } },
+    },
     libraries: { type: 'array', items: { type: 'string', enum: Object.keys(activityLibraries) } },
   },
 };
@@ -139,37 +149,29 @@ async function ollama(path, body, timeout = 300_000) {
 
 function systemPrompt({ format, allowLibraries, reference, example }) {
   const libraries = allowLibraries ? [
-    'Declare imported packages in libraries. Use only static imports from declared supported packages.',
+    'Declare imported packages in libraries; the theadoc runtime needs no declaration. Use only static imports from declared supported packages.',
     'Use an empty libraries list for plain browser JavaScript. When a library reference is supplied, use it.',
     'Supported packages:', libraryCatalog(),
-  ] : ['Use plain browser JavaScript without imports. libraries is an empty list.'];
+  ] : ['Import nothing but the theadoc runtime. libraries is an empty list.'];
   const reply = format === 'fenced' ? [
     'Reply with exactly four fenced code blocks in this order and nothing else:',
-    '```json\n{"title": "Short title", "intro": "One sentence for the learner.", "libraries": [], "setup": "none", "settings": "none"}\n```',
+    '```json\n{"title": "Short title", "intro": "One sentence for the learner.", "tags": ["broad field", "specific topic"], ' +
+      '"signals": {"emits": [{"ns": "topic", "when": "an answer is checked; score 1 if right, else 0"}]}, ' +
+      '"libraries": [], "setup": "none", "settings": "none"}\n```',
     '```html\n<!-- the activity markup fragment -->\n```', '```css\n/* the activity styles */\n```',
     '```js\n// the activity script\n```',
     ...(allowLibraries ? [`If a needed library has no supplied reference, reply with only a json block:\n${libraryRequestExample}`] : []),
   ] : [
-    'Return one JSON object with string fields title, intro, markup, styles and code, and a libraries array.',
+    'Return one JSON object with string fields title, intro, markup, styles and code, a tags array, a signals object and a libraries array.',
     ...(allowLibraries ? [`If a needed library has no supplied reference, you can return ${libraryRequestExample}`] : []),
   ];
-  return [
-    [
-      'Create a small accessible educational activity that runs offline in a sandboxed iframe.',
-      'Declare setup (none or screen) and settings (none, inline or panel). Mark inline settings with data-vizint-settings-inline. For a screen or panel use a dialog marked data-vizint-setup or data-vizint-settings with a matching data-vizint-open-* button and aria-controls pointing to its id. Include a button with type="submit" inside the setup dialog.',
-      'Write an HTML fragment, plain CSS, and browser JavaScript. Connect each control to an observable change.',
-      'Keep it compact: one focused visual, the essential controls, short CSS, and no explanatory prose blocks.',
-      'Use SVG, canvas, or HTML as appropriate. Use no URLs, external resources, network calls, or package globals.',
-      'Write plain JavaScript checked with strict checkJs. Use JSDoc comments for types; TypeScript syntax is invalid.',
-      ...libraries,
-    ].join('\n'),
-    reply.join('\n'), reference, example,
-  ].filter(Boolean).join('\n\n');
+  return [contract, libraries.join('\n'), reply.join('\n'), reference, example].filter(Boolean).join('\n\n');
 }
 
 function renderDraft(draft, format) {
   if (format === 'json') return JSON.stringify(draft);
-  const header = JSON.stringify({ ...interactions(draft), title: draft.title, intro: draft.intro, libraries: draft.libraries ?? [] });
+  const header = JSON.stringify({ ...interactions(draft), title: draft.title, intro: draft.intro, tags: draft.tags ?? [],
+    signals: draft.signals ?? {}, libraries: draft.libraries ?? [] });
   return [['json', header], ['html', draft.markup], ['css', draft.styles], ['js', draft.code]]
     .map(([language, body]) => `\`\`\`${language}\n${body}\n\`\`\``).join('\n');
 }
@@ -243,7 +245,7 @@ export function parseFenced(content) {
   if (meta && typeof meta === 'object' && Object.hasOwn(meta, 'libraryRequest')) return meta;
   const body = (...names) => blocks.find(block => names.includes(block.language))?.body;
   return {
-    ...interactions(meta), title: meta?.title, intro: meta?.intro, libraries: meta?.libraries ?? [],
+    ...interactions(meta), title: meta?.title, intro: meta?.intro, tags: meta?.tags, signals: meta?.signals, libraries: meta?.libraries ?? [],
     markup: body('html'), styles: body('css') ?? '', code: body('js', 'javascript', 'mjs'),
   };
 }
@@ -261,7 +263,8 @@ function parseDraft(draft) {
     if (Object.hasOwn(activityLibraries, name) && !libraries.includes(name)) libraries.push(name);
   }
   validateInteractionMarkup(draft, draft.markup);
-  return { ...interactions(draft), title: draft.title, intro: draft.intro, markup: draft.markup, styles: draft.styles ?? '', code: draft.code, libraries };
+  return { ...interactions(draft), title: draft.title, intro: draft.intro, tags: draft.tags, signals: draft.signals,
+    markup: draft.markup, styles: draft.styles ?? '', code: draft.code, libraries };
 }
 
 function parseLibraryRequest(value) {
@@ -278,12 +281,17 @@ function parseLibraryRequest(value) {
     ...(version && { requestedVersion: version }), ...(installed && { installedVersion: installed }) };
 }
 
+const isMapping = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+// The manifest keeps the model's tags when they are valid text; checkDraft reports the rest.
+const manifestTags = tags => Array.isArray(tags) ? tags.filter(tag => typeof tag === 'string' && tag.trim()).map(tag => tag.trim()) : [];
+
 async function writeDraft(folder, draft) {
   await Promise.all([
     ...Object.entries(activityFiles).map(([key, file]) => writeFile(join(folder, file), draft[key])),
     writeFile(join(folder, 'view.yml'), stringify({
-      title: draft.title, description: draft.intro, tags: [], ...interactions(draft),
+      title: draft.title, description: draft.intro, tags: manifestTags(draft.tags), ...interactions(draft),
       ...(draft.libraries?.length && { libraries: draft.libraries }),
+      ...(isMapping(draft.signals) && Object.keys(draft.signals).length && { signals: draft.signals }),
     })),
   ]);
 }
@@ -294,7 +302,7 @@ async function readView(slug) {
   const folder = new URL(`../src/views/${slug}/`, import.meta.url);
   const read = file => readFile(new URL(file, folder), 'utf8');
   return {
-    ...interactions(entry), title: entry.title, intro: entry.description, markup: await read('activity.html'), styles: await read('activity.css'),
+    ...interactions(entry), title: entry.title, intro: entry.description, tags: entry.tags ?? [], signals: entry.signals ?? {}, markup: await read('activity.html'), styles: await read('activity.css'),
     code: (await readActivityScript(entry)).source, libraries: entry.libraries ?? [],
   };
 }
@@ -307,7 +315,7 @@ async function attempt({ folder, model, brief, fixture, browser, reference, retr
     strategy: reference ? 'control' : retry?.kind ?? 'generate',
     diagnostics: [],
     checks: { response: 'skipped', type: 'skipped', syntax: 'skipped', browser: 'skipped',
-      startup: 'skipped', bundle: 'skipped', fixture: fixture ? 'skipped' : 'unverified' },
+      startup: 'skipped', bundle: 'skipped', manifest: 'skipped', fixture: fixture ? 'skipped' : 'unverified' },
     ...(example && { example: { mode: example.mode, slug: example.slug, retrieval: example.retrieval,
       truncated: example.truncated, skipped: example.skipped } }),
   };
@@ -355,7 +363,7 @@ async function attempt({ folder, model, brief, fixture, browser, reference, retr
     stage = 'artifacts';
     await writeDraft(folder, draft);
     stage = 'validation';
-    const error = await checkDraft(draft, folder, browser, fixture, result, deadline);
+    const error = await checkDraft(draft, folder, browser, fixture, result, deadline, { manifest: true });
     remaining(deadline);
     if (error) {
       result.failure = stage;
