@@ -9,4 +9,4 @@ settings: none
 signals:
   emits:
     - ns: topic
-      when: the coefficients, the overlap between the predictors, the 3D scene or the repeats change (effort 0.3, unscored)
+      when: a step is opened, or the coefficients, the overlap between the predictors, the turned direction or the survey change (effort 0.3, unscored)
