@@ -24,7 +24,8 @@ export const limits = { arms: 4, samples: 5, hypothesis: 500, brief: 4000, label
 export const armDefaults = { examples: 'none', samples: 3, temperature: 0.7, repair: 'none', format: 'fenced', budget: repairBudgetMs / 1000 };
 const common = await readFile(new URL('../src/frame.css', import.meta.url), 'utf8');
 const contract = (await readFile(new URL('./view-generation-contract.md', import.meta.url), 'utf8')).trim();
-const baseOptions = { num_ctx: 8192, num_predict: 4096 };
+// Ollama reloads a model when num_ctx changes, so nearly every request uses the 16384 floor.
+const baseOptions = { num_ctx: 16384, num_predict: 4096 };
 const callTimeoutMs = 300_000;
 const endpoint = process.env.VIZINT_OLLAMA_URL ?? 'http://localhost:11434';
 const runIdPattern = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}\.\d{3}Z-[a-f0-9]{8}$/;
@@ -181,7 +182,7 @@ function renderDraft(draft, format) {
     .map(([language, body]) => `\`\`\`${language}\n${body}\n\`\`\``).join('\n');
 }
 
-/** A context window that fits the prompt and the reply, in steps of 4096 tokens and at least the default. */
+/** A context window that fits the prompt and the reply: the default, or more in steps of 4096 tokens for a long prompt. */
 export function contextLength(messages, numPredict = baseOptions.num_predict) {
   const characters = messages.reduce((total, message) => total + message.content.length, 0);
   return Math.max(baseOptions.num_ctx, Math.ceil((Math.ceil(characters / 3) + numPredict) / 4096) * 4096);
@@ -607,7 +608,15 @@ async function main() {
   const browser = await chromium.launch(process.env.CHROME_PATH
     ? { executablePath: process.env.CHROME_PATH }
     : { channel: 'chrome' });
+  // Pick every example first, so the embedding model is not loaded between generations.
   const examples = new Map();
+  const exampleKey = (arm, target) => `${arm.examples}\0${target.name}`;
+  for (const planned of cases) {
+    const arm = spec.arms.find(item => item.id === planned.arm);
+    const target = targets.find(item => item.name === planned.fixture);
+    const key = exampleKey(arm, target);
+    if (!examples.has(key)) examples.set(key, await selectExample(arm.examples, target.brief, { exclude: target.exclude }));
+  }
   try {
     metadata.browser = browser.version();
     await writeFile(join(folder, 'run.json'), JSON.stringify(metadata, null, 2));
@@ -615,8 +624,7 @@ async function main() {
       const arm = spec.arms.find(item => item.id === planned.arm);
       const target = { ...targets.find(item => item.name === planned.fixture) };
       if (arm.model === checkedIn) target.reference = await readView(target.view);
-      const key = `${arm.examples}\0${target.name}`;
-      if (!examples.has(key)) examples.set(key, await selectExample(arm.examples, target.brief, { exclude: target.exclude }));
+      const key = exampleKey(arm, target);
       const row = { ...planned, model: arm.model, attempts: [], finished: false };
       rows.push(row);
       await runSample({ arm, target, row, folder, browser, tags, rows, example: examples.get(key) });

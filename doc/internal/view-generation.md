@@ -14,7 +14,21 @@ Set `VIZINT_OLLAMA_URL` to override `http://localhost:11434`. Set
 | --- | --- |
 | `qwen3.5:4b` | The default. Fits in 8 GB of VRAM and answers within the default 120 s budget. |
 | `qwen3.5:9b` | Slower and somewhat stronger. Still fits in the default budget. |
-| `qwen4:35b-a3b` | A mixture-of-experts model with about 3B parameters active per token. Ollama reports vision, tools and thinking. On an 8 GB laptop GPU, about 5 GB sits in VRAM and the rest in RAM, which gives roughly 8–9 tokens/s. A full draft then takes several minutes, so give it `--budget 1800`. |
+| `qwen4-q3` | Qwen4-35B-A3B, bartowski's Q3_K_M GGUF imported with `ollama create` (Ollama ≥ 0.40.21). A mixture-of-experts model with about 3B parameters active per token, offloaded partly to the CPU. On an 8 GB laptop GPU with 30 GB of RAM it reads prompts at ~400 tokens/s and writes ~23–28 tokens/s, so a draft takes 2–3 minutes. Give it `--budget 600`. Tools and thinking, no vision. |
+| `qwen4:35b-a3b` | The official Q4_K_M build, with vision. It does not fit in the free RAM of that machine, so it reads weights back from disk at 2–9 tokens/s. Use it only where vision is the point, with `--budget 3600`. |
+
+Recipe, measurements and download problems for the Qwen4 builds:
+`~/SCRIPTS/158_qwen4/README.md` on the development machine.
+
+Run a qwen4 model on its own. It does not fit in memory next to a second
+generation model, so Ollama unloads and reloads (~25 s each) whenever the
+model changes, and requests can fail with HTTP 500. A run with a qwen4 arm
+and another model's arm reloads once per arm and fixture, since the runner
+draws an arm's samples for a fixture back to back. Prefer one model per
+run and compare across runs. The runner picks all example views, and so
+calls the embedding model, before the first generation. It sends a 16384
+token context on nearly every request, because Ollama also reloads a model
+when `num_ctx` changes.
 
 Each attempt records `tokensPerSecond` and `promptTokensPerSecond` in
 its `result.json`. Use them to choose a budget for a new model or
@@ -27,7 +41,7 @@ mise run gen "Show how changing the mass affects a spring's oscillation"
 
 Use `mise run gen --brief /path/to/brief.txt` for a prompt saved in a file.
 `gen` draws three samples with a retrieved example view and keeps every
-draft. Add `--model qwen4:35b-a3b --budget 1800` to use another model. It exits nonzero if no sample loads and type-checks. It accepts the
+draft. Add `--model qwen4-q3 --budget 600` to use another model. It exits nonzero if no sample loads and type-checks. It accepts the
 same arm options as an evaluation, for example `--samples 5`,
 `--examples none` or `--repair once`.
 

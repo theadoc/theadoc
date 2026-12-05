@@ -108,8 +108,9 @@ test('run specs are validated and normalized', () => {
 });
 
 test('the context window grows with the prompt', () => {
-  assert.equal(contextLength([{ content: 'short' }]), 8192);
-  assert.equal(contextLength([{ content: 'x'.repeat(3 * 6000) }]), 12288);
+  assert.equal(contextLength([{ content: 'short' }]), 16384);
+  assert.equal(contextLength([{ content: 'x'.repeat(3 * 9000) }]), 16384);
+  assert.equal(contextLength([{ content: 'x'.repeat(3 * 14000) }]), 20480);
 });
 
 test('retrieval excludes the fixture view and falls back to term overlap', async () => {
@@ -187,7 +188,7 @@ test('local runner with a mock Ollama server', async t => {
     assert.equal(rows[0].attempts[0].checks.fixture, 'unverified');
     assert.equal(requests[0].think, false);
     assert.equal(requests[0].format, undefined);
-    assert.deepEqual(requests[0].options, { num_ctx: 8192, num_predict: 4096, temperature: 0.7, seed: 1000 });
+    assert.deepEqual(requests[0].options, { num_ctx: 16384, num_predict: 4096, temperature: 0.7, seed: 1000 });
     assert.match(requests[0].messages[0].content, /Reference activity/);
     assert.deepEqual(spec.origin, { kind: 'human', name: 'cli' });
   });

@@ -7,22 +7,28 @@ to compare and a rough cost. Run them as evaluations, so the results go on
 the dashboard.
 
 Time is the main cost. A qwen3.5:4b sample takes under a minute.
-qwen4:35b-a3b generates about 8–9 tokens/s on an 8 GB laptop GPU, so its
-first draft alone takes 5–8 minutes. Compare arms at the same time budget
-(`budget`), not only the same number of calls.
+`qwen4-q3` writes ~25 tokens/s on an 8 GB laptop GPU, so a draft takes
+2–3 minutes. The official `qwen4:35b-a3b` build is the only one with vision
+and is 3–10× slower there. Compare arms at the same time budget (`budget`),
+not only the same number of calls. Run qwen4 arms alone: see the model
+notes in [view-generation.md](view-generation.md#models).
 
 ## The models
 
 - **qwen3.5:4b / 9b.** Text only. Their weak points are long replies and
   reading diagnostics.
-- **qwen4:35b-a3b.** `ollama show` reports the capabilities completion,
-  vision, tools and thinking. It is a mixture-of-experts model with 256
-  experts, 8 of them active per token, and its GGUF declares a context of
-  1,048,576 tokens. Locally it needs ~18.8 GB, of which 5.3 GB sits in
-  VRAM, and it loads in ~15 s.
+- **Qwen4-35B-A3B**, the only open-weight Qwen4 so far. It is a
+  mixture-of-experts model with 256 experts, 8 of them active per token,
+  plus an n-gram embedding table and an MTP head for speculative decoding.
+  Its GGUF declares a context of 1,048,576 tokens. Two builds are installed:
+  - `qwen4-q3` (Q3_K_M): tools and thinking, no vision projector. It fits
+    the free RAM, and generation runs at ~25 tokens/s.
+  - `qwen4:35b-a3b` (official Q4_K_M plus a vision projector): it does not
+    fit the free RAM and runs at 2–9 tokens/s depending on how much is
+    cached.
 
-  Published information on Qwen4 is thin, so these numbers come from the
-  installed model, not from a model card. One directory lists
+  Measurements and setup are in `~/SCRIPTS/158_qwen4/README.md`. Outside
+  that, published information on Qwen4 is thin. One directory lists
   Qwen4-Max-Preview (Nov 2026) as an API model with a 1M context, vision,
   tools and structured output
   ([llmreference](https://www.llmreference.com/model-family/qwen4)). Simon
@@ -30,8 +36,10 @@ first draft alone takes 5–8 minutes. Compare arms at the same time budget
   ([blog](https://simonwillison.net/tags/qwen)). I found no official list of
   open-weight sizes. Recheck before relying on a size or a license.
 
-Vision and tool calling are what qwen4 adds to this runner. Experiments
-3 and 4 depend on them.
+Tool calling (both builds) and vision (official build only) are what
+qwen4 adds to this runner. Experiment 4 needs tools. Experiment 3 needs
+vision, and therefore the slow build, unless a vision projector is added to
+the Q3 import.
 
 ## 1. Generic interaction probes
 
@@ -81,8 +89,10 @@ the repair message (Ollama `/api/chat`), with "look at the screenshot:
 does the activity show what the brief asks?". Combine it with
 experiment 1 to send screenshots after the probe steps.
 
-**Arms:** qwen4 repair with and without the screenshot, on fixtures and
-custom briefs. Hand-review a sample of the drafts, since tiers do not
+**Arms:** `qwen4:35b-a3b` repair with and without the screenshot, on
+fixtures and custom briefs, at a budget of 3600 s. It is slow: start with
+one or two fixtures. Check first whether the Q3 build can load the
+official vision projector (`mmproj`), which would make this cheap. Hand-review a sample of the drafts, since tiers do not
 measure looks.
 
 ## 4. The local model drives the tools
@@ -104,7 +114,7 @@ See `../schule.theadoc/src/mcp.rs` for the tool descriptions and
 `../schule.theadoc/web/contract.md` for how a contract can teach testing
 ("try right and typical wrong answers").
 
-**Arms:** qwen4 tool loop vs qwen4 `loop` repair, same budget. Try
+**Arms:** `qwen4-q3` tool loop vs `qwen4-q3` `loop` repair, same budget. Try
 qwen3.5:9b too: if it handles the loop, it is much faster. Cost: the most
 work here. It needs a new attempt type and a way to show a transcript on
 the sample page.
@@ -179,7 +189,9 @@ got wrong faster than it would write a draft itself.
 Allow an arm to name a separate `repairModel`. It builds on per-arm
 budgets, and works best with block repairs (experiment 2).
 
-**Arms:** qwen3.5:4b → qwen4 vs qwen4 alone, same budget.
+**Arms:** qwen3.5:4b → `qwen4-q3` vs `qwen4-q3` alone, same budget.
+Swapping models costs a reload (~25 s) per switch, which may cancel the
+gain. Measure that first.
 
 ## Order
 

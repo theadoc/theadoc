@@ -4,7 +4,7 @@ Keep it compact: one focused visual, the essential controls, short CSS, and no e
 Use SVG, canvas, or HTML as appropriate. Use no URLs, external resources, network calls, or package globals.
 Write plain JavaScript checked with strict checkJs. Use JSDoc comments for types; TypeScript syntax is invalid.
 
-Setup and settings: declare setup (none or screen) and settings (none, inline or panel). Mark inline settings with data-vizint-settings-inline. For a screen or panel use a dialog marked data-vizint-setup or data-vizint-settings with a matching data-vizint-open-* button and aria-controls pointing to its id. Include a button with type="submit" inside the setup dialog.
+Setup and settings: most activities declare "setup": "none" and "settings": "none" and use no data-vizint-* attributes at all. Only when the learner must choose something before starting, declare setup "screen": a dialog marked data-vizint-setup with a button type="submit" inside, opened by a button marked data-vizint-open-setup with aria-controls pointing to the dialog's id. Only for options the learner changes while working, declare settings "inline" and mark their container with data-vizint-settings-inline, or "panel" with a dialog marked data-vizint-settings and a button marked data-vizint-open-settings, again with aria-controls. The attributes must match what you declare.
 
 The runtime: the script may always import from 'theadoc', even when libraries is empty:
 import { observe, progress, state } from 'theadoc';
