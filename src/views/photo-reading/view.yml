@@ -1,0 +1,45 @@
+order: 31
+tags: [languages, reading, vocabulary]
+title: Photo reading
+description: Read simple sentences about a photo and rate how much you understood, with the picture as your only help.
+images: true
+datasets:
+  target:
+    kind: photo-descriptions
+    label: Language
+    options: [photo-ita, photo-vie, photo-deu, photo-apc]
+  photos:
+    kind: photo-set
+    label: Photos
+    options: [photo-scenes]
+sizing: viewport
+previewReady: "#sentence:not(:empty)"
+previewHash: "#target=photo-ita"
+source: Photos from Unsplash; sentences written by Claude and not reviewed.
+setup: screen
+settings: none
+signals:
+  emits:
+    - ns: topic
+      when: a sentence is graded; score is the grade out of 3
+    - ns: ita-word
+      when: every word of a graded sentence; score is the grade out of 3
+    - ns: vie-word
+      when: every word of a graded sentence; score is the grade out of 3
+    - ns: deu-word
+      title: German words
+      values: German lemma, case-folded with Unicode full case folding, as in the photo-deu dataset
+      when: every word of a graded sentence; score is the grade out of 3
+    - ns: apc-word
+      title: Levantine Arabic words
+      values: Levantine Arabic lemma without diacritics, alef and ta marbuta unified, as in the photo-apc dataset
+      when: every word of a graded sentence; score is the grade out of 3
+  reads:
+    - ns: ita-word
+      use: prefer photos whose sentences have words other views saw the learner struggle with
+    - ns: vie-word
+      use: prefer photos whose sentences have words other views saw the learner struggle with
+    - ns: deu-word
+      use: prefer photos whose sentences have words other views saw the learner struggle with
+    - ns: apc-word
+      use: prefer photos whose sentences have words other views saw the learner struggle with

@@ -8,11 +8,21 @@ add a new one only for a new kind of thing. See [signals.md](signals.md).
 
 | Namespace | Title | Values | Emitted by | Read by | Datasets |
 |---|---|---|---|---|---|
+| `apc-word` | Levantine Arabic words | Levantine Arabic lemma without diacritics, alef and ta marbuta unified, as in the photo-apc dataset | photo-reading | photo-reading | photo-apc |
 | `arz-word` | Egyptian Arabic words | Egyptian Arabic flemma (a lemma, part of speech ignored), as in the tatoeba-arz dataset | tatoeba-reading | tatoeba-reading | tatoeba-arz |
-| `ita-word` | Italian words | Italian flemma (a lemma, part of speech ignored), as in the tatoeba-ita dataset | tatoeba-reading | tatoeba-reading | tatoeba-ita |
-| `topic` | Topics | A view's manifest tag, reported through the runtime's `topics` | world-map, city-map, bezier, tatoeba-reading, mse, squared-errors, rounding, forgetting-curve, half-life-regression, area-under-curve, cohens-kappa, cronbachs-alpha, flags-practice, matthews-correlation-coefficient, roc-auc, tprboard, typing-practice, wave-reading | — | — |
-| `vie-word` | Vietnamese words | Vietnamese flemma (a lemma, part of speech ignored), as in the tatoeba-vie dataset | tatoeba-reading, typing-practice | tatoeba-reading, typing-practice | tatoeba-vie |
+| `deu-word` | German words | German lemma, case-folded with Unicode full case folding, as in the photo-deu dataset | photo-reading | photo-reading | photo-deu |
+| `ita-word` | Italian words | Italian flemma (a lemma, part of speech ignored), as in the tatoeba-ita dataset | tatoeba-reading, photo-reading | tatoeba-reading, photo-reading | photo-ita, tatoeba-ita |
+| `topic` | Topics | A view's manifest tag, reported through the runtime's `topics` | world-map, city-map, bezier, tatoeba-reading, photo-reading, mse, squared-errors, rounding, forgetting-curve, half-life-regression, area-under-curve, cohens-kappa, cronbachs-alpha, flags-practice, matthews-correlation-coefficient, roc-auc, tprboard, typing-practice, wave-reading | — | — |
+| `vie-word` | Vietnamese words | Vietnamese flemma (a lemma, part of speech ignored), as in the tatoeba-vie dataset | tatoeba-reading, photo-reading, typing-practice | tatoeba-reading, photo-reading, typing-practice | photo-vie, tatoeba-vie |
 | `wikidata` | Places | Wikidata item ID of a place (country, city or capital), e.g. Q36 for Poland | world-map, city-map, flags-practice | history-map | world-capitals, world-cities, world-countries, world-flags |
+
+## `apc-word`
+
+Values: Levantine Arabic lemma without diacritics, alef and ta marbuta unified, as in the photo-apc dataset
+
+- Emitted by **photo-reading**: every word of a graded sentence; score is the grade out of 3
+- Read by **photo-reading**: prefer photos whose sentences have words other views saw the learner struggle with
+- Dataset **photo-apc** holds 273 values (`sentences.json` `[].words[]`), e.g. `كوخ`, `خشبي`, `علي`, `عشب`, `ورا`
 
 ## `arz-word`
 
@@ -22,13 +32,25 @@ Values: Egyptian Arabic flemma (a lemma, part of speech ignored), as in the tato
 - Read by **tatoeba-reading**: nudge up sentences with words other views saw the learner struggle with
 - Dataset **tatoeba-arz** holds 1190 values (`flemmas.json` `[][0]`), e.g. `اب`, `اباع`, `ابتدا`, `ابتسم`, `ابد`
 
+## `deu-word`
+
+Values: German lemma, case-folded with Unicode full case folding, as in the photo-deu dataset
+
+- Emitted by **photo-reading**: every word of a graded sentence; score is the grade out of 3
+- Read by **photo-reading**: prefer photos whose sentences have words other views saw the learner struggle with
+- Dataset **photo-deu** holds 278 values (`sentences.json` `[].words[]`), e.g. `der`, `holzhütte`, `stehen`, `auf`, `ein`
+
 ## `ita-word`
 
 Values: Italian flemma (a lemma, part of speech ignored), as in the tatoeba-ita dataset
 
 - Emitted by **tatoeba-reading**: every word of a graded sentence; score is 1 minus the chance that this word made the difference
+- Emitted by **photo-reading**: every word of a graded sentence; score is the grade out of 3
 - Read by **tatoeba-reading**: nudge up sentences with words other views saw the learner struggle with
+- Read by **photo-reading**: prefer photos whose sentences have words other views saw the learner struggle with
+- Dataset **photo-ita** holds 290 values (`sentences.json` `[].words[]`), e.g. `il`, `baita`, `di`, `legno`, `essere`
 - Dataset **tatoeba-ita** holds 10738 values (`flemmas.json` `[][0]`), e.g. `!a`, `$`, `-binario`, `-chi`, `-comunista`
+- photo-ita and tatoeba-ita share 264 values
 
 ## `topic`
 
@@ -38,6 +60,7 @@ Values: A view's manifest tag, reported through the runtime's `topics`
 - Emitted by **city-map**: a round is finished; score is the round's average
 - Emitted by **bezier**: a control point moves (effort 0.3, unscored)
 - Emitted by **tatoeba-reading**: a sentence is graded; score is the grade out of 3
+- Emitted by **photo-reading**: a sentence is graded; score is the grade out of 3
 - Emitted by **mse**: a point is dragged (effort 0.3, unscored)
 - Emitted by **squared-errors**: a point is dragged (effort 0.3, unscored)
 - Emitted by **rounding**: an answer is chosen; score 1 if correct, else 0
@@ -59,10 +82,14 @@ Values: A view's manifest tag, reported through the runtime's `topics`
 Values: Vietnamese flemma (a lemma, part of speech ignored), as in the tatoeba-vie dataset
 
 - Emitted by **tatoeba-reading**: every word of a graded sentence; score is 1 minus the chance that this word made the difference
+- Emitted by **photo-reading**: every word of a graded sentence; score is the grade out of 3
 - Emitted by **typing-practice**: each prompt of a typed line; score is the line's character accuracy
 - Read by **tatoeba-reading**: nudge up sentences with words other views saw the learner struggle with
+- Read by **photo-reading**: prefer photos whose sentences have words other views saw the learner struggle with
 - Read by **typing-practice**: start lines with words other views saw the learner struggle with
+- Dataset **photo-vie** holds 316 values (`sentences.json` `[].words[]`), e.g. `có`, `căn`, `nhà`, `gỗ`, `trên`
 - Dataset **tatoeba-vie** holds 7040 values (`flemmas.json` `[][0]`), e.g. `! ai`, `! bạn`, `! chỉ`, `! con`, `! cô`
+- photo-vie and tatoeba-vie share 276 values
 
 ## `wikidata`
 
@@ -89,30 +116,33 @@ Views report their manifest `tags` as `topic:` refs. Topics shared by several vi
 
 - `topic:mathematics`: bezier, mse, squared-errors, rounding, area-under-curve, cohens-kappa, cronbachs-alpha, matthews-correlation-coefficient, roc-auc, wave-reading
 - `topic:statistics`: mse, squared-errors, half-life-regression, cohens-kappa, cronbachs-alpha, matthews-correlation-coefficient, roc-auc
+- `topic:languages`: minimal-pairs-practice, tatoeba-reading, photo-reading, tprboard, typing-practice
 - `topic:geography`: world-map, history-map, city-map, flags-practice
-- `topic:languages`: minimal-pairs-practice, tatoeba-reading, tprboard, typing-practice
+- `topic:vocabulary`: tatoeba-reading, photo-reading, tprboard, typing-practice
 - `topic:maps`: world-map, history-map, city-map
-- `topic:vocabulary`: tatoeba-reading, tprboard, typing-practice
 - `topic:classification`: matthews-correlation-coefficient, roc-auc
 - `topic:countries`: world-map, flags-practice
 - `topic:geometry`: bezier, area-under-curve
 - `topic:learning`: forgetting-curve, half-life-regression
 - `topic:memory`: forgetting-curve, half-life-regression
 - `topic:physics`: internal-resistance, wave-reading
+- `topic:reading`: tatoeba-reading, photo-reading
 - `topic:spaced repetition`: forgetting-curve, half-life-regression
 - `topic:squared error`: mse, squared-errors
 
 Topics that appear together in more than one view:
 
 - `topic:mathematics` with `topic:statistics`: 6 views
+- `topic:languages` with `topic:vocabulary`: 4 views
 - `topic:geography` with `topic:maps`: 3 views
-- `topic:languages` with `topic:vocabulary`: 3 views
 - `topic:classification` with `topic:mathematics`: 2 views
 - `topic:classification` with `topic:statistics`: 2 views
 - `topic:countries` with `topic:geography`: 2 views
 - `topic:geometry` with `topic:mathematics`: 2 views
+- `topic:languages` with `topic:reading`: 2 views
 - `topic:learning` with `topic:memory`: 2 views
 - `topic:learning` with `topic:spaced repetition`: 2 views
 - `topic:mathematics` with `topic:squared error`: 2 views
 - `topic:memory` with `topic:spaced repetition`: 2 views
+- `topic:reading` with `topic:vocabulary`: 2 views
 - `topic:squared error` with `topic:statistics`: 2 views

@@ -1,0 +1,37 @@
+<section id="reading" tabindex="-1" aria-label="Photo reading">
+  <header id="toolbar">
+    <p id="progress" aria-live="polite"></p>
+    <button type="button" data-vizint-open-setup aria-controls="theadoc-setup">Change language</button>
+  </header>
+
+  <figure id="card" hidden>
+    <div id="frame"><img id="photo" alt=""></div>
+    <figcaption>
+      <p id="sentence" tabindex="-1"></p>
+      <div id="grades">
+        <button type="button" data-grade="0">Missed it</button>
+        <button type="button" data-grade="1">Partly</button>
+        <button type="button" data-grade="2">Got it</button>
+        <button type="button" data-grade="3" title="I knew every word">Easy</button>
+      </div>
+    </figcaption>
+  </figure>
+
+  <p id="status" role="status" tabindex="-1">Loading…</p>
+</section>
+
+<dialog id="theadoc-setup" data-vizint-setup aria-labelledby="theadoc-setup-title">
+  <h2 id="theadoc-setup-title">Choose your reading language</h2>
+  <p>Look at the photo and read the sentence about it. Rate how much you understood: Easy when you knew every word. Keys 1 to 4 rate too.</p>
+  <div class="theadoc-setup-actions">
+    <button type="button" data-vizint-resume hidden>Resume</button>
+    <button type="button" data-vizint-change hidden>Change</button>
+  </div>
+  <form>
+    <fieldset data-vizint-choices><legend>Language you’re learning</legend></fieldset>
+    <div class="theadoc-setup-actions">
+      <button type="submit">Start</button>
+    </div>
+  </form>
+  <button type="button" data-vizint-close hidden>Cancel</button>
+</dialog>

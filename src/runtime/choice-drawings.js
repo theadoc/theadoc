@@ -42,6 +42,15 @@ const languageDrawings = {
     { path: 'M29 9 L28 19 M29 29 L28 39 M9 19 L19 20 M29 19 L39 18', color: 'var(--theadoc-white-stroke)' },
   ],
   'tatoeba-gloss-deu': german,
+  'photo-vie': vietnamese,
+  'photo-ita': italian,
+  'photo-deu': german,
+  'photo-apc': [
+    { path: 'M9 13 Q24 10 39 13', color: '#202020' },
+    { path: 'M8 24 Q25 21 40 24', color: 'var(--theadoc-white-stroke)' },
+    { path: 'M9 35 Q24 32 39 35', color: '#007a3d' },
+    { path: 'M7 8 L19 24 L7 40', color: '#ce1126' },
+  ],
   'tprboard-vie': vietnamese,
   'tprboard-ita': italian,
   'tprboard-deu': german,
@@ -69,6 +78,10 @@ const choiceTitles = {
   'tatoeba-arz': 'Egyptian Arabic',
   'tatoeba-gloss-eng': 'English',
   'tatoeba-gloss-deu': 'German',
+  'photo-vie': 'Vietnamese',
+  'photo-ita': 'Italian',
+  'photo-deu': 'German',
+  'photo-apc': 'Levantine Arabic',
 };
 
 /** @param {{id: string, title: string}} option */
