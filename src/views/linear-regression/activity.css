@@ -18,3 +18,4 @@ input { width: 100%; margin: .3rem 0 .85rem; height: 1.5rem; accent-color: #2065
 button { justify-self: start; border: 1px solid #aebcb7; border-radius: .4rem; padding: .45rem .85rem; background: white; color: inherit; }
 button:hover { background: #eef4f1; }
 @media (max-width: 36rem) { .workbench { grid-template-columns: 1fr; } }
+#equation { display: block; margin-top: .75rem; font: 1.35rem/1.4 Georgia, serif; text-align: center; }

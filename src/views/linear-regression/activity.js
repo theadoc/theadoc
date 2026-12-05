@@ -24,6 +24,7 @@ function render() {
   const b = intercept.valueAsNumber;
   el('slope-value').textContent = m.toFixed(2);
   el('intercept-value').textContent = b.toFixed(2);
+  el('equation').textContent = `y = ${m.toFixed(2).replace('-', '−')}x ${b < 0 ? '−' : '+'} ${Math.abs(b).toFixed(2)}`;
   el('line').setAttribute('d', `M${px(-4.2)} ${py(b - 4.2*m)} L${px(4.2)} ${py(b + 4.2*m)}`);
   let total = 0;
   el('squares').innerHTML = xs.map((x, i) => {
