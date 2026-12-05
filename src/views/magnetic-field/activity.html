@@ -1,0 +1,21 @@
+<main>
+  <section class="scene" aria-labelledby="heading">
+    <header><h1 id="heading">Magnetic field</h1>
+      <div class="legend"><span>Field B</span><span>Velocity v</span><span>Force F</span></div>
+    </header>
+    <canvas tabindex="0" aria-label="Charged particle trajectory in three dimensions. Drag or use arrow keys to rotate the view."></canvas>
+    <footer><span>Drag to rotate</span><button id="camera">Reset view</button></footer>
+  </section>
+  <section class="panel" data-vizint-settings-inline aria-label="Particle controls">
+    <div class="result" aria-live="polite"><h2 id="motion"></h2><p id="reason"></p></div>
+    <div class="settings">
+      <label>Field direction<select id="field"></select></label>
+      <label>Launch direction<select id="launch"><option value="tilt">Tilted (+X, +Z)</option></select></label>
+      <fieldset><legend>Particle charge</legend><div class="pair">
+        <label><input type="radio" name="charge" value="1" checked><span>+ Positive</span></label>
+        <label><input type="radio" name="charge" value="-1"><span>− Negative</span></label>
+      </div></fieldset>
+    </div>
+    <div class="actions"><button id="play">Pause</button><button id="restart">Restart</button></div>
+  </section>
+</main>

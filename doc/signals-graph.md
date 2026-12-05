@@ -122,9 +122,9 @@ Views report their manifest `tags` as `topic:` refs. Topics shared by several vi
 - `topic:statistics`: mse, squared-errors, half-life-regression, cohens-kappa, cronbachs-alpha, linear-regression, matthews-correlation-coefficient, redundant-predictor, roc-auc
 - `topic:languages`: minimal-pairs-practice, tatoeba-reading, photo-reading, tprboard, typing-practice
 - `topic:geography`: world-map, history-map, city-map, flags-practice
+- `topic:physics`: internal-resistance, magnetic-field, time-frequency-domain, wave-reading
 - `topic:vocabulary`: tatoeba-reading, photo-reading, tprboard, typing-practice
 - `topic:maps`: world-map, history-map, city-map
-- `topic:physics`: internal-resistance, time-frequency-domain, wave-reading
 - `topic:amplitude`: time-frequency-domain, wave-reading
 - `topic:classification`: matthews-correlation-coefficient, roc-auc
 - `topic:countries`: world-map, flags-practice
