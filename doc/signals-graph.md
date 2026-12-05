@@ -12,7 +12,7 @@ add a new one only for a new kind of thing. See [signals.md](signals.md).
 | `arz-word` | Egyptian Arabic words | Egyptian Arabic flemma (a lemma, part of speech ignored), as in the tatoeba-arz dataset | tatoeba-reading | tatoeba-reading | tatoeba-arz |
 | `deu-word` | German words | German lemma, case-folded with Unicode full case folding, as in the photo-deu dataset | photo-reading | photo-reading | photo-deu |
 | `ita-word` | Italian words | Italian flemma (a lemma, part of speech ignored), as in the tatoeba-ita dataset | tatoeba-reading, photo-reading | tatoeba-reading, photo-reading | photo-ita, tatoeba-ita |
-| `topic` | Topics | A view's manifest tag, reported through the runtime's `topics` | world-map, city-map, bezier, tatoeba-reading, photo-reading, mse, squared-errors, rounding, matrix-multiplication, forgetting-curve, half-life-regression, area-under-curve, cohens-kappa, cronbachs-alpha, flags-practice, matthews-correlation-coefficient, roc-auc, time-frequency-domain, tprboard, typing-practice, wave-reading | — | — |
+| `topic` | Topics | A view's manifest tag, reported through the runtime's `topics` | world-map, city-map, bezier, tatoeba-reading, photo-reading, imaginary-numbers, mse, squared-errors, rounding, matrix-multiplication, forgetting-curve, half-life-regression, area-under-curve, cohens-kappa, cronbachs-alpha, flags-practice, matthews-correlation-coefficient, roc-auc, time-frequency-domain, tprboard, typing-practice, wave-reading | — | — |
 | `vie-word` | Vietnamese words | Vietnamese flemma (a lemma, part of speech ignored), as in the tatoeba-vie dataset | tatoeba-reading, photo-reading, typing-practice | tatoeba-reading, photo-reading, typing-practice | photo-vie, tatoeba-vie |
 | `wikidata` | Places | Wikidata item ID of a place (country, city or capital), e.g. Q36 for Poland | world-map, city-map, flags-practice | history-map | world-capitals, world-cities, world-countries, world-flags |
 
@@ -61,6 +61,7 @@ Values: A view's manifest tag, reported through the runtime's `topics`
 - Emitted by **bezier**: a control point moves (effort 0.3, unscored)
 - Emitted by **tatoeba-reading**: a sentence is graded; score is the grade out of 3
 - Emitted by **photo-reading**: a sentence is graded; score is the grade out of 3
+- Emitted by **imaginary-numbers**: a number is turned or dragged (effort 0.3, unscored); a prediction is checked, score 1 if it is right, else 0
 - Emitted by **mse**: a point is dragged (effort 0.3, unscored)
 - Emitted by **squared-errors**: a point is dragged (effort 0.3, unscored)
 - Emitted by **rounding**: an answer is chosen; score 1 if correct, else 0
@@ -116,7 +117,7 @@ Values: Wikidata item ID of a place (country, city or capital), e.g. Q36 for Pol
 
 Views report their manifest `tags` as `topic:` refs. Topics shared by several views:
 
-- `topic:mathematics`: bezier, mse, squared-errors, rounding, matrix-multiplication, area-under-curve, cohens-kappa, cronbachs-alpha, matthews-correlation-coefficient, roc-auc, time-frequency-domain, wave-reading
+- `topic:mathematics`: bezier, imaginary-numbers, mse, squared-errors, rounding, matrix-multiplication, area-under-curve, cohens-kappa, cronbachs-alpha, matthews-correlation-coefficient, roc-auc, time-frequency-domain, wave-reading
 - `topic:statistics`: mse, squared-errors, half-life-regression, cohens-kappa, cronbachs-alpha, matthews-correlation-coefficient, roc-auc
 - `topic:languages`: minimal-pairs-practice, tatoeba-reading, photo-reading, tprboard, typing-practice
 - `topic:geography`: world-map, history-map, city-map, flags-practice

@@ -1,0 +1,11 @@
+order: 32
+title: Imaginary numbers as turns
+description: See multiplying by −1 as a half turn and by i as a quarter turn that leaves the number line, then predict where numbers land.
+tags: [mathematics, complex numbers, imaginary numbers, number line, rotation]
+previewReady: "#plane"
+setup: none
+settings: none
+signals:
+  emits:
+    - ns: topic
+      when: a number is turned or dragged (effort 0.3, unscored); a prediction is checked, score 1 if it is right, else 0
