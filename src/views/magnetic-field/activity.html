@@ -9,8 +9,17 @@
   <section class="panel" data-vizint-settings-inline aria-label="Particle controls">
     <div class="result" aria-live="polite"><h2 id="motion"></h2><p id="reason"></p></div>
     <div class="settings">
-      <label>Field direction<select id="field"></select></label>
-      <label>Launch direction<select id="launch"><option value="tilt">Tilted (+X, +Z)</option></select></label>
+      <div class="directions">
+        <div><label for="field">Field direction</label>
+          <svg id="field-globe" class="globe" viewBox="-54 -54 108 108" tabindex="0" role="group" aria-label="Rotate field direction" aria-describedby="aim-help"></svg>
+          <select id="field"></select>
+        </div>
+        <div><label for="launch">Launch direction</label>
+          <svg id="launch-globe" class="globe" viewBox="-54 -54 108 108" tabindex="0" role="group" aria-label="Rotate launch direction" aria-describedby="aim-help"></svg>
+          <select id="launch"><option value="tilt">Tilted</option></select>
+        </div>
+        <small id="aim-help">Drag a sphere or use the arrow keys to aim.</small>
+      </div>
       <fieldset><legend>Particle charge</legend><div class="pair">
         <label><input type="radio" name="charge" value="1" checked><span>+ Positive</span></label>
         <label><input type="radio" name="charge" value="-1"><span>− Negative</span></label>

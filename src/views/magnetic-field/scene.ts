@@ -1,3 +1,4 @@
+import { directionControl } from './direction.ts';
 import { Box3, Vector3 } from 'three';
 
 const canvas = document.querySelector('canvas')!;
@@ -22,6 +23,16 @@ const center = new Vector3();
 let scale = 1, width = 0, height = 0;
 const homeYaw = .36, homePitch = -.55;
 let yaw = homeYaw, pitch = homePitch;
+function cameraAxes() {
+  const right = new Vector3(Math.cos(yaw),-Math.sin(yaw),0);
+  const up = new Vector3(-Math.sin(pitch)*Math.sin(yaw),-Math.sin(pitch)*Math.cos(yaw),Math.cos(pitch));
+  return {right, up, front:right.clone().cross(up)};
+}
+const fieldInput = directionControl(document.querySelector<SVGSVGElement>('#field-globe')!,fieldSelect,directions,'#196783',cameraAxes,configure);
+const launchInput = directionControl(document.querySelector<SVGSVGElement>('#launch-globe')!,launchSelect,directions,'#9b5b03',cameraAxes,configure);
+function redrawCamera() {
+  fieldInput.render(); launchInput.render(); draw();
+}
 let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 play.textContent = playing ? 'Pause' : 'Play';
 
@@ -31,8 +42,8 @@ function position(t: number) {
     .addScaledVector(transverse, Math.sin(t)).addScaledVector(bend, 1 - Math.cos(t));
 }
 function configure() {
-  field = directions.get(fieldSelect.value)!;
-  const launch = directions.get(launchSelect.value)!;
+  field = fieldInput.value;
+  const launch = launchInput.value;
   charge = Number(document.querySelector<HTMLInputElement>('[name=charge]:checked')!.value);
   parallel = field.clone().multiplyScalar(launch.dot(field));
   transverse = launch.clone().sub(parallel);
@@ -76,7 +87,8 @@ function draw() {
   scale = Math.min(width*.82, Math.max(100,height-120)) / 5.2;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  const lateral = new Vector3(field.y, field.z, field.x);
+  const reference = Math.abs(field.z) < .9 ? new Vector3(0,0,1) : new Vector3(1,0,0);
+  const lateral = field.clone().cross(reference).normalize();
   const across = lateral.clone().cross(field);
   for (const i of [-1,0,1]) for (const j of [-1,0,1]) {
     const base = lateral.clone().multiplyScalar(i*1.35).addScaledVector(across,j*1.35);
@@ -110,9 +122,9 @@ function draw() {
 document.querySelector('.settings')!.addEventListener('change',configure);
 play.onclick = () => { playing = !playing; play.textContent = playing ? 'Pause' : 'Play'; };
 document.querySelector('#restart')!.addEventListener('click',() => { time = 0; draw(); });
-document.querySelector('#camera')!.addEventListener('click',() => { yaw = homeYaw; pitch = homePitch; draw(); });
+document.querySelector('#camera')!.addEventListener('click',() => { yaw = homeYaw; pitch = homePitch; redrawCamera(); });
 function orbit(dx: number, dy: number) {
-  yaw += dx; pitch = Math.max(-1.54,Math.min(1.54,pitch+dy)); draw();
+  yaw += dx; pitch = Math.max(-1.54,Math.min(1.54,pitch+dy)); redrawCamera();
 }
 let drag: {id:number, x:number, y:number} | undefined;
 canvas.onpointerdown = e => {
