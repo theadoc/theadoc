@@ -123,7 +123,7 @@ Values: Wikidata item ID of a place (country, city or capital), e.g. Q36 for Pol
 
 Views report their manifest `tags` as `topic:` refs. Topics shared by several views:
 
-- `topic:mathematics`: bezier, imaginary-numbers, mse, squared-errors, rounding, matrix-multiplication, area-under-curve, cohens-kappa, cronbachs-alpha, linear-regression, matthews-correlation-coefficient, redundant-predictor, roc-auc, time-frequency-domain, wave-reading
+- `topic:mathematics`: bezier, imaginary-numbers, mse, squared-errors, rounding, matrix-multiplication, eigenvectors, area-under-curve, cohens-kappa, cronbachs-alpha, linear-regression, matthews-correlation-coefficient, redundant-predictor, roc-auc, time-frequency-domain, wave-reading
 - `topic:physics`: field-distortion, fmri-activation, frequency-encoding, internal-resistance, k-space, magnetic-field, mri-spin-phase, time-frequency-domain, wave-reading
 - `topic:statistics`: mse, squared-errors, half-life-regression, cohens-kappa, cronbachs-alpha, linear-regression, matthews-correlation-coefficient, redundant-predictor, roc-auc
 - `topic:fourier analysis`: fmri-activation, frequency-encoding, k-space, mri-spin-phase, time-frequency-domain
@@ -147,8 +147,10 @@ Views report their manifest `tags` as `topic:` refs. Topics shared by several vi
 - `topic:geometry`: bezier, area-under-curve
 - `topic:learning`: forgetting-curve, half-life-regression
 - `topic:least squares`: linear-regression, redundant-predictor
+- `topic:linear algebra`: matrix-multiplication, eigenvectors
 - `topic:linear regression`: linear-regression, redundant-predictor
 - `topic:magnetic field`: field-distortion, magnetic-field
+- `topic:matrices`: matrix-multiplication, eigenvectors
 - `topic:memory`: forgetting-curve, half-life-regression
 - `topic:neuroscience`: brain-atlas, fmri-activation
 - `topic:reading`: tatoeba-reading, photo-reading
@@ -203,9 +205,12 @@ Topics that appear together in more than one view:
 - `topic:least squares` with `topic:linear regression`: 2 views
 - `topic:least squares` with `topic:mathematics`: 2 views
 - `topic:least squares` with `topic:statistics`: 2 views
+- `topic:linear algebra` with `topic:mathematics`: 2 views
+- `topic:linear algebra` with `topic:matrices`: 2 views
 - `topic:linear regression` with `topic:mathematics`: 2 views
 - `topic:linear regression` with `topic:statistics`: 2 views
 - `topic:magnetic field` with `topic:physics`: 2 views
+- `topic:mathematics` with `topic:matrices`: 2 views
 - `topic:mathematics` with `topic:phase`: 2 views
 - `topic:mathematics` with `topic:physics`: 2 views
 - `topic:mathematics` with `topic:squared error`: 2 views

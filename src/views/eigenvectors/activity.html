@@ -1,0 +1,35 @@
+<main class="sheet-study">
+  <h1>Eigenvectors on a rubber sheet</h1>
+  <p>Stretch the sheet. Can you find an arrow that stays on its original line?</p>
+  <div class="stage">
+    <svg viewBox="-185 -123 370 246" role="img" aria-labelledby="diagram-title diagram-state">
+      <title id="diagram-title">A rubber sheet pinned at the origin</title>
+      <desc id="diagram-state"></desc>
+      <defs>
+        <pattern id="mesh" x="-80" y="-80" width="16" height="16" patternUnits="userSpaceOnUse">
+          <rect width="16" height="16" fill="#cae9e3"/>
+          <path d="M0 16V0H16" fill="none" stroke="#438d83" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <g transform="scale(1 -1)">
+        <rect x="-80" y="-80" width="160" height="160" fill="none" stroke="#899995" stroke-dasharray="3 4"/>
+        <g id="sheet"><rect x="-80" y="-80" width="160" height="160" fill="url(#mesh)" stroke="#33786e"/></g>
+        <g id="before" stroke="#364842">
+          <path d="M-145 0H145" stroke-dasharray="3 4"/>
+          <circle cx="72" r="3.5" fill="#fff"/>
+        </g>
+        <g id="after" fill="#a93816" stroke="#a93816">
+          <line id="shaft" stroke-width="3.5"/>
+          <path id="tip" d="M0 0L-10 -4L-10 4Z"/>
+        </g>
+        <circle r="3.7" fill="#263e38"/>
+      </g>
+    </svg>
+    <div class="key"><span>Original line</span><span>Stretched arrow</span></div>
+  </div>
+  <div class="controls">
+    <label>Stretch <output id="amount" for="stretch"></output><input id="stretch" type="range" min="0" max="100" value="85"></label>
+    <label>Arrow angle <output id="degrees" for="angle"></output><input id="angle" type="range" min="0" max="180" value="80"></label>
+  </div>
+  <div class="result"><p id="feedback" aria-live="polite"></p><button id="align" type="button">Try an eigenvector</button></div>
+</main>
