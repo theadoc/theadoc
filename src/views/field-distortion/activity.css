@@ -1,0 +1,26 @@
+:root { font-family: system-ui, sans-serif; color: #1f2933; background: #f7f7f4; --para: #c2410c; --dia: #1d6fb8; }
+body { padding: 0; }
+main { position: relative; height: 100dvh; overflow: hidden; }
+canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+canvas.over { cursor: grab; }
+canvas.dragging { cursor: grabbing; }
+header { position: absolute; top: 1rem; left: max(1.25rem, var(--theadoc-menu-clearance)); pointer-events: none; }
+h1 { margin: 0; font-size: clamp(1.2rem, 2.6vw, 1.7rem); letter-spacing: -.03em; }
+.scale { display: flex; align-items: center; gap: .4rem; margin-top: .35rem; font-size: .76rem; color: #52606d; }
+.scale i { width: 6rem; height: .5rem; border-radius: 1rem; background: linear-gradient(90deg, var(--dia), #f7f7f4, var(--para)); box-shadow: 0 0 0 1px #0001; }
+#controls { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(1rem + var(--theadoc-notice-clearance));
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem .9rem; width: max-content; max-width: calc(100% - 2rem);
+  padding: .6rem .8rem; border-radius: .7rem; background: #fffffff0; box-shadow: 0 2px 12px #0002; }
+#controls small { flex-basis: 100%; text-align: center; color: #52606d; font-size: .75rem; }
+.pair { display: flex; gap: .3rem; }
+.pair label { position: relative; cursor: pointer; }
+.pair input { position: absolute; opacity: 0; }
+.pair span { display: flex; align-items: center; gap: .4rem; padding: .45rem .7rem; border: 1px solid #c5ccd3; border-radius: .45rem; font-size: .85rem; }
+.pair input:checked + span { background: #eef1f4; border-color: #52606d; font-weight: 650; }
+.pair input:focus-visible + span { outline: 3px solid #a04c00; }
+.dot { width: .8rem; height: .8rem; border-radius: 50%; border: 2px solid; }
+.dot.para { background: var(--para); border-color: #fff; box-shadow: 0 0 0 1.5px var(--para); }
+.dot.dia { background: #fff; border-color: var(--dia); }
+.slider { display: flex; align-items: center; gap: .5rem; font-size: .85rem; font-weight: 600; }
+.slider input { width: 7rem; accent-color: #52606d; }
+button { min-height: 2.3rem; padding: .3rem .8rem; border: 1px solid #c5ccd3; border-radius: .45rem; background: white; color: inherit; font: inherit; font-size: .85rem; }
