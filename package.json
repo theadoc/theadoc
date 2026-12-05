@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     "./globe": "./src/lib/globe/index.mjs",
+    "./mri": "./src/lib/mri/index.mjs",
     "./srs": "./src/lib/srs/index.mjs"
   },
   "scripts": {

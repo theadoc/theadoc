@@ -30,6 +30,7 @@ libraries: [d3, theadoc/srs]
 - A library that rebuilds learner state from history, like `theadoc/srs`, changes every learner's schedule when it changes. Pin its behaviour with tests on fixed histories, as `scripts/replay.test.mjs` does.
 
 - `theadoc/globe`: `distanceKm`, `angle` and `EARTH_KM` for great circles; `createBaseMap` loads a `physical-map` dataset's layers as the zoom needs them and draws them on an orthographic globe in a canvas.
+- `theadoc/mri`: `fft`, `fft2`, `shift2`, `kspace` and `reconstruct` for Fourier transforms of n×n images; `phantom` draws a brain slice with an optional fMRI activation; `paintGray`, `paintSigned` and `paintKSpace` paint images and k-space into canvases. Pinned by `scripts/mri.test.mjs`.
 - `theadoc/srs`: `review` and `PASS` update FSRS cards from attempt scores, `isDue` and `retrievability` read them.
 
 ## Progress and signals
