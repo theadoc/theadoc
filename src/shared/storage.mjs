@@ -1,8 +1,9 @@
 import * as signalGuest from './signal-guest.mjs';
-import { addObservation, bucketKey, expired, isBucket, isBucketKey } from './signals.mjs';
-import { deleteAccount, devices, entries, logout as endSession, Replica, revokeDevice, signIn } from './olymp/client.js';
+import { addObservation, bucketKey, expired, isBucket, isBucketKey, nameId } from './signals.mjs';
+import { deleteAccount, devices, entries, logout as endSession, recordKey, Replica, revokeDevice, signIn } from './olymp/client.js';
 import { browserStore, remembered } from './olymp/browser.js';
 import * as guest from './guest.mjs';
+import * as notesGuest from './notes-guest.mjs';
 import * as openedGuest from './opened-guest.mjs';
 
 export const session = await remembered.read();
@@ -147,5 +148,83 @@ export async function clearOpened() {
   return profileLock(async () => {
     if (!replica) return openedGuest.clearOpened();
     await replica.writeBatch(groups => [...latestOpened(groups).keys()].map(key => ({ key, value: null, deleted: true })));
+  });
+}
+
+// Notes, as theadoc-core gestalts shared with the desktop and mobile apps. A
+// note written in a view relates to an artifact for that view, named
+// "theadoc: <title>", which carries the view's URL and its preview as the
+// thumbnail. An artifact's first file holds its thumbnail.
+
+const live = group => group?.versions.filter(version => !version.deleted && version.value) ?? [];
+
+/**
+ * @param {{ text: string, view: { title: string, url: string, preview?: { bytes: Uint8Array, mediaType: string } } }} input
+ */
+export async function addNote({ text, view }) {
+  const name = `theadoc: ${view.title}`;
+  const artifact = { kind: 'artifact', id: nameId(name), name, primaryUrl: view.url };
+  const thumbnail = view.preview && { id: crypto.randomUUID(), mediaType: view.preview.mediaType };
+  const note = { kind: 'note', id: crypto.randomUUID(), text, related: [{ kind: 'artifact', id: artifact.id, relation: 'noted in' }] };
+  return profileLock(async () => {
+    if ((await remembered.read())?.token !== session?.token) throw Error('The active profile changed.');
+    if (!replica) {
+      const blob = view.preview && new Blob([view.preview.bytes], { type: view.preview.mediaType });
+      return notesGuest.addNote(note, thumbnail ? { ...artifact, thumbnail } : artifact, blob, Date.now());
+    }
+    await replica.writeBatch(groups => {
+      const key = recordKey(artifact);
+      const versions = live(groups.find(group => group.key === key));
+      const changes = [{ key: recordKey(note), value: note }];
+      if (!versions.length) {
+        changes.push(thumbnail
+          ? { key, value: { ...artifact, thumbnail }, attachments: [view.preview.bytes] }
+          : { key, value: artifact });
+      } else if (versions.length === 1) {
+        // Fill in only what the artifact lacks; never change what is there.
+        const [{ value, files }] = versions;
+        const addThumbnail = thumbnail && !value.thumbnail && !files.length;
+        if (addThumbnail || !value.primaryUrl) {
+          changes.push({
+            key, files,
+            value: { ...value, primaryUrl: value.primaryUrl ?? view.url, ...(addThumbnail ? { thumbnail } : {}) },
+            attachments: addThumbnail ? [view.preview.bytes] : [],
+          });
+        }
+      }
+      return changes;
+    });
+  });
+}
+
+/** Guest notes come newest first; synced notes in no set order. @returns {Promise<{ note: any, artifact?: any, thumbnail?: Blob }[]>} */
+export async function listNotes() {
+  if (!replica) return notesGuest.listNotes();
+  const groups = entries(await replica.records());
+  const byKey = new Map(groups.map(group => [group.key, group]));
+  const thumbnails = new Map();
+  async function thumbnailOf(version) {
+    const ref = version.value.thumbnail;
+    if (!ref || !version.files[0]) return undefined;
+    if (!thumbnails.has(ref.id)) {
+      thumbnails.set(ref.id, replica.attachment(version.files[0])
+        .then(bytes => new Blob([bytes], { type: ref.mediaType }), () => undefined));
+    }
+    return thumbnails.get(ref.id);
+  }
+  const notes = groups.flatMap(group => live(group).slice(0, 1))
+    .filter(({ value }) => value.kind === 'note' && typeof value.id === 'string');
+  return Promise.all(notes.map(async ({ value: note }) => {
+    const ref = note.related?.find(item => item.kind === 'artifact');
+    const [version] = ref ? live(byKey.get(recordKey(ref))) : [];
+    return { note, artifact: version?.value, thumbnail: version && await thumbnailOf(version) };
+  }));
+}
+
+export async function deleteNote(id) {
+  return profileLock(async () => {
+    if ((await remembered.read())?.token !== session?.token) throw Error('The active profile changed.');
+    if (!replica) return notesGuest.deleteNote(id);
+    await replica.writeBatch(() => [{ key: recordKey({ kind: 'note', id }), value: null, deleted: true }]);
   });
 }

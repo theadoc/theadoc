@@ -160,6 +160,7 @@ function page(title, prefix, body, script = '', meta = {}, width = 'max-w-4xl', 
       </a>
       <div class="flex min-w-0 flex-1 justify-center">${search ? headerSearch(prefix) : ''}</div>
       <div class="flex shrink-0 items-center gap-1 sm:gap-2">
+        <a class="btn btn-ghost btn-sm btn-square" href="${prefix}notes/" aria-label="Your notes" title="Your notes">${icon('notebook')}</a>
         <a class="btn btn-ghost btn-sm btn-square" href="${prefix}me/" aria-label="Your recent learning" title="Your recent learning">${icon('activity')}</a>
         <button id="account-open" class="btn btn-outline btn-sm max-sm:btn-square" type="button" aria-haspopup="dialog" aria-controls="account-dialog" disabled>
           ${icon('user-round')} <span id="account-label" class="max-sm:sr-only">Sign in</span>
@@ -200,7 +201,7 @@ function viewPage({ slug, title, description, source, tags, preview, og }) {
 <body class="h-dvh overflow-hidden bg-base-100 text-base-content antialiased">
   <h1 class="sr-only">${escapeHTML(title)}</h1>
   <template id="activity-template"><iframe title="${escapeHTML(title)}" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></template>
-  <main id="activity" data-entry="${slug}">
+  <main id="activity" data-entry="${slug}" data-title="${escapeHTML(title)}"${preview ? ' data-preview="preview.png"' : ''}>
     <div class="view-loading" aria-hidden="true">${brand('theadoc-stacked.svg')}</div>
     <noscript><p class="alert alert-info m-4">Enable JavaScript to use this activity.</p></noscript>
   </main>
@@ -222,6 +223,10 @@ function viewPage({ slug, title, description, source, tags, preview, og }) {
       ${source ? section('Credits', `<p class="text-sm leading-relaxed text-base-content/75">${escapeHTML(source)}</p>`) : ''}
       <div class="mt-auto grid gap-3 border-t border-base-300 pt-4">
         <ul class="menu -mx-3 w-auto p-0">
+          <li><button id="note-open" class="min-h-11" type="button" aria-haspopup="dialog" aria-controls="note-dialog">
+            ${icon('notebook-pen')} Add a note
+          </button></li>
+          <li><a class="min-h-11" href="../notes/">${icon('notebook')} Your notes</a></li>
           <li><a class="min-h-11" href="../learn/">${icon('search')} Find learning material</a></li>
           <li><a class="min-h-11" href="../me/">${icon('activity')} Your recent learning</a></li>
           <li><button id="account-open" class="min-h-11" type="button" aria-haspopup="dialog" aria-controls="account-dialog" disabled>
@@ -241,11 +246,28 @@ function viewPage({ slug, title, description, source, tags, preview, og }) {
       <p class="text-sm">${escapeHTML(source)}</p>
       <button class="btn btn-ghost btn-square btn-sm" type="button" id="credit-dismiss" aria-label="Dismiss credit">${icon('x')}</button>
     </div>` : ''}
+    <div id="note-toast" class="view-toast" hidden>
+      <p class="text-sm" role="status">Note saved. <a class="link" href="../notes/">Your notes</a></p>
+    </div>
     <div id="save-toast" class="view-toast view-toast-error" hidden>
       <p id="save-status" class="text-sm" role="status"></p>
       <button class="btn btn-ghost btn-sm" type="button" id="retry" hidden>${icon('rotate-ccw')} Retry</button>
     </div>
   </div>
+  <dialog id="note-dialog" class="modal" aria-labelledby="note-title">
+    <div class="modal-box max-w-md rounded-xl">
+      <h2 id="note-title" class="text-xl font-semibold">Add a note</h2>
+      <p class="mt-1 text-sm text-base-content/75">It links back to this activity. Find it later under Your notes.</p>
+      <form id="note-form" method="dialog" class="mt-4 grid gap-3">
+        <textarea class="textarea w-full" name="text" rows="5" maxlength="20000" required aria-label="Note"
+          placeholder="Something to look up later?"></textarea>
+        <div class="flex justify-end gap-2">
+          <button class="btn btn-ghost" value="cancel" formnovalidate>Cancel</button>
+          <button class="btn btn-primary" value="save">Save note</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
   ${accountDialog()}
 </body>
 </html>

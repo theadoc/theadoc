@@ -41,6 +41,8 @@ libraries: [d3, theadoc/srs]
 
 Local view generation gives models a short version of these rules in `scripts/view-generation-contract.md`. Update it when the runtime or the manifest changes.
 
+`suggestNote(text)` opens the host's note dialog prefilled with `text`, for example after a wrong answer. The learner can also add a note from the menu at any time. The host saves a note only when the learner confirms; it links the note to the view through an artifact named `theadoc: <title>`. Standalone views have no notes, and `suggestNote` returns false.
+
 `state.get(key)` and `state.set(key, value)` keep preferences. The host scopes progress and preferences to the current view and profile. Olymp sync uses theadoc’s own keys. Guest progress starts in a fresh IndexedDB store.
 
 ## Manifest

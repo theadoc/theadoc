@@ -5,6 +5,7 @@
 @source "./shared/search.mjs";
 @source "./shared/header-search.mjs";
 @source "./shared/me.mjs";
+@source "./shared/notes.mjs";
 @source "./shared/card.mjs";
 @source "./shared/home.mjs";
 

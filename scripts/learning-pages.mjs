@@ -47,4 +47,15 @@ export async function writeLearningPages({ output, page, entries, siteImage }) {
     <div id="me-lists"></div>
     <button id="me-clear" class="btn btn-ghost btn-sm mt-10 text-error" type="button" hidden>Forget recent activity</button>`,
   '<script type="module" src="../me.mjs"></script>', { noindex: true }));
+
+  // The learner's notes, also those written in the desktop and mobile apps.
+  // See src/shared/notes.mjs.
+  const notesPath = new URL('notes/', output);
+  await mkdir(notesPath);
+  await writeFile(new URL('index.html', notesPath), page('Your notes | theadoc', '../', `
+    <h1 class="text-3xl font-semibold tracking-tight sm:text-5xl">Your notes</h1>
+    <p id="notes-status" class="mt-4" role="status">Loading…</p>
+    <noscript><p class="mt-2">Enable JavaScript to see your notes.</p></noscript>
+    <ul id="notes-list" class="mt-6 grid gap-3"></ul>`,
+  '<script type="module" src="../notes.mjs"></script>', { noindex: true }));
 }
