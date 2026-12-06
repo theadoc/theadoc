@@ -5,7 +5,7 @@ import { validateLibraries, viewLibraries } from '../scripts/activity-libraries.
 import { datasets } from '../scripts/datasets.mjs';
 import { validateSignals } from '../scripts/signal-manifest.mjs';
 
-const fields = 'order title description tags sizing source sharedScript libraries previewReady previewHash media modelTextures images datasets setup settings signals'.split(' ');
+const fields = 'order title description tags sizing source libraries previewReady previewHash media modelTextures images datasets setup settings signals'.split(' ');
 const segment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function exactFields(value, allowed, what) {
@@ -68,10 +68,6 @@ export async function loadCatalog(root = new URL('views/', import.meta.url)) {
       }
       if ('libraries' in data) validateLibraries(data.libraries, viewLibraries);
       const slots = 'datasets' in data ? datasetSlots(data.datasets) : {};
-      if ('sharedScript' in data) {
-        if (typeof data.sharedScript !== 'string' || !/^src\/[\w-]+\.js$/.test(data.sharedScript)) throw new Error('Invalid sharedScript path');
-        requirePath(data.sharedScript, false, new URL('../', import.meta.url));
-      }
       const { order, datasets: _, ...entry } = data;
       if (order !== undefined && !Number.isFinite(order)) throw new Error('Invalid order');
       const isFile = name => statSync(new URL(name, folder), { throwIfNoEntry: false })?.isFile() ?? false;

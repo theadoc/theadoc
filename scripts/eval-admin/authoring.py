@@ -134,12 +134,7 @@ def sources(surface, work):
             continue
         config = read(folder / "view.yml")
         asset_dir = manifest_field(config, "assets", rb"[a-z0-9]+(?:-[a-z0-9]+)*")
-        files = manifest(work, folder, (*SOURCE, "host.mjs", "content.mjs"), (asset_dir,) if asset_dir else ())
-        if config:
-            shared = manifest_field(config, "sharedScript", rb"src/[\w-]+\.js")
-            if shared and (data := read(work / shared)) is not None:
-                files[shared] = source_id(data)
-        result[folder.name] = files
+        result[folder.name] = manifest(work, folder, (*SOURCE, "host.mjs", "content.mjs"), (asset_dir,) if asset_dir else ())
     return result
 
 
@@ -186,13 +181,13 @@ def prepare_check(root, work, target, files, revision):
         (folder / "_frame.css").write_bytes(frame)
     for path, sha in files.items():
         name = path.removeprefix(prefix)
-        if name not in SOURCE and not re.fullmatch(r"src/[\w-]+\.js", path):
+        if name not in SOURCE:
             continue
         data = read(work / path)
         if data is None or source_id(data) != sha:
             snapshot["changed"] = True
             break
-        (folder / (name if name in SOURCE else "_shared.js")).write_bytes(data)
+        (folder / name).write_bytes(data)
     (folder / "snapshot.json").write_text(json.dumps(snapshot))
     return key
 

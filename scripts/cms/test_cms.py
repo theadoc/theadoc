@@ -37,7 +37,7 @@ def changed_lines(before, after):
 
 
 def test_pages_render(client):
-    for url in ["/", "/views/rounding", "/views/cohens-kappa", "/views/world-map", "/datasets", "/signals"]:
+    for url in ["/", "/views/rounding", "/views/wave-reading", "/views/world-map", "/datasets", "/signals"]:
         assert client.get(url).status_code == 200, url
     overview = client.get("/").get_data(as_text=True)
     assert all(f'href="/views/{slug}"' in overview for slug in cms.folders("view"))

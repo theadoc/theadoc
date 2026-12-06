@@ -21,11 +21,7 @@ try {
     throw new Error('The view manifest needs a title and description.');
   }
   if ('sizing' in entry && entry.sizing !== 'viewport') throw new Error('Expected sizing: viewport');
-  let code = source;
-  if (entry.sharedScript) {
-    if (!/^src\/[\w-]+\.js$/.test(entry.sharedScript)) throw new Error('Invalid shared script path.');
-    code = (await read('_shared.js')) + '\n' + source;
-  }
+  const code = source;
   if ('libraries' in entry) validateLibraries(entry.libraries);
   result.status = 'unavailable';
   const browser = await chromium.launch(process.env.CHROME_PATH

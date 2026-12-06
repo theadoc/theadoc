@@ -12,7 +12,7 @@ A ref names a thing as `namespace:value`:
 
 | Ref | Thing |
 |---|---|
-| `topic:bezier curves` | a topic, from a view's manifest `tags` |
+| `topic:rounding` | a topic, from a view's manifest `tags` |
 | `vie-word:xin chào` | a Vietnamese flemma, as in the `tatoeba-vie` dataset |
 | `wikidata:Q36` | a Wikidata item, here Poland |
 

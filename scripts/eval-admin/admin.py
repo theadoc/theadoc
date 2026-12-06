@@ -438,7 +438,7 @@ def read_authoring_transcript(turn_id: str, offset: int = 0, limit: int = 40, ma
 @mcp.tool()
 def read_authoring_check_file(check_key: str, name: str, offset: int = 0) -> dict:
     """Read up to 8,000 characters of a checked revision: the captured view.yml, activity.html, activity.css,
-    activity.js, _shared.js or _frame.css, or the checker's check.json and snapshot.json. Pass next_offset
+    activity.js or _frame.css, or the checker's check.json and snapshot.json. Pass next_offset
     to continue."""
     return read_window(authoring_report.check_file(authoring_root(), check_key, name), offset)
 

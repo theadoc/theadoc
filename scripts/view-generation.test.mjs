@@ -84,7 +84,7 @@ test('fenced replies parse into drafts or library requests', () => {
 });
 
 test('run specs are validated and normalized', () => {
-  const spec = validateSpec({ hypothesis: ' h ', fixtures: ['spring'], arms: [{ model: 'm' }, { model: 'checked-in', samples: 4 }] });
+  const spec = validateSpec({ hypothesis: ' h ', fixtures: ['number-line'], arms: [{ model: 'm' }, { model: 'checked-in', samples: 4 }] });
   assert.deepEqual(spec.origin, { kind: 'human', name: 'cli' });
   assert.deepEqual(spec.arms.map(arm => [arm.id, arm.samples, arm.examples, arm.temperature]), [['A', 3, 'none', 0.7], ['B', 1, 'none', 0.7]]);
   assert.equal(spec.arms[0].label, 'm · none examples');
@@ -93,15 +93,15 @@ test('run specs are validated and normalized', () => {
   assert.equal(slow.arms[0].budget, 1800);
   assert.equal(slow.arms[0].label, 'm · none examples · 1800 s');
   const bad = [
-    { hypothesis: 'h', fixtures: ['spring'], arms: [{ model: 'm', budget: 5 }] },
-    { hypothesis: 'h', fixtures: ['spring'], arms: [{ model: 'm', budget: 99999 }] },
-    { hypothesis: 'h', fixtures: ['spring'], arms: [{ model: 'm', budget: 90.5 }] },
-    { fixtures: ['spring'], arms: [{ model: 'm' }] },
+    { hypothesis: 'h', fixtures: ['number-line'], arms: [{ model: 'm', budget: 5 }] },
+    { hypothesis: 'h', fixtures: ['number-line'], arms: [{ model: 'm', budget: 99999 }] },
+    { hypothesis: 'h', fixtures: ['number-line'], arms: [{ model: 'm', budget: 90.5 }] },
+    { fixtures: ['number-line'], arms: [{ model: 'm' }] },
     { hypothesis: 'h', arms: [{ model: 'm' }] },
     { hypothesis: 'h', fixtures: ['nope'], arms: [{ model: 'm' }] },
-    { hypothesis: 'h', fixtures: ['spring'], arms: Array(5).fill({ model: 'm' }) },
-    { hypothesis: 'h', fixtures: ['spring'], arms: [{ model: 'm', samples: 9 }] },
-    { hypothesis: 'h', fixtures: ['spring'], arms: [{ model: '--help' }] },
+    { hypothesis: 'h', fixtures: ['number-line'], arms: Array(5).fill({ model: 'm' }) },
+    { hypothesis: 'h', fixtures: ['number-line'], arms: [{ model: 'm', samples: 9 }] },
+    { hypothesis: 'h', fixtures: ['number-line'], arms: [{ model: '--help' }] },
     { hypothesis: 'h', brief: 'b', arms: [{ model: 'checked-in' }] },
     { hypothesis: 'h', brief: 'b', arms: [{ model: 'm' }], origin: { kind: 'robot', name: 'x' } },
   ];
@@ -116,12 +116,12 @@ test('the context window grows with the prompt', () => {
 
 test('retrieval excludes the fixture view and falls back to term overlap', async () => {
   const unavailable = async () => { throw new Error('offline'); };
-  const brief = 'Drag control points of a cubic Bézier curve';
+  const brief = 'Round decimals to the nearest tenth';
   const open = await findExamples(brief, { search: unavailable, limit: 3 });
-  assert.equal(open.results[0].slug, 'bezier');
+  assert.equal(open.results[0].slug, 'rounding');
   assert.match(open.mode, /^lexical/);
-  const held = await findExamples(brief, { exclude: ['bezier'], search: unavailable, limit: 3 });
-  assert.ok(held.results.every(result => result.slug !== 'bezier'));
+  const held = await findExamples(brief, { exclude: ['rounding'], search: unavailable, limit: 3 });
+  assert.ok(held.results.every(result => result.slug !== 'rounding'));
 });
 
 test('bundler rejects undeclared imports and paths outside the view folder', async () => {
@@ -183,7 +183,7 @@ test('local runner with a mock Ollama server', async t => {
   }
 
   await t.test('first-pass success uses one fenced call with a retrieved example', async () => {
-    const { rows, spec } = await run(['generate', 'Teach squared errors by dragging points', '--samples', '1'], [draft]);
+    const { rows, spec } = await run(['generate', 'Practise rounding to the nearest tenth', '--samples', '1'], [draft]);
     assert.equal(rows[0].passed, true);
     assert.equal(rows[0].tier, 'starts');
     assert.equal(rows[0].attempts[0].checks.fixture, 'unverified');
@@ -197,18 +197,19 @@ test('local runner with a mock Ollama server', async t => {
   await t.test('the codemod turns a working fixture draft publishable', async () => {
     const working = {
       ...draft,
-      markup: `<input type="range" id="threshold" min="0" max="1" step="0.01">
-        <p id="false-positives">0</p><p id="false-negatives">0</p>`,
-      code: `const scores = [[0.9, 1], [0.6, 1], [0.2, 1], [0.8, 0], [0.4, 0], [0.1, 0]];
-function update() {
-  const threshold = Number(document.getElementById('threshold').value);
-  document.getElementById('false-positives').textContent = scores.filter(([s, y]) => s >= threshold && !y).length;
-  document.getElementById('false-negatives').textContent = scores.filter(([s, y]) => s < threshold && y).length;
-}
-document.getElementById('threshold').addEventListener('input', update);
-update();`,
+      markup: `<p id="question"></p><label>Answer <input type="number" id="answer"></label>
+        <button type="button" id="check">Check</button><p id="feedback"></p><p id="score">0</p>`,
+      code: `let a = 7, score = 0;
+function ask() { document.getElementById('question').textContent = a + ' × 8'; }
+document.getElementById('check').addEventListener('click', () => {
+  const right = Number(document.getElementById('answer').value) === a * 8;
+  if (right) { score += 1; a = a === 9 ? 2 : a + 1; ask(); }
+  document.getElementById('feedback').textContent = right ? 'Correct' : 'Try again';
+  document.getElementById('score').textContent = score;
+});
+ask();`,
     };
-    const { rows, id } = await run(['eval', '--fixture', 'classifier-threshold', '--samples', '1'], [working]);
+    const { rows, id } = await run(['eval', '--fixture', 'times-tables', '--samples', '1'], [working]);
     const [attempt] = rows[0].attempts;
     assert.equal(rows[0].tier, 'publishable');
     assert.ok(attempt.checks.typeErrorsRaw > 0);
@@ -222,40 +223,40 @@ update();`,
   await t.test('a two-arm spec samples each arm in a recorded order', async () => {
     const spec = join(cwd, 'spec.json');
     await writeFile(spec, JSON.stringify({
-      hypothesis: 'A fixed example helps', origin: { kind: 'agent', name: 'test-agent' }, fixtures: ['spring'],
+      hypothesis: 'A fixed example helps', origin: { kind: 'agent', name: 'test-agent' }, fixtures: ['number-line'],
       arms: [{ model: 'qwen3.5:4b', samples: 2 }, { model: 'qwen3.5:9b', examples: 'fixed', samples: 2, temperature: 0.2 }],
     }));
     const result = await run(['run', '--spec', spec], [draft, draft, draft, draft]);
     assert.deepEqual(result.spec.origin, { kind: 'agent', name: 'test-agent' });
     assert.deepEqual(result.rows.map(row => [row.arm, row.sample]),
-      result.settings.order.spring.flatMap(arm => [[arm, 1], [arm, 2]]));
+      result.settings.order['number-line'].flatMap(arm => [[arm, 1], [arm, 2]]));
     assert.ok(result.rows.every(row => row.tier === 'starts' && row.finished));
     const byModel = model => requests.filter(call => call.model === model);
     assert.deepEqual(byModel('qwen3.5:4b').map(call => call.options.seed), [1000, 2000]);
     assert.ok(byModel('qwen3.5:9b').every(call => call.options.temperature === 0.2 &&
-      call.messages[0].content.includes('Reference activity "Squared errors"')));
+      call.messages[0].content.includes('Reference activity "Rounding to the nearest tenth"')));
     assert.ok(byModel('qwen3.5:4b').every(call => !call.messages[0].content.includes('Reference activity')));
   });
 
   await t.test('fixtures reject library requests', async () => {
-    const { rows } = await run(['eval', '--fixture', 'spring', '--samples', '1'],
+    const { rows } = await run(['eval', '--fixture', 'number-line', '--samples', '1'],
       [{ libraryRequest: { package: 'd3', reason: 'Plotting' } }]);
     assert.equal(rows[0].attempts[0].failure, 'response');
     assert.equal(rows[0].tier, 'broken');
   });
 
   await t.test('retrieval for an eval never returns the fixture own view', async () => {
-    const { rows } = await run(['eval', '--fixture', 'bezier', '--samples', '1', '--examples', 'retrieved'], [draft]);
+    const { rows } = await run(['eval', '--fixture', 'rounding', '--samples', '1', '--examples', 'retrieved'], [draft]);
     const { example } = rows[0].attempts[0];
-    assert.notEqual(example.slug, 'bezier');
+    assert.notEqual(example.slug, 'rounding');
     assert.match(example.retrieval, /^lexical/);
   });
 
   await t.test('checked-in control runs without a model', async () => {
     const spec = join(cwd, 'control.json');
-    await writeFile(spec, JSON.stringify({ hypothesis: 'Control', fixtures: ['bezier', 'spring'], arms: [{ model: 'checked-in' }] }));
+    await writeFile(spec, JSON.stringify({ hypothesis: 'Control', fixtures: ['rounding', 'number-line'], arms: [{ model: 'checked-in' }] }));
     const { rows } = await run(['run', '--spec', spec], []);
-    assert.deepEqual(rows.map(row => [row.fixture, row.tier]), [['bezier', 'publishable']]);
+    assert.deepEqual(rows.map(row => [row.fixture, row.tier]), [['rounding', 'publishable']]);
   });
 
   await t.test('repair once sends the failing draft back in the fenced format', async () => {

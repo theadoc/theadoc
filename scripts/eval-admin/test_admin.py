@@ -17,26 +17,26 @@ def write_run(root, run_id=RUN_ID, rows=None, origin=None):
     attempt.mkdir(parents=True)
     (attempt / "activity.js").write_text("const x = 1;")
     spec = {"hypothesis": "Retrieval helps", "origin": origin or {"kind": "agent", "name": "codex"},
-            "fixtures": ["spring", "bezier"],
+            "fixtures": ["number-line", "rounding"],
             "arms": [{"id": "A", "label": "4b · none", "model": "qwen3.5:4b", "examples": "none", "samples": 2,
                       "temperature": 0.7, "repair": "none", "format": "fenced"},
                      {"id": "B", "label": "4b · retrieved", "model": "qwen3.5:4b", "examples": "retrieved",
                       "samples": 1, "temperature": 0.7, "repair": "none", "format": "fenced"}]}
-    cases = [{"arm": "A", "fixture": "spring", "sample": 1}, {"arm": "A", "fixture": "spring", "sample": 2},
-             {"arm": "B", "fixture": "spring", "sample": 1}, {"arm": "A", "fixture": "bezier", "sample": 1},
-             {"arm": "A", "fixture": "bezier", "sample": 2}, {"arm": "B", "fixture": "bezier", "sample": 1}]
+    cases = [{"arm": "A", "fixture": "number-line", "sample": 1}, {"arm": "A", "fixture": "number-line", "sample": 2},
+             {"arm": "B", "fixture": "number-line", "sample": 1}, {"arm": "A", "fixture": "rounding", "sample": 1},
+             {"arm": "A", "fixture": "rounding", "sample": 2}, {"arm": "B", "fixture": "rounding", "sample": 1}]
     checks = {"syntax": "pass", "startup": "pass", "fixture": "pass", "type": "fail", "typeErrorsRaw": 9, "typeErrors": 2}
     rows = rows if rows is not None else [
-        {"arm": "A", "fixture": "spring", "sample": 1, "tier": "working", "passed": False, "finished": True,
+        {"arm": "A", "fixture": "number-line", "sample": 1, "tier": "working", "passed": False, "finished": True,
          "typeErrorsRaw": 9, "typeErrors": 2, "elapsedSeconds": 30, "selectedAttempt": "case-1-attempt-1",
          "attempts": [{"path": "case-1-attempt-1", "checks": checks, "diagnostics": [{"stage": "type", "message": "TS2322"}],
                        "example": {"mode": "none"}}]},
-        {"arm": "A", "fixture": "spring", "sample": 2, "tier": "broken", "passed": False, "finished": True, "attempts": []},
-        {"arm": "B", "fixture": "spring", "sample": 1, "tier": "publishable", "passed": True, "finished": True,
+        {"arm": "A", "fixture": "number-line", "sample": 2, "tier": "broken", "passed": False, "finished": True, "attempts": []},
+        {"arm": "B", "fixture": "number-line", "sample": 1, "tier": "publishable", "passed": True, "finished": True,
          "typeErrorsRaw": 4, "typeErrors": 0, "attempts": []},
     ]
     (folder / "experiment.json").write_text(json.dumps(spec))
-    (folder / "run.json").write_text(json.dumps({"command": "run", "cases": cases, "order": {"spring": ["A", "B"]}}))
+    (folder / "run.json").write_text(json.dumps({"command": "run", "cases": cases, "order": {"number-line": ["A", "B"]}}))
     (folder / "results.json").write_text(json.dumps(rows))
     return folder
 
@@ -58,7 +58,7 @@ class AdminTests(unittest.TestCase):
             session["csrf"] = "test-token"
 
     def form(self, **fields):
-        data = {"csrf": "test-token", "hypothesis": "Retrieval helps", "target": "fixtures", "fixture": ["spring"],
+        data = {"csrf": "test-token", "hypothesis": "Retrieval helps", "target": "fixtures", "fixture": ["number-line"],
                 "arm-0-enabled": "1", "arm-0-model": "qwen3.5:4b", "arm-0-examples": "none", "arm-0-samples": "2",
                 "arm-0-temperature": "0.7", "arm-0-repair": "none", "arm-0-format": "fenced"}
         data.update(fields)
@@ -72,12 +72,12 @@ class AdminTests(unittest.TestCase):
         arm_a, arm_b = run["scoreboard"]["arms"]
         self.assertEqual(arm_a["tally"], {"publishable": 0, "working": 1, "starts": 0, "broken": 1})
         self.assertEqual(arm_a["cells"][0]["best"], "working")
-        self.assertEqual(arm_a["cells"][1], {"fixture": "bezier", "planned": 2, "done": 0,
+        self.assertEqual(arm_a["cells"][1], {"fixture": "rounding", "planned": 2, "done": 0,
                                              "tally": dict.fromkeys(admin.TIERS, 0), "best": None})
         self.assertEqual((arm_b["accepted"], arm_b["medianTypeErrorsRaw"], arm_b["medianTypeErrors"]), (1, 4, 0))
         self.assertEqual(run["headline"], ["A 1/2 working · 0/2 publishable", "B 1/1 working · 1/1 publishable"])
         self.assertEqual(run["originLabel"], "Agent · codex")
-        sample = admin.get_sample(RUN_ID, "A", "spring", 1)
+        sample = admin.get_sample(RUN_ID, "A", "number-line", 1)
         self.assertEqual(sample["firstDiagnostic"]["stage"], "type")
         self.assertIn("activity.js", sample["attempts"][0]["artifacts"])
 
@@ -90,8 +90,8 @@ class AdminTests(unittest.TestCase):
         self.assertIn("Agent · codex", listing)
         self.assertIn("A 1/2 working", listing)
         self.assertNotIn("Retrieval helps", self.client.get("/?origin=human").data.decode())
-        self.assertEqual(self.client.get(f"/runs/{RUN_ID}/samples/A/spring/1").status_code, 200)
-        self.assertEqual(self.client.get(f"/runs/{RUN_ID}/samples/A/spring/9").status_code, 404)
+        self.assertEqual(self.client.get(f"/runs/{RUN_ID}/samples/A/number-line/1").status_code, 200)
+        self.assertEqual(self.client.get(f"/runs/{RUN_ID}/samples/A/number-line/9").status_code, 404)
         self.assertEqual(self.client.get("/runs/../etc").status_code, 404)
 
     def test_notes_flow_between_humans_and_agents(self):
@@ -99,10 +99,10 @@ class AdminTests(unittest.TestCase):
         self.assertEqual(self.client.post(f"/runs/{RUN_ID}/notes", data={"text": "Try 9b"}).status_code, 403)
         response = self.client.post(f"/runs/{RUN_ID}/notes", data={"csrf": "test-token", "text": "Try 9b next"})
         self.assertEqual(response.status_code, 303)
-        admin.add_note(RUN_ID, "Retrieval did not help on spring.", agent_name="claude-code")
+        admin.add_note(RUN_ID, "Retrieval did not help on number-line.", agent_name="claude-code")
         notes = admin.get_run(RUN_ID)["notes"]
         self.assertEqual([(note["author"]["kind"], note["text"]) for note in notes],
-                         [("human", "Try 9b next"), ("agent", "Retrieval did not help on spring.")])
+                         [("human", "Try 9b next"), ("agent", "Retrieval did not help on number-line.")])
         page = self.client.get(f"/runs/{RUN_ID}").data.decode()
         self.assertIn("Agent · claude-code", page)
         self.assertIn("Try 9b next", page)
@@ -118,10 +118,10 @@ class AdminTests(unittest.TestCase):
             spec = launch.call_args.args[1]
             self.assertEqual(spec["origin"], {"kind": "human", "name": "dashboard"})
             self.assertEqual(spec["arms"][0]["samples"], 2)
-            self.assertEqual(spec["fixtures"], ["spring"])
+            self.assertEqual(spec["fixtures"], ["number-line"])
 
             result = admin.start_run("Fixed beats none", [{"model": "qwen3.5:9b", "examples": "fixed"}],
-                                     fixtures=["bezier"], agent_name="codex")
+                                     fixtures=["rounding"], agent_name="codex")
             self.assertEqual(result["run_id"], RUN_ID)
             spec = launch.call_args.args[1]
             self.assertEqual(spec["origin"], {"kind": "agent", "name": "codex"})
@@ -153,8 +153,8 @@ class AdminTests(unittest.TestCase):
         with patch.object(jobs, "launch", return_value=(RUN_ID, False)):
             self.assertEqual(self.form().status_code, 409)
             with self.assertRaisesRegex(ValueError, f"Run {RUN_ID} is active"):
-                admin.start_run("h", [{"model": "qwen3.5:4b"}], fixtures=["spring"])
-            self.assertEqual(self.client.post("/api/runs", json={"hypothesis": "h", "fixtures": ["spring"],
+                admin.start_run("h", [{"model": "qwen3.5:4b"}], fixtures=["number-line"])
+            self.assertEqual(self.client.post("/api/runs", json={"hypothesis": "h", "fixtures": ["number-line"],
                                                                  "arms": [{"model": "qwen3.5:4b"}]}).status_code, 409)
 
     def test_run_again_prefills_the_form(self):
@@ -168,7 +168,7 @@ class AdminTests(unittest.TestCase):
         folder = self.root / LEGACY_ID
         (folder / "case-1-attempt-1").mkdir(parents=True)
         (folder / "run.json").write_text('{"command":"eval"}')
-        (folder / "results.json").write_text(json.dumps([{"model": "qwen3.5:4b", "name": "spring", "attempts": [
+        (folder / "results.json").write_text(json.dumps([{"model": "qwen3.5:4b", "name": "number-line", "attempts": [
             {"path": "case-1-attempt-1", "checks": {"syntax": "pass", "startup": "pass", "fixture": "pass", "type": "fail"}}]}]))
         run = admin.get_run(LEGACY_ID)
         self.assertTrue(run["legacy"])
@@ -189,7 +189,7 @@ class AdminTests(unittest.TestCase):
             admin.read_attempt_artifact(RUN_ID, "../x", "activity.js")
 
     def test_launch_lock_cancel_and_startup_failure(self):
-        spec = {"hypothesis": "h", "fixtures": ["spring"], "arms": []}
+        spec = {"hypothesis": "h", "fixtures": ["number-line"], "arms": []}
         with patch.object(jobs.subprocess, "Popen", side_effect=OSError("Node unavailable")):
             run, started = jobs.launch(self.root, spec)
         self.assertTrue(started)

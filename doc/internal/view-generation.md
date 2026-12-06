@@ -36,7 +36,7 @@ machine. Experiments that the newer models make possible are listed in
 [view-generation-next.md](view-generation-next.md).
 
 ```sh
-mise run gen "Show how changing the mass affects a spring's oscillation"
+mise run gen "Practise converting fractions to percentages"
 ```
 
 Use `mise run gen --brief /path/to/brief.txt` for a prompt saved in a file.
@@ -99,7 +99,9 @@ codemod, without model calls. Use it after changing the codemod.
 ## Runs, arms and samples
 
 A run tests one hypothesis. It targets benchmark fixtures or one custom
-brief, and compares up to four arms. An arm is a generation setup:
+brief, and compares up to four arms. The fixtures, in
+`scripts/view-generation-fixtures.mjs`, are practice loops within
+theadoc's scope; briefs for visual intuition belong in viz.theadoc. An arm is a generation setup:
 
 | Setting | Values | Default |
 | --- | --- | --- |
@@ -119,7 +121,7 @@ within the arm's budget and may escalate to thinking mode.
 
 Example views:
 
-- `fixed` always injects the `squared-errors` view.
+- `fixed` always injects the `rounding` view.
 - `retrieved` ranks views by term overlap and, when available, embedding
   similarity, over each view's title, description and tags. A
   fixture's own view is never retrieved.
@@ -137,7 +139,7 @@ node scripts/view-generation.mjs eval --model qwen3.5:4b --examples retrieved --
 ```json
 {
   "hypothesis": "A retrieved example raises the working rate for qwen3.5:4b",
-  "fixtures": ["classifier-threshold", "roc-auc", "bezier", "spring"],
+  "fixtures": ["times-tables", "flashcards", "rounding", "number-line"],
   "arms": [
     { "model": "qwen3.5:4b", "examples": "none" },
     { "model": "qwen3.5:4b", "examples": "retrieved" }

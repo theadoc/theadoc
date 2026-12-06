@@ -1,7 +1,0 @@
-title: Charged particle in a magnetic field
-description: Change the launch direction, field direction, and charge to explore straight, circular, and helical motion in 3D.
-tags: [physics, electromagnetism, magnetic field, Lorentz force, charged particles]
-libraries: [three]
-sizing: viewport
-setup: none
-settings: inline

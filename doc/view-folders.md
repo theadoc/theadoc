@@ -30,14 +30,13 @@ libraries: [d3, theadoc/srs]
 - A library that rebuilds learner state from history, like `theadoc/srs`, changes every learner's schedule when it changes. Pin its behaviour with tests on fixed histories, as `scripts/replay.test.mjs` does.
 
 - `theadoc/globe`: `distanceKm`, `angle` and `EARTH_KM` for great circles; `createBaseMap` loads a `physical-map` dataset's layers as the zoom needs them and draws them on an orthographic globe in a canvas.
-- `theadoc/mri`: `fft`, `fft2`, `shift2`, `kspace` and `reconstruct` for Fourier transforms of n×n images; `phantom` draws a brain slice with an optional fMRI activation; `paintGray`, `paintSigned` and `paintKSpace` paint images and k-space into canvases. Pinned by `scripts/mri.test.mjs`.
 - `theadoc/srs`: `review` and `PASS` update FSRS cards from attempt scores, `isDue` and `retrievability` read them.
 
 ## Progress and signals
 
 `progress.append(data)` stores a JSON object owned by the view. For example, World Map stores the country code, review mode, and score. `progress.read()` returns this view’s entries as `{ id, at, data }`, sorted by time and ID. Use `await historyReady()` before replaying a hosted view. Standalone views use local storage where available and in-memory progress otherwise.
 
-`observe({ about, effort, score })` reports what the learner did with which things, named by refs such as `topic:bezier curves` or `wikidata:Q36`. `await query({ ns })` returns summaries of other views’ signals. Declare both in the manifest’s `signals`. See [Learning signals](signals.md) and the namespaces in use in [signals-graph.md](signals-graph.md). Signals should affect presentation or selection. The view owns review evidence and scoring.
+`observe({ about, effort, score })` reports what the learner did with which things, named by refs such as `topic:rounding` or `wikidata:Q36`. `await query({ ns })` returns summaries of other views’ signals. Declare both in the manifest’s `signals`. See [Learning signals](signals.md) and the namespaces in use in [signals-graph.md](signals-graph.md). Signals should affect presentation or selection. The view owns review evidence and scoring.
 
 Local view generation gives models a short version of these rules in `scripts/view-generation-contract.md`. Update it when the runtime or the manifest changes.
 

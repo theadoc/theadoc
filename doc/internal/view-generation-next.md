@@ -172,14 +172,13 @@ example. Needs fixtures that use a small dataset.
 
 ## 8. Practice-loop fixtures
 
-**Hypothesis:** the current fixtures (threshold, ROC, Bézier, spring) all
-reward one interactive visual. That misses the adaptive practice loops
-the site now ships, such as Rounding, Wave reading and Matrix
-multiplication.
+The fixtures are practice loops now (times tables, flashcards, rounding,
+number line), checked through answer, feedback and next item. Visual
+intuition is out of scope here; it lives in viz.theadoc.
 
-Add two fixtures with interaction checks for a loop: answer, feedback,
-next item, `observe` called with a score (spy on `observe` through
-the runtime's message posting).
+**Still open:** check that a loop calls `observe` with a score (spy on
+`observe` through the runtime's message posting), and add a fixture
+that adapts difficulty to past answers.
 
 ## 9. Hybrid: fast draft, slow repair
 

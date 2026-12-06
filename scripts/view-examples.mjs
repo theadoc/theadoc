@@ -5,7 +5,7 @@ import { readActivityScript } from './activity-script.mjs';
 import { embedSearch } from './learning-embeddings.mjs';
 
 export const exampleModes = ['none', 'fixed', 'retrieved'];
-export const fixedExample = 'squared-errors';
+export const fixedExample = 'rounding';
 export const exampleLimit = 6000;
 
 const stopwords = new Set(('the and for with that this from into when then than show shows teach use uses using ' +

@@ -25,7 +25,7 @@ SURFACES = ("checkout", "workshop")
 TURN_ID = re.compile(r"[0-9a-f]{32}|[0-9a-f]{64}")
 CHECK_KEY = re.compile(r"[0-9a-f]{64}")
 CHECK_FILES = ("check.json", "snapshot.json", "view.yml", "activity.html", "activity.css", "activity.js",
-               "_shared.js", "_frame.css")
+               "_frame.css")
 NOTE_LIMIT = 4000
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 

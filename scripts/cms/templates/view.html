@@ -18,9 +18,6 @@
         <label class="pt-1 text-slate-500">{{ 'credit (source)' if key == 'source' else key }}</label>
         <div>{{ field('view', slug, [key], data.get(key), type, placeholder='–') }}</div>
       {% endfor %}
-      {% for key in ['sharedScript'] if key in data %}
-        <span class="pt-1 text-slate-500">{{ key }}</span><code class="px-1.5 pt-1">{{ data[key] }}</code>
-      {% endfor %}
       {% if data.datasets %}<span class="pt-1 text-slate-500">datasets</span>
         <div class="px-1.5 pt-1">{% for name, slot in data.datasets.items() %}<div><b>{{ name }}</b> ({{ slot.kind }}): {{ slot.options|join(', ') }}</div>{% endfor %}</div>{% endif %}
     </div>

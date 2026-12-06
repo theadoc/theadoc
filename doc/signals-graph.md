@@ -12,7 +12,7 @@ add a new one only for a new kind of thing. See [signals.md](signals.md).
 | `arz-word` | Egyptian Arabic words | Egyptian Arabic flemma (a lemma, part of speech ignored), as in the tatoeba-arz dataset | tatoeba-reading | tatoeba-reading | tatoeba-arz |
 | `deu-word` | German words | German lemma, case-folded with Unicode full case folding, as in the photo-deu dataset | photo-reading | photo-reading | photo-deu |
 | `ita-word` | Italian words | Italian flemma (a lemma, part of speech ignored), as in the tatoeba-ita dataset | tatoeba-reading, photo-reading | tatoeba-reading, photo-reading | photo-ita, tatoeba-ita |
-| `topic` | Topics | A view's manifest tag, reported through the runtime's `topics` | world-map, city-map, bezier, tatoeba-reading, photo-reading, imaginary-numbers, mse, squared-errors, rounding, matrix-multiplication, forgetting-curve, half-life-regression, area-under-curve, cohens-kappa, cronbachs-alpha, field-distortion, flags-practice, fmri-activation, frequency-encoding, k-space, matthews-correlation-coefficient, mri-spin-phase, redundant-predictor, roc-auc, time-frequency-domain, tprboard, typing-practice, wave-reading | — | — |
+| `topic` | Topics | A view's manifest tag, reported through the runtime's `topics` | world-map, city-map, tatoeba-reading, photo-reading, rounding, matrix-multiplication, flags-practice, tprboard, typing-practice, wave-reading | — | — |
 | `vie-word` | Vietnamese words | Vietnamese flemma (a lemma, part of speech ignored), as in the tatoeba-vie dataset | tatoeba-reading, photo-reading, typing-practice | tatoeba-reading, photo-reading, typing-practice | photo-vie, tatoeba-vie |
 | `wikidata` | Places | Wikidata item ID of a place (country, city or capital), e.g. Q36 for Poland | world-map, city-map, flags-practice | history-map | world-capitals, world-cities, world-countries, world-flags |
 
@@ -58,29 +58,11 @@ Values: A view's manifest tag, reported through the runtime's `topics`
 
 - Emitted by **world-map**: a country is found; score 1 if found at first try without a reveal, else 0
 - Emitted by **city-map**: a round is finished; score is the round's average
-- Emitted by **bezier**: a control point moves (effort 0.3, unscored)
 - Emitted by **tatoeba-reading**: a sentence is graded; score is the grade out of 3
 - Emitted by **photo-reading**: a sentence is graded; score is the grade out of 3
-- Emitted by **imaginary-numbers**: a number is turned or dragged (effort 0.3, unscored)
-- Emitted by **mse**: a point is dragged (effort 0.3, unscored)
-- Emitted by **squared-errors**: a point is dragged (effort 0.3, unscored)
 - Emitted by **rounding**: an answer is chosen; score 1 if correct, else 0
 - Emitted by **matrix-multiplication**: a result matrix is complete; score is the share of its fields answered without a wrong entry
-- Emitted by **forgetting-curve**: a handle or slider moves (effort 0.3, unscored)
-- Emitted by **half-life-regression**: a parameter changes (effort 0.3, unscored)
-- Emitted by **area-under-curve**: a limit or the number of rectangles changes (effort 0.3, unscored)
-- Emitted by **cohens-kappa**: a preset is chosen or a count changes (effort 0.3, unscored)
-- Emitted by **cronbachs-alpha**: a cell, preset or reverse-scoring changes (effort 0.3, unscored)
-- Emitted by **field-distortion**: a particle is added, moved, flipped or removed, or the strength changes (effort 0.3, unscored)
 - Emitted by **flags-practice**: the first answer to a flag; score 1 if correct, else 0
-- Emitted by **fmri-activation**: the scan plays or is scrubbed, a slider moves, or a voxel or k-space point is picked (effort 0.3, unscored)
-- Emitted by **frequency-encoding**: a patch of tissue or the gradient moves, or the signal is played (effort 0.3, unscored)
-- Emitted by **k-space**: a preset is chosen or k-space is brushed (effort 0.3, unscored)
-- Emitted by **matthews-correlation-coefficient**: a preset is chosen or a count changes (effort 0.3, unscored)
-- Emitted by **mri-spin-phase**: the gradient twist changes or a line of k-space is read (effort 0.3, unscored)
-- Emitted by **redundant-predictor**: a step is opened, or the coefficients, the overlap between the predictors, the turned direction or the survey change (effort 0.3, unscored)
-- Emitted by **roc-auc**: the threshold moves (effort 0.3, unscored)
-- Emitted by **time-frequency-domain**: a wave parameter or the viewpoint changes (effort 0.3, unscored)
 - Emitted by **tprboard**: a task is completed (effort 0.6); score 1 unless a wrong item was touched
 - Emitted by **typing-practice**: a line is typed; score is the line's character accuracy
 - Emitted by **wave-reading**: a question is answered; score 1 on the first try, else 0
@@ -123,99 +105,18 @@ Values: Wikidata item ID of a place (country, city or capital), e.g. Q36 for Pol
 
 Views report their manifest `tags` as `topic:` refs. Topics shared by several views:
 
-- `topic:mathematics`: bezier, imaginary-numbers, mse, squared-errors, rounding, matrix-multiplication, eigenvectors, area-under-curve, cohens-kappa, cronbachs-alpha, linear-regression, matthews-correlation-coefficient, redundant-predictor, roc-auc, time-frequency-domain, wave-reading
-- `topic:physics`: field-distortion, fmri-activation, frequency-encoding, internal-resistance, k-space, magnetic-field, mri-spin-phase, proton-spin, time-frequency-domain, wave-reading
-- `topic:statistics`: mse, squared-errors, half-life-regression, cohens-kappa, cronbachs-alpha, linear-regression, matthews-correlation-coefficient, redundant-predictor, roc-auc
-- `topic:fourier analysis`: fmri-activation, frequency-encoding, k-space, mri-spin-phase, time-frequency-domain
 - `topic:languages`: minimal-pairs-practice, tatoeba-reading, photo-reading, tprboard, typing-practice
-- `topic:mri`: field-distortion, fmri-activation, frequency-encoding, k-space, mri-spin-phase
-- `topic:frequency`: frequency-encoding, k-space, time-frequency-domain, wave-reading
 - `topic:geography`: world-map, history-map, city-map, flags-practice
-- `topic:medical imaging`: fmri-activation, frequency-encoding, k-space, mri-spin-phase
 - `topic:vocabulary`: tatoeba-reading, photo-reading, tprboard, typing-practice
-- `topic:electromagnetism`: field-distortion, magnetic-field, proton-spin
-- `topic:k-space`: fmri-activation, k-space, mri-spin-phase
-- `topic:magnetic field`: field-distortion, magnetic-field, proton-spin
 - `topic:maps`: world-map, history-map, city-map
-- `topic:phase`: mri-spin-phase, time-frequency-domain, wave-reading
-- `topic:waves`: frequency-encoding, time-frequency-domain, wave-reading
-- `topic:amplitude`: time-frequency-domain, wave-reading
-- `topic:bold signal`: field-distortion, fmri-activation
-- `topic:classification`: matthews-correlation-coefficient, roc-auc
-- `topic:complex numbers`: imaginary-numbers, mri-spin-phase
+- `topic:mathematics`: rounding, matrix-multiplication, wave-reading
 - `topic:countries`: world-map, flags-practice
-- `topic:fmri`: field-distortion, fmri-activation
-- `topic:geometry`: bezier, area-under-curve
-- `topic:learning`: forgetting-curve, half-life-regression
-- `topic:least squares`: linear-regression, redundant-predictor
-- `topic:linear algebra`: matrix-multiplication, eigenvectors
-- `topic:linear regression`: linear-regression, redundant-predictor
-- `topic:matrices`: matrix-multiplication, eigenvectors
-- `topic:memory`: forgetting-curve, half-life-regression
-- `topic:neuroscience`: brain-atlas, fmri-activation
 - `topic:reading`: tatoeba-reading, photo-reading
-- `topic:spaced repetition`: forgetting-curve, half-life-regression
-- `topic:squared error`: mse, squared-errors
 
 Topics that appear together in more than one view:
 
-- `topic:mathematics` with `topic:statistics`: 8 views
-- `topic:fourier analysis` with `topic:physics`: 5 views
-- `topic:mri` with `topic:physics`: 5 views
-- `topic:fourier analysis` with `topic:medical imaging`: 4 views
-- `topic:fourier analysis` with `topic:mri`: 4 views
-- `topic:frequency` with `topic:physics`: 4 views
 - `topic:languages` with `topic:vocabulary`: 4 views
-- `topic:medical imaging` with `topic:mri`: 4 views
-- `topic:medical imaging` with `topic:physics`: 4 views
-- `topic:electromagnetism` with `topic:magnetic field`: 3 views
-- `topic:electromagnetism` with `topic:physics`: 3 views
-- `topic:fourier analysis` with `topic:frequency`: 3 views
-- `topic:fourier analysis` with `topic:k-space`: 3 views
-- `topic:frequency` with `topic:waves`: 3 views
 - `topic:geography` with `topic:maps`: 3 views
-- `topic:k-space` with `topic:medical imaging`: 3 views
-- `topic:k-space` with `topic:mri`: 3 views
-- `topic:k-space` with `topic:physics`: 3 views
-- `topic:magnetic field` with `topic:physics`: 3 views
-- `topic:phase` with `topic:physics`: 3 views
-- `topic:physics` with `topic:waves`: 3 views
-- `topic:amplitude` with `topic:frequency`: 2 views
-- `topic:amplitude` with `topic:mathematics`: 2 views
-- `topic:amplitude` with `topic:phase`: 2 views
-- `topic:amplitude` with `topic:physics`: 2 views
-- `topic:amplitude` with `topic:waves`: 2 views
-- `topic:bold signal` with `topic:fmri`: 2 views
-- `topic:bold signal` with `topic:mri`: 2 views
-- `topic:bold signal` with `topic:physics`: 2 views
-- `topic:classification` with `topic:mathematics`: 2 views
-- `topic:classification` with `topic:statistics`: 2 views
 - `topic:countries` with `topic:geography`: 2 views
-- `topic:fmri` with `topic:mri`: 2 views
-- `topic:fmri` with `topic:physics`: 2 views
-- `topic:fourier analysis` with `topic:phase`: 2 views
-- `topic:fourier analysis` with `topic:waves`: 2 views
-- `topic:frequency` with `topic:mathematics`: 2 views
-- `topic:frequency` with `topic:medical imaging`: 2 views
-- `topic:frequency` with `topic:mri`: 2 views
-- `topic:frequency` with `topic:phase`: 2 views
-- `topic:geometry` with `topic:mathematics`: 2 views
 - `topic:languages` with `topic:reading`: 2 views
-- `topic:learning` with `topic:memory`: 2 views
-- `topic:learning` with `topic:spaced repetition`: 2 views
-- `topic:least squares` with `topic:linear regression`: 2 views
-- `topic:least squares` with `topic:mathematics`: 2 views
-- `topic:least squares` with `topic:statistics`: 2 views
-- `topic:linear algebra` with `topic:mathematics`: 2 views
-- `topic:linear algebra` with `topic:matrices`: 2 views
-- `topic:linear regression` with `topic:mathematics`: 2 views
-- `topic:linear regression` with `topic:statistics`: 2 views
-- `topic:mathematics` with `topic:matrices`: 2 views
-- `topic:mathematics` with `topic:phase`: 2 views
-- `topic:mathematics` with `topic:physics`: 2 views
-- `topic:mathematics` with `topic:squared error`: 2 views
-- `topic:mathematics` with `topic:waves`: 2 views
-- `topic:memory` with `topic:spaced repetition`: 2 views
-- `topic:phase` with `topic:waves`: 2 views
 - `topic:reading` with `topic:vocabulary`: 2 views
-- `topic:squared error` with `topic:statistics`: 2 views

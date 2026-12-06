@@ -30,7 +30,6 @@ export const activityLibraries = {
 // import the runtime, files in its own folder and the packages it requires.
 export const sharedLibraries = Object.fromEntries(Object.entries({
   globe: { summary: 'Great-circle distances and the physical base map for orthographic globe views.', requires: ['d3'] },
-  mri: { summary: 'FFT, a brain phantom and k-space painting for MRI views.', requires: [] },
   srs: { summary: 'FSRS card reviews shared by spaced-repetition views.', requires: ['ts-fsrs'] },
 }).flatMap(([name, entry]) => {
   const target = manifest.exports?.[`./${name}`];
