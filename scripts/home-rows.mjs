@@ -1,20 +1,24 @@
 // The rows of the front page, from src/home.yml, the catalog and git history.
-// Every row holds at most `limit` views, so the page keeps its size however
-// many views there are; a cut-off row links to the rest.
+// home.yml only says which kinds of row come in which order; what is in them
+// comes from the views: their `tags` and their commits. Every row holds at
+// most `limit` views, so the page keeps its size however many views there
+// are. A tag row links to its tag's page, which has them all.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
+import { tagTitle } from '../src/shared/tags.mjs';
+import { rowTags, tagIndex } from './tags.mjs';
 
-const kinds = ['recent', 'added', 'updated', 'views', 'tags'];
+const kinds = ['recent', 'added', 'updated', 'tags'];
 // Files whose changes are not changes to what a view does.
 const notCode = new Set(['view.yml', 'preview.png', 'og.png']);
 
 /**
- * Validates the row config against the catalog's slugs.
- * @param {unknown} config @param {Set<string>} slugs
+ * Validates the row config.
+ * @param {unknown} config
  * @returns {{ limit: number, rows: any[] }}
  */
-export function validateHome(config, slugs) {
+export function validateHome(config) {
   if (!config || typeof config !== 'object' || Array.isArray(config)) throw new Error('Expected a mapping');
   const { limit = 20, rows } = /** @type {any} */ (config);
   if (!Number.isSafeInteger(limit) || limit < 1) throw new Error('Expected a positive whole limit');
@@ -23,16 +27,12 @@ export function validateHome(config, slugs) {
     if (!row || !kinds.includes(row.kind)) throw new Error(`Unknown row kind ${row?.kind}`);
     if ('limit' in row && (!Number.isSafeInteger(row.limit) || row.limit < 1)) throw new Error('Expected a positive whole limit');
     if (row.kind === 'tags') {
-      if (!Array.isArray(row.tags) || !row.tags.length || row.tags.some(tag => typeof tag !== 'string' || !tag.trim())) {
-        throw new Error('Expected tags for a tags row');
-      }
+      if ('title' in row) throw new Error('A tags row takes its titles from the tags');
+      if ('min' in row && (!Number.isSafeInteger(row.min) || row.min < 2)) throw new Error('Expected a whole min of at least 2');
+      if ('show' in row && (!Number.isSafeInteger(row.show) || row.show < 1)) throw new Error('Expected a positive whole show');
       continue;
     }
     if (typeof row.title !== 'string' || !row.title.trim()) throw new Error(`Expected a title for a ${row.kind} row`);
-    if (row.kind === 'views') {
-      if (!Array.isArray(row.views) || !row.views.length) throw new Error(`Expected views for row ${row.title}`);
-      for (const slug of row.views) if (!slugs.has(slug)) throw new Error(`Unknown view ${slug} in row ${row.title}`);
-    }
   }
   return { limit, rows };
 }
@@ -79,46 +79,45 @@ function viewDates(root) {
 
 /**
  * @typedef {{ slug: string, title: string, tags?: string[] }} Entry
- * @typedef {{ kind: string, title: string, views: Entry[], more?: string, limit?: number }} Row
+ * @typedef {{ kind: string, title: string, views: Entry[], more?: string, limit?: number, tag?: string, size?: number, hidden?: boolean }} Row
  */
 
 /**
  * Turns the row config into rows of catalog entries. Empty rows are left out,
- * except the recent row, which the browser fills.
+ * except the recent row, which the browser fills. A tags row makes a row for
+ * every tag `rowTags` picks; the first `show` are shown without JavaScript,
+ * and the browser picks which to show from all of them (src/shared/home.mjs).
  * @param {{ limit: number, rows: any[] }} home @param {Entry[]} entries
  * @param {Map<string, { added: number, updated?: number }> | undefined} dates
  * @param {number} [now] when a view not committed yet counts as added
  * @returns {Row[]}
  */
 export function homeRows({ limit, rows }, entries, dates, now = Date.now()) {
-  const bySlug = new Map(entries.map(entry => [entry.slug, entry]));
   /** @type {Row[]} */
   const out = [];
   // Views shown as new are left out of the updated row.
   const shownNew = new Set();
-  const add = (kind, title, views, more, most = limit) => {
-    if (views.length) out.push({ kind, title, views: views.slice(0, most), ...(views.length > most && more ? { more } : {}) });
+  const add = (kind, title, views, most) => {
+    if (views.length) out.push({ kind, title, views: views.slice(0, most) });
   };
   const newest = (time) => entries.map(entry => ({ entry, at: time(entry.slug) }))
     .filter(({ at }) => at !== undefined).sort((a, b) => b.at - a.at).map(({ entry }) => entry);
   for (const row of rows) {
     const most = row.limit ?? limit;
     if (row.kind === 'recent') out.push({ kind: 'recent', title: row.title, views: [], limit: most });
-    if (row.kind === 'views') add('views', row.title, row.views.map(slug => bySlug.get(slug)), undefined, most);
     if (row.kind === 'added' && dates) {
       const views = newest(slug => dates.get(slug)?.added ?? now).slice(0, most);
       for (const { slug } of views) shownNew.add(slug);
-      add('added', row.title, views, undefined, most);
+      add('added', row.title, views, most);
     }
     if (row.kind === 'updated' && dates) {
-      add('updated', row.title, newest(slug => (shownNew.has(slug) ? undefined : dates.get(slug)?.updated)), undefined, most);
+      add('updated', row.title, newest(slug => (shownNew.has(slug) ? undefined : dates.get(slug)?.updated)), most);
     }
     if (row.kind === 'tags') {
-      for (const tag of row.tags) {
-        const key = tag.toLowerCase();
-        const views = entries.filter(entry => (entry.tags ?? []).some(other => other.toLowerCase() === key));
-        add('tag', tag[0].toUpperCase() + tag.slice(1), views, `learn/?tag=${encodeURIComponent(tag)}`, most);
-      }
+      rowTags(tagIndex(entries), row.min ?? 3).forEach((tag, index) => out.push({
+        kind: 'tag', title: tagTitle(tag.name), tag: tag.key, size: tag.views.length, views: tag.views.slice(0, most),
+        more: `tags/${tag.slug}/`, hidden: index >= (row.show ?? 6),
+      }));
     }
   }
   return out;
@@ -127,10 +126,11 @@ export function homeRows({ limit, rows }, entries, dates, now = Date.now()) {
 /** @param {Entry[]} entries @param {URL} root */
 export function loadHomeRows(entries, root) {
   const file = new URL('src/home.yml', root);
+  let home;
   try {
-    const home = validateHome(parse(readFileSync(file, 'utf8')), new Set(entries.map(entry => entry.slug)));
-    return homeRows(home, entries, viewDates(root));
+    home = validateHome(parse(readFileSync(file, 'utf8')));
   } catch (error) {
     throw new Error(`${file.pathname}: ${error.message}`, { cause: error });
   }
+  return homeRows(home, entries, viewDates(root));
 }

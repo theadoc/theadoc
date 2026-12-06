@@ -1,6 +1,6 @@
 title: K-space and the MRI image
 description: Erase and restore parts of what an MRI scanner measures and watch the inverse Fourier transform rebuild, blur, sharpen or wrap the image.
-tags: [physics, medical imaging, mri, fourier analysis, k-space, image reconstruction, frequency]
+tags: [physics, medical imaging, MRI, Fourier analysis, k-space, image reconstruction, frequency]
 previewReady: "#image[data-ready]"
 sizing: viewport
 libraries: [theadoc/mri]

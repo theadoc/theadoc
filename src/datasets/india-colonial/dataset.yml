@@ -5,3 +5,4 @@ license: CC BY-SA 4.0
 licenseUrl: https://creativecommons.org/licenses/by-sa/4.0/
 notice: Shapes are deliberately approximate, and only the largest princely states are shown. Texts summarize the cited sources; contested figures are given as attributed ranges.
 derive: derive.mjs
+drawing: "M7 30 H27 L23 36 H11 Z M17 30 V12 L25 26 H17 M17 15 L11 26 H17 M6 41 Q10 38 14 41 T22 41 T30 41 M32 40 V20 H40 V40 M30 40 H42 M32 24 H40 M36 20 V15"     # the choice card's picture: SVG path data on a 48 × 48 canvas

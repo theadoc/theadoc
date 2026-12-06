@@ -12,3 +12,4 @@ meta:
   codes: [DZA, AGO, BEN, BWA, BFA, BDI, CPV, CMR, CAF, TCD, COM, COD, COG, CIV, DJI, EGY, GNQ, ERI, SWZ,
     ETH, GAB, GMB, GHA, GIN, GNB, KEN, LSO, LBR, LBY, MDG, MWI, MLI, MRT, MUS, MAR, MOZ, NAM, NER, NGA,
     RWA, STP, SEN, SYC, SLE, SOM, SOL, ZAF, SDS, SDN, TZA, TGO, TUN, UGA, ZMB, ZWE, SAH, SHN]
+drawing: "M15 9 L25 8 L30 13 L33 14 L36 22 L41 21 L35 29 L33 36 L26 41 L22 32 V25 L13 24 L9 18 Z M38 34 L36 39"     # the choice card's picture: SVG path data on a 48 × 48 canvas

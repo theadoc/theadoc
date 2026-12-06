@@ -1,6 +1,6 @@
 title: Time and frequency domain
 description: Turn three sine waves in 3D to see the time domain and the frequency domain as two views of one signal.
-tags: [mathematics, physics, signal processing, fourier analysis, waves, frequency, amplitude, phase]
+tags: [mathematics, physics, signal processing, Fourier analysis, waves, frequency, amplitude, phase]
 previewReady: "#stage canvas"
 sizing: viewport
 libraries: [three]

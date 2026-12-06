@@ -16,7 +16,10 @@ licenseUrl: https://www.naturalearthdata.com/about/terms-of-use/
 notice: …                    # optional longer attribution
 meta: { mapName: map of Africa }   # optional data for the view, read as pack.meta
 derive: derive.mjs           # or a files/ directory
+drawing: "M15 9 L25 8 …"     # optional; the choice card's picture, SVG path data on 48 × 48
 ```
+
+A dataset picker shows each dataset as a card. The picture is `drawing`, or else the flag-like picture of `meta.language` (an ISO 639-3 code) from `src/runtime/choice-drawings.js`; a dataset with `meta.name` is labelled with it, otherwise with its `title`.
 
 A stored dataset whose items carry [signal ref](signals.md) values, such as Wikidata IDs, declares them in `refs`, which the signal graph reads:
 

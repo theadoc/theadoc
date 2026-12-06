@@ -1,6 +1,7 @@
 /**
  * @typedef {{
  *   id: string, title: string, kind: string, hash: string, source: string, sourceUrl?: string,
+ *   name?: string, language?: string, drawing?: string,
  *   learners?: string[], license: string, licenseUrl?: string, notice?: string, inline?: string, sources: string[],
  * }} DatasetOption
  * @typedef {{ label: string, kind: string, options: DatasetOption[] }} SlotContext

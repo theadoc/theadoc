@@ -1,6 +1,6 @@
 title: Position becomes pitch
 description: Switch on an MRI gradient and hear each patch of tissue ring at its own pitch, so that the Fourier transform of the signal shows where the tissue is.
-tags: [physics, medical imaging, mri, fourier analysis, frequency, frequency encoding, waves, sound]
+tags: [physics, medical imaging, MRI, Fourier analysis, frequency, frequency encoding, waves, sound]
 previewReady: "#spectrum[data-ready]"
 libraries: [theadoc/mri]
 setup: none

@@ -10,3 +10,4 @@ refs:
   - ns: wikidata
     file: map.geo.json
     path: "features[].properties.wikidata"
+drawing: "M24 7 A17 17 0 1 1 24 41 A17 17 0 1 1 24 7 M8 24 H40 M24 7 C13 15 13 33 24 41 C35 33 35 15 24 7 M11 15 Q24 21 37 15 M11 33 Q24 27 37 33"     # the choice card's picture: SVG path data on a 48 × 48 canvas

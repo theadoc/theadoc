@@ -1,6 +1,6 @@
 title: Particles that bend a magnetic field
 description: Place paramagnetic and diamagnetic particles in a uniform magnetic field and see the field lines crowd into or swerve around them, leaving a small local change in field strength like the one deoxygenated blood causes in fMRI.
-tags: [physics, electromagnetism, magnetic field, magnetic susceptibility, paramagnetism, diamagnetism, mri, fmri, bold signal]
+tags: [physics, electromagnetism, magnetic field, magnetic susceptibility, paramagnetism, diamagnetism, MRI, fMRI, BOLD signal]
 previewReady: "#field[data-ready]"
 sizing: viewport
 setup: none

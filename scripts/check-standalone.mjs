@@ -89,7 +89,7 @@ try {
     await menu.waitFor();
     assert.ok(await menu.evaluate(dialog => dialog.contains(document.activeElement)));
     assert.equal(await menu.locator('h2').textContent(), 'Rounding to the nearest tenth');
-    assert.ok(await menu.locator('a[href^="../learn/?tag="]').count() > 0);
+    assert.ok(await menu.locator('a[href^="../tags/"]').count() > 0);
     assert.match(await menu.textContent(), /Stembridge/);
     await page.keyboard.press('Escape');
     await menu.waitFor({ state: 'hidden' });
@@ -218,7 +218,8 @@ try {
     await math.waitFor();
     assert.equal(await page.getByRole('heading', { name: /^(Topics|What this teaches|Questions answered|What you practice|What this checks)$/ }).count(), 0);
     await math.click();
-    await page.locator('#search-results').getByRole('link', { name: 'Rounding to the nearest tenth' }).waitFor();
+    await page.getByRole('heading', { level: 1, name: 'Mathematics' }).waitFor();
+    await page.locator('.tag-grid').first().getByRole('link', { name: 'Rounding to the nearest tenth' }).waitFor();
     await page.goto(`${origin}learn/?q=math`);
     await page.locator('#search-results').getByRole('link', { name: 'Rounding to the nearest tenth' }).waitFor();
 
@@ -282,7 +283,7 @@ try {
     assert.match(await setup.textContent() ?? '', /Easy when you knew every word/);
     assert.deepEqual(await setup.locator('[data-vizint-choices] .theadoc-choice-card').allTextContents(),
       ['Italian', 'Vietnamese', 'Egyptian Arabic']);
-    for (const [id, translation] of [['tatoeba-ita', 'eng'], ['tatoeba-vie', 'eng'], ['tatoeba-arz', 'deu']]) {
+    for (const [id, translation] of [['tatoeba-ita', 'eng'], ['tatoeba-vie', 'eng'], ['tatoeba-arz', 'eng']]) {
       await target(id).click();
       assert.equal(await gloss.inputValue(), `tatoeba-gloss-${translation}`);
     }

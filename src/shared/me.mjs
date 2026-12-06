@@ -3,6 +3,7 @@
 // effort; every other namespace lists the things most often gotten wrong.
 import { clearOpened, clearSignals, readOpened, readSignals } from './storage.mjs';
 import { summarize } from './signals.mjs';
+import { tagSlug } from './tags.mjs';
 
 const svgNS = 'http://www.w3.org/2000/svg';
 const status = document.querySelector('#me-status');
@@ -55,7 +56,7 @@ function drawBubbles(topics) {
     'aria-label': `Topics by recent activity: ${shown.map(t => t.label).join(', ')}`, class: 'mx-auto block w-full max-w-2xl' });
   shown.forEach((topic, i) => {
     const { x, y, r } = circles[i];
-    const link = svgElement('a', { href: `../learn/?tag=${encodeURIComponent(topic.label)}` });
+    const link = svgElement('a', { href: `../tags/${tagSlug(topic.label)}/` });
     link.append(svgElement('title', {}, `${topic.label}: from ${topic.sources.join(', ')}`));
     link.append(svgElement('circle', { cx: String(x), cy: String(y), r: String(r), class: 'fill-primary/15 stroke-primary/40 hover:fill-primary/30' }));
     // Font size so the label fits inside the bubble.

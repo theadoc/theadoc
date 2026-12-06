@@ -5,3 +5,4 @@ license: CC BY-SA 4.0
 licenseUrl: https://creativecommons.org/licenses/by-sa/4.0/
 notice: Regions and routes are deliberately approximate. Texts summarize the cited Wikipedia articles.
 derive: derive.mjs
+drawing: "M12 9 H36 Q39 9 39 12 V29 Q39 32 36 32 H12 Q9 32 9 29 V12 Q9 9 12 9 Z M14 14 H34 V26 H14 Z M24 32 V39 M16 39 H32"     # the choice card's picture: SVG path data on a 48 × 48 canvas

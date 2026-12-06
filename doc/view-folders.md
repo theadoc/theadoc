@@ -55,7 +55,7 @@ tags: [mathematics, arithmetic, rounding]
 
 Use `order` to place a view among others in catalog order, as in the front page's tag rows, `media: true` for audio and video from blob URLs, and `modelTextures: true` for views that decode embedded glTF textures from blob URLs.
 
-The front page's rows are set in `src/home.yml`: hand-picked rows name their views there, tag rows take a manifest's `tags`, and the New and Recently updated rows come from git history (see `scripts/home-rows.mjs`).
+The front page's rows come from the views. `src/home.yml` only orders the kinds of row: tag rows, and the New and Recently updated rows from git history (see `scripts/home-rows.mjs`). Every tag has a page at `tags/<slug>/` with its views, views that are probably related by their other tags, and the tags that go with it (see `scripts/tags.mjs`). A tag carried by at least three views gets a front-page row unless its views nearly repeat a larger tag's; the front page shows six of those rows, drawn at random and weighted by size and by the tags of views the learner opened lately. Tags are therefore the only way to group views: tag a view with what it is about, so that it lands on the right pages, and not to place it on the front page.
 
 ## Datasets
 
@@ -123,8 +123,8 @@ Give returning learners a Resume action, and preserve explicit dataset links. Pr
 
 For a dataset setup dialog, put a `<fieldset data-vizint-choices>` with a
 visible `<legend>` inside the form. `datasetSetup` fills it with illustrated
-radios. Add artwork keyed by dataset ID in
-[`src/runtime/choice-drawings.js`](../src/runtime/choice-drawings.js).
+radios, pictured by each dataset's `drawing` or language (see
+[datasets.md](datasets.md)).
 For another setting, import `illustratedChoice` from `theadoc` and pass a
 fieldset and options with `id`, `title`, and `drawing`. Set the returned
 control's `value` to the initial selection and listen for `change` on the

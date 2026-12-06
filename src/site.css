@@ -177,6 +177,9 @@
 .home-arrow[data-step="-1"] { left: -.75rem; }
 .home-arrow[data-step="1"] { right: -.75rem; }
 
+/* A tag page's cards wrap in a grid rather than scrolling. */
+.tag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: 1rem; }
+
 /* Header search: the suggestion list hangs below the field. On small screens
    it spans the screen width instead, as the field itself is narrow there. */
 .site-search { position: relative; width: 100%; max-width: 36rem; }

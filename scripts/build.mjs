@@ -11,6 +11,8 @@ import { escapeHTML, writeLearningPages } from './learning-pages.mjs';
 import { buildGraph } from './signals-graph.mjs';
 import { loadHomeRows } from './home-rows.mjs';
 import { cardHTML } from '../src/shared/card.mjs';
+import { tagSlug, tagTitle } from '../src/shared/tags.mjs';
+import { relatedTags, relatedViews, tagIndex } from './tags.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
@@ -289,10 +291,12 @@ async function viewDatasets(entry) {
     remaining -= packs.get(id).size;
   }
   const option = id => {
-    const { title, kind, source, sourceUrl, license, licenseUrl, notice, meta } = datasetStore.get(id);
+    const { title, kind, source, sourceUrl, license, licenseUrl, notice, meta, drawing } = datasetStore.get(id);
     const { hash, name } = packs.get(id);
     return {
       id, title, kind, hash, source, sourceUrl, license, licenseUrl, notice,
+      // For the choice card: see src/runtime/choice-drawings.js.
+      name: meta?.name, language: meta?.language, drawing,
       ...(kind === 'tatoeba-target' ? { learners: meta?.learners } : {}),
       inline: inline.has(id) ? `theadoc-pack-${hash}` : undefined,
       sources: [`../datasets/${name}`, ...(publicOrigin ? [new URL(`datasets/${name}`, publicOrigin).href] : [])],
@@ -309,7 +313,7 @@ async function viewDatasets(entry) {
 function tagLinks(tags = []) {
   if (!tags.length) return '';
   return `<ul class="flex flex-wrap gap-2" aria-label="Activity tags">${tags.map(tag =>
-    `<li><a class="badge badge-outline h-8 hover:border-base-content" href="../learn/?tag=${encodeURIComponent(tag)}">${escapeHTML(tag)}</a></li>`
+    `<li><a class="badge badge-outline h-8 hover:border-base-content" href="../tags/${tagSlug(tag)}/">${escapeHTML(tag)}</a></li>`
   ).join('')}</ul>`;
 }
 
@@ -337,18 +341,51 @@ for (const entry of entries) {
 
 // The front page: rows of cards that scroll sideways. See src/home.yml.
 const homeRows = loadHomeRows(entries, root);
-function homeRow({ kind, title, views, more, limit }, index) {
+function homeRow({ kind, title, views, more, limit, tag, size, hidden }, index) {
   const id = `row-${index}`;
   const cards = views.map(({ slug, title, description, preview }) =>
     cardHTML({ path: `${slug}/`, title, description, preview: preview ? `${slug}/preview.png` : undefined }));
+  const data = kind === 'recent' ? ` data-row="recent" data-limit="${limit}" hidden`
+    : kind === 'tag' ? ` data-row="tag" data-tag="${escapeHTML(tag)}" data-size="${size}"${hidden ? ' hidden' : ''}` : '';
+  const heading = more ? `<a class="link link-hover" href="./${escapeHTML(more)}">${escapeHTML(title)}</a>` : escapeHTML(title);
   return `
-  <section class="home-section" aria-labelledby="${id}"${kind === 'recent' ? ` data-row="recent" data-limit="${limit}" hidden` : ''}>
+  <section class="home-section" aria-labelledby="${id}"${data}>
     <div class="flex items-baseline justify-between gap-4">
-      <h2 id="${id}" class="text-xl font-semibold">${escapeHTML(title)}</h2>
+      <h2 id="${id}" class="text-xl font-semibold">${heading}</h2>
       ${more ? `<a class="link link-primary shrink-0 text-sm" href="./${escapeHTML(more)}">See all</a>` : ''}
     </div>
     <div class="home-scroller mt-3"><ul class="home-row">${cards.join('')}</ul></div>
   </section>`;
+}
+
+// A page per tag: its views, then views that are probably related though they
+// do not carry it, and the tags that go with it. See scripts/tags.mjs.
+const tags = tagIndex(entries);
+const gridCards = views => `<ul class="tag-grid mt-4">${views.map(({ slug, title, description, preview }) =>
+  cardHTML({ path: `../../${slug}/`, title, description, preview: preview ? `../../${slug}/preview.png` : undefined })).join('')}</ul>`;
+await mkdir(new URL('tags/', output), { recursive: true });
+for (const tag of tags.values()) {
+  const related = relatedViews(tags, entries, tag.key);
+  const others = relatedTags(tags, tag.key);
+  const count = `${tag.views.length} ${tag.views.length === 1 ? 'activity' : 'activities'}`;
+  const description = `Interactive visualizations and practice on ${tag.name}: ${tag.views.map(view => view.title).join(', ')}.`;
+  const folder = new URL(`tags/${tag.slug}/`, output);
+  await mkdir(folder);
+  await writeFile(new URL('index.html', folder), page(`${tagTitle(tag.name)} | theadoc`, '../../', `
+    <p class="text-sm"><a class="link link-hover" href="../../">All activities</a></p>
+    <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-5xl">${escapeHTML(tagTitle(tag.name))}</h1>
+    <p class="mt-2 text-base-content/75">${count}</p>
+    ${gridCards(tag.views)}
+    ${related.length ? `<section class="mt-12" aria-labelledby="related-views">
+      <h2 id="related-views" class="text-xl font-semibold">Probably related</h2>
+      <p class="text-sm text-base-content/75">Activities not tagged ${escapeHTML(tag.name)}, whose other tags are much like these.</p>
+      ${gridCards(related)}
+    </section>` : ''}
+    ${others.length ? `<section class="mt-12" aria-labelledby="related-tags">
+      <h2 id="related-tags" class="text-xl font-semibold">Goes with</h2>
+      <ul class="mt-3 flex flex-wrap gap-2">${others.map(({ tag: other, shared }) =>
+        `<li><a class="badge badge-outline h-8 hover:border-base-content" href="../${other.slug}/">${escapeHTML(other.name)} <span class="text-base-content/60">${shared}</span></a></li>`).join('')}</ul>
+    </section>` : ''}`, '', { description, path: `tags/${tag.slug}/`, ...siteImage() }, 'max-w-7xl'));
 }
 
 await writeFile(new URL('index.html', output), page('theadoc', '', `
@@ -368,7 +405,7 @@ await writeFile(new URL('index.html', output), page('theadoc', '', `
 
 // Crawlers: everything may be crawled; frames and the learner's own page
 // carry noindex themselves. The sitemap needs absolute URLs.
-const sitemapPaths = ['', 'learn/', ...entries.map(({ slug }) => `${slug}/`)];
+const sitemapPaths = ['', 'learn/', ...entries.map(({ slug }) => `${slug}/`), ...[...tags.values()].map(({ slug }) => `tags/${slug}/`)];
 await writeFile(new URL('robots.txt', output), `User-agent: *\nAllow: /\n${publicOrigin ? `\nSitemap: ${new URL('sitemap.xml', publicOrigin).href}\n` : ''}`);
 if (publicOrigin) {
   await writeFile(new URL('sitemap.xml', output), `<?xml version="1.0" encoding="UTF-8"?>
@@ -378,4 +415,4 @@ ${sitemapPaths.map(path => `  <url><loc>${escapeHTML(new URL(path, publicOrigin)
 `);
 }
 
-console.log(`Built ${entries.length} views.`);
+console.log(`Built ${entries.length} views and ${tags.size} tag pages.`);
