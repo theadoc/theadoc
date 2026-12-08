@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./daily": "./src/lib/daily/index.mjs",
     "./globe": "./src/lib/globe/index.mjs",
     "./srs": "./src/lib/srs/index.mjs"
   },

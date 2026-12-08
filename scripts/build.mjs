@@ -200,7 +200,7 @@ function viewPage({ slug, title, description, source, tags, preview, og }) {
   return `${pageHead(`${title} | theadoc`, '../', '<script type="module" src="../host.mjs"></script>', meta)}
 <body class="h-dvh overflow-hidden bg-base-100 text-base-content antialiased">
   <h1 class="sr-only">${escapeHTML(title)}</h1>
-  <template id="activity-template"><iframe title="${escapeHTML(title)}" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></template>
+  <template id="activity-template"><iframe title="${escapeHTML(title)}" allow="clipboard-write; web-share" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></template>
   <main id="activity" data-entry="${slug}" data-title="${escapeHTML(title)}"${preview ? ' data-preview="preview.png"' : ''}>
     <div class="view-loading" aria-hidden="true">${brand('theadoc-stacked.svg')}</div>
     <noscript><p class="alert alert-info m-4">Enable JavaScript to use this activity.</p></noscript>

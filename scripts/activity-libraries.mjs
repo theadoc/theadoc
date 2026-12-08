@@ -29,6 +29,7 @@ export const activityLibraries = {
 // as `theadoc/<name>` and bundled into each view that declares them. Each may
 // import the runtime, files in its own folder and the packages it requires.
 export const sharedLibraries = Object.fromEntries(Object.entries({
+  daily: { summary: 'Seeded daily challenges: day numbers, deterministic random, share text and button.', requires: [] },
   globe: { summary: 'Great-circle distances and the physical base map for orthographic globe views.', requires: ['d3'] },
   srs: { summary: 'FSRS card reviews shared by spaced-repetition views.', requires: ['ts-fsrs'] },
 }).flatMap(([name, entry]) => {

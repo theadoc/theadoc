@@ -31,6 +31,7 @@ libraries: [d3, theadoc/srs]
 
 - `theadoc/globe`: `distanceKm`, `angle` and `EARTH_KM` for great circles; `createBaseMap` loads a `physical-map` dataset's layers as the zoom needs them and draws them on an orthographic globe in a canvas.
 - `theadoc/srs`: `review` and `PASS` update FSRS cards from attempt scores, `isDue` and `retrievability` read them.
+- `theadoc/daily`: a daily challenge, one short round per calendar day that is the same for everyone, so friends can compare. `today()` gives the day's number and key, `seeded(key)` a deterministic random to build the round from (never from the learner's history), `shareButton(shareText(...))` shares the result with a link that opens the daily (`#daily`, plus the datasets it depends on). Per-item progress entries stay as usual with `daily: number` added, so a daily counts as practice. A finished daily appends one `{ daily: { number, score, max, seconds, cells } }` entry, which `playedDaily` finds to allow one attempt per day.
 
 ## Progress and signals
 

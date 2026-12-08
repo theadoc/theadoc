@@ -26,13 +26,18 @@ function readState() {
 const send = message => frame.contentWindow.postMessage(message, '*');
 
 function viewUrl() {
+  // A link to the page, such as `city-map/#daily` or `world-map/#map=africa-countries`,
+  // goes on to the view. A dataset it names wins over the saved one.
+  const linked = new URLSearchParams(location.hash.slice(1));
+  linked.delete('_vizintSaved');
   const slots = new URLSearchParams();
   for (const [key, value] of Object.entries(readState())) {
-    if (key.startsWith('slot:') && typeof value === 'string') slots.set(key.slice(5), value);
+    if (key.startsWith('slot:') && typeof value === 'string' && !linked.has(key.slice(5))) slots.set(key.slice(5), value);
   }
-  if (!slots.size) return 'view.html';
-  slots.set('_vizintSaved', '1');
-  return 'view.html#' + slots;
+  // Saved slots alone still show setup; with a link the learner came for something, so start it.
+  if (slots.size && !linked.size) slots.set('_vizintSaved', '1');
+  for (const [key, value] of linked) slots.set(key, value);
+  return slots.size ? 'view.html#' + slots : 'view.html';
 }
 
 function remember(key, value) {
