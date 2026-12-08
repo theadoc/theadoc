@@ -332,8 +332,8 @@ try {
     await page.getByRole('button', { name: 'Explore story' }).click();
     await page.locator('#pins .pin').first().waitFor();
     const focused = () => page.evaluate(() => document.activeElement.id || document.activeElement.tagName);
-    await page.locator('#toolbar button').focus();
-    for (const expected of ['SUMMARY', 'zoom-in', 'zoom-out', 'next', 'SUMMARY', 'time']) {
+    await page.locator('#toolbar [data-vizint-open-setup]').focus();
+    for (const expected of ['daily', 'SUMMARY', 'zoom-in', 'zoom-out', 'next', 'SUMMARY', 'time']) {
       await page.keyboard.press('Tab');
       assert.equal(await focused(), expected);
     }

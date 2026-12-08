@@ -137,3 +137,33 @@ export function shuffle(list, random = Math.random) {
   }
   return out;
 }
+
+/** Exercises in a daily: all place or sketch, one story each where there are enough. */
+export const DAILY_SIZE = 5;
+
+/**
+ * The stories of a daily, picked by the seeded random from all of them: at
+ * most one per exercise, so it loads only the packs it asks about.
+ * @param {string[]} ids @param {() => number} random
+ */
+export const dailyStories = (ids, random) => shuffle([...ids].sort(), random).slice(0, DAILY_SIZE);
+
+/**
+ * A daily: five events to place or sketch on the map, the same for everyone
+ * with the same random. Exercise `i` comes from story `i` mod their count,
+ * never the same event twice. Call with the random that picked the stories.
+ * @param {{ stories: { id: string, stops: Stop[], entities: Record<string, { shape: string }> }[], random: () => number }} options
+ * @returns {({ kind: 'place', stop: string, mode: PlaceMode, story: string })[]}
+ */
+export function dailyRound({ stories, random }) {
+  const pools = stories.map(({ stops, entities }) => shuffle(stops.filter(stop => placeMode(stop, entities)), random));
+  const out = [];
+  for (let i = 0; out.length < DAILY_SIZE && pools.some(pool => pool.length); i++) {
+    const at = i % stories.length;
+    const stop = pools[at].shift();
+    if (!stop) continue;
+    const { id, entities } = stories[at];
+    out.push({ kind: /** @type {const} */ ('place'), stop: stop.id, mode: /** @type {PlaceMode} */ (placeMode(stop, entities)), story: id });
+  }
+  return out;
+}

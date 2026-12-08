@@ -2,9 +2,9 @@ order: 11
 title: History Map
 tags: [history, geography, maps]
 previewReady: "#stop-core:not(:empty)"
-description: Step through a story of history on the globe, then practise it by ordering events, recalling what happened and when, and placing them on the map.
+description: Step through a story of history on the globe, then practise it by ordering events, recalling what happened and when, and placing them on the map. A daily challenge asks you to place or sketch five events from all the stories.
 sizing: viewport
-libraries: [d3, theadoc/globe, theadoc/srs]
+libraries: [d3, theadoc/daily, theadoc/globe, theadoc/srs]
 datasets:
   lesson:
     kind: history-lesson

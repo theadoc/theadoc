@@ -11,7 +11,8 @@ import {
 import { placeCallout, towards } from './callout.mjs';
 import { createBaseMap, distanceKm, EARTH_KM } from 'theadoc/globe';
 import { PASS } from 'theadoc/srs';
-import { buildRound, factOf, MIN_SEEN, replay, storyFact, whatOptions } from './practice.mjs';
+import { dailyRequested, playedDaily, seeded, shareButton, shareText, today } from 'theadoc/daily';
+import { buildRound, dailyRound, dailyStories, factOf, MIN_SEEN, replay, storyFact, whatOptions } from './practice.mjs';
 import { correctBlock, stagedScore, stagesFor } from './staged-year.mjs';
 import { layoutPins, nearestPin } from './pins.mjs';
 import { createOrdering } from './sortable.mjs';
@@ -63,6 +64,7 @@ const ui = {
   roundStep: node('round-step'), roundDots: node('round-dots'),
   confirm: /** @type {HTMLButtonElement} */ (node('confirm')), redraw: /** @type {HTMLButtonElement} */ (node('redraw')),
   continue: /** @type {HTMLButtonElement} */ (node('continue')),
+  daily: /** @type {HTMLButtonElement} */ (node('daily')),
 };
 
 const lessons = slot('lesson');
@@ -854,6 +856,12 @@ const sketching = () => Boolean(run && !run.answered && run.place && run.place.m
 const placing = () => Boolean(run && !run.answered && run.place);
 
 function setExplore() {
+  if (daily) {
+    // Back to the story the learner had chosen before the daily.
+    useLesson(daily.home.id, daily.home.lesson);
+    daily = undefined;
+  }
+  ui.daily.hidden = false;
   mode = 'explore';
   run = undefined;
   appElement.classList.remove('practising');
@@ -901,7 +909,9 @@ function setPrompt(text, stop) {
 }
 
 function renderDots() {
-  ui.roundStep.textContent = step < round.length ? `Exercise ${step + 1} of ${round.length}` : 'Round done';
+  ui.roundStep.textContent = (daily ? `Today's challenge #${daily.number} · ` : '')
+    + (step < round.length ? `Exercise ${step + 1} of ${round.length}` : 'Round done')
+    + (daily && step < round.length ? ` · ${lesson?.title ?? ''}` : '');
   ui.roundDots.replaceChildren(...round.map((_, i) => {
     const dot = document.createElement('li');
     if (i === step) dot.className = 'current';
@@ -911,6 +921,8 @@ function renderDots() {
 }
 
 function runStep() {
+  const story = daily && /** @type {DailyExercise | undefined} */ (round[step])?.story;
+  if (daily && story && story !== lessonId) useLesson(story, /** @type {Lesson} */ (daily.lessons.get(story)));
   if (!lesson) return;
   run = { answered: false };
   mapElement.classList.remove('sketching');
@@ -935,7 +947,7 @@ function answer(kind, scores, feedback) {
   run.answered = true;
   mapElement.classList.remove('sketching');
   for (const { stop, score } of scores) {
-    store.append({ lesson: lessonId, stops: [stop.id], keys: [factOf(kind, lessonId, stop.id)], score, exercise: kind });
+    store.append({ lesson: lessonId, stops: [stop.id], keys: [factOf(kind, lessonId, stop.id)], score, exercise: kind, ...(daily ? { daily: daily.number } : {}) });
   }
   results[step] = scores.reduce((sum, { score }) => sum + score, 0) / scores.length;
   ui.prompt.replaceChildren(Object.assign(document.createElement('span'), { textContent: feedback }));
@@ -1241,6 +1253,7 @@ mapElement.addEventListener('click', event => {
 
 function summary() {
   run = undefined;
+  if (daily) { dailySummary(daily); return; }
   const right = results.filter(score => score >= PASS).length;
   setPrompt(`Round done: ${right} of ${round.length} right.`);
   const more = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Practice more' });
@@ -1267,20 +1280,16 @@ const begin = () => datasetSession({
     return { id: lessons.current, lesson: /** @type {Lesson} */ (data), base, coarse, points, practiced };
   },
   start(data, scoped) {
-    lesson = data.lesson;
-    lessonId = data.id;
+    daily = undefined;
+    ui.daily.hidden = false;
+    useLesson(data.id, data.lesson);
     lessonState = scoped;
-    prepared = prepare(lesson.entities);
-    labelCache.clear();
-    ui.draftNote.hidden = lesson.reviewed;
     baseMap.use(data.base, data.coarse);
     capitals = data.points ?? [];
     recentPlaces = new Map(data.practiced.map(({ ref, effort }) => [ref.slice('wikidata:'.length), effort]));
     renderLayers();
-    ui.time.min = String(lesson.domain[0]);
-    ui.time.max = String(lesson.domain[1]);
     const saved = Number(scoped.get('stop'));
-    stopIndex = Number.isInteger(saved) && saved >= 0 && saved < lesson.stops.length ? saved : 0;
+    stopIndex = Number.isInteger(saved) && saved >= 0 && saved < data.lesson.stops.length ? saved : 0;
     ui.toggle.hidden = true;
     mode = 'explore';
     run = undefined;
@@ -1289,6 +1298,7 @@ const begin = () => datasetSession({
     ui.practice.hidden = true;
     renderPins();
     showStop(stopIndex, false);
+    if (wantDaily) void startDaily();
   },
   onStatus(status) {
     if (status.state === 'loading') {
@@ -1302,6 +1312,106 @@ const begin = () => datasetSession({
 
 /** @type {ReturnType<typeof begin> | undefined} */
 let session;
-void datasetSetup('lesson', () => {
+void datasetSetup('lesson', mode => {
+  if (mode === 'daily') wantDaily = true;
+  // The same story again: nothing reloads, so start the daily here.
+  if (session && wantDaily && lesson && lessons.current === lessonId) void startDaily();
   session ??= begin();
 });
+
+// --- Daily ------------------------------------------------------------------
+
+/**
+ * @typedef {Exercise & { story: string }} DailyExercise
+ * @typedef {{ number: number, lessons: Map<string, Lesson>, home: { id: string, lesson: Lesson }, startedAt: number }} Daily
+ */
+
+/** The daily being played: today's exercises across stories. @type {Daily | undefined} */
+let daily;
+/** Start the daily once a story is loaded: asked for by link or from setup. */
+let wantDaily = dailyRequested();
+
+/** Makes a story the one the map draws and the exercises ask about. @param {string} id @param {Lesson} next */
+function useLesson(id, next) {
+  lesson = next;
+  lessonId = id;
+  prepared = prepare(lesson.entities);
+  labelCache.clear();
+  ui.draftNote.hidden = lesson.reviewed;
+  ui.time.min = String(lesson.domain[0]);
+  ui.time.max = String(lesson.domain[1]);
+  if (lessonState) renderLayers();
+}
+
+/** Today's five exercises from a few stories, the same for everyone: seeded by the day, never by history. */
+async function startDaily() {
+  wantDaily = false;
+  if (!lesson || daily) return;
+  const home = { id: lessonId, lesson };
+  const { number, key } = today();
+  const played = playedDaily(store.read(), number);
+  if (played) { enterPractice(); showDailyResult(played); return; }
+  const random = seeded(`history-map/${key}`);
+  const ids = dailyStories(lessons.options.map(option => option.id), random);
+  ui.daily.disabled = true;
+  try {
+    const loaded = await Promise.all(ids.map(async id => /** @type {Lesson} */ (id === home.id ? home.lesson
+      : await (await lessons.load(id)).json('lesson.json'))));
+    if (lesson !== home.lesson || daily) return;
+    round = dailyRound({ stories: ids.map((id, i) => ({ id, stops: loaded[i].stops, entities: loaded[i].entities })), random });
+    daily = { number, lessons: new Map(ids.map((id, i) => [id, loaded[i]])), home, startedAt: performance.now() };
+  } catch (error) {
+    console.warn(error);
+    ui.stopText.replaceChildren(loadProblem({ state: 'error', error: error instanceof Error ? error : new Error(String(error)), slot: lessons, id: ids[0], retry: () => void startDaily() }, 'Could not load today’s challenge.'));
+    return;
+  } finally {
+    ui.daily.disabled = false;
+  }
+  step = 0;
+  results = [];
+  enterPractice();
+  runStep();
+}
+ui.daily.addEventListener('click', () => void startDaily());
+
+/** Switches the panel to practice, as for a practice round. */
+function enterPractice() {
+  mode = 'practice';
+  closeCluster();
+  free = false;
+  appElement.classList.add('practising');
+  ui.explore.hidden = true;
+  ui.practice.hidden = false;
+  ui.daily.hidden = true;
+  updateToggle();
+}
+
+const DAILY_CELLS = (/** @type {number} */ score) => score >= PASS ? '🟩' : score > 0 ? '🟨' : '🟥';
+
+/** @param {Daily} done */
+function dailySummary(done) {
+  /** @type {import('theadoc/daily').DailyResult} */
+  const result = {
+    number: done.number, score: results.filter(score => score >= PASS).length, max: round.length,
+    seconds: Math.round((performance.now() - done.startedAt) / 100) / 10, cells: results.map(DAILY_CELLS).join(''),
+  };
+  store.append({ daily: result });
+  showDailyResult(result);
+}
+
+/** @param {import('theadoc/daily').DailyResult} result */
+function showDailyResult(result) {
+  run = undefined;
+  ui.roundStep.textContent = `Today's challenge #${result.number}`;
+  ui.roundDots.replaceChildren();
+  setActions({});
+  setPrompt(`${result.score} of ${result.max} right. ${result.cells}`);
+  ui.exercise.replaceChildren();
+  const back = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Back to explore' });
+  back.addEventListener('click', setExplore);
+  const row = document.createElement('div');
+  row.className = 'answers';
+  row.append(shareButton(shareText({ title: 'History Map', ...result, slots: { lesson: daily?.home.id ?? lessonId } })), back);
+  ui.exercise.append(row);
+  back.focus();
+}

@@ -319,3 +319,26 @@ test('callouts placed around a shape keep off it', () => {
   const { x, y } = placeCallout({ anchor: [400, 300], around, w: 150, h: 40, bounds: { left: 0, top: 0, right: 800, bottom: 600 }, prefer: [around] });
   assert.ok(y + 40 <= around.top || y >= around.bottom || x >= around.right || x + 150 <= around.left);
 });
+
+test('a daily asks five places or sketches across stories, the same for everyone', async () => {
+  const { dailyRound, dailyStories, DAILY_SIZE } = await import('../src/views/history-map/practice.mjs');
+  const { seeded } = await import('theadoc/daily');
+  const build = (/** @type {string} */ key) => {
+    const random = seeded(key);
+    const picked = dailyStories(Object.keys(stories), random);
+    return dailyRound({ stories: picked.map(id => ({ id, stops: stories[id].stops, entities: stories[id].entities })), random });
+  };
+  const round = build('history-map/2026-12-08');
+  assert.deepEqual(build('history-map/2026-12-08'), round);
+  assert.equal(round.length, DAILY_SIZE);
+  assert.equal(new Set(round.map(exercise => `${exercise.story}/${exercise.stop}`)).size, DAILY_SIZE);
+  assert.equal(new Set(round.map(exercise => exercise.story)).size, Math.min(DAILY_SIZE, Object.keys(stories).length));
+  for (const exercise of round) {
+    const stop = stories[exercise.story].stops.find(s => s.id === exercise.stop);
+    assert.ok(stop, `${exercise.stop} in ${exercise.story}`);
+    assert.equal(exercise.kind, 'place');
+    assert.equal(exercise.mode, placeMode(stop, stories[exercise.story].entities));
+  }
+  const days = ['2026-12-09', '2026-12-10', '2026-12-11'].map(day => JSON.stringify(build(`history-map/${day}`)));
+  assert.ok(days.some(day => day !== JSON.stringify(round)));
+});
