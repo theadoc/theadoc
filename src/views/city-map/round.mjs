@@ -63,10 +63,10 @@ export function shuffle(items, random) {
 }
 
 /**
- * @param {{ cities: City[], cards: Map<string, Card>, now?: Date, random?: () => number }} options
+ * @param {{ cities: City[], cards: Map<string, Card>, now?: Date, random?: () => number, size?: number }} options
  * @returns {Round}
  */
-export function buildRound({ cities, cards, now = new Date(), random = Math.random }) {
+export function buildRound({ cities, cards, now = new Date(), random = Math.random, size = ROUND_SIZE }) {
   const recall = new Map([...cards].map(([id, card]) => [id, retrievability(card, now)]));
   const byRecall = (/** @type {City} */ a, /** @type {City} */ b) => /** @type {number} */ (recall.get(a.id)) - /** @type {number} */ (recall.get(b.id));
   const due = cities.filter(city => isDue(cards.get(city.id), now)).sort(byRecall);
@@ -84,7 +84,7 @@ export function buildRound({ cities, cards, now = new Date(), random = Math.rand
   let best = /** @type {{ picked: City[], center: LonLat, value: number } | undefined} */ (undefined);
   for (const center of centers) {
     const near = (/** @type {City} */ city) => angle(center, at(city)) <= VIEW_RADIUS * Math.PI / 180;
-    const picked = pick(due.filter(near), fresh.filter(near), resting.filter(near), cities.filter(near));
+    const picked = pick(due.filter(near), fresh.filter(near), resting.filter(near), cities.filter(near), size);
     const met = TIERS.filter((_, i) => tierMatch(picked).length > i).length;
     const duePicks = picked.filter(city => isDue(cards.get(city.id), now));
     const forgotten = duePicks.reduce((sum, city) => sum + 1 - /** @type {number} */ (recall.get(city.id)), 0);
@@ -94,7 +94,7 @@ export function buildRound({ cities, cards, now = new Date(), random = Math.rand
       weight += city.rank ** -0.5;
       if (!cards.has(city.id)) unseen += city.rank ** -0.5;
     }
-    const value = (picked.length === ROUND_SIZE ? 1e6 : picked.length * 1e4) + met * 1e3
+    const value = (picked.length === size ? 1e6 : picked.length * 1e4) + met * 1e3
       + Math.min(duePicks.length, MIN_REVIEWS) * WEIGHTS.review
       + (weight ? unseen / weight : 0) * WEIGHTS.explore
       + forgotten * WEIGHTS.forgotten + random();
@@ -112,14 +112,14 @@ const at = city => [city.lon, city.lat];
 /**
  * Fills a round from the cities near one centre, then makes sure it covers
  * every population tier. Pools are in priority order.
- * @param {City[]} due @param {City[]} fresh @param {City[]} resting @param {City[]} all
+ * @param {City[]} due @param {City[]} fresh @param {City[]} resting @param {City[]} all @param {number} size
  */
-function pick(due, fresh, resting, all) {
-  const reviews = due.slice(0, MAX_SEEN);
-  const added = fresh.slice(0, ROUND_SIZE - reviews.length);
+function pick(due, fresh, resting, all, size) {
+  const reviews = due.slice(0, Math.min(MAX_SEEN, size));
+  const added = fresh.slice(0, size - reviews.length);
   // Too few new cities nearby: take seen ones, resting before more due ones.
   for (const city of [...resting, ...due.slice(MAX_SEEN)]) {
-    if (reviews.length + added.length >= ROUND_SIZE) break;
+    if (reviews.length + added.length >= size) break;
     added.push(city);
   }
   let picked = [...reviews, ...added];
@@ -133,7 +133,7 @@ function pick(due, fresh, resting, all) {
     const tier = TIERS[matched.length];
     const candidate = [...fresh, ...due, ...resting, ...all].find(city => city.rank <= tier && !picked.includes(city));
     if (!candidate) break;
-    if (picked.length < ROUND_SIZE) { picked = [...picked, candidate]; continue; }
+    if (picked.length < size) { picked = [...picked, candidate]; continue; }
     const seen = picked.filter(city => !isNew.has(city.id)).length;
     const mustBeSeen = !isNew.has(candidate.id) && seen >= MAX_SEEN;
     const spare = [...picked].reverse().find(city => !matched.includes(city) && (!mustBeSeen || !isNew.has(city.id)));

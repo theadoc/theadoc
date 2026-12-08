@@ -1,6 +1,7 @@
 <section id="app">
   <aside id="side">
     <div id="play">
+      <p id="daily-label" class="daily-label" hidden></p>
       <div id="clock" role="timer" aria-label="Seconds passed">
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <circle class="face" cx="50" cy="50" r="44"></circle>
@@ -11,11 +12,13 @@
         </svg>
         <output id="seconds">0</output>
       </div>
-      <p id="instructions">Drag each city by its handle onto the globe. Drag a placed crosshair to move it. The clock starts with your first drag. Turning the globe is optional: all ten fit on this side.</p>
+      <p id="instructions">Drag each city by its handle onto the globe. Drag a placed crosshair to move it. The clock starts with your first drag. Turning the globe is optional: all <span id="count">ten</span> fit on this side.</p>
       <ol id="cities" aria-label="Cities to place"></ol>
       <button id="done" type="button" disabled>Done</button>
+      <button id="daily" type="button">Today's challenge: 5 cities</button>
     </div>
     <div id="result" hidden>
+      <p id="result-label" class="daily-label" hidden></p>
       <p class="took"><b id="took"></b><span>seconds</span></p>
       <p id="total"></p>
       <div id="show" role="group" aria-label="Show on the map">
@@ -23,6 +26,7 @@
         <button type="button" data-show="guess" aria-pressed="false">Your guesses</button>
       </div>
       <ol id="bars" aria-label="Distance per city"></ol>
+      <div id="share"></div>
       <button id="again" type="button">Next round</button>
     </div>
     <p id="status" role="status"></p>

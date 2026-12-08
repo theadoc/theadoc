@@ -2,9 +2,9 @@ order: 12
 title: City Map
 tags: [geography, maps, cities]
 previewReady: "#cities li"
-description: Drag ten cities onto the globe as fast as you can, then see how far off each one was. Cities you miss come back sooner.
+description: Drag ten cities onto the globe as fast as you can, then see how far off each one was. Cities you miss come back sooner. A daily challenge of five cities is the same for everyone.
 sizing: viewport
-libraries: [d3, theadoc/globe, theadoc/srs]
+libraries: [d3, theadoc/daily, theadoc/globe, theadoc/srs]
 datasets:
   cities:
     kind: city-points

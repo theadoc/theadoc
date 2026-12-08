@@ -1,7 +1,8 @@
 import {
   easeCubicInOut, geoDistance, geoInterpolate, geoOrthographic, geoPath, pointers, select, timer, zoom, zoomIdentity,
 } from 'd3';
-import { datasetPicker, datasetSession, loadProblem, observe, progress as store, topics } from 'theadoc';
+import { datasetPicker, datasetSession, loadProblem, observe, progress as store, slot, topics } from 'theadoc';
+import { dailyRequested, playedDaily, seeded, shareButton, shareText, today } from 'theadoc/daily';
 import { createBaseMap, distanceKm, EARTH_KM } from 'theadoc/globe';
 import { layoutLabels } from './labels.mjs';
 import { buildRound, replay } from './round.mjs';
@@ -12,7 +13,7 @@ import { band, formatKm, MAX_POINTS, points } from './scoring.mjs';
  * @typedef {import('./geometry.mjs').LonLat} LonLat
  * @typedef {import('./labels.mjs').Placement} Placement
  * @typedef {{ lon: number, lat: number, k: number }} Camera
- * @typedef {{ ids: string[], center: LonLat, placed: Record<string, LonLat>, elapsed: number, done?: { seconds: number } }} Round
+ * @typedef {{ ids: string[], center: LonLat, placed: Record<string, LonLat>, elapsed: number, done?: { seconds: number }, daily?: number }} Round
  * @typedef {{ id: string, pointerId: number, from: 'list' | 'map', start: [number, number], lift: number, moved: boolean,
  *   over?: LonLat }} Drag
  */
@@ -29,8 +30,14 @@ const ui = {
   play: node('play'), result: node('result'), list: node('cities'), done: /** @type {HTMLButtonElement} */ (node('done')),
   seconds: node('seconds'), sweep: node('sweep'), hand: node('hand'), ticks: node('ticks'),
   took: node('took'), total: node('total'), show: node('show'), bars: node('bars'), again: node('again'),
-  status: node('status'), ghost: node('ghost'),
+  status: node('status'), ghost: node('ghost'), count: node('count'), daily: node('daily'),
+  dailyLabel: node('daily-label'), resultLabel: node('result-label'), share: node('share'),
 };
+/** Cities in a daily: short, so it stays a quick game to compare with friends. */
+const DAILY_SIZE = 5;
+const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+/** One cell per city for the shared result, by distance band. */
+const CELLS = { 'spot on': '🟪', close: '🟩', roughly: '🟧', 'far off': '🟥' };
 node('credits').append(datasetPicker('cities', { selectable: false }));
 
 const MAX_ZOOM = 40;
@@ -402,7 +409,8 @@ setInterval(() => { if (running && round && !round.done) showClock(elapsed()); }
 function save() {
   if (!round || !scoped) return;
   if (!round.done) round.elapsed = elapsed();
-  scoped.set('round', round);
+  // A daily keeps its own slot, so the practice round waits for it.
+  scoped.set(round.daily ? 'daily' : 'round', round);
 }
 addEventListener('pagehide', save);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
@@ -422,6 +430,7 @@ function renderList() {
     item.insertAdjacentHTML('beforeend', TICK);
     return item;
   }));
+  ui.count.textContent = NUMBERS[round?.ids.length ?? 0] ?? String(round?.ids.length);
   syncList();
 }
 
@@ -575,15 +584,17 @@ function finish() {
   running = false;
   arm(undefined);
   let total = 0;
+  const daily = round.daily;
   for (const id of round.ids) {
     const km = distanceKm(round.placed[id], cityAt(id));
     total += points(km);
-    store.append({ city: id, km: Math.round(km * 10) / 10, score: points(km) / MAX_POINTS });
+    store.append({ city: id, km: Math.round(km * 10) / 10, score: points(km) / MAX_POINTS, ...(daily ? { daily } : {}) });
     const wikidata = byId.get(id)?.wikidata;
     if (wikidata) observe({ about: [{ ref: `wikidata:${wikidata}`, label: labelOf(id) }], score: points(km) / MAX_POINTS });
   }
   observe({ about: topics, score: total / (MAX_POINTS * round.ids.length) });
   store.append({ round: { seconds, points: total, cities: round.ids } });
+  if (daily) store.append({ daily: dailyResult(round, total, seconds) });
   save();
   showResult();
   // Start from your guesses, then let the crosshairs travel to the truth.
@@ -602,6 +613,7 @@ function showResult() {
   const rows = round.ids.map(id => ({ id, km: distanceKm(placed[id], cityAt(id)) })).sort((a, b) => a.km - b.km);
   const total = rows.reduce((sum, row) => sum + points(row.km), 0);
   ui.total.textContent = `${total.toLocaleString('en')} of ${(MAX_POINTS * rows.length).toLocaleString('en')} points`;
+  showDaily(round.daily ? dailyResult(round, total, done.seconds) : undefined);
   // Bars on a log scale from 10 km to 10,000 km.
   const share = (/** @type {number} */ km) => Math.max(0.03, Math.min(1, Math.log10(Math.max(km, 10) / 10) / 3));
   ui.bars.replaceChildren(...rows.map(({ id, km }) => {
@@ -650,6 +662,8 @@ function startRound(next, fly) {
   reveal = 1;
   running = false;
   renderList();
+  ui.show.hidden = false;
+  showDaily();
   if (next.done) showResult();
   else {
     ui.play.hidden = false;
@@ -666,7 +680,63 @@ function newRound(fly = true) {
   const { ids, center } = buildRound({ cities, cards: replay(store.read()) });
   startRound({ ids, center, placed: {}, elapsed: 0 }, fly);
 }
-ui.again.addEventListener('click', () => newRound());
+ui.again.addEventListener('click', () => {
+  if (round && !round.daily) { newRound(); return; }
+  // Back from the daily to the practice round it interrupted.
+  const saved = restore(scoped?.get('round'));
+  if (saved && !saved.done) startRound(saved, true);
+  else newRound();
+});
+
+// --- Daily ------------------------------------------------------------------
+
+/** @param {Round} done @param {number} total @param {number} seconds @returns {import('theadoc/daily').DailyResult} */
+const dailyResult = (done, total, seconds) => ({
+  number: /** @type {number} */ (done.daily), score: total, max: MAX_POINTS * done.ids.length, seconds,
+  cells: done.ids.map(id => CELLS[/** @type {keyof typeof CELLS} */ (band(distanceKm(done.placed[id], cityAt(id))).name)]).join(''),
+});
+
+/** Labels and the share button of a daily, or none for a practice round. @param {import('theadoc/daily').DailyResult} [result] */
+function showDaily(result) {
+  const label = round?.daily ? `Today's challenge #${round.daily}` : '';
+  ui.dailyLabel.textContent = ui.resultLabel.textContent = label;
+  ui.dailyLabel.hidden = ui.resultLabel.hidden = !label;
+  ui.daily.hidden = Boolean(round?.daily);
+  ui.again.textContent = round?.daily ? 'Back to practice' : 'Next round';
+  ui.share.replaceChildren(...(result ? [shareButton(shareText({ title: 'City Map', ...result }))] : []));
+}
+
+/** Today's five cities, the same for everyone: seeded by the day, not by anyone's history. */
+function startDaily(fly = true) {
+  const { number, key } = today();
+  const saved = restore(scoped?.get('daily'));
+  if (saved && saved.daily === number) { startRound(saved, fly); return; }
+  const played = playedDaily(store.read(), number);
+  if (played) { showPlayed(played); return; }
+  const random = seeded(`city-map/${slot('cities').current}/${key}`);
+  const { ids, center } = buildRound({ cities, cards: new Map(), random, size: DAILY_SIZE });
+  startRound({ ids, center, placed: {}, elapsed: 0, daily: number }, fly);
+}
+ui.daily.addEventListener('click', () => {
+  if (round && !round.done && !round.daily) save();
+  startDaily();
+});
+
+/** A daily finished on another device: only its summary is here. @param {import('theadoc/daily').DailyResult} result */
+function showPlayed(result) {
+  round = undefined;
+  ui.play.hidden = true;
+  ui.result.hidden = false;
+  ui.show.hidden = true;
+  ui.took.textContent = result.seconds.toFixed(1);
+  ui.total.textContent = `${result.score.toLocaleString('en')} of ${result.max.toLocaleString('en')} points · ${result.cells}`;
+  ui.bars.replaceChildren();
+  ui.dailyLabel.textContent = ui.resultLabel.textContent = `Today's challenge #${result.number}`;
+  ui.resultLabel.hidden = false;
+  ui.again.textContent = 'Back to practice';
+  ui.share.replaceChildren(shareButton(shareText({ title: 'City Map', ...result })));
+  draw();
+}
 
 /** A saved round, if it still fits the cities. @param {any} saved @returns {Round | undefined} */
 function restore(saved) {
@@ -700,7 +770,8 @@ datasetSession({
       baseMap.invalidate();
     }, error => console.warn(error));
     const saved = restore(state.get('round'));
-    if (saved) startRound(saved, false);
+    if (dailyRequested()) startDaily(false);
+    else if (saved) startRound(saved, false);
     else newRound(false);
   },
   onStatus(status) {

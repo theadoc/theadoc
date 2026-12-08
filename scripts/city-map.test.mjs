@@ -198,3 +198,20 @@ test('base map skips redundant paints and refreshes when its inputs change', () 
     else delete globalThis.devicePixelRatio;
   }
 });
+
+test('a daily round is the same for everyone and ignores the learner', async () => {
+  const { seeded: daily } = await import('theadoc/daily');
+  const key = 'city-map/world-cities/2026-12-08';
+  const fresh = buildRound({ cities, cards: new Map(), random: daily(key), size: 5 });
+  const again = buildRound({ cities, cards: new Map(), random: daily(key), size: 5 });
+  assert.deepEqual(again, fresh);
+  assert.equal(fresh.ids.length, 5);
+  assert.equal(new Set(fresh.ids).size, 5);
+  assert.equal(tierMatch(fresh.ids.map(id => /** @type {any} */ (byId.get(id)))).length, TIERS.length);
+  for (const id of fresh.ids) {
+    const city = /** @type {any} */ (byId.get(id));
+    assert.ok(angle(fresh.center, [city.lon, city.lat]) <= VIEW_RADIUS * Math.PI / 180 + 1e-9);
+  }
+  const other = buildRound({ cities, cards: new Map(), random: daily('city-map/world-cities/2026-12-09'), size: 5 });
+  assert.notDeepEqual(other.ids, fresh.ids);
+});
