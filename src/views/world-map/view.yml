@@ -2,9 +2,9 @@ order: 10
 title: World Map
 tags: [geography, countries, maps]
 previewReady: "#answers button"
-description: Find and identify countries.
+description: Find and identify countries, or race through the daily challenge, the same eight countries for everyone.
 sizing: viewport
-libraries: [d3, theadoc/srs]
+libraries: [d3, theadoc/daily, theadoc/srs]
 datasets:
   map:
     kind: country-map

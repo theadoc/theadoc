@@ -30,3 +30,20 @@ test('islands across the antimeridian fit together', () => {
   assert.ok(Math.abs(camera.center[0]) > 178);
   assert.ok(camera.k > 10);
 });
+
+test('a daily asks the same countries for everyone, all to find on the map', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { dailyRound, DAILY_SIZE } = await import('../src/views/world-map/scheduler.mjs');
+  const { seeded } = await import('theadoc/daily');
+  const content = JSON.parse(await readFile(new URL('../src/datasets/world-countries/files/countries.json', import.meta.url), 'utf8'));
+  const key = 'world-map/world-countries/2026-12-08';
+  const round = dailyRound(content, seeded(key));
+  assert.deepEqual(dailyRound(content, seeded(key)), round);
+  assert.equal(round.length, DAILY_SIZE);
+  assert.equal(new Set(round.map(exercise => exercise.country)).size, DAILY_SIZE);
+  for (const exercise of round) {
+    assert.equal(exercise.type, 'find-on-world-map');
+    assert.ok(content[/** @type {string} */ (exercise.country)].worldMap?.enabled);
+  }
+  assert.notDeepEqual(dailyRound(content, seeded('world-map/world-countries/2026-12-09')), round);
+});

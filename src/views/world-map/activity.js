@@ -1,9 +1,10 @@
 import { datasetSetup } from 'theadoc';
 import { easeCubicInOut, geoDistance, geoInterpolate, geoOrthographic, geoPath, pointers,
   select, timer, zoom, zoomIdentity } from 'd3';
-import { datasetPicker, datasetSession, loadProblem, observe, progress, topics } from 'theadoc';
+import { datasetPicker, datasetSession, loadProblem, observe, progress, slot, topics } from 'theadoc';
+import { dailyRequested, formatSeconds, playedDaily, seeded, shareButton, shareText, today } from 'theadoc/daily';
 import { countryAnchor, countryParts, countryVisibility, fitCamera } from './projection.ts';
-import { activityFor, nextExercise, replay } from './scheduler.mjs';
+import { activityFor, dailyRound, nextExercise, replay } from './scheduler.mjs';
 
 /**
  * @typedef {import('geojson').Feature<import('geojson').Geometry, { code: string, name: string, wikidata?: string }>} Country
@@ -13,6 +14,11 @@ import { activityFor, nextExercise, replay } from './scheduler.mjs';
  *   type: string, country: string, zoom?: number, panIndex?: number, options?: string[],
  *   countries?: string[], groupKey?: string, misses: Set<string>, revealed: boolean,
  * }} Question
+ * @typedef {{
+ *   number: number, map: string, exercises: Exercise[], starts: [number, number][], index: number,
+ *   cells: string, firstTries: number, elapsed: number,
+ * }} Daily
+ * @typedef {import('theadoc/daily').DailyResult & { map?: string }} DailyResult
  */
 
 /** @param {string} id */
@@ -35,7 +41,8 @@ const controls = {
 const highlight = '#3b82f6';
 const success = '#22c55e';
 
-node('toolbar').append(datasetPicker('map', { selectable: false }));
+const dailyButton = Object.assign(document.createElement('button'), { type: 'button', id: 'daily', textContent: "Today's challenge" });
+node('toolbar').append(dailyButton, datasetPicker('map', { selectable: false }));
 
 /** @type {CountryMap | undefined} */
 let geometry;
@@ -87,6 +94,12 @@ let revealed = false;
 let locked = false;
 /** @type {Map<string, HTMLButtonElement>} */
 let answerButtons = new Map();
+/** @type {import('theadoc').ScopedState | undefined} */
+let scoped;
+/** The daily being played, if any. @type {Daily | undefined} */
+let daily;
+/** performance.now() at which the daily's clock would have read 0. */
+let dailyStartedAt = 0;
 
 /** @param {string} code */
 const countryName = code => features.get(code)?.properties.name ?? code;
@@ -334,7 +347,13 @@ function choose(code) {
     return;
   }
   const score = Number(!question.misses.size && !question.revealed);
-  progress.append({ score, country: question.country, activity: activityFor(exercise) });
+  progress.append({ score, country: question.country, activity: activityFor(exercise), ...(daily ? { daily: daily.number } : {}) });
+  if (daily) {
+    daily.cells += question.revealed ? '🟥' : question.misses.size ? '🟨' : '🟩';
+    daily.firstTries += score;
+    daily.index += 1;
+    saveDaily();
+  }
   const wikidata = features.get(question.country)?.properties.wikidata;
   observe({ about: [...(wikidata ? [{ ref: `wikidata:${wikidata}`, label: countryName(question.country) }] : []), ...topics], score });
   showFeedback('correct');
@@ -362,6 +381,13 @@ function advance() {
 }
 
 function selectNext() {
+  if (daily) {
+    exercise = daily.exercises[daily.index];
+    groupIndex = 0;
+    if (exercise) present();
+    else finishDaily();
+    return;
+  }
   exercise = nextExercise(countries, groups, replay(progress.read()), lastCountry);
   groupIndex = 0;
   if (!exercise) {
@@ -394,7 +420,7 @@ function present() {
     'find-on-world-map': `Find ${name} on the ${mapName}`,
     'distractor-choice': 'Which country is highlighted?',
   };
-  prompt.textContent = text[type] ?? 'Which country is this?';
+  prompt.textContent = (daily ? `#${daily.number} · ${daily.index + 1} of ${daily.exercises.length}: ` : '') + (text[type] ?? 'Which country is this?');
   answers.replaceChildren();
   answerButtons = new Map();
   if (options) {
@@ -404,8 +430,8 @@ function present() {
   }
   stopFlight();
   if (!key || groupKey !== key) {
-    startLongitude = Math.random() * 360 - 180;
-    startLatitude = Math.random() * 70 - 35;
+    // A daily starts every country from the same view for everyone.
+    [startLongitude, startLatitude] = daily?.starts[daily.index] ?? [Math.random() * 360 - 180, Math.random() * 70 - 35];
     initial = initialCamera();
     setCamera(initial);
   }
@@ -425,7 +451,10 @@ const begin = () => datasetSession({
     ]);
     return { geo: /** @type {CountryMap} */ (geo), coarse: /** @type {CountryMap | undefined} */ (coarse), content, regions, regional: typeof pack.meta.from === 'string', name: typeof pack.meta.mapName === 'string' ? pack.meta.mapName : 'map' };
   },
-  start({ geo, coarse, content, regions, name, regional: isRegional }) {
+  start({ geo, coarse, content, regions, name, regional: isRegional }, state) {
+    scoped = state;
+    daily = undefined;
+    dailyButton.hidden = false;
     geometry = geo;
     coarseFeatures = new Map(coarse?.features.map(feature => [feature.properties.code, feature]));
     features = new Map(geo.features.map(feature => [feature.properties.code, feature]));
@@ -438,7 +467,8 @@ const begin = () => datasetSession({
     drawnWidth = drawnHeight = 0;
     lastCountry = undefined;
     draw();
-    selectNext();
+    if (dailyRequested()) startDaily();
+    else selectNext();
   },
   onStatus(status) {
     if (status.state === 'loading') {
@@ -456,3 +486,68 @@ const begin = () => datasetSession({
 /** @type {ReturnType<typeof begin> | undefined} */
 let session;
 void datasetSetup('map', () => { session ??= begin(); });
+
+// --- Daily ------------------------------------------------------------------
+
+const dailyTitle = () => slot('map').current === slot('map').options[0].id ? 'World Map' : `World Map (${mapName})`;
+const dailyElapsed = () => daily ? performance.now() - dailyStartedAt : 0;
+
+function saveDaily() {
+  if (!daily || !scoped) return;
+  daily.elapsed = dailyElapsed();
+  scoped.set('daily', daily);
+}
+addEventListener('pagehide', saveDaily);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) saveDaily();
+  else if (daily) dailyStartedAt = performance.now() - daily.elapsed;
+});
+
+/** Today's countries on this map, the same for everyone: seeded by the day and the map, never by history. */
+function startDaily() {
+  if (!geometry) return;
+  const map = slot('map').current;
+  const { number, key } = today();
+  const played = playedDaily(progress.read().filter(entry => entry.data.daily?.map === map), number);
+  if (played) { showDailyResult(played); return; }
+  /** @type {Daily | undefined} */
+  const saved = scoped?.get('daily');
+  if (saved && saved.number === number && saved.map === map && Array.isArray(saved.exercises)) daily = saved;
+  else {
+    const random = seeded(`world-map/${map}/${key}`);
+    const exercises = dailyRound(countries, random);
+    const starts = exercises.map(() => /** @type {[number, number]} */ ([random() * 360 - 180, random() * 70 - 35]));
+    daily = { number, map, exercises, starts, index: 0, cells: '', firstTries: 0, elapsed: 0 };
+  }
+  dailyStartedAt = performance.now() - daily.elapsed;
+  dailyButton.hidden = true;
+  lastCountry = undefined;
+  selectNext();
+}
+dailyButton.addEventListener('click', startDaily);
+
+function finishDaily() {
+  if (!daily) return;
+  /** @type {DailyResult} */
+  const result = { number: daily.number, score: daily.firstTries, max: daily.exercises.length,
+    seconds: Math.round(dailyElapsed() / 100) / 10, cells: daily.cells, map: daily.map };
+  progress.append({ daily: result });
+  scoped?.set('daily', undefined);
+  daily = undefined;
+  showDailyResult(result);
+}
+
+/** @param {DailyResult} result */
+function showDailyResult(result) {
+  daily = undefined;
+  question = exercise = undefined;
+  stopFlight();
+  fills();
+  dailyButton.hidden = true;
+  prompt.textContent = `Today's challenge #${result.number}: ${result.score} of ${result.max} found at first try, in ${formatSeconds(result.seconds)}. ${result.cells}`;
+  answers.replaceChildren(shareButton(shareText({ title: dailyTitle(), ...result, slots: { map: result.map ?? slot('map').current } })));
+  button('Back to practice', () => {
+    dailyButton.hidden = false;
+    selectNext();
+  });
+}

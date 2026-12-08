@@ -107,3 +107,21 @@ export function nextExercise(content, groups, progress, lastCountry, now = new D
   if (exercise.type === 'identify-country') exercise.distractor = pick(identify.filter(code => code !== country));
   return exercise;
 }
+
+/** Countries in a daily. */
+export const DAILY_SIZE = 8;
+/** How much more often a daily asks for a country, by learning priority. */
+const DAILY_WEIGHTS = /** @type {Record<number, number>} */ ({ 1: 4, 2: 2, 3: 1 });
+
+/**
+ * A daily: countries to find on the map, the same for everyone with the same
+ * random. Draws without replacement, weighted towards priority 1 countries.
+ * @param {Countries} content @param {() => number} random @param {number} [size]
+ * @returns {Exercise[]}
+ */
+export function dailyRound(content, random, size = DAILY_SIZE) {
+  return Object.keys(content).filter(code => content[code].worldMap?.enabled).sort()
+    .map(code => ({ code, key: random() ** (1 / (DAILY_WEIGHTS[content[code].learningPriority ?? 2] ?? 1)) }))
+    .sort((a, b) => b.key - a.key).slice(0, size)
+    .map(({ code }) => ({ type: 'find-on-world-map', country: code }));
+}
