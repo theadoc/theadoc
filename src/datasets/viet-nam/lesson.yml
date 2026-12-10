@@ -1,0 +1,827 @@
+# A history of Việt Nam, from the Bronze Age to Đổi Mới. A long-span story:
+# the Vietnamese realm grows south along the coast at Champa's expense, is
+# ruled by France, split in two and reunified. Names follow the period, with
+# the modern name in parentheses where it helps; Vietnamese is written with its
+# diacritics. Shapes before 1800 are especially rough. See doc/history-maps.md.
+title: A History of Việt Nam
+topic: History of Việt Nam
+domain: [-1000, 2000]
+reviewed: false
+layers:
+  realms: Realms and states
+  places: Places
+  events: Battles and turning points
+  routes: Routes and lines
+
+sources:
+  history:
+    name: "Wikipedia: History of Vietnam"
+    revision: [History_of_Vietnam, 1390447986]
+  vietnam:
+    name: "Wikipedia: Vietnam"
+    revision: [Vietnam, 1390585526]
+  dong-son:
+    name: "Wikipedia: Đông Sơn culture"
+    revision: [Đông_Sơn_culture, 1390082402]
+  hong-bang:
+    name: "Wikipedia: Hồng Bàng dynasty"
+    revision: [Hồng_Bàng_dynasty, 1370237758]
+  au-lac:
+    name: "Wikipedia: Âu Lạc"
+    revision: [Âu_Lạc, 1384519042]
+  co-loa:
+    name: "Wikipedia: Citadel of Cổ Loa"
+    revision: [Citadel_of_Cổ_Loa, 1367316169]
+  nanyue:
+    name: "Wikipedia: Nanyue"
+    revision: [Nanyue, 1385324923]
+  first-era:
+    name: "Wikipedia: First Era of Northern Domination"
+    revision: [First_Era_of_Northern_Domination, 1383920332]
+  trung:
+    name: "Wikipedia: Trưng sisters"
+    revision: [Trưng_sisters, 1388819198]
+  champa:
+    name: "Wikipedia: Champa"
+    revision: [Champa, 1388140234]
+  bach-dang-938:
+    name: "Wikipedia: Battle of Bạch Đằng (938)"
+    revision: [Battle_of_Bạch_Đằng_(938), 1370435719]
+  ngo-quyen:
+    name: "Wikipedia: Ngô Quyền"
+    revision: [Ngô_Quyền, 1374715797]
+  ly:
+    name: "Wikipedia: Lý dynasty"
+    revision: [Lý_dynasty, 1389406895]
+  hanoi:
+    name: "Wikipedia: Hanoi"
+    revision: [Hanoi, 1390042777]
+  tran:
+    name: "Wikipedia: Trần dynasty"
+    revision: [Trần_dynasty, 1384514882]
+  mongols:
+    name: "Wikipedia: Mongol invasions of Vietnam"
+    revision: [Mongol_invasions_of_Vietnam, 1389857107]
+  bach-dang-1288:
+    name: "Wikipedia: Battle of Bạch Đằng (1288)"
+    revision: [Battle_of_Bạch_Đằng_(1288), 1389428665]
+  fourth-era:
+    name: "Wikipedia: Fourth Era of Northern Domination"
+    revision: [Fourth_Era_of_Northern_Domination, 1375647884]
+  le-loi:
+    name: "Wikipedia: Lê Lợi"
+    revision: [Lê_Lợi, 1386476603]
+  le:
+    name: "Wikipedia: Lê dynasty"
+    revision: [Lê_dynasty, 1388983248]
+  nam-tien:
+    name: "Wikipedia: Nam tiến"
+    revision: [Nam_tiến, 1388167482]
+  nguyen-lords:
+    name: "Wikipedia: Nguyễn lords"
+    revision: [Nguyễn_lords, 1390162964]
+  saigon:
+    name: "Wikipedia: Ho Chi Minh City"
+    revision: [Ho_Chi_Minh_City, 1390589630]
+  nguyen:
+    name: "Wikipedia: Nguyễn dynasty"
+    revision: [Nguyễn_dynasty, 1390248450]
+  gia-long:
+    name: "Wikipedia: Gia Long"
+    revision: [Gia_Long, 1384868897]
+  hue:
+    name: "Wikipedia: Huế"
+    revision: [Huế, 1390104123]
+  indochina:
+    name: "Wikipedia: French Indochina"
+    revision: [French_Indochina, 1390110908]
+  declaration:
+    name: "Wikipedia: Declaration of independence of the Democratic Republic of Vietnam"
+    revision: [Declaration_of_independence_of_the_Democratic_Republic_of_Vietnam, 1387623751]
+  dien-bien-phu:
+    name: "Wikipedia: Battle of Dien Bien Phu"
+    revision: [Battle_of_Dien_Bien_Phu, 1387828318]
+  geneva:
+    name: "Wikipedia: 1954 Geneva Conference"
+    revision: [1954_Geneva_Conference, 1387373295]
+  north:
+    name: "Wikipedia: North Vietnam"
+    revision: [North_Vietnam, 1390670564]
+  south:
+    name: "Wikipedia: South Vietnam"
+    revision: [South_Vietnam, 1390648744]
+  war:
+    name: "Wikipedia: Vietnam War"
+    revision: [Vietnam_War, 1390614075]
+  trail:
+    name: "Wikipedia: Ho Chi Minh trail"
+    revision: [Ho_Chi_Minh_trail, 1385515666]
+  fall-of-saigon:
+    name: "Wikipedia: Fall of Saigon"
+    revision: [Fall_of_Saigon, 1387878864]
+  doi-moi:
+    name: "Wikipedia: Đổi Mới"
+    revision: [Đổi_Mới, 1385566550]
+
+# Event icons: stroke-only paths on a 24×24 grid, drawn in the event's colour.
+icons:
+  drum:
+    paths:
+      - "M4 8c0 1.7 3.6 3 8 3s8-1.3 8-3-3.6-3-8-3-8 1.3-8 3"
+      - "M4 8v9c0 1.7 3.6 3 8 3s8-1.3 8-3V8"
+      - "M10 8h4"
+  spiral:
+    paths:
+      - "M12 12a1 1 0 1 1 2 0a3 3 0 1 1-6 0a5 5 0 1 1 10 0a7 7 0 1 1-14 0"
+  banner:
+    paths:
+      - "M6 21V3"
+      - "M6 4h12l-3 4 3 4H6"
+  rising:
+    paths:
+      - "M4 21V5"
+      - "M4 6h7v6H4"
+      - "M14 21V8"
+      - "M14 9h6v5h-6"
+  tower:
+    paths:
+      - "M8 21V9l4-6 4 6v12"
+      - "M6 21h12"
+      - "M10 21v-4h4v4"
+  stakes:
+    paths:
+      - "M6 18l1-12"
+      - "M12 18V5"
+      - "M18 18l-1-12"
+      - "M3 20q2-2 4 0t4 0t4 0t4 0t4 0"
+  roof:
+    paths:
+      - "M2 10l10-6 10 6"
+      - "M5 10v10h14V10"
+      - "M10 20v-5h4v5"
+  sword:
+    paths:
+      - "M12 2v14"
+      - "M8 16h8"
+      - "M12 16v6"
+      - "M10 4l2-2 2 2"
+  south:
+    paths:
+      - "M12 3v18"
+      - "M7 16l5 5 5-5"
+  crown:
+    paths:
+      - "M4 19h16"
+      - "M4 19L3 8l5 4 4-6 4 6 5-4-1 11"
+  map:
+    paths:
+      - "M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"
+      - "M9 4v14"
+      - "M15 6v14"
+  flag:
+    paths:
+      - "M6 21V3"
+      - "M6 4h13v9H6"
+      - "M12.5 6l1 2.2h2.3l-1.9 1.4.7 2.3-2.1-1.4-2.1 1.4.7-2.3-1.9-1.4h2.3z"
+  swords:
+    paths:
+      - "M4 4l11 11"
+      - "M20 4 9 15"
+      - "M13 17l4-4"
+      - "M7 13l4 4"
+      - "M4 20l3-3"
+      - "M20 20l-3-3"
+  trail:
+    paths:
+      - "M6 3c4 3-2 6 2 9s-2 6 2 9"
+      - "M16 3v4"
+      - "M16 10v4"
+      - "M16 17v4"
+  tank:
+    paths:
+      - "M3 15h18v4H3z"
+      - "M6 15v-4h9v4"
+      - "M15 12h7"
+  growth:
+    paths:
+      - "M3 20h18"
+      - "M5 16l5-5 4 3 6-7"
+      - "M15 7h5v5"
+
+entities:
+  # Realms
+  jiaozhi:
+    shape: polygon
+    label: Jiaozhi (under Chinese rule)
+    color: "#8a6d3b"
+    layer: realms
+    span: [-111, 938]
+    tier: uncertain
+    sources: [first-era, nanyue, history]
+    keyframes:
+      -111: [[103.2, 22.75], [104.4, 22.8], [105.4, 23.1], [106.6, 22.9], [107.9, 21.6], [107.1, 20.9], [106.6, 20.2], [105.95, 19.6], [105.75, 18.8], [106.4, 17.9], [105.9, 18.0], [105.0, 18.6], [104.4, 18.9], [104.6, 19.6], [103.8, 20.4], [103.2, 21.2]]
+
+  dai-viet:
+    shape: polygon
+    label: Đại Việt
+    color: "#b23a2e"
+    layer: realms
+    span: [939, 1804]
+    tier: uncertain
+    sources: [history, nam-tien, ly, le]
+    keyframes:
+      939: [[103.2, 22.75], [104.4, 22.8], [105.4, 23.1], [106.6, 22.9], [107.9, 21.6], [107.1, 20.9], [106.6, 20.2], [105.95, 19.6], [105.75, 18.8], [106.4, 17.9], [105.9, 18.0], [105.0, 18.6], [104.4, 18.9], [104.6, 19.6], [103.8, 20.4], [103.2, 21.2]]
+      1069: [[103.2, 22.75], [104.4, 22.8], [105.4, 23.1], [106.6, 22.9], [107.9, 21.6], [107.1, 20.9], [106.6, 20.2], [105.95, 19.6], [105.75, 18.8], [106.4, 17.9], [107.1, 17.0], [106.6, 16.6], [105.6, 17.7], [104.4, 18.7], [104.6, 19.6], [103.8, 20.4], [103.2, 21.2]]
+      1306: [[103.2, 22.75], [104.4, 22.8], [105.4, 23.1], [106.6, 22.9], [107.9, 21.6], [107.1, 20.9], [106.6, 20.2], [105.95, 19.6], [105.75, 18.8], [106.4, 17.9], [107.1, 17.0], [107.6, 16.5], [108.2, 16.05], [107.6, 15.8], [106.6, 16.4], [105.6, 17.7], [104.4, 18.7], [104.6, 19.6], [103.8, 20.4], [103.2, 21.2]]
+      1471: [[103.2, 22.75], [104.4, 22.8], [105.4, 23.1], [106.6, 22.9], [107.9, 21.6], [107.1, 20.9], [106.6, 20.2], [105.95, 19.6], [105.75, 18.8], [106.4, 17.9], [107.1, 17.0], [107.6, 16.5], [108.2, 16.05], [108.8, 15.2], [109.2, 13.8], [109.3, 13.0], [108.6, 13.0], [107.9, 14.0], [107.5, 14.6], [107.0, 15.6], [106.6, 16.4], [105.6, 17.7], [104.4, 18.7], [104.6, 19.6], [103.8, 20.4], [103.2, 21.2]]
+      1698: [[103.2, 22.75], [104.4, 22.8], [105.4, 23.1], [106.6, 22.9], [107.9, 21.6], [107.1, 20.9], [106.6, 20.2], [105.95, 19.6], [105.75, 18.8], [106.4, 17.9], [107.1, 17.0], [107.6, 16.5], [108.2, 16.05], [108.8, 15.2], [109.2, 13.8], [109.3, 12.3], [108.5, 11.9], [107.9, 11.3], [107.15, 10.4], [106.7, 9.9], [106.3, 10.4], [106.1, 11.3], [107.5, 12.3], [107.5, 14.6], [107.0, 15.6], [106.6, 16.4], [105.6, 17.7], [104.4, 18.7], [104.6, 19.6], [103.8, 20.4], [103.2, 21.2]]
+      1760: &full [[102.15, 22.4], [103.2, 22.75], [104.4, 22.8], [105.4, 23.1], [106.6, 22.9], [107.9, 21.6], [107.1, 20.9], [106.6, 20.2], [105.95, 19.6], [105.75, 18.8], [106.4, 17.9], [107.1, 17.0], [107.6, 16.5], [108.2, 16.05], [108.8, 15.2], [109.2, 13.8], [109.3, 12.3], [109.0, 11.55], [108.1, 10.9], [107.15, 10.4], [106.7, 9.7], [105.8, 9.0], [104.8, 8.6], [104.9, 9.6], [104.5, 10.4], [105.1, 10.95], [106.1, 11.6], [107.5, 12.3], [107.5, 14.6], [107.0, 15.6], [106.6, 16.4], [105.6, 17.7], [104.4, 18.7], [104.6, 19.6], [103.2, 20.8], [102.2, 21.4]]
+
+  nguyen-viet-nam:
+    shape: polygon
+    label: Việt Nam (Nguyễn dynasty)
+    color: "#b23a2e"
+    layer: realms
+    span: [1804, 1887]
+    tier: uncertain
+    sources: [nguyen, gia-long]
+    keyframes:
+      1804: *full
+
+  champa:
+    shape: polygon
+    label: Champa
+    color: "#2e7d6b"
+    layer: realms
+    span: [192, 1832]
+    tier: uncertain
+    sources: [champa, nam-tien]
+    keyframes:
+      192: [[106.4, 17.9], [107.1, 17.0], [107.6, 16.5], [108.2, 16.05], [107.6, 15.8], [106.6, 16.4], [105.9, 17.6]]
+      1000: [[106.4, 17.9], [107.1, 17.0], [107.6, 16.5], [108.2, 16.05], [108.8, 15.2], [109.2, 13.8], [109.3, 12.3], [109.0, 11.55], [108.1, 10.9], [107.6, 11.3], [107.9, 12.5], [107.6, 14.0], [107.3, 15.0], [106.6, 16.4], [105.9, 17.6]]
+      1069: [[107.1, 17.0], [107.6, 16.5], [108.2, 16.05], [108.8, 15.2], [109.2, 13.8], [109.3, 12.3], [109.0, 11.55], [108.1, 10.9], [107.6, 11.3], [107.9, 12.5], [107.6, 14.0], [107.3, 15.0], [106.6, 16.6]]
+      1306: [[108.2, 16.05], [108.8, 15.2], [109.2, 13.8], [109.3, 12.3], [109.0, 11.55], [108.1, 10.9], [107.6, 11.3], [107.9, 12.5], [107.6, 14.0], [107.3, 15.0], [107.6, 15.8]]
+      1471: [[109.3, 13.0], [109.3, 12.3], [109.0, 11.55], [108.1, 10.9], [107.6, 11.3], [107.9, 12.5], [108.6, 13.0]]
+      1698: &panduranga [[109.3, 12.3], [109.0, 11.55], [108.1, 10.9], [107.9, 11.3], [108.5, 11.9]]
+      1832: *panduranga
+
+  french-indochina:
+    shape: polygon
+    label: French Indochina
+    color: "#3a5a9a"
+    layer: realms
+    span: [1887, 1954]
+    tier: uncertain
+    sources: [indochina]
+    keyframes:
+      1887: [[102.15, 22.4], [103.2, 22.75], [104.4, 22.8], [105.4, 23.1], [106.6, 22.9], [107.9, 21.6], [107.1, 20.9], [106.6, 20.2], [105.95, 19.6], [105.75, 18.8], [106.4, 17.9], [107.1, 17.0], [107.6, 16.5], [108.2, 16.05], [108.8, 15.2], [109.2, 13.8], [109.3, 12.3], [109.0, 11.55], [108.1, 10.9], [107.15, 10.4], [106.7, 9.7], [105.8, 9.0], [104.8, 8.6], [104.9, 9.6], [104.5, 10.4], [103.5, 10.6], [103.0, 11.5], [102.9, 12.3], [102.4, 13.6], [103.5, 14.4], [105.0, 14.3], [105.6, 15.7], [104.8, 16.6], [104.7, 17.5], [103.3, 18.4], [102.1, 18.0], [101.2, 17.6], [101.0, 19.5], [100.5, 20.3], [101.2, 21.2], [101.8, 22.4]]
+
+  north-viet-nam:
+    shape: polygon
+    label: Democratic Republic of Việt Nam (North)
+    color: "#c0392b"
+    layer: realms
+    span: [1954, 1976]
+    splitFrom: french-indochina
+    tier: consensus
+    sources: [north, geneva]
+    keyframes:
+      1954: [[102.15, 22.4], [103.2, 22.75], [104.4, 22.8], [105.4, 23.1], [106.6, 22.9], [107.9, 21.6], [107.1, 20.9], [106.6, 20.2], [105.95, 19.6], [105.75, 18.8], [106.4, 17.9], [107.1, 17.0], [106.6, 16.95], [106.4, 16.95], [105.6, 17.7], [104.4, 18.7], [104.6, 19.6], [103.2, 20.8], [102.2, 21.4]]
+
+  south-viet-nam:
+    shape: polygon
+    label: Republic of Việt Nam (South)
+    color: "#d4a017"
+    layer: realms
+    span: [1954, 1976]
+    splitFrom: french-indochina
+    tier: consensus
+    sources: [south, geneva]
+    keyframes:
+      1954: [[107.1, 17.0], [107.6, 16.5], [108.2, 16.05], [108.8, 15.2], [109.2, 13.8], [109.3, 12.3], [109.0, 11.55], [108.1, 10.9], [107.15, 10.4], [106.7, 9.7], [105.8, 9.0], [104.8, 8.6], [104.9, 9.6], [104.5, 10.4], [105.1, 10.95], [106.1, 11.6], [107.5, 12.3], [107.5, 14.6], [107.0, 15.6], [106.4, 16.95], [106.6, 16.95]]
+
+  viet-nam:
+    shape: polygon
+    label: Socialist Republic of Việt Nam
+    color: "#c0392b"
+    layer: realms
+    span: [1976, 2000]
+    splitFrom: north-viet-nam
+    tier: consensus
+    sources: [vietnam, doi-moi]
+    keyframes:
+      1976: *full
+
+  # Places
+  dong-son:
+    shape: point
+    label: Đông Sơn
+    color: "#8a6d3b"
+    layer: places
+    span: [-1000, 1]
+    at: [105.83, 19.8]
+    radius: 25
+    tier: consensus
+    sources: [dong-son]
+
+  co-loa:
+    shape: point
+    label: Cổ Loa
+    color: "#8a6d3b"
+    layer: places
+    span: [-257, -179]
+    at: [105.87, 21.12]
+    radius: 8
+    tier: uncertain
+    sources: [co-loa, au-lac]
+
+  me-linh:
+    shape: point
+    label: Mê Linh
+    color: "#b23a2e"
+    layer: places
+    span: [40, 43]
+    at: [105.72, 21.18]
+    radius: 30
+    tier: uncertain
+    sources: [trung]
+
+  thang-long:
+    shape: point
+    label: Thăng Long (Hà Nội)
+    color: "#b23a2e"
+    layer: places
+    span: [1010, 2000]
+    at: [105.85, 21.03]
+    radius: 6
+    tier: consensus
+    sources: [hanoi, ly]
+
+  lam-son:
+    shape: point
+    label: Lam Sơn
+    color: "#b23a2e"
+    layer: places
+    span: [1418, 1428]
+    at: [105.43, 19.92]
+    radius: 20
+    tier: consensus
+    sources: [le-loi]
+
+  vijaya:
+    shape: point
+    label: Vijaya (Chà Bàn)
+    color: "#2e7d6b"
+    layer: places
+    span: [1000, 1471]
+    at: [109.07, 13.92]
+    radius: 10
+    tier: consensus
+    sources: [champa, nam-tien]
+
+  gia-dinh:
+    shape: point
+    label: Gia Định (Saigon)
+    color: "#b23a2e"
+    layer: places
+    span: [1698, 1975]
+    at: [106.70, 10.78]
+    radius: 8
+    tier: consensus
+    sources: [saigon]
+
+  hue:
+    shape: point
+    label: Huế
+    color: "#b23a2e"
+    layer: places
+    span: [1802, 1945]
+    at: [107.58, 16.47]
+    radius: 6
+    tier: consensus
+    sources: [hue, nguyen]
+
+  # Battles and turning points
+  bach-dang:
+    shape: point
+    label: Bạch Đằng River
+    color: "#7a2e2e"
+    layer: events
+    span: [938, 1288]
+    at: [106.78, 20.93]
+    radius: 10
+    tier: consensus
+    sources: [bach-dang-938, bach-dang-1288]
+
+  ba-dinh:
+    shape: point
+    label: Ba Đình Square, Hà Nội
+    color: "#c0392b"
+    layer: events
+    span: [1945, 1946]
+    at: [105.834, 21.037]
+    radius: 3
+    tier: consensus
+    sources: [declaration]
+
+  dien-bien-phu:
+    shape: point
+    label: Điện Biên Phủ
+    color: "#c0392b"
+    layer: events
+    span: [1954, 1955]
+    at: [103.02, 21.39]
+    radius: 10
+    tier: consensus
+    sources: [dien-bien-phu]
+
+  independence-palace:
+    shape: point
+    label: Independence Palace, Saigon
+    color: "#c0392b"
+    layer: events
+    span: [1975, 1976]
+    at: [106.695, 10.777]
+    radius: 3
+    tier: consensus
+    sources: [fall-of-saigon]
+
+  # Routes and lines
+  nam-tien:
+    shape: line
+    label: Nam tiến (southward advance)
+    color: "#b23a2e"
+    layer: routes
+    span: [1069, 1760]
+    directed: true
+    path: [[105.85, 21.03], [105.9, 19.8], [105.75, 18.8], [106.4, 17.9], [107.58, 16.47], [108.8, 15.2], [109.07, 13.92], [109.1, 12.2], [108.1, 10.95], [106.7, 10.78]]
+    tier: uncertain
+    sources: [nam-tien]
+
+  demarcation:
+    shape: line
+    label: 17th parallel demarcation line
+    color: "#555555"
+    layer: routes
+    span: [1954, 1976]
+    path: [[107.1, 17.0], [106.8, 16.98], [106.4, 16.95]]
+    tier: consensus
+    sources: [geneva]
+
+  ho-chi-minh-trail:
+    shape: line
+    label: Hồ Chí Minh trail
+    color: "#5a6b2e"
+    layer: routes
+    span: [1959, 1975]
+    directed: true
+    path: [[105.7, 18.7], [105.9, 17.6], [106.3, 16.6], [106.8, 15.5], [107.2, 14.4], [107.1, 12.8], [106.6, 11.5]]
+    tier: uncertain
+    sources: [trail, war]
+
+stops:
+  - id: dong-son
+    time: -500
+    icon: drum
+    precision: century
+    title: Bronze drums
+    core: The Đông Sơn culture casts bronze drums in the north
+    camera: {center: [105.9, 20.6], zoom: 6}
+    focus: [dong-son]
+    text: >-
+      Rice farmers of the Red River and Mã River plains cast large decorated bronze drums.
+      Vietnamese historians link the culture to the early states of Văn Lang and Âu Lạc.
+    more: >-
+      The culture lasted from about 1000 BC to the first century AD, and its drums travelled across
+      Southeast Asia. The Hùng kings of Văn Lang are known from later legend, not from records of
+      their time.
+    sources: [dong-son, hong-bang]
+    ask:
+      what:
+        distractors:
+          - "The Đông Sơn culture builds stone temples on the Mekong"
+          - "Han settlers bring bronze casting to the Red River"
+          - "Cham sailors cast bronze drums on the central coast"
+      place: {target: dong-son}
+  - id: co-loa
+    time: -257
+    icon: spiral
+    precision: century
+    title: Cổ Loa
+    core: An Dương Vương rules Âu Lạc from the citadel of Cổ Loa
+    camera: {center: [105.9, 21.0], zoom: 7}
+    focus: [co-loa]
+    text: >-
+      Tradition dates the kingdom of Âu Lạc to 257 BC. Its spiral ramparts at Cổ Loa, north of
+      today's Hà Nội, still stand.
+    more: >-
+      Whether Âu Lạc existed as later chronicles describe is debated; sources give different dates.
+      The neighbouring state of Nanyue absorbed it, traditionally in 179 BC.
+    sources: [au-lac, co-loa]
+    ask:
+      what:
+        distractors:
+          - "The Trưng sisters rule Âu Lạc from Cổ Loa"
+          - "Han China builds the citadel of Cổ Loa"
+          - "Lý Thái Tổ moves his capital to Cổ Loa"
+      place: {target: co-loa}
+  - id: han-conquest
+    time: -111
+    icon: banner
+    title: Chinese rule
+    core: Han China conquers Nanyue and rules the Red River Delta
+    camera: {fit: [jiaozhi]}
+    focus: [jiaozhi]
+    text: >-
+      The delta becomes the commandery of Jiaozhi (Giao Chỉ). Chinese rule, interrupted by
+      revolts, lasts for over a thousand years.
+    sources: [first-era, nanyue]
+    ask:
+      what:
+        distractors:
+          - "Champa conquers the Red River Delta"
+          - "Nanyue conquers Han China from the south"
+          - "The Mongols conquer the Red River Delta"
+      place: {target: jiaozhi}
+  - id: trung-sisters
+    time: 40
+    icon: rising
+    title: The Trưng sisters
+    core: The Trưng sisters lead a revolt against Han rule
+    camera: {fit: [jiaozhi]}
+    focus: [me-linh, jiaozhi]
+    text: >-
+      Trưng Trắc and Trưng Nhị raise the delta in revolt and rule for three years. The Han general
+      Ma Yuan crushes the rising in 43.
+    more: They are national heroines of Việt Nam; Trưng Trắc is honoured as its first queen.
+    sources: [trung, first-era]
+    ask:
+      what:
+        distractors:
+          - "The Trưng sisters drive the Mongols from the delta"
+          - "Lady Triệu founds Champa on the central coast"
+          - "The Trưng sisters surrender the delta to Nanyue"
+  - id: champa
+    time: 192
+    icon: tower
+    title: Lâm Ấp and Champa
+    core: Lâm Ấp, forerunner of Champa, breaks away on the coast
+    camera: {center: [107.6, 15.0], zoom: 5}
+    focus: [champa]
+    text: >-
+      Rebels against Han rule found Lâm Ấp around today's Huế. Cham kingdoms hold the central coast
+      for well over a thousand years.
+    more: >-
+      Champa was a group of Cham polities rather than one state. Its people descended from the
+      seafaring Sa Huỳnh culture and spoke an Austronesian language.
+    sources: [champa]
+    ask:
+      what:
+        distractors:
+          - "Đại Việt founds a colony on the central coast"
+          - "Funan conquers the Red River Delta"
+          - "Han China founds the port of Huế"
+      place: {target: champa}
+  - id: bach-dang-938
+    time: 938
+    icon: stakes
+    title: Bạch Đằng, 938
+    core: Ngô Quyền ends Chinese rule at the Bạch Đằng River
+    camera: {center: [106.6, 20.9], zoom: 7}
+    focus: [bach-dang]
+    text: >-
+      He plants iron-tipped stakes in the riverbed, and the ebbing tide strands the Southern Han
+      fleet on them. In 939 he proclaims himself king.
+    sources: [bach-dang-938, ngo-quyen]
+    ask:
+      what:
+        distractors:
+          - "Ngô Quyền surrenders to the Southern Han fleet"
+          - "Trần Hưng Đạo sinks the Mongol fleet"
+          - "Champa ends Chinese rule at the Bạch Đằng River"
+      place: {target: bach-dang}
+  - id: thang-long
+    time: 1010
+    icon: roof
+    title: Thăng Long
+    core: Lý Thái Tổ moves the capital to Thăng Long
+    camera: {center: [105.85, 21.0], zoom: 6}
+    focus: [thang-long, dai-viet]
+    text: >-
+      The Lý dynasty builds its capital on the site of today's Hà Nội. The country is named Đại Việt
+      from 1054.
+    more: >-
+      The Lý also founded the Temple of Literature in 1070. In 1069 they took the northern provinces
+      of Champa, the first step south.
+    sources: [ly, hanoi]
+    ask:
+      what:
+        distractors:
+          - "Gia Long moves the capital to Huế"
+          - "Ngô Quyền founds Saigon as his capital"
+          - "The Ming make Thăng Long their provincial capital"
+      place: {target: thang-long}
+  - id: mongols
+    time: 1288
+    icon: stakes
+    title: Bạch Đằng, 1288
+    core: Trần Hưng Đạo destroys the Mongol fleet on the Bạch Đằng
+    camera: {center: [106.6, 20.9], zoom: 7}
+    focus: [bach-dang, dai-viet]
+    text: >-
+      The Mongol Yuan invade Đại Việt three times, in 1258, 1285 and 1287–88. Repeating Ngô Quyền's
+      trap of stakes, the Trần dynasty wrecks their fleet and the Mongols withdraw.
+    sources: [bach-dang-1288, mongols, tran]
+    ask:
+      what:
+        distractors:
+          - "The Mongols conquer Đại Việt and found a khanate"
+          - "Ngô Quyền defeats the Southern Han fleet"
+          - "Champa and the Mongols divide Đại Việt"
+      place: {target: dai-viet}
+  - id: le-loi
+    time: 1428
+    icon: sword
+    title: Lê Lợi
+    core: Lê Lợi drives out the Ming and founds the Lê dynasty
+    camera: {fit: [dai-viet]}
+    focus: [lam-son, dai-viet]
+    text: >-
+      Ming China occupied Đại Việt in 1407. From Lam Sơn in Thanh Hóa, Lê Lợi wages a ten-year war
+      that ends the last period of Chinese rule.
+    more: Legend says he returned his sword to a golden turtle in a lake in Thăng Long, Hoàn Kiếm Lake.
+    sources: [le-loi, fourth-era, le]
+    ask:
+      what:
+        distractors:
+          - "Lê Lợi drives the Mongols out of Đại Việt"
+          - "The Ming crown Lê Lợi as their governor"
+          - "Lê Lợi conquers the Cham capital of Vijaya"
+      place: {target: lam-son}
+  - id: vijaya
+    time: 1471
+    icon: south
+    title: Fall of Vijaya
+    core: Lê Thánh Tông takes Vijaya, the capital of Champa
+    camera: {fit: [dai-viet, champa]}
+    focus: [vijaya, dai-viet, champa]
+    text: >-
+      Champa never recovers, and its last principalities lie further south. The conquest is a key
+      step in Nam tiến, the southward advance of Vietnamese rule.
+    more: >-
+      Nam tiến is also read as colonization of Cham and Khmer lands. Minh Mạng annexed the last
+      Cham principality in 1832.
+    sources: [nam-tien, champa, le]
+    ask:
+      what:
+        distractors:
+          - "Champa takes Thăng Long, the capital of Đại Việt"
+          - "Lê Thánh Tông makes peace and withdraws from Champa"
+          - "The Khmer take Vijaya, the capital of Champa"
+      place: {target: vijaya}
+  - id: gia-dinh
+    time: 1698
+    icon: south
+    title: Gia Định
+    core: The Nguyễn lords set up Gia Định around Saigon
+    camera: {fit: [dai-viet]}
+    focus: [gia-dinh, nam-tien, dai-viet]
+    text: >-
+      The country is split between the Trịnh lords in the north and the Nguyễn lords in the south.
+      Nguyễn Hữu Cảnh detaches the Khmer lands around Saigon from Cambodia.
+    more: By the 1750s the Nguyễn hold the whole Mekong Delta.
+    sources: [saigon, nguyen-lords, nam-tien]
+    ask:
+      what:
+        distractors:
+          - "Cambodia takes Saigon from the Nguyễn lords"
+          - "The Trịnh lords found Saigon as their capital"
+          - "France sets up a colony around Saigon"
+      place: {target: nam-tien}
+  - id: gia-long
+    time: 1802
+    icon: crown
+    title: Gia Long
+    core: Gia Long unites the country and rules from Huế
+    camera: {fit: [dai-viet]}
+    focus: [hue, dai-viet]
+    text: >-
+      After the Tây Sơn wars, Nguyễn Phúc Ánh becomes Emperor Gia Long, the first to rule all of
+      today's territory. The name Việt Nam is adopted in 1804.
+    sources: [gia-long, nguyen, hue]
+    ask:
+      what:
+        distractors:
+          - "Gia Long divides the country with the Trịnh lords"
+          - "Gia Long moves the capital from Huế to Thăng Long"
+          - "France crowns Gia Long in Saigon"
+      place: {target: hue}
+  - id: indochina
+    time: 1887
+    icon: map
+    title: French Indochina
+    core: France joins its conquests into French Indochina
+    camera: {fit: [french-indochina]}
+    focus: [french-indochina]
+    text: >-
+      France took Saigon in 1859 and the north and centre as protectorates in 1883–84. Indochina
+      joins Cochinchina, Annam and Tonkin with Cambodia; Laos follows in 1893.
+    sources: [indochina]
+    ask:
+      what:
+        distractors:
+          - "Britain joins Burma and Việt Nam into one colony"
+          - "France returns Cochinchina to the Nguyễn emperor"
+          - "Japan joins Việt Nam, Laos and Cambodia"
+      place: {target: french-indochina}
+  - id: independence
+    time: 1945
+    icon: flag
+    title: Independence declared
+    core: Hồ Chí Minh declares independence in Hà Nội
+    camera: {center: [105.85, 21.0], zoom: 6}
+    focus: [ba-dinh, french-indochina]
+    text: >-
+      On 2 September 1945, after Japan's surrender, he proclaims the Democratic Republic of Việt Nam
+      at Ba Đình Square. France returns, and war follows from 1946.
+    sources: [declaration, indochina]
+    ask:
+      what:
+        distractors:
+          - "Bảo Đại declares a French protectorate in Huế"
+          - "Hồ Chí Minh declares independence in Saigon"
+          - "France grants Việt Nam independence in Paris"
+  - id: dien-bien-phu
+    time: 1954
+    icon: swords
+    title: Điện Biên Phủ and Geneva
+    core: France loses Điện Biên Phủ, and the country is split
+    camera: {fit: [north-viet-nam, south-viet-nam]}
+    focus: [dien-bien-phu, north-viet-nam, south-viet-nam, demarcation]
+    text: >-
+      The Việt Minh defeat the French garrison in May. The Geneva Conference divides Việt Nam at the
+      17th parallel, pending elections that are never held.
+    sources: [dien-bien-phu, geneva, north, south]
+    ask:
+      what:
+        distractors:
+          - "France wins at Điện Biên Phủ and keeps Indochina"
+          - "Japan splits Việt Nam at the 17th parallel"
+          - "The Geneva Conference reunites Việt Nam"
+      place: {target: dien-bien-phu}
+  - id: war
+    time: 1965
+    icon: trail
+    title: War in the south
+    core: US combat troops land as the war in the south escalates
+    camera: {fit: [north-viet-nam, south-viet-nam]}
+    focus: [ho-chi-minh-trail, north-viet-nam, south-viet-nam]
+    text: >-
+      The North supplies the insurgency in the South along the Hồ Chí Minh trail through Laos and
+      Cambodia. US Marines land at Đà Nẵng in March 1965.
+    more: >-
+      Death tolls of the war are uncertain and vary widely between estimates; the Wikipedia article
+      compares them.
+    sources: [war, trail]
+    ask:
+      what:
+        distractors:
+          - "French troops return to fight the Việt Minh"
+          - "US troops leave as the war in the south ends"
+          - "Chinese troops invade the North across the border"
+      place: {target: ho-chi-minh-trail}
+  - id: fall-of-saigon
+    time: 1975
+    icon: tank
+    title: Fall of Saigon
+    core: North Vietnamese tanks enter Saigon, ending the war
+    camera: {fit: [south-viet-nam]}
+    focus: [independence-palace, south-viet-nam]
+    text: >-
+      Saigon falls on 30 April 1975 and is renamed Hồ Chí Minh City. The country is formally
+      reunified in 1976.
+    sources: [fall-of-saigon, war]
+    ask:
+      what:
+        distractors:
+          - "South Vietnamese tanks enter Hà Nội, ending the war"
+          - "French troops leave Saigon, ending colonial rule"
+          - "US troops land in Saigon as the war begins"
+  - id: doi-moi
+    time: 1986
+    icon: growth
+    title: Đổi Mới
+    core: Đổi Mới reforms open the economy to markets
+    camera: {fit: [viet-nam]}
+    focus: [viet-nam]
+    text: >-
+      The Communist Party keeps power but allows private business and foreign investment. Growth
+      follows, and poverty falls sharply in the following decades.
+    sources: [doi-moi, vietnam]
+    ask:
+      what:
+        distractors:
+          - "Collectivization ends private farming across the country"
+          - "Việt Nam holds its first multiparty elections"
+          - "The country is split again at the 17th parallel"
+      place: {target: viet-nam}

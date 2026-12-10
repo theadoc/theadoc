@@ -28,7 +28,7 @@ test('the Mongol lesson normalizes, and every entity cites a pinned source', () 
 });
 
 const stories = {};
-for (const id of ['mongol-empire', 'hanse', 'history-of-computing', 'india-colonial']) {
+for (const id of ['mongol-empire', 'hanse', 'history-of-computing', 'india-colonial', 'viet-nam']) {
   stories[id] = normalizeLesson(parse(await readFile(new URL(`../src/datasets/${id}/lesson.yml`, import.meta.url), 'utf8')));
 }
 

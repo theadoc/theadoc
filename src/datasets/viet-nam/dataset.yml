@@ -1,0 +1,8 @@
+title: A History of Việt Nam
+kind: history-lesson
+source: Hand-authored rough shapes and texts, each entity citing pinned Wikipedia revisions
+license: CC BY-SA 4.0
+licenseUrl: https://creativecommons.org/licenses/by-sa/4.0/
+notice: Shapes and routes are deliberately approximate, especially before 1800. Texts summarize the cited Wikipedia articles.
+derive: derive.mjs
+drawing: "M10 16c0 2 6 4 14 4s14-2 14-4-6-4-14-4-14 2-14 4 M10 16v14c0 2 6 4 14 4s14-2 14-4V16 M20 16h8 M24 14v4 M6 42 Q10 39 14 42 T22 42 T30 42 T38 42"     # the choice card's picture: SVG path data on a 48 × 48 canvas
