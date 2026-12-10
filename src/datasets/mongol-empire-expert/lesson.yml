@@ -1,0 +1,1301 @@
+# The Mongol Empire for experts, 1203–1380: the lesser-known turns, and the
+# debates historians still have about them. Every claim is quoted from its
+# source in sources.md. Shapes are deliberately rough; many sites are estimates
+# (tier: uncertain) and contested ones are never practised.
+title: "The Mongol Empire: Expert"
+topic: Mongol Empire
+domain: [1200, 1390]
+reviewed: false
+layers:
+  empire: Empire and khanates
+  campaigns: Campaigns and journeys
+  events: Battles, sieges and assemblies
+  places: Cities and fortresses
+  routes: Spread of plague
+
+sources:
+  mongol-empire:
+    name: "Wikipedia: Mongol Empire"
+    revision: [Mongol_Empire, 1387279518]
+  division:
+    name: "Wikipedia: Division of the Mongol Empire"
+    revision: [Division_of_the_Mongol_Empire, 1368080902]
+  golden-horde:
+    name: "Wikipedia: Golden Horde"
+    revision: [Golden_Horde, 1384470359]
+  chagatai:
+    name: "Wikipedia: Chagatai Khanate"
+    revision: [Chagatai_Khanate, 1385642328]
+  ilkhanate:
+    name: "Wikipedia: Ilkhanate"
+    revision: [Ilkhanate, 1388522556]
+  yuan:
+    name: "Wikipedia: Yuan dynasty"
+    revision: [Yuan_dynasty, 1385341836]
+  baljuna:
+    name: "Wikipedia: Baljuna Covenant"
+    revision: [Baljuna_Covenant, 1361692997]
+  western-xia:
+    name: "Wikipedia: Mongol conquest of Western Xia"
+    revision: [Mongol_conquest_of_Western_Xia, 1383913090]
+  yehuling:
+    name: "Wikipedia: Yehuling Campaign"
+    revision: [Yehuling_Campaign, 1388331181]
+  otrar:
+    name: "Wikipedia: Otrar Catastrophe"
+    revision: [Otrar_Catastrophe, 1370701319]
+  kalka:
+    name: "Wikipedia: Battle of the Kalka River"
+    revision: [Battle_of_the_Kalka_River, 1382834688]
+  karakorum:
+    name: "Wikipedia: Karakorum"
+    revision: [Karakorum, 1386658526]
+  yam:
+    name: "Wikipedia: Yam (route)"
+    revision: [Yam_(route), 1350437755]
+  mohi:
+    name: "Wikipedia: Battle of Mohi"
+    revision: [Battle_of_Mohi, 1384069468]
+  europe:
+    name: "Wikipedia: Mongol invasion of Europe"
+    revision: [Mongol_invasion_of_Europe, 1387926874]
+  guyuk:
+    name: "Wikipedia: Güyük Khan"
+    revision: [Güyük_Khan, 1388793429]
+  carpine:
+    name: "Wikipedia: Giovanni da Pian del Carpine"
+    revision: [Giovanni_da_Pian_del_Carpine, 1385561500]
+  mongke:
+    name: "Wikipedia: Möngke Khan"
+    revision: [Möngke_Khan, 1388793406]
+  alamut:
+    name: "Wikipedia: Siege of Alamut (1256)"
+    revision: [Siege_of_Alamut_(1256), 1380849356]
+  diaoyu:
+    name: "Wikipedia: Siege of Diaoyucheng"
+    revision: [Siege_of_Diaoyucheng, 1379589054]
+  berke-hulegu:
+    name: "Wikipedia: Berke–Hulegu war"
+    revision: [Berke–Hulegu_war, 1383047951]
+  kaidu:
+    name: "Wikipedia: Kaidu"
+    revision: [Kaidu, 1383649376]
+  xiangyang:
+    name: "Wikipedia: Battle of Xiangyang"
+    revision: [Battle_of_Xiangyang, 1374479424]
+  trebuchet:
+    name: "Wikipedia: Trebuchet"
+    revision: [Trebuchet, 1390362543]
+  japan:
+    name: "Wikipedia: Mongol invasions of Japan"
+    revision: [Mongol_invasions_of_Japan, 1390554623]
+  bach-dang:
+    name: "Wikipedia: Battle of Bạch Đằng (1288)"
+    revision: [Battle_of_Bạch_Đằng_(1288), 1389428665]
+  java:
+    name: "Wikipedia: Mongol invasion of Java"
+    revision: [Mongol_invasion_of_Java, 1370859328]
+  ghazan:
+    name: "Wikipedia: Ghazan"
+    revision: [Ghazan, 1383537188]
+  ozbeg:
+    name: "Wikipedia: Özbeg Khan"
+    revision: [Özbeg_Khan, 1390450847]
+  rashid:
+    name: "Wikipedia: Rashid al-Din Hamadani"
+    revision: [Rashid_al-Din_Hamadani, 1382607225]
+  rab-e-rashidi:
+    name: "Wikipedia: Rab'-e Rashidi"
+    revision: [Rab'-e_Rashidi, 1352203743]
+  abu-said:
+    name: "Wikipedia: Abu Sa'id Bahadur Khan"
+    revision: [Abu_Sa'id_Bahadur_Khan, 1387328517]
+  caffa:
+    name: "Wikipedia: Siege of Caffa"
+    revision: [Siege_of_Caffa, 1388493319]
+  black-death:
+    name: "Wikipedia: Black Death"
+    revision: [Black_Death, 1389362009]
+  red-turbans:
+    name: "Wikipedia: Red Turban Rebellions"
+    revision: [Red_Turban_Rebellions, 1389221476]
+  toqtoa:
+    name: "Wikipedia: Toqto'a (Yuan dynasty)"
+    revision: [Toqto'a_(Yuan_dynasty), 1390408524]
+  toghon-temur:
+    name: "Wikipedia: Toghon Temür"
+    revision: [Toghon_Temür, 1373355982]
+  northern-yuan:
+    name: "Wikipedia: Northern Yuan"
+    revision: [Northern_Yuan, 1389759841]
+  kulikovo:
+    name: "Wikipedia: Battle of Kulikovo"
+    revision: [Battle_of_Kulikovo, 1389093496]
+
+  cleaves-1955:
+    work: {author: Francis Woodman Cleaves, year: 1955, title: The Historicity of the Baljuna Covenant, in: Harvard Journal of Asiatic Studies, doi: 10.2307/2718438}
+  fennell-1983:
+    work: {author: John Fennell, year: 1983, title: The Crisis of Medieval Russia 1200–1304, in: Longman (Routledge reissue 2014), doi: 10.4324/9781315837192}
+  jackson-2005:
+    work: {author: Peter Jackson, year: 2005, title: "The Mongols and the West, 1221–1410", in: Pearson Longman, openlibrary: OL13638627W}
+  buntgen-2016:
+    work: {author: Ulf Büntgen and Nicola Di Cosmo, short: Büntgen and Di Cosmo, year: 2016, title: Climatic and environmental aspects of the Mongol withdrawal from Hungary in 1242 CE, in: Scientific Reports, doi: 10.1038/srep25606}
+  pow-2019:
+    work: {author: Stephen Pow, year: 2019, title: "Climatic and Environmental Limiting Factors in the Mongol Empire's Westward Expansion", in: Socio-Environmental Dynamics along the Historical Silk Road (Springer), doi: 10.1007/978-3-030-00728-7_15}
+  allsen-1987:
+    work: {author: Thomas T. Allsen, year: 1987, title: Mongol Imperialism, in: University of California Press, openlibrary: OL3346277W}
+  biran-1997:
+    work: {author: Michal Biran, year: 1997, title: Qaidu and the Rise of the Independent Mongol State in Central Asia, in: Curzon, openlibrary: OL2191316W}
+  rossabi-1988:
+    work: {author: Morris Rossabi, year: 1988, title: "Khubilai Khan: His Life and Times", in: University of California Press, openlibrary: OL4123810W}
+  conlan-2001:
+    work: {author: Thomas D. Conlan, year: 2001, title: In Little Need of Divine Intervention, in: Cornell East Asia Program, openlibrary: OL8903168W}
+  coedes-1968:
+    work: {author: George Cœdès, year: 1968, title: The Indianized States of Southeast Asia, in: University of Hawaii Press, openlibrary: OL21223298W}
+  wheelis-2002:
+    work: {author: Mark Wheelis, year: 2002, title: Biological Warfare at the 1346 Siege of Caffa, in: Emerging Infectious Diseases, doi: 10.3201/eid0809.010536}
+  barker-2021:
+    work: {author: Hannah Barker, year: 2021, title: "Laying the Corpses to Rest: Grain, Embargoes, and Yersinia pestis in the Black Sea, 1346–48", in: Speculum, doi: 10.1086/711596}
+  spyrou-2022:
+    work: {author: Maria A. Spyrou et al., short: Spyrou et al., year: 2022, title: The source of the Black Death in fourteenth-century central Eurasia, in: Nature, doi: 10.1038/s41586-022-04800-3}
+
+# Event icons: stroke-only paths on a 24×24 grid, drawn in the event's colour.
+icons:
+  oath:
+    paths:
+      - "M4 20c2-6 4-9 8-9s6 3 8 9"
+      - "M8 11l-1-6"
+      - "M12 11V3"
+      - "M16 11l1-6"
+  flood:
+    paths:
+      - "M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0"
+      - "M3 14c2-2 4-2 6 0s4 2 6 0 4-2 6 0"
+      - "M3 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0"
+  pass:
+    paths:
+      - "M2 20l6-12 4 6 4-6 6 12"
+      - "M10 20l2-6 2 6"
+  caravan:
+    paths:
+      - "M3 19c3-6 7-3 9-8s5-6 9-7"
+      - "M3 19h.01"
+      - "M12 11h.01"
+      - "M21 4h.01"
+  arrow-west:
+    paths:
+      - "M21 18c-4-7-9-10-16-11"
+      - "M9 4 5 7l3 4"
+  walls:
+    paths:
+      - "M3 21h18"
+      - "M4 21V9h3v3h3V9h4v3h3V9h3v12"
+      - "M10 21v-5h4v5"
+  river:
+    paths:
+      - "M6 3c4 4-2 8 2 12s-2 6 0 6"
+      - "M14 3c4 4-2 8 2 12s-2 6 0 6"
+      - "M2 11h20"
+  exit:
+    paths:
+      - "M14 4h5v16h-5"
+      - "M11 12H3"
+      - "M6 9l-3 3 3 3"
+  tent:
+    paths:
+      - "M3 20h18"
+      - "M4 20v-7l8-6 8 6v7"
+      - "M10 20v-4h4v4"
+      - "M12 7V4"
+  fortress:
+    paths:
+      - "M3 21l5-9 4 4 4-8 5 13z"
+      - "M14 8V3h3"
+  grave:
+    paths:
+      - "M4 21h16"
+      - "M7 21V10a5 5 0 0 1 10 0v11"
+      - "M12 11v6"
+      - "M10 13h4"
+  ice:
+    paths:
+      - "M3 12h18"
+      - "M7 12l2 4-2 4"
+      - "M14 12l-2 3 3 3"
+      - "M5 7l3-3M11 7l3-3M17 7l3-3"
+  crossroads:
+    paths:
+      - "M12 3v18"
+      - "M3 12h18"
+      - "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18"
+  trebuchet:
+    paths:
+      - "M4 21h16"
+      - "M8 21l4-10 4 10"
+      - "M5 6l14 8"
+      - "M5 6v4h3"
+  storm-ship:
+    paths:
+      - "M4 14h16l-2 4H6z"
+      - "M12 14V4"
+      - "M12 5l5 7h-5"
+      - "M2 21c2-1 3-1 5 0s3 1 5 0 3-1 5 0 3 1 5 0"
+  stakes:
+    paths:
+      - "M2 10c3-2 5-2 8 0s5 2 8 0 3-1 4 0"
+      - "M5 21l1-8M10 21l1-8M15 21l1-8M20 21l-1-8"
+  island:
+    paths:
+      - "M3 17c3-3 6-4 9-4s6 1 9 4"
+      - "M12 13V5"
+      - "M12 5c-3 0-5 2-6 4M12 5c3 0 5 2 6 4"
+      - "M2 21h20"
+  crescent:
+    paths:
+      - "M15 4a8 8 0 1 0 5 13a7 7 0 1 1-5-13z"
+  book:
+    paths:
+      - "M4 5c3-1 6-1 8 1v14c-2-2-5-2-8-1z"
+      - "M20 5c-3-1-6-1-8 1v14c2-2 5-2 8-1z"
+  broken:
+    paths:
+      - "M4 4h7v7H4z"
+      - "M13 4h7v7h-7z"
+      - "M4 13h7v7H4z"
+      - "M14 14l6 6M20 14l-6 6"
+  plague:
+    paths:
+      - "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16"
+      - "M12 1v3M12 20v3M1 12h3M20 12h3"
+      - "M10 10h.01M14 13h.01"
+  headband:
+    paths:
+      - "M3 10c6-3 12-3 18 0"
+      - "M3 10v3c6-3 12-3 18 0v-3"
+      - "M18 12l3 7M16 12l1 8"
+  shield:
+    paths:
+      - "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"
+      - "M9 12l2 2 4-4"
+
+entities:
+  mongol-empire:
+    shape: polygon
+    label: Mongol Empire
+    color: "#b4532a"
+    layer: empire
+    span: [1206, 1260]
+    tier: uncertain
+    sources: [mongol-empire]
+    keyframes:
+      1206: [[88, 48], [95, 52], [105, 52], [115, 50], [121, 47], [119, 42], [110, 41], [100, 41], [92, 43]]
+      1219: [[70, 43], [78, 48], [88, 51], [100, 53], [115, 51], [125, 47], [123, 41], [117, 38], [106, 37], [96, 38], [85, 40], [75, 38]]
+      1227: [[52, 38], [58, 45], [65, 48], [78, 50], [90, 52], [105, 54], [118, 52], [128, 46], [124, 40], [116, 36], [105, 34], [95, 36], [80, 35], [68, 33], [60, 34], [54, 36]]
+      1241: [[26, 48], [35, 54], [48, 57], [60, 56], [75, 54], [92, 53], [110, 55], [125, 52], [132, 45], [124, 38], [118, 34], [106, 32], [95, 34], [80, 33], [68, 31], [60, 30], [52, 34], [45, 38], [40, 42], [32, 45]]
+      1259: [[26, 48], [35, 55], [50, 58], [65, 57], [80, 55], [95, 53], [112, 55], [128, 52], [132, 44], [127, 37], [120, 34], [110, 31], [104, 23], [98, 25], [92, 30], [80, 33], [70, 30], [60, 26], [52, 28], [46, 31], [40, 34], [33, 38], [42, 42], [32, 45]]
+
+  golden-horde:
+    shape: polygon
+    label: Golden Horde
+    color: "#c9a227"
+    layer: empire
+    span: [1260, 1390]
+    splitFrom: mongol-empire
+    tier: uncertain
+    sources: [golden-horde, division]
+    keyframes:
+      1260: [[25, 47], [30, 52], [40, 56], [50, 58], [60, 57], [70, 55], [72, 50], [62, 46], [55, 42], [50, 44], [47, 42], [42, 44], [37, 45], [31, 45]]
+
+  chagatai-khanate:
+    shape: polygon
+    label: Chagatai Khanate
+    color: "#5b8c3a"
+    layer: empire
+    span: [1260, 1390]
+    splitFrom: mongol-empire
+    tier: uncertain
+    sources: [chagatai, division]
+    keyframes:
+      1260: [[58, 40], [62, 43], [70, 46], [80, 47], [88, 46], [90, 42], [85, 37], [76, 35], [70, 35], [64, 37]]
+
+  ilkhanate:
+    shape: polygon
+    label: Ilkhanate
+    color: "#2f6f8f"
+    layer: empire
+    span: [1260, 1335]
+    splitFrom: mongol-empire
+    tier: uncertain
+    sources: [ilkhanate, division]
+    keyframes:
+      1260: [[34, 38], [40, 41], [46, 42], [50, 41], [56, 40], [62, 38], [63, 34], [61, 28], [57, 25], [52, 27], [48, 30], [44, 31], [40, 33], [38, 36]]
+
+  yuan-dynasty:
+    shape: polygon
+    label: Yuan dynasty
+    color: "#8e3b5e"
+    layer: empire
+    span: [1260, 1368]
+    splitFrom: mongol-empire
+    tier: uncertain
+    sources: [yuan, division]
+    keyframes:
+      1260: [[88, 47], [96, 52], [110, 53], [125, 52], [132, 45], [127, 38], [120, 33], [110, 31], [104, 23], [98, 25], [92, 32], [90, 40]]
+      1279: [[88, 47], [96, 52], [110, 53], [125, 52], [133, 45], [127, 38], [122, 30], [119, 25], [112, 21], [108, 21], [101, 21], [98, 24], [92, 30], [90, 40]]
+
+  # Places. Sites marked uncertain are estimates from the article's description.
+  baljuna:
+    shape: point
+    label: Baljuna
+    color: "#b4532a"
+    layer: events
+    span: [1203, 1204]
+    at: [118.5, 47.8]
+    radius: 300
+    tier: uncertain
+    sources: [baljuna]
+
+  zhongxing:
+    shape: point
+    label: Zhongxing (Yinchuan)
+    color: "#4a3b2a"
+    layer: places
+    span: [1200, 1227]
+    at: [106.225, 38.485]
+    radius: 15
+    tier: consensus
+    sources: [western-xia]
+
+  yehuling:
+    shape: point
+    label: Yehuling (Badger Mouth)
+    color: "#a11d2b"
+    layer: events
+    span: [1211, 1212]
+    at: [114.717, 41.104]
+    radius: 30
+    tier: consensus
+    sources: [yehuling]
+
+  otrar:
+    shape: point
+    label: Otrar
+    color: "#4a3b2a"
+    layer: places
+    span: [1200, 1390]
+    at: [68.3, 42.85]
+    radius: 10
+    tier: consensus
+    sources: [otrar]
+
+  kalka:
+    shape: point
+    label: Kalka River
+    color: "#a11d2b"
+    layer: events
+    span: [1223, 1224]
+    at: [37.5, 47.25]
+    radius: 60
+    tier: uncertain
+    sources: [kalka]
+
+  karakorum:
+    shape: point
+    label: Karakorum
+    color: "#4a3b2a"
+    layer: places
+    span: [1220, 1390]
+    at: [102.848, 47.21]
+    radius: 8
+    tier: consensus
+    sources: [karakorum]
+
+  mohi:
+    shape: point
+    label: Mohi
+    color: "#a11d2b"
+    layer: events
+    span: [1241, 1242]
+    at: [20.913, 47.978]
+    radius: 10
+    tier: consensus
+    sources: [mohi]
+
+  kodee-aral:
+    shape: point
+    label: Köde'e Aral
+    color: "#b4532a"
+    layer: events
+    span: [1251, 1252]
+    at: [109.0, 47.4]
+    radius: 120
+    tier: uncertain
+    sources: [mongke]
+
+  alamut:
+    shape: point
+    label: Alamut
+    color: "#4a3b2a"
+    layer: places
+    span: [1200, 1257]
+    at: [50.586, 36.445]
+    radius: 5
+    tier: consensus
+    sources: [alamut]
+
+  diaoyu:
+    shape: point
+    label: Diaoyu fortress
+    color: "#a11d2b"
+    layer: events
+    span: [1259, 1260]
+    at: [106.30, 30.02]
+    radius: 15
+    tier: uncertain
+    sources: [diaoyu]
+
+  terek:
+    shape: point
+    label: Terek River
+    color: "#a11d2b"
+    layer: events
+    span: [1262, 1264]
+    at: [46.7, 43.85]
+    radius: 80
+    tier: uncertain
+    sources: [berke-hulegu]
+
+  talas:
+    shape: point
+    label: Talas
+    color: "#5b8c3a"
+    layer: events
+    span: [1267, 1272]
+    at: [71.37, 42.9]
+    radius: 150
+    tier: contested
+    sources: [kaidu]
+
+  xiangyang:
+    shape: point
+    label: Xiangyang
+    color: "#4a3b2a"
+    layer: places
+    span: [1267, 1390]
+    at: [112.122, 32.01]
+    radius: 10
+    tier: consensus
+    sources: [xiangyang]
+
+  takashima:
+    shape: point
+    label: Takashima
+    color: "#a11d2b"
+    layer: events
+    span: [1281, 1282]
+    at: [129.75, 33.43]
+    radius: 15
+    tier: uncertain
+    sources: [japan]
+
+  bach-dang:
+    shape: point
+    label: Bạch Đằng River
+    color: "#a11d2b"
+    layer: events
+    span: [1288, 1289]
+    at: [106.629, 20.937]
+    radius: 15
+    tier: consensus
+    sources: [bach-dang]
+
+  tabriz:
+    shape: point
+    label: Rab'-e Rashidi (Tabriz)
+    color: "#4a3b2a"
+    layer: places
+    span: [1300, 1390]
+    at: [46.329, 38.079]
+    radius: 5
+    tier: consensus
+    sources: [rab-e-rashidi]
+
+  caffa:
+    shape: point
+    label: Caffa (Feodosia)
+    color: "#4a3b2a"
+    layer: places
+    span: [1266, 1390]
+    at: [35.383, 45.017]
+    radius: 5
+    tier: consensus
+    sources: [caffa]
+
+  yellow-river-works:
+    shape: point
+    label: Yellow River works
+    color: "#8e3b5e"
+    layer: events
+    span: [1351, 1352]
+    at: [116.0, 34.8]
+    radius: 150
+    tier: uncertain
+    sources: [red-turbans, toqtoa]
+
+  khanbaliq:
+    shape: point
+    label: Khanbaliq (Beijing)
+    color: "#4a3b2a"
+    layer: places
+    span: [1267, 1390]
+    at: [116.4, 39.9]
+    radius: 8
+    tier: consensus
+    sources: [yuan]
+
+  kulikovo:
+    shape: point
+    label: Kulikovo Field
+    color: "#a11d2b"
+    layer: events
+    span: [1380, 1381]
+    at: [38.654, 53.653]
+    radius: 10
+    tier: consensus
+    sources: [kulikovo]
+
+  # Routes. Anchors are rough, and estimated where the sources give no place.
+  campaign-xia:
+    shape: line
+    label: First campaign against Western Xia
+    color: "#b4532a"
+    layer: campaigns
+    span: [1209, 1210]
+    directed: true
+    path: [[107.5, 41.0], [106.8, 39.8], [105.9, 38.6], zhongxing]
+    tier: uncertain
+    sources: [western-xia]
+
+  great-raid:
+    shape: line
+    label: Jebe and Subutai's raid
+    color: "#b4532a"
+    layer: campaigns
+    span: [1220, 1224]
+    directed: true
+    path: [[49.5, 35.5], [48.0, 39.5], [44.8, 41.7], [48.29, 42.06], [47.5, 45.5], [40.5, 46.0], [34.95, 44.85], kalka, [45.0, 49.5]]
+    tier: uncertain
+    sources: [kalka]
+
+  withdrawal:
+    shape: line
+    label: Withdrawal from Hungary
+    color: "#b4532a"
+    layer: campaigns
+    span: [1242, 1243]
+    directed: true
+    path: [[16.25, 43.52], [19.0, 45.5], [22.0, 44.0], [25.63, 43.08], [28.5, 45.5], [33.0, 47.0]]
+    tier: uncertain
+    sources: [europe]
+
+  carpine-journey:
+    shape: line
+    label: Carpine's journey
+    color: "#6b5a8e"
+    layer: campaigns
+    span: [1245, 1247]
+    directed: true
+    path: [[4.84, 45.76], [16.0, 50.0], [30.52, 50.45], [46.5, 47.5], [62.0, 47.0], [80.0, 46.0], [95.0, 46.5], karakorum]
+    tier: uncertain
+    sources: [carpine]
+
+  terek-campaign:
+    shape: line
+    label: Hülegü's push north
+    color: "#2f6f8f"
+    layer: campaigns
+    span: [1262, 1264]
+    directed: true
+    path: [[48.64, 40.63], [49.0, 41.2], [48.29, 42.06], terek]
+    tier: uncertain
+    sources: [berke-hulegu]
+
+  invasion-1281:
+    shape: line
+    label: Eastern Route Army, 1281
+    color: "#8e3b5e"
+    layer: campaigns
+    span: [1281, 1282]
+    directed: true
+    path: [[129.05, 35.1], [129.3, 34.4], [129.7, 33.75], takashima]
+    tier: uncertain
+    sources: [japan]
+
+  java-expedition:
+    shape: line
+    label: Expedition to Java
+    color: "#8e3b5e"
+    layer: campaigns
+    span: [1292, 1294]
+    directed: true
+    path: [[118.6, 24.9], [113.0, 18.0], [109.5, 11.0], [108.0, -2.8], [112.05, -6.9], [112.38, -7.56]]
+    tier: uncertain
+    sources: [java]
+
+  plague-route:
+    shape: line
+    label: Plague towards the Black Sea
+    color: "#5e5e5e"
+    layer: routes
+    span: [1338, 1348]
+    directed: true
+    path: [[74.6, 42.8], [68.0, 44.0], [58.0, 46.5], [47.5, 47.3], [39.4, 47.1], caffa]
+    tier: uncertain
+    sources: [black-death, spyrou-2022]
+
+stops:
+  - id: baljuna
+    time: 1203
+    icon: oath
+    title: The Baljuna Covenant
+    core: Temüjin's defeated band swears loyalty at Baljuna
+    camera: {center: [112, 46], zoom: 3}
+    focus: [baljuna]
+    text: >-
+      Routed by the Kereit, Temüjin and a small, mixed group of companions swear an oath at Baljuna,
+      an unidentified river or lake. Late in 1203 they defeat the Kereit at the Jeje'er Heights.
+    more: >-
+      Few of the oath-takers were Mongols: the traditional nineteen include, apart from Temüjin and
+      his brother Qasar, men of other peoples and faiths. Sources give the band as 2,600 or 4,600
+      warriors.
+    debate:
+      question: Did the covenant happen at all?
+      positions:
+        - view: >-
+            For nearly a century, from Palladius to Pelliot, Waley and Grousset, sinologists doubted
+            it, because the Secret History of the Mongols leaves it out.
+          sources: [baljuna]
+        - view: >-
+            Cleaves (1955) argued that it is historical, from the other sources that record it. His
+            view is now general among historians.
+          sources: [cleaves-1955, baljuna]
+    sources: [baljuna, cleaves-1955]
+    ask:
+      what:
+        distractors:
+          - "Temüjin is proclaimed Genghis Khan at Baljuna"
+          - "Jamukha defeats Temüjin at the Baljuna river"
+          - "The Kereit swear loyalty to Temüjin at Baljuna"
+      place: {target: baljuna}
+
+  - id: xia-flood
+    time: 1209
+    icon: flood
+    title: The flood at Zhongxing
+    core: The Mongols flood their own camp outside Zhongxing
+    camera: {fit: [campaign-xia]}
+    focus: [zhongxing, campaign-xia]
+    text: >-
+      Besieging the Western Xia capital for nearly a year, the Mongols dam a river to flood the city.
+      The dike breaks and the water sweeps away their own camp.
+    more: >-
+      The Xia emperor Xiangzong submits anyway, in January 1210. The Jin had refused to help Xia:
+      "It is to our advantage when our enemies attack each other."
+    sources: [western-xia]
+    ask:
+      what:
+        distractors:
+          - "The Mongols take Zhongxing by storm after a flood"
+          - "Western Xia floods the Mongol army and wins the war"
+          - "The Jin send an army to relieve Zhongxing"
+      place: {target: campaign-xia}
+
+  - id: yehuling
+    time: 1211
+    icon: pass
+    title: Badger Mouth
+    core: The Mongols destroy the Jin field army at Yehuling
+    camera: {center: [114, 41], zoom: 5}
+    focus: [yehuling]
+    text: >-
+      At Huan'erzui, "Badger Mouth", Muqali's charge breaks the Jin army. In the narrow terrain the
+      Mongols dismount and fight on foot.
+    more: >-
+      The campaign was a raid for plunder and intelligence, not a conquest. The figures in the
+      sources contradict each other; Ratchnevsky's estimate of 65,000 Mongols against more than
+      600,000 Jin sits beside a Jin commander said to have had only 30,000 to 50,000.
+    sources: [yehuling]
+    ask:
+      what:
+        distractors:
+          - "The Mongols take the Jin capital Zhongdu"
+          - "The Jin cavalry routs the Mongols at Yehuling"
+          - "Western Xia and the Mongols defeat the Jin together"
+      place: {target: yehuling}
+
+  - id: otrar
+    time: 1218
+    icon: caravan
+    title: The Otrar catastrophe
+    core: Otrar's governor kills a Mongol caravan of 450 merchants
+    camera: {center: [68, 42], zoom: 4}
+    focus: [otrar]
+    text: >-
+      Inalchuq, governor of Otrar and a kinsman of the shah's mother, accuses the merchants of spying
+      and has them killed. The Mongol answer is the invasion of Khwarazm.
+    more: >-
+      The charge of espionage was probably partly true: merchants doubled as informants on both sides.
+      When Otrar fell in 1220, Inalchuq was taken alive and executed.
+    debate:
+      question: Who was to blame?
+      positions:
+        - view: Al-Nasawi blames Inalchuq's greed alone.
+          sources: [otrar]
+        - view: >-
+            Most chroniclers say Shah Muhammad allowed or ordered the killings; Ratchnevsky holds that
+            Inalchuq had at least his tacit agreement.
+          sources: [otrar]
+    sources: [otrar]
+    ask:
+      what:
+        distractors:
+          - "Genghis Khan's envoys are welcomed at Otrar"
+          - "Mongol merchants found a trading post at Otrar"
+          - "The shah of Khwarazm executes his governor at Otrar"
+      place: {target: otrar}
+
+  - id: kalka
+    time: 1223
+    icon: arrow-west
+    title: The Kalka River
+    core: Jebe and Subutai crush the Rus' and Cumans at the Kalka
+    camera: {fit: [great-raid]}
+    focus: [great-raid, kalka]
+    text: >-
+      On a reconnaissance raid round the Caspian, the two generals draw a Rus' and Cuman army into
+      days of pursuit with a feigned retreat, then turn on it. Mstislav of Kiev surrenders on a promise
+      of safe conduct and is killed.
+    more: >-
+      The Mongols had not come to conquer. Army sizes in the literature run from
+      30,000 to 80,000 Rus'; Fennell (1983) calls the chronicle figures formulaic or exaggerated.
+    sources: [kalka, fennell-1983]
+    ask:
+      what:
+        distractors:
+          - "Batu's army takes Kiev after the Kalka"
+          - "The Rus' and Cumans drive the Mongols back over the Volga"
+          - "Jebe and Subutai conquer the Rus' principalities"
+      place: {target: great-raid}
+
+  - id: karakorum-walls
+    time: 1235
+    icon: walls
+    title: Walls for Karakorum
+    core: Ögedei walls Karakorum and expands the relay posts
+    camera: {fit: [mongol-empire]}
+    focus: [karakorum, mongol-empire]
+    text: >-
+      Until 1235 Karakorum is little more than a yurt town. After the fall of the Jin, Ögedei builds
+      city walls and a fixed palace, and extends the yam, a network of relay stations.
+    more: >-
+      Stations stood about 30 to 60 km apart, and messengers covered 200 to 300 km a day. The Jin
+      posts were taken into the system.
+    debate:
+      question: Who founded the yam?
+      positions:
+        - view: The Secret History of the Mongols credits Ögedei.
+          sources: [yam]
+        - view: Other sources show a rudimentary postal system already under Genghis Khan.
+          sources: [yam]
+    sources: [karakorum, yam]
+    ask:
+      what:
+        distractors:
+          - "Genghis Khan founds Karakorum as a walled capital"
+          - "Ögedei moves the capital from Karakorum to Beijing"
+          - "Ögedei abolishes the relay posts of the Jin"
+      place: {target: karakorum}
+
+  - id: mohi
+    time: 1241
+    icon: shield
+    title: Mohi
+    core: Batu and Subutai destroy the Hungarian army at Mohi
+    camera: {center: [21, 48], zoom: 5}
+    focus: [mohi]
+    text: >-
+      On 11 April 1241, two days after Legnica, the Mongols defeat King Béla IV by the Sajó river. The
+      victory is costly: Batu loses thirty of his best warriors and a lieutenant.
+    more: >-
+      Rashid al-Din gives 40,000 horsemen for the whole European campaign. An annal from Echternach
+      reports 10,000 Hungarian dead, which suggests the whole Hungarian army was about that size.
+    sources: [mohi, jackson-2005]
+    ask:
+      what:
+        distractors:
+          - "Hungary's knights stop the Mongol advance at Mohi"
+          - "The Mongols lose Batu in battle at Mohi"
+          - "Béla IV and the Mongols make peace at Mohi"
+      place: {target: mohi}
+
+  - id: withdrawal
+    time: 1242
+    icon: exit
+    title: Leaving Hungary
+    core: The Mongols leave Hungary after a year
+    camera: {fit: [withdrawal]}
+    focus: [withdrawal]
+    text: >-
+      Pursuing Béla, Kadan's men reach the Adriatic shore of Dalmatia. In late March 1242 the armies
+      begin to withdraw through the Balkans. Why they left is still argued.
+    debate:
+      question: Why did the Mongols leave Hungary in 1242?
+      positions:
+        - view: >-
+            Ögedei died in December 1241, and the princes went home for the succession. Only Carpine
+            attests it, and it is the most common explanation.
+          sources: [europe]
+        - view: >-
+            Pow (2019) argues that the news could not have reached Hungary in time, and Rashid al-Din
+            says the Mongols did not yet know. He weighs Hungary's unsuitability for long occupation.
+          sources: [pow-2019, europe]
+        - view: >-
+            Büntgen and Di Cosmo (2016) read tree rings: a cold, wet early 1242 turned the plain to
+            marsh, cutting pasture and mobility, while famine followed the devastation.
+          sources: [buntgen-2016]
+    sources: [europe, pow-2019, buntgen-2016]
+    ask:
+      what:
+        distractors:
+          - "The Mongols are driven out of Hungary by crusaders"
+          - "The Mongols leave Hungary to invade Italy"
+          - "The Mongols annex Hungary to the Golden Horde"
+      place: {target: withdrawal}
+
+  - id: carpine
+    time: 1246
+    icon: caravan
+    title: A friar at the enthronement
+    core: Carpine, the pope's envoy, sees Güyük enthroned
+    camera: {fit: [carpine-journey]}
+    focus: [carpine-journey, karakorum]
+    text: >-
+      Sent by Innocent IV, the Franciscan Giovanni da Pian del Carpine reaches the great assembly
+      near Karakorum. Güyük refuses to become Christian and demands that the pope submit.
+    more: >-
+      Carpine left Lyon at Easter 1245 and went by way of Batu's camp on the Volga. Grand Prince
+      Yaroslav II of Vladimir was among the many envoys there.
+    sources: [guyuk, carpine]
+    ask:
+      what:
+        distractors:
+          - "William of Rubruck brings the pope's letter to Güyük"
+          - "Güyük is baptized by the papal envoy"
+          - "Marco Polo arrives at the court of Güyük"
+      place: {target: carpine-journey}
+
+  - id: toluid-coup
+    time: 1251
+    icon: tent
+    title: The Toluid coup
+    core: Möngke is elected and purges the house of Ögedei
+    camera: {fit: [mongol-empire]}
+    focus: [kodee-aral, mongol-empire]
+    text: >-
+      Over the objections of the regent's scribe, a kurultai raises Möngke, son of Tolui. When
+      Ögedei's grandsons come "to pay homage" with their whole army, he strikes first.
+    more: >-
+      The regent Oghul Qaimish was sewn into a sack and drowned. Estimates of the princes, officials
+      and commanders killed range from 77 to 300. Allsen (1987) studies how Möngke then centralized
+      the empire.
+    sources: [mongke, allsen-1987]
+    ask:
+      what:
+        distractors:
+          - "Güyük is elected after the purge of Tolui's sons"
+          - "Möngke divides the empire among Ögedei's grandsons"
+          - "Batu is elected great khan at Karakorum"
+      place: {target: kodee-aral}
+
+  - id: alamut
+    time: 1256
+    icon: fortress
+    title: The end of Alamut
+    core: Hülegü takes Alamut after the Nizari imam surrenders
+    camera: {center: [50.5, 36.5], zoom: 6}
+    focus: [alamut]
+    text: >-
+      The Nizari imam Rukn al-Din Khurshah gives himself up on 19 November 1256 at another fortress,
+      Maymun-Diz. Alamut falls in December, and its walls are torn down.
+    more: >-
+      The historian Juvayni was given charge of Alamut's famous library before it was destroyed.
+    sources: [alamut]
+    ask:
+      what:
+        distractors:
+          - "Alamut holds out against Hülegü for ten years"
+          - "The Nizari imam dies defending Alamut"
+          - "Hülegü makes Alamut the Ilkhanate's capital"
+      place: {target: alamut}
+
+  - id: diaoyu
+    time: 1259
+    icon: grave
+    title: Death at Diaoyu
+    core: Möngke dies besieging the Song fortress of Diaoyu
+    camera: {center: [106, 30], zoom: 5}
+    focus: [diaoyu]
+    text: >-
+      The siege in Sichuan starts in early 1259. Möngke dies in August, and Kublai, campaigning
+      further east, withdraws to contest the succession.
+    debate:
+      question: How did Möngke die?
+      positions:
+        - view: >-
+            Chinese sources, corroborated by Bar Hebraeus, say he was mortally wounded by artillery or
+            a crossbow bolt.
+          sources: [diaoyu]
+        - view: Persian sources say he died of disease, dysentery or cholera.
+          sources: [diaoyu]
+    sources: [diaoyu, mongke]
+    ask:
+      what:
+        distractors:
+          - "Möngke takes Diaoyu and conquers Sichuan"
+          - "Kublai dies besieging the fortress of Diaoyu"
+          - "Möngke is killed in battle at Xiangyang"
+      place: {target: diaoyu}
+
+  - id: terek
+    time: 1263
+    icon: ice
+    title: Mongol against Mongol
+    core: Berke defeats Hülegü's army on the frozen Terek
+    camera: {fit: [terek-campaign, golden-horde]}
+    focus: [terek-campaign, terek]
+    text: >-
+      In the first open war between Mongol khanates, Hülegü wins the early battles and takes Derbent.
+      On 13 January 1263 Berke's army beats his on the Terek; the ice breaks under the retreating men.
+    more: Berke at first hesitated, saying "Mongols are killed by Mongol swords."
+    sources: [berke-hulegu, golden-horde]
+    ask:
+      what:
+        distractors:
+          - "Hülegü and Berke ally against the Mamluks"
+          - "Hülegü conquers the Golden Horde at the Terek"
+          - "Kublai and Ariq Böke fight on the frozen Terek"
+      place: {target: terek-campaign}
+
+  - id: talas
+    time: 1269
+    icon: crossroads
+    precision: decade
+    title: The assembly at Talas
+    core: Qaidu and the Chagataids divide Transoxiana at Talas
+    camera: {fit: [chagatai-khanate]}
+    focus: [talas, chagatai-khanate]
+    text: >-
+      Defeated by Kublai's forces near Almaliq in 1268, Qaidu turns west and settles with the
+      Chagataid khan Baraq. In 1271 a second assembly at Talas invests him as ruler of Ögedei's ulus.
+    more: >-
+      Biran (1997) traces how Qaidu built an independent Mongol state in Central Asia, at war with
+      Kublai for decades.
+    debate:
+      question: When and where did the first assembly meet?
+      positions:
+        - view: Rashid al-Din places it at Talas in the spring of 1269.
+          sources: [kaidu]
+        - view: Wassaf places it around 1267, south of Samarkand.
+          sources: [kaidu]
+    sources: [kaidu, biran-1997]
+    ask:
+      what:
+        distractors:
+          - "Qaidu is elected great khan of all the Mongols"
+          - "Kublai and Qaidu make peace at Talas"
+          - "The Chagataids expel the house of Ögedei"
+
+  - id: xiangyang
+    time: 1273
+    icon: trebuchet
+    title: Xiangyang
+    core: Ilkhanate engineers' trebuchets end the siege of Xiangyang
+    camera: {center: [112, 32], zoom: 5}
+    focus: [xiangyang, yuan-dynasty]
+    text: >-
+      The fighting for the twin cities on the Han river has run since 1267. Ismail and Al al-Din,
+      sent by the Ilkhan Abaqa in 1272, build counterweight trebuchets, and Lü Wenhuan surrenders in 1273.
+    more: >-
+      The Chinese called the weapon húihúi pào, the "Muslim trebuchet". Ranges and stone weights
+      quoted for it come from traditional accounts. Rossabi (1988) places the siege in Kublai's reign.
+    sources: [xiangyang, trebuchet, rossabi-1988]
+    ask:
+      what:
+        distractors:
+          - "European engineers build siege engines for Kublai"
+          - "The Song break the siege with gunpowder bombs"
+          - "Xiangyang holds and the Song keep the Han river"
+      place: {target: xiangyang}
+
+  - id: japan-1281
+    time: 1281
+    icon: storm-ship
+    title: The second invasion of Japan
+    core: The 1281 fleet is wrecked off Takashima
+    camera: {fit: [invasion-1281]}
+    focus: [invasion-1281, takashima]
+    text: >-
+      A wall built along Hakata Bay since 1276 keeps the invaders from landing. On 15 August a typhoon
+      strikes the fleet at anchor near Takashima.
+    more: >-
+      Arakawa Hidetoshi first questioned the typhoon story, blaming poor ships and battle losses as
+      well. Divers have found anchors (1994) and a hull with over 2,000 artifacts (from 2000). Conlan
+      showed that the famous bomb picture in the Mōko Shūrai Ekotoba scroll was added in the 18th
+      century.
+    debate:
+      question: How large was the invasion force?
+      positions:
+        - view: The traditional figure is 140,000 soldiers and sailors.
+          sources: [japan]
+        - view: Conlan (2001) argues that it is ten times too high, about 14,000.
+          sources: [conlan-2001, japan]
+        - view: Rossabi agrees it is too high but proposes about 70,000.
+          sources: [rossabi-1988, japan]
+    sources: [japan, conlan-2001]
+    ask:
+      what:
+        distractors:
+          - "Kublai's army takes Hakata after the 1281 landing"
+          - "The 1281 fleet turns back before reaching Japan"
+          - "A Japanese fleet sinks the invaders off Korea"
+      place: {target: invasion-1281}
+
+  - id: bach-dang
+    time: 1288
+    icon: stakes
+    title: Stakes in the river
+    core: Trần Hưng Đạo traps the Yuan fleet on the Bạch Đằng
+    camera: {center: [106.6, 21], zoom: 6}
+    focus: [bach-dang]
+    text: >-
+      He plants stakes in the riverbed, as Ngô Quyền had in 938. As the tide falls, the Yuan ships are
+      caught, and 400 warships are taken.
+    more: >-
+      The fleet's commander was Omar, a Muslim Khwarezmian, not a Mongol. He was captured, and the ship
+      returning him later sank, arranged, it is said, by Hưng Đạo.
+    sources: [bach-dang]
+    ask:
+      what:
+        distractors:
+          - "The Yuan fleet sails up the Bạch Đằng to take Thăng Long"
+          - "A typhoon sinks the Yuan fleet off Vietnam"
+          - "Ngô Quyền defeats the Mongols on the Bạch Đằng"
+      place: {target: bach-dang}
+
+  - id: java
+    time: 1293
+    icon: island
+    title: The expedition to Java
+    core: Raden Wijaya turns the Yuan army against Kediri, then on it
+    camera: {fit: [java-expedition]}
+    focus: [java-expedition]
+    text: >-
+      A Yuan army of 20,000 to 30,000 lands to punish Java. Raden Wijaya allies with it to defeat
+      Kediri, then turns on it. The Yuan withdraw, and his new state, Majapahit, wins.
+    more: >-
+      The commanders were the Han Chinese Shi Bi and Gao Xing and the Uyghur Yighmish. Majapahit is
+      named after the bitter maja fruit. Cœdès (1968) places it among the Indianized states of
+      Southeast Asia.
+    sources: [java, coedes-1968]
+    ask:
+      what:
+        distractors:
+          - "The Yuan conquer Java and found Majapahit"
+          - "Kediri and the Yuan together defeat Raden Wijaya"
+          - "A Yuan fleet is wrecked by a storm off Java"
+      place: {target: java-expedition}
+
+  - id: ghazan
+    time: 1295
+    icon: crescent
+    title: Ghazan's conversion
+    core: Ghazan becomes a Muslim and wins the Ilkhanate
+    camera: {fit: [ilkhanate]}
+    focus: [ilkhanate]
+    text: >-
+      Raised partly by a Buddhist monk, Ghazan converts to Sunni Islam in June 1295. The emir Nawruz
+      had made conversion the price of his help in taking the throne.
+    sources: [ghazan, ilkhanate]
+    ask:
+      what:
+        distractors:
+          - "Ghazan becomes a Buddhist and wins the Ilkhanate"
+          - "The Mamluks conquer the Ilkhanate"
+          - "Ghazan is baptized by Nestorian bishops"
+      place: {target: ilkhanate}
+
+  - id: ozbeg
+    time: 1313
+    icon: crescent
+    title: Islam in the Golden Horde
+    core: Özbeg takes the Golden Horde's throne and turns to Islam
+    camera: {fit: [golden-horde]}
+    focus: [golden-horde]
+    text: >-
+      Russian chronicles record that the new khan "became a Muslim". He may have done so to win the
+      Muslim begs; many Mongol nobles feared they would be held to Islamic law.
+    more: Özbeg rules until 1341.
+    sources: [ozbeg, golden-horde]
+    ask:
+      what:
+        distractors:
+          - "Özbeg converts the Golden Horde to Orthodoxy"
+          - "Özbeg conquers the Ilkhanate and unites the west"
+          - "The Golden Horde splits into the Crimean and Kazan khanates"
+      place: {target: golden-horde}
+
+  - id: rashid
+    time: 1318
+    icon: book
+    title: The historian executed
+    core: Rashid al-Din, author of the Compendium, is executed
+    camera: {center: [47, 37], zoom: 5}
+    focus: [tabriz]
+    text: >-
+      Born into a Persian Jewish family, the vizier wrote the Compendium of Chronicles, a history of
+      the Mongols and the world, from 1307 to 1316. Accused of poisoning Öljaitü, he is executed on
+      13 July 1318.
+    more: >-
+      His foundation outside Tabriz, the Rab'-e Rashidi, housed a scriptorium for copying his work.
+      His enemies at court kept pointing to his Jewish origins.
+    sources: [rashid, rab-e-rashidi, abu-said]
+    ask:
+      what:
+        distractors:
+          - "Rashid al-Din completes the Compendium in Baghdad"
+          - "Juvayni is executed for poisoning the Ilkhan"
+          - "Rashid al-Din founds a scriptorium in Qazvin"
+      place: {target: tabriz}
+
+  - id: abu-said
+    time: 1335
+    icon: broken
+    title: The Ilkhanate falls apart
+    core: Abu Sa'id dies and the Ilkhanate breaks up
+    camera: {fit: [ilkhanate, golden-horde]}
+    focus: [ilkhanate]
+    text: >-
+      Marching to meet another invasion by Özbeg, Abu Sa'id dies in Karabakh at the end of November
+      1335. After his death, the Ilkhanate disintegrates.
+    sources: [abu-said, ilkhanate]
+    ask:
+      what:
+        distractors:
+          - "Özbeg conquers the Ilkhanate and annexes Persia"
+          - "Abu Sa'id is killed by the Mamluks at Baghdad"
+          - "The Ilkhanate is united with the Chagatai Khanate"
+      place: {target: ilkhanate}
+
+  - id: caffa
+    time: 1346
+    icon: plague
+    title: Plague at Caffa
+    core: Plague breaks out in Jani Beg's army besieging Caffa
+    camera: {fit: [plague-route]}
+    focus: [caffa, plague-route]
+    text: >-
+      The Golden Horde besieges the Genoese port. Plague strikes the besiegers, and from the Black
+      Sea it reaches Europe within two years.
+    more: >-
+      Spyrou and colleagues (2022) trace the strain to the Tian Shan: ancient DNA from victims near
+      Lake Issyk-Kul, whose gravestones of 1338–1339 name a pestilence. John Norris reads Issyk-Kul
+      as a small, sporadic outbreak.
+    debate:
+      question: Did the besiegers throw plague corpses into Caffa?
+      positions:
+        - view: >-
+            Wheelis (2002) finds the story plausible and the best explanation of how plague entered
+            the city, though Caffa mattered little for its spread to Europe.
+          sources: [wheelis-2002]
+        - view: >-
+            It rests on one account, by Gabriele de' Mussi, who was not there. Barker (2021) argues
+            that relying on it has misled scholars; plague most likely came in from the harbour.
+          sources: [barker-2021, caffa]
+    sources: [caffa, black-death, spyrou-2022]
+    ask:
+      what:
+        distractors:
+          - "Genoa conquers the Golden Horde's port of Caffa"
+          - "The Black Death reaches China from Caffa"
+          - "The siege of Caffa ends with the city taken"
+      place: {target: caffa}
+
+  - id: red-turbans
+    time: 1351
+    icon: headband
+    title: The Red Turbans
+    core: Workers on the Yellow River dikes join the Red Turbans
+    camera: {fit: [yuan-dynasty]}
+    focus: [yellow-river-works, yuan-dynasty]
+    text: >-
+      The chancellor Toqto'a mobilizes 150,000 workers to rechannel the Yellow River. Han Shantong and
+      Liu Futong recruit among them, and the rebellion spreads.
+    more: >-
+      Toqto'a nearly took the rebel stronghold of Gaoyou in 1354, and was dismissed on the brink of
+      success. The articles disagree on the workforce: 150,000 workers and 20,000 soldiers, or
+      200,000.
+    sources: [red-turbans, toqtoa]
+    ask:
+      what:
+        distractors:
+          - "A Yellow River flood destroys the Yuan capital"
+          - "Toqto'a crushes the Red Turbans at Gaoyou"
+          - "Ming troops take the Yellow River from the Yuan"
+      place: {target: yellow-river-works}
+
+  - id: dadu
+    time: 1368
+    icon: exit
+    title: Back to the steppe
+    core: Toghon Temür leaves Khanbaliq for the steppe
+    camera: {fit: [yuan-dynasty]}
+    focus: [khanbaliq, yuan-dynasty]
+    text: >-
+      When the Ming take Khanbaliq, the last Yuan emperor in China retreats to Mongolia and dies at
+      Yingchang in 1370. The Yuan court lives on in the north.
+    more: >-
+      The Northern Yuan kept the dynastic name "Great Yuan" until 1388.
+    sources: [toghon-temur, northern-yuan, yuan]
+    ask:
+      what:
+        distractors:
+          - "Toghon Temür surrenders Khanbaliq and is executed"
+          - "The Yuan court flees to Karakorum and ends the dynasty"
+          - "The Ming capture the last Yuan emperor at Khanbaliq"
+      place: {target: yuan-dynasty}
+
+  - id: kulikovo
+    time: 1380
+    icon: shield
+    title: Two ends of an empire
+    core: Muscovy defeats Mamai at Kulikovo; the Ming sack Karakorum
+    camera: {fit: [golden-horde]}
+    focus: [kulikovo, golden-horde]
+    text: >-
+      On 8 September 1380 Dmitry of Moscow defeats Mamai, a warlord who was not of Genghis's line. The
+      same year Ming armies sack Karakorum, before they are forced to withdraw.
+    debate:
+      question: How large was the Russian army?
+      positions:
+        - view: The chronicles give 150,000 to 200,000, a figure now called completely unreliable.
+          sources: [kulikovo]
+        - view: The archaeologist Dvurechensky estimates 6,000 to 7,000 warriors.
+          sources: [kulikovo]
+    sources: [kulikovo, northern-yuan]
+    ask:
+      what:
+        distractors:
+          - "Muscovy ends the rule of the Golden Horde at Kulikovo"
+          - "Mamai's Horde destroys Moscow at Kulikovo"
+          - "Timur defeats the Golden Horde at Kulikovo"
+      place: {target: kulikovo}

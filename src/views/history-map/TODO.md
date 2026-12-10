@@ -37,7 +37,7 @@ These are the things left out of the MVP described in [history-maps.md](history-
 
 ## Lessons
 
-Written so far: `mongol-empire`, `hanse`, `history-of-computing` (its network stays clear of the antimeridian, so transpacific cables wait for antimeridian support) and `india-colonial` (multipart realms and princely states as holes; contested death tolls as attributed ranges) and `viet-nam` (a three-millennium span from Đông Sơn to Đổi Mới; realms that split and reunify).
+Written so far: `mongol-empire`, `mongol-empire-expert` (lesser-known turns and the debates about them, citing scholarly works directly, with a claim ledger), `hanse`, `history-of-computing` (its network stays clear of the antimeridian, so transpacific cables wait for antimeridian support) and `india-colonial` (multipart realms and princely states as holes; contested death tolls as attributed ranges) and `viet-nam` (a three-millennium span from Đông Sơn to Đổi Mới; realms that split and reunify).
 
 Candidates, with what each one tests:
 

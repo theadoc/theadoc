@@ -1,0 +1,8 @@
+title: "The Mongol Empire: Expert"
+kind: history-lesson
+source: Hand-authored rough shapes and texts, citing pinned Wikipedia revisions and scholarly works (see sources.md)
+license: CC BY-SA 4.0
+licenseUrl: https://creativecommons.org/licenses/by-sa/4.0/
+notice: Shapes and many sites are deliberately approximate. Texts summarize the cited Wikipedia articles; debates attribute each position to its source.
+derive: derive.mjs
+drawing: "M9 35 H39 M12 35 V29 L24 17 L36 29 V35 M9 29 H39 M24 17 V9 Q31 6 36 10 M6 12 h6 M6 16 h4 M6 20 h6"     # the choice card's picture: SVG path data on a 48 × 48 canvas

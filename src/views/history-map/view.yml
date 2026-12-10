@@ -9,7 +9,7 @@ datasets:
   lesson:
     kind: history-lesson
     label: Story
-    options: [mongol-empire, hanse, history-of-computing, india-colonial, viet-nam]
+    options: [mongol-empire, mongol-empire-expert, hanse, history-of-computing, india-colonial, viet-nam]
   base:
     kind: physical-map
     label: Base map
