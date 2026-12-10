@@ -27,7 +27,7 @@ import { createOrdering } from './sortable.mjs';
  * @typedef {{ id: string, time: number, precision: 'year' | 'decade' | 'century', title: string, core: string, text: string,
  *   more?: string, debate?: { question: string, positions: { view: string, sources: string[] }[] }, icon?: string, focus: string[], sources: string[], camera: { fit?: string[], center?: [number, number], zoom?: number },
  *   ask: { what?: { distractors: string[] }, place?: { target: string } } }} Stop
- * @typedef {{ name: string, primaryUrl: string, urls?: Record<string, string>, scholarly?: boolean }} Source
+ * @typedef {{ name: string, short: string, primaryUrl: string, urls?: Record<string, string>, scholarly?: boolean }} Source
  * @typedef {{ title: string, topic: string, domain: [number, number], reviewed: boolean, layers: Record<string, string>,
  *   sources: Record<string, Source>, icons: Record<string, { paths: string[] }>, entities: Record<string, Entity>, stops: Stop[] }} Lesson
  * @typedef {{ lon: number, lat: number, k: number }} Camera
@@ -779,8 +779,13 @@ function showStop(index, animate = true) {
   ui.debateQuestion.textContent = debate?.question ?? '';
   ui.debatePositions.replaceChildren(...(debate?.positions ?? []).map(position => {
     const item = document.createElement('li');
-    const by = position.sources.map(key => /** @type {Lesson} */ (lesson).sources[key].name).join('; ');
-    item.append(position.view, ' ', Object.assign(document.createElement('cite'), { textContent: `(${by})` }));
+    const cite = document.createElement('cite');
+    position.sources.forEach((key, i) => {
+      const source = /** @type {Lesson} */ (lesson).sources[key];
+      cite.append(i ? '; ' : '(', Object.assign(document.createElement('a'), { href: source.primaryUrl, textContent: source.short, title: source.name, target: '_blank', rel: 'noopener' }));
+    });
+    cite.append(')');
+    item.append(position.view, ' ', cite);
     return item;
   }));
   ui.sourceList.replaceChildren(...stop.sources.map(key => {

@@ -28,7 +28,7 @@ test('the Mongol lesson normalizes, and every entity cites a pinned source', () 
 });
 
 const stories = {};
-for (const id of ['mongol-empire', 'hanse', 'history-of-computing', 'india-colonial', 'viet-nam']) {
+for (const id of ['mongol-empire', 'mongol-empire-expert', 'hanse', 'history-of-computing', 'india-colonial', 'viet-nam']) {
   stories[id] = normalizeLesson(parse(await readFile(new URL(`../src/datasets/${id}/lesson.yml`, import.meta.url), 'utf8')));
 }
 
@@ -98,7 +98,7 @@ test('scholarly works and debates normalize, and stories citing works keep a cla
   copy.sources.book = { work: { author: 'Jackson', year: 2005, title: 'The Mongols and the West', openlibrary: 'OL1M' } };
   copy.stops[3].debate = { question: 'Why did they withdraw?', positions: [{ view: 'A', sources: ['pow'] }, { view: 'B', sources: ['book', 'europe'] }] };
   const story = normalizeLesson(copy);
-  assert.deepEqual(story.sources.pow, { name: 'Pow (2017), Deus Mongolorum, Some Journal', primaryUrl: 'https://doi.org/10.1000/xyz', scholarly: true });
+  assert.deepEqual(story.sources.pow, { name: 'Pow (2017), Deus Mongolorum, Some Journal', short: 'Pow 2017', primaryUrl: 'https://doi.org/10.1000/xyz', scholarly: true });
   assert.equal(story.sources.book.primaryUrl, 'https://openlibrary.org/books/OL1M');
   assert.equal(story.stops[3].debate.positions[1].sources[0], 'book');
   for (const [id, published] of Object.entries(stories)) {

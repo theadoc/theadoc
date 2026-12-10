@@ -82,7 +82,7 @@ const citation = ({ author, year: published, title, in: venue }) => `${author} (
 /**
  * A Wikipedia revision becomes a permanent link, with the live page and an
  * archive as alternatives. A scholarly work gives author, year, title, an
- * optional venue (`in`), and a DOI or an Open Library edition; it is cited
+ * optional venue (`in`), an optional `short` name for attributions, and a DOI or an Open Library edition; it is cited
  * directly, so its story keeps a claim ledger (see README).
  */
 function source(key, { name, revision, primaryUrl, urls, work }) {
@@ -90,13 +90,16 @@ function source(key, { name, revision, primaryUrl, urls, work }) {
     const { author, year: published, title, doi, openlibrary } = work ?? {};
     if (!text(author) || !year(published) || !text(title)) throw new Error(`Source ${key} needs a work with author, year and title`);
     if (work.in !== undefined && !text(work.in)) throw new Error(`Source ${key} has an empty in`);
-    if (Object.keys(work).some(field => !['author', 'year', 'title', 'in', 'doi', 'openlibrary'].includes(field))) throw new Error(`Source ${key} has an unknown work field`);
+    if (work.short !== undefined && !text(work.short)) throw new Error(`Source ${key} has an empty short`);
+    if (Object.keys(work).some(field => !['author', 'year', 'title', 'in', 'doi', 'openlibrary', 'short'].includes(field))) throw new Error(`Source ${key} has an unknown work field`);
     if ((doi === undefined) === (openlibrary === undefined)) throw new Error(`Source ${key} needs exactly one of doi or openlibrary`);
     if (doi !== undefined && !/^10\.\d{4,9}\/\S+$/.test(doi)) throw new Error(`Source ${key} has an invalid doi`);
     if (openlibrary !== undefined && !/^OL\d+[MW]$/.test(openlibrary)) throw new Error(`Source ${key} needs an Open Library edition or work id such as OL123M`);
     if (name !== undefined || revision !== undefined || primaryUrl !== undefined) throw new Error(`Source ${key}: a work derives its name and link`);
     return {
       name: citation(work),
+      // Debates attribute positions briefly: the family name and year.
+      short: `${work.short ?? author.trim().split(/\s+/).at(-1)} ${published}`,
       primaryUrl: doi ? `https://doi.org/${doi}` : `https://openlibrary.org/${openlibrary.endsWith('W') ? 'works' : 'books'}/${openlibrary}`,
       scholarly: true,
       ...(urls ? { urls } : {}),
@@ -109,12 +112,13 @@ function source(key, { name, revision, primaryUrl, urls, work }) {
     const page = `https://en.wikipedia.org/wiki/${encodeURIComponent(title)}`;
     return {
       name,
+      short: 'Wikipedia',
       primaryUrl: `https://en.wikipedia.org/w/index.php?title=${encodeURIComponent(title)}&oldid=${oldid}`,
       urls: { current: page, archive: `https://web.archive.org/web/2026/${page}` },
     };
   }
   if (typeof primaryUrl !== 'string' || !/^https?:\/\/\S+$/.test(primaryUrl)) throw new Error(`Source ${key} needs a revision or primaryUrl`);
-  return { name, primaryUrl, ...(urls ? { urls } : {}) };
+  return { name, short: name.replace(/^Wikipedia: .*/, 'Wikipedia'), primaryUrl, ...(urls ? { urls } : {}) };
 }
 
 /** @param {any} raw */
