@@ -69,6 +69,9 @@ button:enabled:hover, summary:hover { background-color: #f0e8da; }
 #stop-deeper p { margin: .35rem 0 0; line-height: 1.45; }
 #stop-more:empty { display: none; }
 .deeper-label { font-weight: 600; }
+#debate-positions { margin: .2rem 0 0; padding: 0; list-style: none; display: grid; gap: .35rem; }
+#debate-positions li { border-left: 2px solid var(--accent); padding-left: .5rem; line-height: 1.45; }
+#debate-positions cite { font-style: normal; color: var(--accent); }
 #source-list { margin: .2rem 0 0; padding-left: 1.1rem; }
 #source-list a { color: var(--accent); }
 #back-to-stop { justify-self: start; }

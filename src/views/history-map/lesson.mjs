@@ -76,8 +76,32 @@ function validIconPath(d) {
   return true;
 }
 
-/** A Wikipedia revision becomes a permanent link, with the live page and an archive as alternatives. */
-function source(key, { name, revision, primaryUrl, urls }) {
+/** A scholarly work's citation line: "Pow (2017), Deus Mongolorum …, Journal". */
+const citation = ({ author, year: published, title, in: venue }) => `${author} (${published}), ${title}${venue ? `, ${venue}` : ''}`;
+
+/**
+ * A Wikipedia revision becomes a permanent link, with the live page and an
+ * archive as alternatives. A scholarly work gives author, year, title, an
+ * optional venue (`in`), and a DOI or an Open Library edition; it is cited
+ * directly, so its story keeps a claim ledger (see README).
+ */
+function source(key, { name, revision, primaryUrl, urls, work }) {
+  if (work !== undefined) {
+    const { author, year: published, title, doi, openlibrary } = work ?? {};
+    if (!text(author) || !year(published) || !text(title)) throw new Error(`Source ${key} needs a work with author, year and title`);
+    if (work.in !== undefined && !text(work.in)) throw new Error(`Source ${key} has an empty in`);
+    if (Object.keys(work).some(field => !['author', 'year', 'title', 'in', 'doi', 'openlibrary'].includes(field))) throw new Error(`Source ${key} has an unknown work field`);
+    if ((doi === undefined) === (openlibrary === undefined)) throw new Error(`Source ${key} needs exactly one of doi or openlibrary`);
+    if (doi !== undefined && !/^10\.\d{4,9}\/\S+$/.test(doi)) throw new Error(`Source ${key} has an invalid doi`);
+    if (openlibrary !== undefined && !/^OL\d+[MW]$/.test(openlibrary)) throw new Error(`Source ${key} needs an Open Library edition or work id such as OL123M`);
+    if (name !== undefined || revision !== undefined || primaryUrl !== undefined) throw new Error(`Source ${key}: a work derives its name and link`);
+    return {
+      name: citation(work),
+      primaryUrl: doi ? `https://doi.org/${doi}` : `https://openlibrary.org/${openlibrary.endsWith('W') ? 'works' : 'books'}/${openlibrary}`,
+      scholarly: true,
+      ...(urls ? { urls } : {}),
+    };
+  }
   if (!text(name)) throw new Error(`Source ${key} needs a name`);
   if (revision) {
     const [title, oldid] = revision;
@@ -193,6 +217,17 @@ export function normalizeLesson(raw) {
     if (stop.icon !== undefined && !Object.hasOwn(icons, stop.icon)) fail(`${where} uses unknown icon ${stop.icon}`);
     const precision = stop.precision ?? 'year';
     if (!precisions.includes(precision)) fail(`${where} needs a precision of ${precisions.join(', ')}`);
+    // A debate sets attributed positions side by side: a question and at
+    // least two positions, each citing at least one declared source.
+    let debate;
+    if (stop.debate !== undefined) {
+      const { question, positions } = stop.debate ?? {};
+      if (!text(question) || !Array.isArray(positions) || positions.length < 2
+          || !positions.every(position => text(position?.view) && knownSources(position.sources))) {
+        fail(`${where} needs a debate with a question and at least two positions, each with a view and declared sources`);
+      }
+      debate = { question: question.trim(), positions: positions.map(({ view, sources: by }) => ({ view: view.trim(), sources: by })) };
+    }
     /** @type {{ what?: { distractors: string[] }, place?: { target: string } }} */
     const ask = {};
     for (const [type, options] of Object.entries(stop.ask ?? {})) {
@@ -217,7 +252,7 @@ export function normalizeLesson(raw) {
     }
     return {
       id: stop.id, time: stop.time, precision, title: stop.title, core: stop.core.trim(), text: stop.text.trim(),
-      ...(stop.more ? { more: stop.more.trim() } : {}), ...(stop.icon ? { icon: stop.icon } : {}),
+      ...(stop.more ? { more: stop.more.trim() } : {}), ...(stop.icon ? { icon: stop.icon } : {}), ...(debate ? { debate } : {}),
       focus: stop.focus, camera, sources: stop.sources, ask,
     };
   });

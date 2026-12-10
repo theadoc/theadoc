@@ -45,6 +45,9 @@ test('every published story normalizes with cited, pinned sources and full exerc
       assert.ok(stop.icon && story.icons[stop.icon], `${id}/${stop.id} has an icon`);
       assert.ok(stop.ask.what, `${id}/${stop.id} asks what happened`);
     }
+    for (const stop of story.stops) {
+      for (const position of stop.debate?.positions ?? []) assert.ok(position.sources.length, `${id}/${stop.id} attributes each position`);
+    }
     const modes = new Set(story.stops.map(stop => placeMode(stop, story.entities)).filter(Boolean));
     assert.deepEqual([...modes].sort(), ['point', 'region', 'route'], `${id} offers every place mode`);
   }
@@ -76,11 +79,33 @@ test('lesson authoring mistakes are rejected', () => {
     [l => { l.stops[0].core = 'Temüjin is proclaimed Genghis Khan.'; }, /core line/],
     [l => { l.stops[0].core = 'x'.repeat(CORE_MAX + 1); }, /core line/],
     [l => { l.stops[0].more = ' '; }, /empty more/],
+    [l => { l.stops[0].debate = { question: 'Why?', positions: [{ view: 'A', sources: ['mongol-empire'] }] }; }, /debate/],
+    [l => { l.stops[0].debate = { question: 'Why?', positions: [{ view: 'A', sources: ['mongol-empire'] }, { view: 'B', sources: [] }] }; }, /debate/],
+    [l => { l.sources.pow = { work: { author: 'Pow', year: 2017, title: 'T' } }; }, /exactly one of doi or openlibrary/],
+    [l => { l.sources.pow = { work: { author: 'Pow', year: 2017, title: 'T', doi: 'x' } }; }, /invalid doi/],
+    [l => { l.sources.pow = { name: 'Pow', work: { author: 'Pow', year: 2017, title: 'T', doi: '10.1000/x' } }; }, /derives its name/],
   ];
   for (const [modify, error] of broken) {
     const copy = structuredClone(raw);
     modify(copy);
     assert.throws(() => normalizeLesson(copy), error);
+  }
+});
+
+test('scholarly works and debates normalize, and stories citing works keep a claim ledger', async () => {
+  const copy = structuredClone(raw);
+  copy.sources.pow = { work: { author: 'Pow', year: 2017, title: 'Deus Mongolorum', in: 'Some Journal', doi: '10.1000/xyz' } };
+  copy.sources.book = { work: { author: 'Jackson', year: 2005, title: 'The Mongols and the West', openlibrary: 'OL1M' } };
+  copy.stops[3].debate = { question: 'Why did they withdraw?', positions: [{ view: 'A', sources: ['pow'] }, { view: 'B', sources: ['book', 'europe'] }] };
+  const story = normalizeLesson(copy);
+  assert.deepEqual(story.sources.pow, { name: 'Pow (2017), Deus Mongolorum, Some Journal', primaryUrl: 'https://doi.org/10.1000/xyz', scholarly: true });
+  assert.equal(story.sources.book.primaryUrl, 'https://openlibrary.org/books/OL1M');
+  assert.equal(story.stops[3].debate.positions[1].sources[0], 'book');
+  for (const [id, published] of Object.entries(stories)) {
+    const works = Object.keys(published.sources).filter(key => published.sources[key].scholarly);
+    if (!works.length) continue;
+    const ledger = await readFile(new URL(`../src/datasets/${id}/sources.md`, import.meta.url), 'utf8');
+    for (const key of works) assert.ok(ledger.includes(`*${key}*`), `${id}: the claim ledger quotes ${key}`);
   }
 });
 

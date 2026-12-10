@@ -25,9 +25,9 @@ import { createOrdering } from './sortable.mjs';
  *   tier: string, sources: string[], labelAnchor?: [number, number], keyframes?: [number, Record<string, { outer: number[][], holes?: Record<string, number[][]> }>][],
  *   splitFrom?: string, at?: [number, number], radius?: number, path?: (string | [number, number])[], directed?: boolean }} Entity
  * @typedef {{ id: string, time: number, precision: 'year' | 'decade' | 'century', title: string, core: string, text: string,
- *   more?: string, icon?: string, focus: string[], sources: string[], camera: { fit?: string[], center?: [number, number], zoom?: number },
+ *   more?: string, debate?: { question: string, positions: { view: string, sources: string[] }[] }, icon?: string, focus: string[], sources: string[], camera: { fit?: string[], center?: [number, number], zoom?: number },
  *   ask: { what?: { distractors: string[] }, place?: { target: string } } }} Stop
- * @typedef {{ name: string, primaryUrl: string, urls?: Record<string, string> }} Source
+ * @typedef {{ name: string, primaryUrl: string, urls?: Record<string, string>, scholarly?: boolean }} Source
  * @typedef {{ title: string, topic: string, domain: [number, number], reviewed: boolean, layers: Record<string, string>,
  *   sources: Record<string, Source>, icons: Record<string, { paths: string[] }>, entities: Record<string, Entity>, stops: Stop[] }} Lesson
  * @typedef {{ lon: number, lat: number, k: number }} Camera
@@ -55,7 +55,7 @@ const leaderLayer = overlay.append('g');
 const ui = {
   explore: node('explore'), practice: node('practice'), toggle: /** @type {HTMLButtonElement} */ (node('practice-toggle')),
   layerList: node('layer-list'), stopYear: node('stop-year'), stopCount: node('stop-count'), stopCore: node('stop-core'),
-  stopText: node('stop-text'), stopMore: node('stop-more'), deeper: /** @type {HTMLDetailsElement} */ (node('stop-deeper')),
+  stopText: node('stop-text'), stopMore: node('stop-more'), debate: node('stop-debate'), debateQuestion: node('debate-question'), debatePositions: node('debate-positions'), deeper: /** @type {HTMLDetailsElement} */ (node('stop-deeper')),
   sourceList: node('source-list'), callouts: node('callouts'), toolbar: node('toolbar'),
   draftNote: node('draft-note'), panel: node('panel'), prev: /** @type {HTMLButtonElement} */ (node('prev')), next: /** @type {HTMLButtonElement} */ (node('next')),
   back: /** @type {HTMLButtonElement} */ (node('back-to-stop')), year: node('year'), timeline: node('timeline'), pins: node('pins'), track: node('track'),
@@ -774,6 +774,15 @@ function showStop(index, animate = true) {
   ui.stopText.textContent = stop.text;
   ui.stopMore.textContent = stop.more ?? '';
   ui.deeper.open = false;
+  const debate = stop.debate;
+  ui.debate.hidden = !debate;
+  ui.debateQuestion.textContent = debate?.question ?? '';
+  ui.debatePositions.replaceChildren(...(debate?.positions ?? []).map(position => {
+    const item = document.createElement('li');
+    const by = position.sources.map(key => /** @type {Lesson} */ (lesson).sources[key].name).join('; ');
+    item.append(position.view, ' ', Object.assign(document.createElement('cite'), { textContent: `(${by})` }));
+    return item;
+  }));
   ui.sourceList.replaceChildren(...stop.sources.map(key => {
     const source = /** @type {Lesson} */ (lesson).sources[key];
     const item = document.createElement('li');

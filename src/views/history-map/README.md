@@ -139,8 +139,27 @@ Every entity has a `tier`:
 - **Names:** use the name of the period, with the modern name in parentheses where it helps, such as "Khanbaliq (Beijing)". Choose one rule per lesson.
 - **Sources:** every entity and every stop cites at least one source. A Wikipedia source is written as `revision: [Title, oldid]` and becomes an artifact with a `primaryUrl` to that exact revision. Its `urls` are the live page and an archive copy. Other sources give `primaryUrl` and optional labelled `urls`. Source names identify artifacts across theadoc apps, so keep them stable.
 - **Revision ids:** look them up with the MediaWiki API (`action=query&prop=revisions&rvprop=ids`).
-- **Scholarly works** may back contested figures, such as famine or war deaths. Cite one only where the pinned Wikipedia revision cites it for that figure. Give its `primaryUrl` as a DOI (`https://doi.org/…`) or, for a book without one, its Open Library record, and check the details there. Name the author in the text: "Dyson (2018) judges …".
+- **Scholarly works** are declared as a `work` and cited directly, without going through Wikipedia. A work gives `author`, `year`, `title`, an optional venue `in`, and exactly one of `doi` or `openlibrary` (an edition id such as `OL123M`, or a work id ending in `W`). Its name and link are derived from these: "Pow (2017), Title, Journal". Check the details on Crossref or Open Library. Name the author in the text: "Dyson (2018) judges …". A story that cites a work must keep a claim ledger that quotes or closely paraphrases the passage behind each claim under the work's key, written as `*key*`. The test checks this. Older stories still declare works as `name` plus a DOI `primaryUrl`. Those cite a work only where the pinned Wikipedia revision does.
+
+  ```yaml
+  pow-2017:
+    work: { author: Stephen Pow, year: 2017, title: "…", in: "…", doi: 10.xxxx/… }
+  ```
 - **Claim ledger:** a story may keep a `sources.md` next to `lesson.yml` that quotes, for every claim, the passage of its source that supports it. The derive step packs only `lesson.json`. See `india-colonial`.
+
+## Debates
+
+A stop can set attributed positions side by side, where the disagreement is the point rather than a footnote. The positions appear under **Go deeper**, each followed by its sources. A debate needs a question and at least two positions, and every position cites at least one declared source. Debates are never practised. Keep the `core` line to what the positions agree on.
+
+```yaml
+debate:
+  question: Why did the Mongols leave Hungary in 1242?
+  positions:
+    - view: News of Ögedei's death called the princes home for the succession.
+      sources: [europe]
+    - view: A cold, wet spring flooded the plain and cut grazing for the horses.
+      sources: [buntgen-2016]
+```
 
 ## Authoring checklist
 
