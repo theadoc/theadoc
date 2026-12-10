@@ -3,3 +3,5 @@
 
 export { angle, distanceKm, EARTH_KM } from './sphere.mjs';
 export { createBaseMap } from './base-map.mjs';
+export { pointInRing, pointInRings, regionScore, regionScoreText, ringsOverlap } from './region-score.mjs';
+export { captureStroke } from './stroke.mjs';

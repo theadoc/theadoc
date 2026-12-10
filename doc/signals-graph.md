@@ -105,18 +105,18 @@ Values: Wikidata item ID of a place (country, city or capital), e.g. Q36 for Pol
 
 Views report their manifest `tags` as `topic:` refs. Topics shared by several views:
 
-- `topic:languages`: minimal-pairs-practice, tatoeba-reading, photo-reading, tprboard, typing-practice
-- `topic:geography`: world-map, history-map, city-map, flags-practice
+- `topic:languages`: region-sketch, minimal-pairs-practice, tatoeba-reading, photo-reading, tprboard, typing-practice
+- `topic:geography`: world-map, history-map, region-sketch, city-map, flags-practice
+- `topic:maps`: world-map, history-map, region-sketch, city-map
 - `topic:vocabulary`: tatoeba-reading, photo-reading, tprboard, typing-practice
-- `topic:maps`: world-map, history-map, city-map
 - `topic:mathematics`: rounding, matrix-multiplication, wave-reading
 - `topic:countries`: world-map, flags-practice
 - `topic:reading`: tatoeba-reading, photo-reading
 
 Topics that appear together in more than one view:
 
+- `topic:geography` with `topic:maps`: 4 views
 - `topic:languages` with `topic:vocabulary`: 4 views
-- `topic:geography` with `topic:maps`: 3 views
 - `topic:countries` with `topic:geography`: 2 views
 - `topic:languages` with `topic:reading`: 2 views
 - `topic:reading` with `topic:vocabulary`: 2 views

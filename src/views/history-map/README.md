@@ -119,9 +119,9 @@ Facts: what happened and where is `history-map/<story>/<stop>` (the what and pla
 
 ### Sketch scoring
 
-Scores are first guesses, kept together in `SKETCH` in `geometry.mjs` so they can be tuned after user tests:
+Region Sketch and History Map share region scoring in `theadoc/globe`. Route tolerances live in `SKETCH` in `geometry.mjs`.
 
-- **Regions** score by overlap with the target ring at the stop's time (IoU). Half credit comes at an IoU of 0.3, full credit at 0.6. Coverage (the share of the target that the sketch covers) is reported too.
+- **Regions** compare the sketch and the target at the stop's time. Overlap (intersection over union) contributes 70%, size (the smaller area divided by the larger) contributes 15%, and shape (overlap after centering and rescaling both outlines) contributes 15%. Below 30% overlap, the total is reduced in proportion to overlap. The result shows all three component percentages.
 - **Routes** score by the discrete Fréchet distance to the route, which respects the order of points along both lines. Half credit comes at 15% of the route's length, and at least 120 km. Undirected routes may be drawn either way.
 - **Points** score by distance. Half credit comes at max(150 km, 3 × radius).
 

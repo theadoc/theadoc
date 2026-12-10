@@ -1,0 +1,24 @@
+order: 11
+title: Region Sketch
+description: Study a few regions on the map, then sketch them from memory. Earlier sketches return for spaced review.
+tags: [geography, maps, languages]
+sizing: viewport
+libraries: [d3, theadoc/globe, theadoc/srs]
+datasets:
+  topic:
+    kind: region-sketch
+    label: Topic
+    options: [india-regions, europe-regional-languages]
+  base:
+    kind: physical-map
+    label: Base map
+    options: [world-physical]
+  borders:
+    kind: country-map
+    label: Borders
+    options: [world-countries]
+source: Geometry from Natural Earth. Each language includes its own reference.
+media: false
+setup: none
+settings: none
+previewReady: "#study-list button"

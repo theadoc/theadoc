@@ -2,7 +2,8 @@
 // A smooth curve runs through the anchors as cubic Béziers (uniform
 // Catmull-Rom), and everything downstream works on flattened polylines.
 
-import { distanceKm } from 'theadoc/globe';
+import { distanceKm, pointInRing, pointInRings, ringsOverlap } from 'theadoc/globe';
+export { pointInRing, pointInRings, regionScore, ringsOverlap } from 'theadoc/globe';
 
 export const RING_POINTS = 128;
 export const SPLIT_YEARS = 5;
@@ -183,9 +184,6 @@ export const liveShape = shape => shape
   .filter(part => !collapsed(part[0]))
   .map(([outer, ...holes]) => [outer, ...holes.filter(hole => !collapsed(hole))]);
 
-/** Even-odd containment over all rings of a shape. @param {Point} point @param {Point[][]} rings */
-export const pointInRings = (point, rings) => rings.reduce((inside, ring) => pointInRing(point, ring) !== inside, false);
-
 /** The label point of a shape: inside its largest part, clear of that part's holes. @param {Shape} shape */
 export function shapeLabelPoint(shape) {
   const parts = liveShape(shape);
@@ -253,17 +251,6 @@ export const visibleAt = (/** @type {{ visible: [number, number] }} */ shape, /*
 /** Line anchors with point references resolved. @param {(string | Point)[]} path @param {Record<string, any>} entities @returns {Point[]} */
 export const resolvePath = (path, entities) => path.map(anchor => typeof anchor === 'string' ? entities[anchor].at : anchor);
 
-/** @param {Point} point @param {Point[]} ring */
-export function pointInRing([x, y], ring) {
-  let inside = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi, yi] = ring[i];
-    const [xj, yj] = ring[j];
-    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
-}
-
 const distanceToSegment = (/** @type {Point} */ [x, y], /** @type {Point} */ [x0, y0], /** @type {Point} */ [x1, y1]) => {
   const dx = x1 - x0, dy = y1 - y0;
   const t = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy || 1)));
@@ -309,31 +296,6 @@ export function closedDashes(length, period = 16, minimum = 4) {
 /** Grid cells inside a, b, both and either, rasterised over both rings. @param {Point[]} a @param {Point[]} b */
 export const ringOverlap = (a, b, grid = 64) => ringsOverlap([a], [b], grid);
 
-/**
- * Grid cells inside a, b, both and either, where a and b are sets of rings read
- * even-odd, so parts add and holes subtract.
- * @param {Point[][]} a @param {Point[][]} b
- */
-export function ringsOverlap(a, b, grid = 64) {
-  const all = [...a.flat(), ...b.flat()];
-  const xs = all.map(p => p[0]);
-  const ys = all.map(p => p[1]);
-  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const cells = { a: 0, b: 0, both: 0, either: 0 };
-  for (let i = 0; i < grid; i++) {
-    for (let j = 0; j < grid; j++) {
-      const point = [x0 + (x1 - x0) * (i + 0.5) / grid, y0 + (y1 - y0) * (j + 0.5) / grid];
-      const inA = pointInRings(point, a);
-      const inB = pointInRings(point, b);
-      if (inA) cells.a++;
-      if (inB) cells.b++;
-      if (inA && inB) cells.both++;
-      if (inA || inB) cells.either++;
-    }
-  }
-  return cells;
-}
-
 /** Intersection over union of two rings, rasterised onto a grid over both. @param {Point[]} a @param {Point[]} b */
 export function ringIoU(a, b, grid = 64) {
   const { both, either } = ringOverlap(a, b, grid);
@@ -345,13 +307,10 @@ export const toleranceScore = (/** @type {number} */ error, /** @type {number} *
 
 // --- Sketch exercises ---------------------------------------------------------
 // Learners sketch a region or a route; these scores are first guesses, kept in
-// one place so they can be tuned after user tests. Regions compare by overlap
-// (IoU). Routes compare by the discrete Fréchet distance, which respects the
-// order of points along both lines, unlike an overlap or Hausdorff measure.
+// one place so they can be tuned after user tests. Routes compare by the
+// discrete Fréchet distance, which respects the order of points along both lines.
 
 export const SKETCH = {
-  /** IoU that earns half credit; twice this earns full credit. */
-  regionHalfIoU: 0.3,
   /** Route offset that earns half credit: this share of the route's length… */
   routeHalfShare: 0.15,
   /** …but never less than this many km, so short routes stay fair. */
@@ -417,18 +376,4 @@ export function routeScore(drawn, target, directed = false) {
   const total = lengthKm(target);
   const half = Math.max(SKETCH.routeHalfKm, total * SKETCH.routeHalfShare);
   return { score: toleranceScore(offsetKm, half), offsetKm, coverage: total ? Math.min(1, lengthKm(drawn) / total) : 0 };
-}
-
-/**
- * Scores a drawn region against the target's rings (outer rings and holes,
- * read even-odd). `coverage` is the share of the target the drawing covers,
- * `iou` the overlap of both.
- * @param {Point[]} drawn @param {Point[][]} target
- * @returns {{ score: number, iou: number, coverage: number }}
- */
-export function regionScore(drawn, target) {
-  if (drawn.length < 3) return { score: 0, iou: 0, coverage: 0 };
-  const cells = ringsOverlap([drawn], target);
-  const iou = cells.either ? cells.both / cells.either : 0;
-  return { score: Math.min(1, iou / (2 * SKETCH.regionHalfIoU)), iou, coverage: cells.b ? cells.both / cells.b : 0 };
 }

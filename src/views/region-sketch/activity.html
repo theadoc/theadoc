@@ -1,0 +1,40 @@
+<main id="app">
+  <div id="map" role="region" aria-label="Interactive map" tabindex="0">
+    <canvas id="base" aria-hidden="true"></canvas>
+    <svg id="overlay" aria-hidden="true"></svg>
+    <div id="map-controls">
+      <div class="zoom" role="group" aria-label="Map controls">
+        <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+        <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+        <button id="reset" type="button" aria-label="Reset map" title="Reset map">↺</button>
+      </div>
+      <button id="move" type="button" hidden>Move map</button>
+    </div>
+  </div>
+  <section id="panel" aria-labelledby="heading">
+    <label class="topic-choice">Topic <select id="topic"></select></label>
+    <div id="content">
+      <p id="step" hidden></p>
+      <h1 id="heading" tabindex="-1">Loading map…</h1>
+      <p id="message" aria-live="polite"></p>
+      <ul id="study-list" hidden></ul>
+      <dl id="metrics" aria-label="Sketch feedback" hidden>
+        <div><dt>Overlap</dt><dd id="overlap"></dd></div>
+        <div><dt>Size</dt><dd id="size"></dd></div>
+        <div><dt>Shape</dt><dd id="shape"></dd></div>
+      </dl>
+      <ul id="legend" aria-label="Map outlines" hidden>
+        <li class="target-key">Reference</li>
+        <li class="sketch-key">Your sketch</li>
+      </ul>
+      <details id="sources" hidden>
+        <summary>Sources</summary>
+        <ul id="source-list"></ul>
+      </details>
+    </div>
+    <div id="actions" hidden>
+      <button id="primary" type="button"></button>
+      <button id="redraw" type="button" hidden>Redraw</button>
+    </div>
+  </section>
+</main>

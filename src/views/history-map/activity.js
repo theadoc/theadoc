@@ -5,11 +5,11 @@ import {
 } from 'd3';
 import { progress as store, datasetPicker, datasetSession, loadProblem, query, slot, state } from 'theadoc';
 import {
-  closedDashes, lerp, liveShape, prepare, regionScore, resolvePath, routeScore, shapeAt, shapeLabelPoint, simplify,
+  closedDashes, lerp, liveShape, prepare, resolvePath, routeScore, shapeAt, shapeLabelPoint, simplify,
   smooth, toleranceScore, visibleAt,
 } from './geometry.mjs';
 import { placeCallout, towards } from './callout.mjs';
-import { createBaseMap, distanceKm, EARTH_KM } from 'theadoc/globe';
+import { captureStroke, createBaseMap, distanceKm, EARTH_KM, regionScore, regionScoreText } from 'theadoc/globe';
 import { PASS } from 'theadoc/srs';
 import { dailyRequested, playedDaily, seeded, shareButton, shareText, today } from 'theadoc/daily';
 import { buildRound, dailyRound, dailyStories, factOf, MIN_SEEN, replay, storyFact, whatOptions } from './practice.mjs';
@@ -856,6 +856,7 @@ const sketching = () => Boolean(run && !run.answered && run.place && run.place.m
 const placing = () => Boolean(run && !run.answered && run.place);
 
 function setExplore() {
+  stroke.cancel();
   if (daily) {
     // Back to the story the learner had chosen before the daily.
     useLesson(daily.home.id, daily.home.lesson);
@@ -924,6 +925,7 @@ function runStep() {
   const story = daily && /** @type {DailyExercise | undefined} */ (round[step])?.story;
   if (daily && story && story !== lessonId) useLesson(story, /** @type {Lesson} */ (daily.lessons.get(story)));
   if (!lesson) return;
+  stroke.cancel();
   run = { answered: false };
   mapElement.classList.remove('sketching');
   ui.exercise.replaceChildren();
@@ -1185,7 +1187,7 @@ function checkSketch(stop, target) {
     const result = regionScore(drawn, rings);
     setScene(after);
     answer('place', [{ stop, score: result.score }],
-      `${result.score >= PASS ? 'Good' : 'Not quite'}: your outline overlaps ${Math.round(result.iou * 100)}% with the ${entity.label} and covers ${Math.round(result.coverage * 100)}% of it.`);
+      `${result.score >= PASS ? 'Good' : 'Not quite'}. ${regionScoreText(result)}`);
   } else {
     const line = smooth(resolvePath(/** @type {any[]} */ (entity.path), lesson.entities), false);
     const result = routeScore(drawn, line, entity.directed);
@@ -1202,41 +1204,16 @@ function lonLatAt(event) {
   return lonLat && Number.isFinite(lonLat[0]) && onFront(lonLat) ? lonLat : undefined;
 }
 
-/** @type {{ pointer: number, last: [number, number] } | undefined} */
-let stroke;
-mapElement.addEventListener('pointerdown', event => {
-  if (!sketching() || !run?.sketch) return;
-  if (stroke) { stroke = undefined; run.sketch.points = []; draw(); return; } // A second finger: pinch, not a stroke.
-  if (event.button || (event.target instanceof Element && event.target.closest('button'))) return;
-  const at = lonLatAt(event);
-  if (!at) return;
-  stroke = { pointer: event.pointerId, last: [event.clientX, event.clientY] };
-  mapElement.setPointerCapture(event.pointerId);
-  run.sketch.points = [at];
-  ui.confirm.disabled = true;
-  setScene({ ...scene, sketch: run.sketch });
+const stroke = captureStroke(mapElement, {
+  current: () => sketching() ? run?.sketch : undefined,
+  coordinate: lonLatAt,
+  update(sketch, complete) {
+    ui.confirm.disabled = !complete;
+    ui.redraw.hidden = !complete;
+    if (scene.sketch !== sketch) setScene({ ...scene, sketch });
+    else draw();
+  },
 });
-mapElement.addEventListener('pointermove', event => {
-  if (!stroke || event.pointerId !== stroke.pointer || !run?.sketch) return;
-  if (Math.hypot(event.clientX - stroke.last[0], event.clientY - stroke.last[1]) < 3) return;
-  const at = lonLatAt(event);
-  if (!at) return;
-  stroke.last = [event.clientX, event.clientY];
-  run.sketch.points.push(at);
-  draw();
-});
-/** @param {PointerEvent} event */
-const endStroke = event => {
-  if (!stroke || event.pointerId !== stroke.pointer || !run?.sketch) return;
-  stroke = undefined;
-  const enough = run.sketch.points.length >= (run.sketch.mode === 'region' ? 6 : 3);
-  if (!enough) run.sketch.points = [];
-  ui.confirm.disabled = !enough;
-  ui.redraw.hidden = !enough;
-  draw();
-};
-mapElement.addEventListener('pointerup', endStroke);
-mapElement.addEventListener('pointercancel', endStroke);
 
 mapElement.addEventListener('click', event => {
   if (!lesson || !run || run.answered || run.place?.mode !== 'point') return;
@@ -1292,6 +1269,7 @@ const begin = () => datasetSession({
     stopIndex = Number.isInteger(saved) && saved >= 0 && saved < data.lesson.stops.length ? saved : 0;
     ui.toggle.hidden = true;
     mode = 'explore';
+    stroke.cancel();
     run = undefined;
     appElement.classList.remove('practising');
     ui.explore.hidden = false;
