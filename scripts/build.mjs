@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+import { build as esbuild } from 'esbuild';
 import { activityFrame } from './activity-frame.mjs';
 import { bundleActivity, libraryStyles } from './activity-libraries.mjs';
 import { datasetStore } from './datasets.mjs';
@@ -161,6 +163,7 @@ function page(title, prefix, body, script = '', meta = {}, width = 'max-w-4xl', 
       <div class="flex min-w-0 flex-1 justify-center">${search ? headerSearch(prefix) : ''}</div>
       <div class="flex shrink-0 items-center gap-1 sm:gap-2">
         <a class="btn btn-ghost btn-sm btn-square" href="${prefix}notes/" aria-label="Your notes" title="Your notes">${icon('notebook')}</a>
+        <a class="btn btn-ghost btn-sm btn-square" href="${prefix}cards/" aria-label="Your cards" title="Your cards">${icon('layers')}</a>
         <a class="btn btn-ghost btn-sm btn-square" href="${prefix}me/" aria-label="Your recent learning" title="Your recent learning">${icon('activity')}</a>
         <button id="account-open" class="btn btn-outline btn-sm max-sm:btn-square" type="button" aria-haspopup="dialog" aria-controls="account-dialog" disabled>
           ${icon('user-round')} <span id="account-label" class="max-sm:sr-only">Sign in</span>
@@ -227,6 +230,7 @@ function viewPage({ slug, title, description, source, tags, preview, og }) {
             ${icon('notebook-pen')} Add a note
           </button></li>
           <li><a class="min-h-11" href="../notes/">${icon('notebook')} Your notes</a></li>
+          <li><a class="min-h-11" href="../cards/">${icon('layers')} Your cards</a></li>
           <li><a class="min-h-11" href="../learn/">${icon('search')} Find learning material</a></li>
           <li><a class="min-h-11" href="../me/">${icon('activity')} Your recent learning</a></li>
           <li><button id="account-open" class="min-h-11" type="button" aria-haspopup="dialog" aria-controls="account-dialog" disabled>
@@ -278,6 +282,12 @@ await rm(output, { recursive: true, force: true });
 await mkdir(output);
 await import('./olymp.mjs');
 await cp(new URL('src/shared/', root), output, { recursive: true });
+// Card scheduling for the cards page (src/shared/cards.mjs), with ts-fsrs inlined.
+await esbuild({
+  entryPoints: [fileURLToPath(new URL('src/lib/srs/cards.mjs', root))],
+  outfile: fileURLToPath(new URL('srs-cards.mjs', output)),
+  bundle: true, format: 'esm', minify: true, legalComments: 'none', logLevel: 'warning',
+});
 await cp(new URL('LICENSE', lucide), new URL('lucide-license.txt', output));
 for (const file of brandFiles) await cp(new URL(`vendor/theadoc-brand/${file}`, root), new URL(file, output));
 if (hasSiteCard()) await cp(new URL(siteCard.source, root), new URL(siteCard.file, output));

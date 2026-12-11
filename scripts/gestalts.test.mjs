@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { gestalts, pin, root, treeDigest } from './gestalts.mjs';
-import { noteRecords } from '../src/shared/records.mjs';
+import { CARD_KEYS, cardRecord, noteRecords, reviewEvent } from '../src/shared/records.mjs';
 
 const { check, kinds } = await gestalts();
 
@@ -32,4 +32,35 @@ test('a note written in a view, and its artifact, conform', () => {
     assert.deepEqual(check(note), []);
     assert.deepEqual(check(thumbnail ? { ...artifact, thumbnail } : artifact), []);
   }
+});
+
+const uuids = () => { let n = 0; return () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`; };
+
+test('CARD_KEYS are the card schema\'s fields', async () => {
+  const schema = JSON.parse(await readFile(new URL('gestalts/card/v1.json', root), 'utf8'));
+  assert.deepEqual([...CARD_KEYS].sort(), [...new Set(['kind', 'id', ...Object.keys(schema.properties)])].sort());
+});
+
+test('cards built in the editor conform, and edits keep fields the editor does not show', async () => {
+  const uuid = uuids();
+  const fresh = cardRecord({ front: 'xin chào', back: 'hello', tags: [' Vietnamese ', '', 'Vietnamese'] }, undefined, uuid);
+  assert.deepEqual(check(fresh), []);
+  assert.deepEqual(fresh.tags, ['Vietnamese']);
+  const examples = JSON.parse(await readFile(new URL('examples/v6/records.json', root), 'utf8')).filter(r => r.kind === 'card');
+  for (const example of examples) {
+    const edited = cardRecord({ front: example.front + ' (edited)', back: example.back, tags: [], suspended: false }, example, uuid);
+    assert.deepEqual(check(edited), []);
+    assert.equal(edited.id, example.id);
+    assert.deepEqual(edited.about, example.about);
+    assert.deepEqual(edited.related, example.related);
+    assert.equal('tags' in edited || 'suspended' in edited, false);
+  }
+  assert.throws(() => cardRecord({ front: ' ', back: 'x' }));
+});
+
+test('a review is a cards progress event as core describes it', () => {
+  const event = reviewEvent('5c1e8a0e-3f4b-4d2a-9b7c-2e6f8a9d0b13', 'good', 1765000000000, uuids());
+  assert.deepEqual(Object.keys(event).sort(), ['at', 'data', 'id', 'view']);
+  assert.equal(event.view, 'cards');
+  assert.deepEqual(Object.keys(event.data).sort(), ['card', 'device', 'grade']);
 });

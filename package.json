@@ -5,7 +5,8 @@
   "exports": {
     "./daily": "./src/lib/daily/index.mjs",
     "./globe": "./src/lib/globe/index.mjs",
-    "./srs": "./src/lib/srs/index.mjs"
+    "./srs": "./src/lib/srs/index.mjs",
+    "./srs/cards": "./src/lib/srs/cards.mjs"
   },
   "scripts": {
     "build": "node scripts/build.mjs && tailwindcss -i src/site.css -o dist/site.css --minify",

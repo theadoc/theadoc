@@ -3,6 +3,7 @@ import { addObservation, bucketKey, expired, isBucket, isBucketKey } from './sig
 import { deleteAccount, devices, entries, logout as endSession, recordKey, Replica, revokeDevice, signIn } from './olymp/client.js';
 import { browserStore, remembered } from './olymp/browser.js';
 import * as guest from './guest.mjs';
+import * as cardsGuest from './cards-guest.mjs';
 import * as notesGuest from './notes-guest.mjs';
 import * as openedGuest from './opened-guest.mjs';
 import { noteRecords } from './records.mjs';
@@ -224,5 +225,33 @@ export async function deleteNote(id) {
     if ((await remembered.read())?.token !== session?.token) throw Error('The active profile changed.');
     if (!replica) return notesGuest.deleteNote(id);
     await replica.writeBatch(() => [{ key: recordKey({ kind: 'note', id }), value: null, deleted: true }]);
+  });
+}
+
+// Cards (theadoc-core card v1), shared with the desktop and mobile apps and the
+// J2 trainer. Reviews are progress events of the view `cards`, written with
+// saveProgress; see records.mjs and theadoc/srs/cards.
+
+/** @returns {Promise<any[]>} */
+export async function listCards() {
+  if (!replica) return cardsGuest.listCards();
+  return entries(await replica.records()).flatMap(group => live(group).slice(0, 1))
+    .map(version => version.value).filter(value => value.kind === 'card' && typeof value.id === 'string');
+}
+
+/** Stores a card built by cardRecord, new or edited. */
+export async function saveCard(card) {
+  return profileLock(async () => {
+    if ((await remembered.read())?.token !== session?.token) throw Error('The active profile changed.');
+    if (!replica) return cardsGuest.saveCard(card);
+    await replica.writeBatch(() => [{ key: recordKey(card), value: card }]);
+  });
+}
+
+export async function deleteCard(id) {
+  return profileLock(async () => {
+    if ((await remembered.read())?.token !== session?.token) throw Error('The active profile changed.');
+    if (!replica) return cardsGuest.deleteCard(id);
+    await replica.writeBatch(() => [{ key: recordKey({ kind: 'card', id }), value: null, deleted: true }]);
   });
 }
