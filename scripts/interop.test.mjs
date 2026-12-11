@@ -44,7 +44,7 @@ function peer(sdk, session) {
   });
 }
 
-test('web app: offline notes, records it never shows and fresh-device recovery over Olymp',
+test('web app: signed-out notes, offline notes, records it never shows and fresh-device recovery over Olymp',
   { timeout: 120000, skip: !existsSync(olymp) && `no Olymp binary at ${olymp}` }, async () => {
     const temp = await mkdtemp(join(tmpdir(), 'theadoc-web-interop-'));
     const olympServer = spawn(olymp, [], { stdio: ['ignore', 'pipe', 'inherit'],
@@ -74,6 +74,10 @@ test('web app: offline notes, records it never shows and fresh-device recovery o
       const storage = `${origin}/storage.mjs`;
       await page.goto(`${origin}/notes/`);
       await page.waitForFunction(() => navigator.serviceWorker.controller);
+      // Signed out, the app's records live in a local profile; signing in adopts them.
+      const localNote = crypto.randomUUID();
+      await page.evaluate(async ([url, id]) => (await import(url)).records('saveNote', id, 'Written signed out', true),
+        [storage, localNote]);
       await page.evaluate(async ([url, { name, password }]) => {
         const { login } = await import(url);
         await login(name, password, true);
@@ -114,6 +118,8 @@ test('web app: offline notes, records it never shows and fresh-device recovery o
       const offline = await page.evaluate(async url =>
         (await (await import(url)).listNotes()).some(({ note }) => note.text === 'Written offline'), storage);
       assert.ok(offline, 'the offline note survived a reload');
+      const listed = await page.evaluate(async url => (await (await import(url)).records('listNotes')).map(note => note.title), storage);
+      for (const title of ['Written signed out', 'Desktop title', 'Written offline']) assert.ok(listed.includes(title), title);
       await context.setOffline(false);
 
       // A fresh device recovers everything from the web app alone.
@@ -121,6 +127,8 @@ test('web app: offline notes, records it never shows and fresh-device recovery o
       await eventually(async () => (await fresh.records()).some(head => head.value?.text === 'Written offline'),
         'the offline note on a fresh device');
       const heads = await fresh.records();
+      assert.equal(heads.find(head => head.key === sdk.recordKey({ kind: 'note', id: localNote }))?.value.text,
+        'Written signed out', 'the signed-out note was adopted into the account');
       assert.deepEqual(heads.find(head => head.key === sdk.recordKey(desktopNote)).value,
         { ...desktopNote, tags: ['desktop-tag', 'no-queue'] });
       const preserved = heads.find(head => head.id === unknownOp);

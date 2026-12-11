@@ -299,6 +299,12 @@ await esbuild({
   outfile: fileURLToPath(new URL('srs-cards.mjs', output)),
   bundle: true, format: 'esm', minify: true, legalComments: 'none', logLevel: 'warning',
 });
+// The app's record calls (src/app/records), for the host's storage.mjs.
+await esbuild({
+  entryPoints: [fileURLToPath(new URL('src/app/records/replica.mjs', root))],
+  outfile: fileURLToPath(new URL('records-calls.mjs', output)),
+  bundle: true, format: 'esm', minify: true, legalComments: 'none', logLevel: 'warning',
+});
 await cp(new URL('LICENSE', lucide), new URL('lucide-license.txt', output));
 for (const file of brandFiles) await cp(new URL(`vendor/theadoc-brand/${file}`, root), new URL(file, output));
 if (hasSiteCard()) await cp(new URL(siteCard.source, root), new URL(siteCard.file, output));

@@ -1,6 +1,7 @@
 import { isLearningEvent } from './signals.mjs';
-import { deleteAccount, devices, entries, logout as endSession, recordKey, Replica, revokeDevice, signIn } from './olymp/client.js';
-import { browserStore, remembered } from './olymp/browser.js';
+import { adoptLocal, deleteAccount, devices, entries, logout as endSession, recordKey, Replica, revokeDevice, signIn } from './olymp/client.js';
+import { browserStore, createLocal, remembered, resumeLocal } from './olymp/browser.js';
+import { callRecords } from './records-calls.mjs';
 import * as eventsGuest from './events-guest.mjs';
 import * as cardsGuest from './cards-guest.mjs';
 import * as notesGuest from './notes-guest.mjs';
@@ -20,10 +21,52 @@ const live = group => group?.versions.filter(version => !version.deleted && vers
 
 const profileLock = (work) => navigator.locks.request('vizint-profile', work);
 
+// Signed out, the app pages' records (notes, lists, goal, sources, …) live in
+// a local Olymp profile on this device. Signing in adopts them into the account.
+const localKey = 'theadoc-local-profile';
+async function localSession(destination) {
+  const id = localStorage.getItem(localKey);
+  if (id) {
+    try {
+      return await resumeLocal(id, destination);
+    } catch {
+      if (destination) return undefined;
+    }
+  }
+  if (destination) return undefined;
+  const created = await createLocal();
+  localStorage.setItem(localKey, created.account.id);
+  return created;
+}
+let recordsReplica;
+const recordsSdk = { entries, recordKey };
+
+/**
+ * One of the app's record calls (src/app/records/store.mjs: READS and WRITES),
+ * on the account's replica, or the local profile when signed out.
+ * @param {string} method @param {...unknown} args
+ */
+export async function records(method, ...args) {
+  if (!recordsReplica) {
+    if (replica) recordsReplica = replica;
+    else {
+      const local = await localSession();
+      recordsReplica = new Replica(local, browserStore(local));
+    }
+  }
+  return callRecords(recordsReplica, recordsSdk, method, args);
+}
+
 export async function login(name, password, signup) {
   await profileLock(async () => {
     if (await remembered.read()) throw Error('Already signed in.');
-    await remembered.save(await signIn(location.origin, { name, password, signup, device: 'theadoc' }));
+    const signedIn = await signIn(location.origin, { name, password, signup, device: 'theadoc' });
+    const local = localStorage.getItem(localKey) && await localSession(signedIn);
+    if (local) {
+      await adoptLocal({ session: local, store: browserStore(local) }, signedIn, browserStore(signedIn));
+      localStorage.removeItem(localKey);
+    }
+    await remembered.save(signedIn);
   });
   location.reload();
 }
