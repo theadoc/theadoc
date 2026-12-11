@@ -48,7 +48,7 @@ export async function writeLearningPages({ output, page, entries, siteImage }) {
     <button id="me-clear" class="btn btn-ghost btn-sm mt-10 text-error" type="button" hidden>Forget which activities you opened</button>`,
   '<script type="module" src="../me.mjs"></script>', { noindex: true }));
 
-  // The learner's notes, also those written in the desktop and mobile apps.
+  // The learner's notes, also those written in the desktop app.
   // See src/shared/notes.mjs.
   const notesPath = new URL('notes/', output);
   await mkdir(notesPath);
@@ -70,8 +70,7 @@ export async function writeLearningPages({ output, page, entries, siteImage }) {
     <button id="queue-next" class="btn btn-primary mt-6 w-full sm:w-auto" type="button" hidden>Next</button>`,
   '<script type="module" src="../queue.mjs"></script>', { noindex: true }, 'max-w-xl'));
 
-  // The learner's flashcards and their practice, shared with the desktop and
-  // mobile apps and the J2 trainer. See src/shared/cards.mjs.
+  // The learner's flashcards and their practice, shared with the desktop app and the J2 trainer. See src/shared/cards.mjs.
   const cardsPath = new URL('cards/', output);
   await mkdir(cardsPath);
   await writeFile(new URL('index.html', cardsPath), page('Your cards | theadoc', '../', `

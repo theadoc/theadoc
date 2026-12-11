@@ -2,7 +2,7 @@
 
 Views record what the learner did with which things as learning events, and other views read those events as hints. A world map that sees Poland practised can bold Warsaw on a history map, and a typing drill can start with the Vietnamese words a reading view saw the learner miss. Neither view knows the other exists: they share only a naming convention for the things, called a ref.
 
-Every learning event is a theadoc-core `learningEvent` record (see `vendor/thia-gestalts/doc/core.md`): the one record of learning history, shared with the desktop and mobile apps and the J2 trainer. A view's own events are its history: it replays them for its own scheduling, keeping details only it reads in the event's `data`. Other views' events are hints: decide nothing that matters on them alone. Without a host, as in a downloaded `view.html`, events stay in the view's local state, `query` returns an empty list, and the view works the same.
+Every learning event is a theadoc-core `learningEvent` record (see `vendor/thia-gestalts/doc/core.md`): the one record of learning history, shared with the desktop app and the J2 trainer. A view's own events are its history: it replays them for its own scheduling, keeping details only it reads in the event's `data`. Other views' events are hints: decide nothing that matters on them alone. Without a host, as in a downloaded `view.html`, events stay in the view's local state, `query` returns an empty list, and the view works the same.
 
 The namespaces in use, who emits and reads them, and which datasets hold their values are listed in [signals-graph.md](signals-graph.md), generated from the code.
 

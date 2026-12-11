@@ -1,5 +1,5 @@
 // The learner's flashcards (theadoc-core card v1): list, write, edit, delete
-// and practise them. Cards and reviews sync with the desktop and mobile apps
+// and practise them. Cards and reviews sync with the desktop app
 // and the J2 trainer when signed in. Markdown shows as written.
 // See storage.mjs, records.mjs and src/lib/srs/cards.mjs.
 import { deleteCard, listCards, readEvents, saveCard, saveEvent, session } from './storage.mjs';

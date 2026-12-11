@@ -1,5 +1,4 @@
-// The learner's notes: those written in a view, and those from the desktop and
-// mobile apps when signed in. A note linked to a view shows its thumbnail and
+// The learner's notes: those written in a view, and those from the desktop app when signed in. A note linked to a view shows its thumbnail and
 // opens it. See storage.mjs.
 import { deleteNote, listNotes, session } from './storage.mjs';
 

@@ -2,7 +2,7 @@
 
 ## Core Idea
 
-A static website with the goal of covering a wide, wide range of fields with interactive visualizations and learning exercises.
+The theadoc app: interactive visualizations and learning exercises across a wide, wide range of fields, plus the learner's notes, queue and flashcards. The website (an installable PWA, also the phone app) is one build target; theadoc-desktop is a host that runs the same app with native capabilities. theadoc-mobile is archived.
 
 ## Structure
 

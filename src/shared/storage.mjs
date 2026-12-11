@@ -115,7 +115,7 @@ export async function clearOpened() {
   });
 }
 
-// Notes, as theadoc-core gestalts shared with the desktop and mobile apps. A
+// Notes, as theadoc-core gestalts shared with the desktop app. A
 // note written in a view relates to an artifact for that view, named
 // "theadoc: <title>", which carries the view's URL and its preview as the
 // thumbnail. An artifact's first file holds its thumbnail.
@@ -205,7 +205,7 @@ export async function skipQueue(id) {
   });
 }
 
-// Cards (theadoc-core card v1), shared with the desktop and mobile apps and the
+// Cards (theadoc-core card v1), shared with the desktop app and the
 // J2 trainer. Reviews are learning events about `card:<id>`, written with
 // saveEvent; see records.mjs and theadoc/srs/cards.
 
