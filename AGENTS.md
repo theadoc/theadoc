@@ -16,7 +16,7 @@ A static website with the goal of covering a wide, wide range of fields with int
 
 ## Misc
 
-- Always commit cleanly to main.
+- Always commit cleanly to main. Never create feature branches or leave branches lying around.
 
 ## Shared formats
 
