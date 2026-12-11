@@ -23,7 +23,7 @@ const output = new URL('dist/', root);
 const lucide = import.meta.resolve('lucide-static/package.json');
 
 const brand = (file) => readFileSync(new URL(`vendor/theadoc-brand/${file}`, root), 'utf8').trim();
-const brandFiles = ['favicon.svg', 'favicon-180.png'];
+const brandFiles = ['favicon.svg', 'favicon-180.png', 'favicon-192.png', 'favicon-512.png'];
 // The site's public address. Production builds set it; link cards, canonical
 // URLs and the sitemap need absolute URLs, so local builds leave them out.
 const publicOrigin = process.env.VIZINT_PUBLIC_ORIGIN;

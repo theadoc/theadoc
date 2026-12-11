@@ -19,7 +19,18 @@ after(async () => { await browser?.close(); server.close(); });
 test('the manifest names the app and its icons', async () => {
   const manifest = JSON.parse(await readFile(new URL('../dist/manifest.webmanifest', import.meta.url), 'utf8'));
   assert.equal(manifest.display, 'standalone');
-  assert.ok(manifest.icons.length);
+  assert.ok(manifest.icons.some(icon => icon.sizes === '512x512'), 'a 512 px icon for the install prompt');
+});
+
+test('Chrome finds nothing that stops installing the app', async () => {
+  const page = await browser.newPage();
+  await page.goto(origin);
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+  const session = await page.context().newCDPSession(page);
+  const { installabilityErrors } = await session.send('Page.getInstallabilityErrors');
+  // Test browsers run incognito, which only Chrome's own install flow minds.
+  assert.deepEqual(installabilityErrors.filter(error => error.errorId !== 'in-incognito'), []);
+  await page.close();
 });
 
 test('home, notes and cards open offline after one visit', async () => {
