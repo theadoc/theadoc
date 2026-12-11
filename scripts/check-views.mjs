@@ -4,7 +4,7 @@ import { activityProgram } from './activity-program.mjs';
 import { bundleActivity } from './activity-libraries.mjs';
 import { Script } from 'node:vm';
 import ts from 'typescript';
-import { entries } from '../src/catalog.mjs';
+import { allEntries as entries } from '../src/catalog.mjs';
 import { readActivityScript } from './activity-script.mjs';
 import { buildGraph, renderMarkdown } from './signals-graph.mjs';
 

@@ -1,6 +1,6 @@
 // Retrieve a checked-in view as a reference example for local generation.
 import { readFile } from 'node:fs/promises';
-import { entries } from '../src/catalog.mjs';
+import { allEntries as entries } from '../src/catalog.mjs';
 import { readActivityScript } from './activity-script.mjs';
 import { embedSearch } from './learning-embeddings.mjs';
 

@@ -16,10 +16,11 @@ import { cardHTML } from '../src/shared/card.mjs';
 import { tagSlug, tagTitle } from '../src/shared/tags.mjs';
 import { relatedTags, relatedViews, tagIndex } from './tags.mjs';
 import { writePwa } from './pwa.mjs';
+import { outputFor, target } from '../src/targets.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
-const output = new URL('dist/', root);
+const output = new URL(outputFor(target), root);
 const lucide = import.meta.resolve('lucide-static/package.json');
 
 const brand = (file) => readFileSync(new URL(`vendor/theadoc-brand/${file}`, root), 'utf8').trim();
@@ -288,6 +289,10 @@ await rm(output, { recursive: true, force: true });
 await mkdir(output);
 await import('./olymp.mjs');
 await cp(new URL('src/shared/', root), output, { recursive: true });
+// The host: the web host's modules, then the target's own over them. Pages
+// import them by name (storage.mjs, capabilities.mjs); see src/hosts/README.md.
+await cp(new URL('src/hosts/web/', root), output, { recursive: true });
+if (target !== 'web') await cp(new URL(`src/hosts/${target}/`, root), output, { recursive: true });
 // Card scheduling for the cards page (src/shared/cards.mjs), with ts-fsrs inlined.
 await esbuild({
   entryPoints: [fileURLToPath(new URL('src/lib/srs/cards.mjs', root))],
@@ -455,4 +460,4 @@ ${sitemapPaths.map(path => `  <url><loc>${escapeHTML(new URL(path, publicOrigin)
 
 await writePwa(output);
 
-console.log(`Built ${entries.length} views and ${tags.size} tag pages.`);
+console.log(`Built ${target}: ${entries.length} views and ${tags.size} tag pages.`);

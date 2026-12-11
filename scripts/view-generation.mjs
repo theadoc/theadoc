@@ -7,7 +7,7 @@ import { basename, join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import ts from 'typescript';
 import { stringify } from 'yaml';
-import { entries } from '../src/catalog.mjs';
+import { allEntries as entries } from '../src/catalog.mjs';
 import { readActivityScript } from './activity-script.mjs';
 import { checkDraft, remaining } from './view-draft-check.mjs';
 import { fixtures } from './view-generation-fixtures.mjs';

@@ -10,6 +10,8 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs && tailwindcss -i src/site.css -o dist/site.css --minify",
+    "build:desktop": "THEADOC_TARGET=desktop node scripts/build.mjs && tailwindcss -i src/site.css -o dist-desktop/site.css --minify",
+    "build:dev": "THEADOC_TARGET=dev node scripts/build.mjs && tailwindcss -i src/site.css -o dist-dev/site.css --minify",
     "previews": "node scripts/capture-previews.mjs",
     "check:views": "node scripts/check-views.mjs",
     "check:standalone": "node scripts/check-standalone.mjs",

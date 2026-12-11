@@ -1,4 +1,6 @@
 /dist/
+/dist-desktop/
+/dist-dev/
 /node_modules/
 /.learning-cache/
 /.view-generation/
