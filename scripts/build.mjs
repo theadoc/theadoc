@@ -15,6 +15,7 @@ import { loadHomeRows } from './home-rows.mjs';
 import { cardHTML } from '../src/shared/card.mjs';
 import { tagSlug, tagTitle } from '../src/shared/tags.mjs';
 import { relatedTags, relatedViews, tagIndex } from './tags.mjs';
+import { writePwa } from './pwa.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
@@ -127,8 +128,11 @@ function pageHead(title, prefix, script = '', meta = {}) {
   <title>${escapeHTML(title)}</title>
   <link rel="icon" href="${prefix}favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="${prefix}favicon-180.png">${pageMeta(title, meta)}
+  <link rel="manifest" href="${prefix}manifest.webmanifest">
+  <meta name="theme-color" content="#ffffff">
   <link rel="stylesheet" href="${prefix}site.css">
   <script type="module" src="${prefix}account.mjs"></script>
+  <script type="module" src="${prefix}pwa.mjs"></script>
   ${script}
 </head>`;
 }
@@ -446,5 +450,7 @@ ${sitemapPaths.map(path => `  <url><loc>${escapeHTML(new URL(path, publicOrigin)
 </urlset>
 `);
 }
+
+await writePwa(output);
 
 console.log(`Built ${entries.length} views and ${tags.size} tag pages.`);

@@ -10,6 +10,8 @@ import { noteRecords } from './records.mjs';
 export const session = await remembered.read();
 export const replica = session && new Replica(session, browserStore(session));
 replica?.start();
+// Synced records must survive storage pressure until they reach another device.
+if (session) navigator.storage?.persist?.().catch(() => {});
 remembered.onChange(() => location.reload());
 addEventListener('pagehide', () => replica?.close());
 addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
