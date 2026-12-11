@@ -73,7 +73,7 @@ export const account = Promise.resolve({
   deleteAccount: () => host.removeAccount(),
   login: (name, password, signup) => host.login(name, password, signup),
   logout: () => host.logout(),
-  mirror: capabilities.fs && bridge?.mirror,
+  mirror: capabilities.fs ? host.mirror : undefined,
 });
 
 export { capabilities };

@@ -19,6 +19,10 @@ from this folder.
   `markOpened`, `clearOpened`, `listDevices`, `signOutDevice`, `removeAccount`.
   The web host keeps them in the Olymp replica (IndexedDB) when signed in and
   in guest stores otherwise.
+- `service.mjs`: where the host reaches Olymp (`origin` for sessions and the
+  relay, `http` for the SDK's HTTP calls), `prepare()`, which runs before sync
+  starts (desktop imports its earlier SQLite store once), and `mirror`, the
+  plain-file copy where the host has local files.
 - `capabilities.mjs`: `host` (the target's name) and `capabilities`, the
   optional powers a page may use: `localLLM` (a local model) and `fs` (local
   files). A page shows a flow that needs one only when it is `true`.

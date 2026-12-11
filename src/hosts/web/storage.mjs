@@ -2,6 +2,7 @@ import { isLearningEvent } from './signals.mjs';
 import { adoptLocal, deleteAccount, devices, entries, logout as endSession, recordKey, Replica, revokeDevice, signIn } from './olymp/client.js';
 import { browserStore, createLocal, remembered, resumeLocal } from './olymp/browser.js';
 import { callRecords } from './records-calls.mjs';
+import * as service from './service.mjs';
 import * as eventsGuest from './events-guest.mjs';
 import * as cardsGuest from './cards-guest.mjs';
 import * as notesGuest from './notes-guest.mjs';
@@ -10,7 +11,6 @@ import { noteRecords } from './records.mjs';
 
 export const session = await remembered.read();
 export const replica = session && new Replica(session, browserStore(session));
-replica?.start();
 // Synced records must survive storage pressure until they reach another device.
 if (session) navigator.storage?.persist?.().catch(() => {});
 remembered.onChange(() => location.reload());
@@ -74,6 +74,11 @@ async function moveGuestRecords() {
   });
 }
 
+// The host may bring in records first (desktop: from its earlier SQLite store); then sync starts.
+await service.prepare({ session, profile, browserStore, recordKey });
+replica?.start();
+export const mirror = service.mirror?.(profile, session);
+
 /**
  * One of the app's record calls (src/app/entities/records/store.mjs: READS and WRITES),
  * on the account's replica, or the local profile when signed out.
@@ -88,7 +93,9 @@ const profileLock = (work) => navigator.locks.request('vizint-profile', work);
 export async function login(name, password, signup) {
   await profileLock(async () => {
     if (await remembered.read()) throw Error('Already signed in.');
-    const signedIn = await signIn(location.origin, { name, password, signup, device: 'theadoc' });
+    const signedIn = { ...await signIn(service.http, { name, password, signup, device: service.device ?? 'theadoc' }), origin: service.origin };
+    // The host's earlier copy of this account (desktop: SQLite) comes first; the local profile joins it.
+    await service.prepare({ session: signedIn, profile, browserStore, recordKey });
     const local = localStorage.getItem(localKey) && await localSession(signedIn);
     if (local) {
       await adoptLocal({ session: local, store: browserStore(local) }, signedIn, browserStore(signedIn));
@@ -101,20 +108,22 @@ export async function login(name, password, signup) {
 
 export async function logout() {
   await profileLock(async () => {
-    await endSession(session);
+    await endSession(http());
     replica.close();
     await remembered.clear(session);
   });
   location.reload();
 }
 
-export const listDevices = () => devices(session);
-export const signOutDevice = id => revokeDevice(session, id);
+// HTTP calls go where the host routes them; the session keeps its own origin.
+const http = () => ({ ...session, origin: service.http });
+export const listDevices = () => devices(http());
+export const signOutDevice = id => revokeDevice(http(), id);
 
 // Deletes the Olymp account. Records stay on each device but no longer sync.
 export async function removeAccount() {
   await profileLock(async () => {
-    await deleteAccount(session);
+    await deleteAccount(http());
     replica.close();
     await remembered.clear(session);
   });
