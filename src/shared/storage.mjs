@@ -203,7 +203,14 @@ export async function saveCard(card) {
   return profileLock(async () => {
     if ((await remembered.read())?.token !== session?.token) throw Error('The active profile changed.');
     if (!replica) return cardsGuest.saveCard(card);
-    await replica.writeBatch(() => [{ key: recordKey(card), value: card }]);
+    // This app edits only a card's text, so its image files (theadoc-core
+    // "Record files") stay as they are.
+    await replica.writeBatch(groups => {
+      const key = recordKey(card);
+      const versions = live(groups.find(group => group.key === key));
+      if (versions.length > 1) throw Error('This card has conflicting versions.');
+      return [{ key, value: card, files: versions[0]?.files ?? [] }];
+    });
   });
 }
 

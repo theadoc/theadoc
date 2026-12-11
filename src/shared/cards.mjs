@@ -3,7 +3,7 @@
 // and the J2 trainer when signed in. Markdown shows as written.
 // See storage.mjs, records.mjs and src/lib/srs/cards.mjs.
 import { deleteCard, listCards, readEvents, saveCard, saveEvent, session } from './storage.mjs';
-import { cardRecord, parseTags, reviewEvent } from './records.mjs';
+import { cardRecord, parseTags, reviewEvent, sideText } from './records.mjs';
 import { queue, schedule } from './srs-cards.mjs';
 
 const $ = id => document.getElementById(`cards-${id}`);
@@ -42,15 +42,15 @@ function render() {
   const where = session ? 'They sync to your account.' : 'They are kept on this device. Sign in to sync them.';
   status.textContent = cards.length ? where : `No cards yet. ${where}`;
   const shown = cards.filter(card => !chosen || card.tags?.includes(chosen))
-    .sort((a, b) => a.front.localeCompare(b.front));
+    .sort((a, b) => sideText(a, 'front').localeCompare(sideText(b, 'front')));
   list.replaceChildren(...shown.map(row));
 }
 
 function row(card) {
   const item = element('li', { class: 'flex gap-4 rounded-box border border-base-300 bg-base-100 p-4' });
   const body = element('div', { class: 'grid min-w-0 flex-1 gap-1' });
-  body.append(element('p', { class: 'whitespace-pre-wrap wrap-anywhere font-semibold' }, card.front),
-    element('p', { class: 'whitespace-pre-wrap wrap-anywhere text-base-content/75' }, card.back));
+  body.append(element('p', { class: 'whitespace-pre-wrap wrap-anywhere font-semibold' }, sideText(card, 'front')),
+    element('p', { class: 'whitespace-pre-wrap wrap-anywhere text-base-content/75' }, sideText(card, 'back')));
   const meta = [...(card.tags ?? []), ...(card.suspended ? ['suspended'] : [])];
   if (meta.length) body.append(element('p', { class: 'text-sm text-base-content/60' }, meta.join(' · ')));
   const edit = element('button', { class: 'btn btn-ghost btn-sm', type: 'button' }, 'Edit');
@@ -76,6 +76,8 @@ function openForm(card) {
   editing = card;
   form.front.value = card?.front ?? '';
   form.back.value = card?.back ?? '';
+  form.front.required = !card?.frontImage;
+  form.back.required = !card?.backImage;
   form.tags.value = (card?.tags ?? (deck.value ? [deck.value] : [])).join(', ');
   form.suspended.checked = Boolean(card?.suspended);
   form.hidden = false;
@@ -115,8 +117,8 @@ function next() {
     status.textContent = 'All done for now.';
     return;
   }
-  $('front').textContent = current.front;
-  $('back').textContent = current.back;
+  $('front').textContent = sideText(current, 'front');
+  $('back').textContent = sideText(current, 'back');
   $('back').hidden = true;
   $('grades').hidden = true;
   $('show').hidden = false;

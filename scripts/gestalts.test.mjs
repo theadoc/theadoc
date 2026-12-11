@@ -38,7 +38,7 @@ test('a note written in a view, and its artifact, conform', () => {
 const uuids = () => { let n = 0; return () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`; };
 
 test('CARD_KEYS are the card schema\'s fields', async () => {
-  const schema = JSON.parse(await readFile(new URL('gestalts/card/v1.json', root), 'utf8'));
+  const schema = JSON.parse(await readFile(new URL('gestalts/card/v2.json', root), 'utf8'));
   assert.deepEqual([...CARD_KEYS].sort(), [...new Set(['kind', 'id', ...Object.keys(schema.properties)])].sort());
 });
 
@@ -57,6 +57,16 @@ test('cards built in the editor conform, and edits keep fields the editor does n
     assert.equal('tags' in edited || 'suspended' in edited, false);
   }
   assert.throws(() => cardRecord({ front: ' ', back: 'x' }));
+});
+
+test('a card side without text keeps its image, and needs one', async () => {
+  const imageOnly = JSON.parse(await readFile(new URL('examples/v8/records.json', root), 'utf8'))
+    .find(record => record.kind === 'card' && !('front' in record));
+  const edited = cardRecord({ front: '', back: 'il piatto (edited)' }, imageOnly);
+  assert.deepEqual(check(edited), []);
+  assert.deepEqual(edited.frontImage, imageOnly.frontImage);
+  assert.equal('front' in edited, false);
+  assert.throws(() => cardRecord({ front: 'x', back: '' }, imageOnly));
 });
 
 test('a card review is a learning event that conforms', () => {
