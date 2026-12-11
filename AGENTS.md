@@ -6,7 +6,7 @@ A static website with the goal of covering a wide, wide range of fields with int
 
 ## Structure
 
-- Views own progress; flat tags support discovery; namespaced learning signals (`observe`/`query`, see doc/signals.md) support cross-references
+- Views record learning events (theadoc-core `learningEvent`, `learn`/`history`/`query`, see doc/signals.md) and own their scoring; flat tags support discovery; namespaced refs in events support cross-references
 - Before a view emits or reads signals, read doc/signals-graph.md and reuse an existing namespace where one fits
 - Optional sign-in and sync via the SDK from olymp.theadoc
 

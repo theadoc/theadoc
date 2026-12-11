@@ -13,3 +13,7 @@ previewReady: "#answers button:not(:disabled)"
 previewHash: "#speech=vie-fpt-speech"
 setup: screen
 settings: none
+signals:
+  emits:
+    - ns: topic
+      when: the first answer of a round; score 1 if correct, else -1

@@ -18,3 +18,7 @@ source: 3D model from Brain Project (Z-Anatomy/BodyParts3D, CIT168, Najdenovska 
 media: false
 setup: none
 settings: none
+signals:
+  emits:
+    - ns: topic
+      when: the first pick for a region; score 1 if correct, else -1

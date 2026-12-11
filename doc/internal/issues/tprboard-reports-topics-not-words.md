@@ -1,7 +1,7 @@
 # TPR board: reports topics, not words
 
 TPR board reports a finished task only as its view topics
-(`observe({ effort: 0.6, score })` in `src/views/tprboard/activity.js`). The
+(`learn({ score })` in `src/views/tprboard/activity.js`). The
 words the learner heard and acted on never reach the word namespaces, so
 Sentence reading and Typing practice cannot prefer them, and the learner page
 cannot list them.

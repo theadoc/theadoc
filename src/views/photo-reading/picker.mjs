@@ -1,7 +1,7 @@
 // Chooses which sentence to read next. Pure, so it can be tested on fixed histories.
 
 /** @typedef {{ photo: string, text: string, words: string[] }} Sentence */
-/** @typedef {{ language: string, photo: string, sentence: number, grade: number }} Reading */
+/** @typedef {{ language: string, photo: string, sentence: number }} Reading */
 /** @typedef {{ photo: string, step: number }} Card a photo and the index of one of its sentences */
 
 /** Sentences read within this many days are left out while others remain. */
@@ -25,8 +25,8 @@ export function byPhoto(sentences) {
 }
 
 /**
- * When each sentence (by cardKey) was last read in this language, from the view's progress.
- * @param {{ at: string | number | Date, data: unknown }[]} entries @param {string} language
+ * When each sentence (by cardKey) was last read in this language, from the view's learning events.
+ * @param {{ at: string | number | Date, data?: unknown }[]} entries @param {string} language
  */
 export function lastRead(entries, language) {
   /** @type {Map<string, number>} */

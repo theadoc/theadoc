@@ -1,7 +1,10 @@
 import { geoCentroid, geoDistance, geoInterpolate, geoOrthographic, geoPath, pointers, select, zoom, zoomIdentity } from 'd3';
-import { datasetSession, loadProblem, progress, slot } from 'theadoc';
+import { datasetSession, history, learn, loadProblem, slot } from 'theadoc';
 import { captureStroke, createBaseMap, regionScore } from 'theadoc/globe';
-import { PASS, isDue } from 'theadoc/srs';
+import { isDue } from 'theadoc/srs';
+
+/** The share of a region's outline a sketch must match to count as recalled. */
+const RECALLED = 0.5;
 import { chooseRound, introduce, replay } from './round.mjs';
 
 /**
@@ -327,7 +330,7 @@ function setPhase(next) {
 function study(focusHeading = false) {
   if (!topic) return;
   const ids = [...regions.keys()];
-  const cards = replay(progress.read(), topicId);
+  const cards = replay(history(), topicId);
   const now = new Date();
   studied = introduce(ids, cards);
   const due = ids.some(id => isDue(cards.get(id), now));
@@ -362,7 +365,7 @@ function study(focusHeading = false) {
 }
 
 function beginRound() {
-  round = chooseRound([...regions.keys()], studied, replay(progress.read(), topicId));
+  round = chooseRound([...regions.keys()], studied, replay(history(), topicId));
   if (!round.length) { study(true); return; }
   index = 0;
   results = [];
@@ -373,7 +376,7 @@ function exercise() {
   if (index >= round.length) {
     setPhase('summary');
     ui.heading.textContent = 'Round complete';
-    ui.message.textContent = `${results.filter(score => score >= PASS).length} of ${round.length} sketches recalled.`;
+    ui.message.textContent = `${results.filter(score => score > 0).length} of ${round.length} sketches recalled.`;
     ui.primary.textContent = 'Next round';
   } else {
     setPhase('draw');
@@ -393,14 +396,15 @@ function check() {
   if (!complete) return;
   const region = /** @type {Region} */ (regions.get(round[index]));
   const result = regionScore(sketch.points, [region.ring]);
-  progress.append({ topic: topicId, region: region.id, score: result.score });
-  results.push(result.score);
+  const score = result.score >= RECALLED ? 1 : -2;
+  learn({ score, data: { topic: topicId, region: region.id } });
+  results.push(score);
 
   setPhase('feedback');
   outlines = [outlineOf(region, ANSWER_COLOR)];
   ui.step.hidden = false;
   ui.heading.textContent = region.name;
-  ui.message.textContent = result.score >= PASS ? 'Good recall.' : 'Compare your sketch with the reference.';
+  ui.message.textContent = result.score >= RECALLED ? 'Good recall.' : 'Compare your sketch with the reference.';
   ui.feedback.overlap.textContent = Math.round(result.iou * 100) + '%';
   ui.feedback.size.textContent = Math.round(result.size * 100) + '%';
   ui.feedback.shape.textContent = Math.round(result.shape * 100) + '%';

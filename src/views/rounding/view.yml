@@ -9,4 +9,4 @@ settings: none
 signals:
   emits:
     - ns: topic
-      when: an answer is chosen; score 1 if correct, else 0
+      when: an answer is chosen; score 1 if correct, else -1

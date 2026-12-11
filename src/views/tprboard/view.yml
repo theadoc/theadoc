@@ -21,4 +21,4 @@ settings: none
 signals:
   emits:
     - ns: topic
-      when: a task is completed (effort 0.6); score 1 unless a wrong item was touched
+      when: a task is completed; score 1 unless a wrong item was touched, else -1

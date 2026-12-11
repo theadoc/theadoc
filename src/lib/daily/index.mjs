@@ -83,8 +83,8 @@ export function shareText({ title, number, score, max, seconds, cells, slots }) 
 }
 
 /**
- * The summary of a finished daily in progress entries, if there is one.
- * @param {{ data: any }[]} entries @param {number} number
+ * The summary of a finished daily in a view's learning events (their `data.daily`), if there is one.
+ * @param {{ data?: any }[]} entries @param {number} number
  * @returns {DailyResult | undefined}
  */
 export function playedDaily(entries, number) {

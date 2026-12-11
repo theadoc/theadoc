@@ -4,6 +4,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { gestalts, pin, root, treeDigest } from './gestalts.mjs';
 import { CARD_KEYS, cardRecord, noteRecords, reviewEvent } from '../src/shared/records.mjs';
+import { isLearningEvent, learningEvent, report } from '../src/shared/signals.mjs';
 
 const { check, kinds } = await gestalts();
 
@@ -12,7 +13,7 @@ test('the vendored tree matches its pin; refresh it with scripts/vendor-gestalts
 });
 
 test('the vendored schemas cover the kinds theadoc writes', () => {
-  for (const kind of ['artifact', 'card', 'note']) assert.ok(kinds.includes(kind), kind);
+  for (const kind of ['artifact', 'card', 'learningEvent', 'note']) assert.ok(kinds.includes(kind), kind);
 });
 
 test('core examples conform at their newest versions', async () => {
@@ -58,9 +59,33 @@ test('cards built in the editor conform, and edits keep fields the editor does n
   assert.throws(() => cardRecord({ front: ' ', back: 'x' }));
 });
 
-test('a review is a cards progress event as core describes it', () => {
-  const event = reviewEvent('5c1e8a0e-3f4b-4d2a-9b7c-2e6f8a9d0b13', 'good', 1765000000000, uuids());
-  assert.deepEqual(Object.keys(event).sort(), ['at', 'data', 'id', 'view']);
-  assert.equal(event.view, 'cards');
-  assert.deepEqual(Object.keys(event.data).sort(), ['card', 'device', 'grade']);
+test('a card review is a learning event that conforms', () => {
+  for (const score of /** @type {const} */ ([-2, -1, 1, 2])) {
+    const event = reviewEvent('5c1e8a0e-3f4b-4d2a-9b7c-2e6f8a9d0b13', score, 1765000000000, uuids());
+    assert.deepEqual(check(event), []);
+    assert.deepEqual(event.about, [{ ref: 'card:5c1e8a0e-3f4b-4d2a-9b7c-2e6f8a9d0b13' }]);
+  }
+});
+
+test('what a view reports becomes a conforming learning event, and malformed reports are refused', () => {
+  const uuid = uuids();
+  const reports = [
+    { about: [{ ref: 'wikidata:q419', label: 'Peru' }, 'topic:Geography'], score: -1, data: { answer: 'wikidata:Q298' } },
+    { about: ['vie-word:Xin  chào'] },
+    { about: ['topic:rounding'], score: 2 },
+  ];
+  for (const input of reports) {
+    const reported = report(input);
+    assert.ok(reported);
+    assert.deepEqual(check(learningEvent(reported, 'theadoc/world-map', 1765000000000, uuid())), []);
+  }
+  for (const bad of [{ about: [] }, { about: ['topic:x'], score: 0 }, { about: ['topic:x'], score: 0.5 },
+    { about: ['topic:x'], score: 3 }, { about: ['nope'] }, { about: ['topic:x'], data: [1] }]) {
+    assert.equal(report(bad), undefined, JSON.stringify(bad));
+  }
+});
+
+test('core example learning events are what isLearningEvent accepts', async () => {
+  const events = JSON.parse(await readFile(new URL('examples/v7/records.json', root), 'utf8'));
+  for (const event of events) assert.ok(isLearningEvent(event), event.id);
 });

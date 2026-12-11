@@ -31,7 +31,8 @@ function seeded(seed = 1) {
 
 let eventId = 0;
 const event = (phase, region, at, score) => ({
-  id: `e${eventId++}`, at, data: { phase, region, score },
+  kind: 'learningEvent', id: `e${eventId++}`, at, about: [{ ref: 'topic:brain' }], source: 'theadoc/brain-atlas',
+  data: { phase, region }, ...(score === undefined ? {} : { score }),
 });
 const DAY = 86_400_000;
 
@@ -144,7 +145,7 @@ test('replay rebuilds cards and introductions; levels follow stability and drop 
   assert.equal(ladderLevel(progress, 'caudate-nucleus'), 1);
   const high = ladderLevel(progress, 'putamen');
   assert.ok(high >= 3, `level ${high}`);
-  const missed = replay([...events, event('review', 'putamen', t0 + 40 * DAY, 0)]);
+  const missed = replay([...events, event('review', 'putamen', t0 + 40 * DAY, -1)]);
   assert.ok(ladderLevel(missed, 'putamen') < high);
 });
 
@@ -194,7 +195,7 @@ test('practice takes the most overdue region, skips the last ones asked, and nev
   assert.deepEqual(pickStep(progress, lesson.groups, options), { kind: 'question', region: a });
   assert.deepEqual(pickStep(progress, lesson.groups, { ...options, recent: [a] }), { kind: 'question', region: b });
   // A miss comes back once FSRS has it due again, minutes later.
-  const missed = replay([...events, event('review', c, t0 + 60 * DAY, 0)]);
+  const missed = replay([...events, event('review', c, t0 + 60 * DAY, -1)]);
   const soon = pickStep(missed, lesson.groups, { ...options, now: new Date(t0 + 60 * DAY + 15 * 60_000), recent: [a, b] });
   assert.deepEqual(soon, { kind: 'question', region: c });
   // Nothing due and nothing new: the least-remembered region, not one just asked.

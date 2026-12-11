@@ -1,4 +1,4 @@
-import { observe, progress, state } from 'theadoc';
+import { learn, state } from 'theadoc';
 import { EXAMPLE, FIRST_LEVEL, grade, nextField, nextLevel, randomPair } from './exercise.mjs';
 
 /**
@@ -159,12 +159,13 @@ function check(index) {
 }
 
 function finish() {
-  const clean = missed.filter(missing => !missing).length;
-  progress.append({
+  const misses = missed.filter(Boolean).length;
+  // Every field right first time is good; a few slips are hard; more is again.
+  const score = misses === 0 ? 1 : misses <= solved.length / 4 ? -1 : -2;
+  learn({ score, data: {
     rows: current.a.rows, inner: current.a.cols, cols: current.b.cols,
-    fields: solved.length, missed: solved.length - clean, maxValue: level.maxValue,
-  });
-  observe({ score: clean / solved.length });
+    fields: solved.length, missed: misses, maxValue: level.maxValue,
+  } });
   exercises++;
   level = nextLevel(level);
   state.set('level', level);

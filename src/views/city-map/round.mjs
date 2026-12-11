@@ -11,7 +11,7 @@
 // and for unseen ground, so the view moves on to sides the learner has not seen
 // instead of returning to where their due cities pile up. Once the whole globe
 // is seen, unseen ground is even everywhere and the most forgotten cities win.
-import { isDue, rate, retrievability } from 'theadoc/srs';
+import { isDue, retrievability, review } from 'theadoc/srs';
 import { angle } from 'theadoc/globe';
 import { meanPoint, spherePoints } from './geometry.mjs';
 import { band } from './scoring.mjs';
@@ -21,7 +21,7 @@ import { band } from './scoring.mjs';
  * @typedef {import('./geometry.mjs').LonLat} LonLat
  * @typedef {{ id: string, name: string, label: string, country: string, lon: number, lat: number, pop: number,
  *   capital: boolean, rank: number, wikidata?: string }} City
- * @typedef {import('theadoc').ProgressEntry} Event
+ * @typedef {import('theadoc').LearningEvent} Event
  * @typedef {{ ids: string[], center: LonLat }} Round
  */
 
@@ -46,8 +46,8 @@ export function replay(events) {
   /** @type {Map<string, Card>} */
   const cards = new Map();
   for (const { at, data } of events) {
-    if (typeof data.city !== 'string' || typeof data.km !== 'number' || !Number.isFinite(data.km)) continue;
-    rate(cards, data.city, new Date(at), band(data.km).grade);
+    if (typeof data?.city !== 'string' || typeof data.km !== 'number' || !Number.isFinite(data.km)) continue;
+    review(cards, data.city, new Date(at), band(data.km).score);
   }
   return cards;
 }

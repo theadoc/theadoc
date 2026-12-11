@@ -24,6 +24,9 @@ setup: screen
 settings: inline
 previewHash: "#lesson=mongol-empire"
 signals:
+  emits:
+    - ns: topic
+      when: an answer to an exercise; score 1 if at least half of it was right, else -2
   reads:
     - ns: wikidata
       use: bold the modern capitals whose city or country was practised elsewhere

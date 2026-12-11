@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { createEmptyCard } from 'ts-fsrs';
-import { isDue, rate, review } from '../src/lib/srs/index.mjs';
+import { isDue, review } from '../src/lib/srs/index.mjs';
 import { geoOrthographic } from 'd3';
 import { angle, createBaseMap, distanceKm } from 'theadoc/globe';
 import { meanPoint } from '../src/views/city-map/geometry.mjs';
@@ -33,8 +32,8 @@ const DAY = 86400000;
 function cardsFor({ due = /** @type {string[]} */ ([]), resting = /** @type {string[]} */ ([]) }) {
   /** @type {Map<string, import('ts-fsrs').Card>} */
   const cards = new Map();
-  for (const id of due) rate(cards, id, new Date(NOW.getTime() - 60 * DAY), 'good');
-  for (const id of resting) rate(cards, id, new Date(NOW.getTime() - 1000), 'easy');
+  for (const id of due) review(cards, id, new Date(NOW.getTime() - 60 * DAY), 1);
+  for (const id of resting) review(cards, id, new Date(NOW.getTime() - 1000), 2);
   return cards;
 }
 
@@ -59,10 +58,10 @@ test('the dataset is ranked by population with unique labels', () => {
 test('scoring: points fall with distance, bands and rounding', () => {
   assert.equal(points(0), 1000);
   assert.ok(points(100) > points(500) && points(500) > points(2000) && points(20000) >= 0);
-  assert.equal(band(0).grade, 'easy');
-  assert.equal(band(BANDS[0].km).grade, 'good');
-  assert.equal(band(BANDS[1].km - 1).grade, 'good');
-  assert.equal(band(BANDS[2].km).grade, 'again');
+  assert.equal(band(0).score, 2);
+  assert.equal(band(BANDS[0].km).score, 1);
+  assert.equal(band(BANDS[1].km - 1).score, 1);
+  assert.equal(band(BANDS[2].km).score, -2);
   assert.equal(formatKm(4), '<10 km');
   assert.equal(formatKm(454), '450 km');
   assert.equal(formatKm(1236), '1,240 km');
@@ -123,24 +122,15 @@ test('when every city has been seen and none is due, rounds still fill', () => {
 test('replay grades by distance: a close placement is due later than a far one', () => {
   const at = Date.parse('2026-11-01T00:00:00Z');
   const cards = replay([
-    { id: 'a', at, data: { city: 'near', km: 20, score: 0.98 } },
-    { id: 'b', at, data: { city: 'mid', km: 150, score: 0.86 } },
-    { id: 'c', at, data: { city: 'far', km: 3000, score: 0.05 } },
-    { id: 'd', at, data: { round: { seconds: 40, points: 5000 } } },
+    ...[['a', 'near', 20, 2], ['b', 'mid', 150, 1], ['c', 'far', 3000, -2]].map(([id, city, km, score]) => ({
+      kind: 'learningEvent', id, at, about: [{ ref: 'topic:geography' }], source: 'theadoc/city-map', score, data: { city, km },
+    })),
+    { kind: 'learningEvent', id: 'd', at, about: [{ ref: 'topic:geography' }], source: 'theadoc/city-map', score: 1,
+      data: { round: { seconds: 40, points: 5000 } } },
   ]);
   assert.equal(cards.size, 3);
   const due = (/** @type {string} */ id) => /** @type {any} */ (cards.get(id)).due.getTime();
   assert.ok(due('near') > due('mid') && due('mid') > due('far'));
-});
-
-test('srs: rate good matches a passing review', () => {
-  const date = new Date('2026-01-01T00:00:00Z');
-  const a = new Map();
-  const b = new Map();
-  rate(a, 'x', date, 'good');
-  review(b, 'x', date, 1);
-  assert.deepEqual(a.get('x'), b.get('x'));
-  assert.ok(createEmptyCard(date));
 });
 
 test('labels: spread-out crosshairs keep their preferred spot, crowded ones separate', () => {

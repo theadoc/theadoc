@@ -21,19 +21,19 @@ settings: none
 signals:
   emits:
     - ns: topic
-      when: a sentence is graded; score is the grade out of 3
+      when: a sentence is graded; score -2, -1, 1 or 2 for missed, partly, got it or easy
     - ns: ita-word
-      when: every word of a graded sentence; score is the grade out of 3
+      when: every word of a graded sentence; score -2, -1, 1 or 2 for missed, partly, got it or easy
     - ns: vie-word
-      when: every word of a graded sentence; score is the grade out of 3
+      when: every word of a graded sentence; score -2, -1, 1 or 2 for missed, partly, got it or easy
     - ns: deu-word
       title: German words
       values: German lemma, case-folded with Unicode full case folding, as in the photo-deu dataset
-      when: every word of a graded sentence; score is the grade out of 3
+      when: every word of a graded sentence; score -2, -1, 1 or 2 for missed, partly, got it or easy
     - ns: apc-word
       title: Levantine Arabic words
       values: Levantine Arabic lemma without diacritics, alef and ta marbuta unified, as in the photo-apc dataset
-      when: every word of a graded sentence; score is the grade out of 3
+      when: every word of a graded sentence; score -2, -1, 1 or 2 for missed, partly, got it or easy
   reads:
     - ns: ita-word
       use: prefer photos whose sentences have words other views saw the learner struggle with

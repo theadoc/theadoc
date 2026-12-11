@@ -1,5 +1,5 @@
 import { datasetSetup } from 'theadoc';
-import { observe, datasetSession, historyReady, loadProblem, slot, state } from 'theadoc';
+import { learn, datasetSession, historyReady, loadProblem, slot, state } from 'theadoc';
 import { BoardScene } from './boardScene';
 import { createRelationshipIndex, planRound } from './tasks';
 import { loadLearningSnapshot, recordCompletedRound } from './learningStore';
@@ -132,7 +132,7 @@ function handleTaskCompleted() {
   }
   prompt?.classList.add('success');
   recordCompletedRound(active.code, activeTask, difficulty, wrong ? 'wrong' : 'correct');
-  observe({ effort: 0.6, score: wrong ? 0 : 1 });
+  learn({ score: wrong ? -1 : 1 });
   nextRound = window.setTimeout(() => {
     void startRound(active).catch(error => {
       if (!active.signal.aborted) {

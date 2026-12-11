@@ -45,7 +45,7 @@ export async function writeLearningPages({ output, page, entries, siteImage }) {
       <div id="me-bubbles" class="mt-4"></div>
     </section>
     <div id="me-lists"></div>
-    <button id="me-clear" class="btn btn-ghost btn-sm mt-10 text-error" type="button" hidden>Forget recent activity</button>`,
+    <button id="me-clear" class="btn btn-ghost btn-sm mt-10 text-error" type="button" hidden>Forget which activities you opened</button>`,
   '<script type="module" src="../me.mjs"></script>', { noindex: true }));
 
   // The learner's notes, also those written in the desktop and mobile apps.
@@ -81,10 +81,10 @@ export async function writeLearningPages({ output, page, entries, siteImage }) {
         <div class="flex flex-wrap gap-2">
           <button id="cards-show" class="btn btn-primary" type="button">Show answer <kbd class="kbd kbd-sm">Space</kbd></button>
           <span id="cards-grades" class="flex flex-wrap gap-2" hidden>
-            <button class="btn" type="button" data-grade="again">Again <kbd class="kbd kbd-sm">1</kbd></button>
-            <button class="btn" type="button" data-grade="hard">Hard <kbd class="kbd kbd-sm">2</kbd></button>
-            <button class="btn" type="button" data-grade="good">Good <kbd class="kbd kbd-sm">3</kbd></button>
-            <button class="btn" type="button" data-grade="easy">Easy <kbd class="kbd kbd-sm">4</kbd></button>
+            <button class="btn" type="button" data-score="-2">Again <kbd class="kbd kbd-sm">1</kbd></button>
+            <button class="btn" type="button" data-score="-1">Hard <kbd class="kbd kbd-sm">2</kbd></button>
+            <button class="btn" type="button" data-score="1">Good <kbd class="kbd kbd-sm">3</kbd></button>
+            <button class="btn" type="button" data-score="2">Easy <kbd class="kbd kbd-sm">4</kbd></button>
           </span>
           <button id="cards-stop" class="btn btn-ghost ms-auto" type="button">Stop</button>
         </div>

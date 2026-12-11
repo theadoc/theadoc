@@ -25,6 +25,6 @@ settings: none
 signals:
   emits:
     - ns: wikidata
-      when: each city of a finished round; score is its points out of 1000, by distance
+      when: each city of a finished round; score by distance, 2 under 75 km, 1 under 250 km, -1 under 750 km, else -2
     - ns: topic
-      when: a round is finished; score is the round's average
+      when: a round is finished; score by its share of the maximum points, 2 from three quarters, 1 from half, -1 from a quarter, else -2

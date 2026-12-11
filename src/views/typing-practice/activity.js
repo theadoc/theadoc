@@ -1,4 +1,4 @@
-import { historyReady, illustratedChoice, observe, query, state, topics } from 'theadoc';
+import { historyReady, illustratedChoice, learn, query, state, topics } from 'theadoc';
 import { wordToKeystrokes } from './keystrokes.ts';
 import words from './words.mjs';
 
@@ -149,9 +149,11 @@ function update(provisional) {
   totalChars += target.length;
   correctChars += correct;
   completedWords += lines[line % lines.length].length;
-  const score = target.length ? correct / target.length : 1;
-  observe({ about: lines[line % lines.length].map(([prompt]) => ({ ref: `vie-word:${prompt}`, label: prompt })), score });
-  observe({ about: topics, score });
+  // A clean line is good, a slip or two (nine in ten right) hard, more again.
+  const share = target.length ? correct / target.length : 1;
+  const score = share === 1 ? 1 : share >= 0.9 ? -1 : -2;
+  learn({ about: lines[line % lines.length].map(([prompt]) => ({ ref: `vie-word:${prompt}`, label: prompt })), score });
+  learn({ about: topics, score });
   line++;
   input.value = '';
   renderLines();

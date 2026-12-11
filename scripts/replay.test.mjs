@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isDue, PASS, retrievability, review } from 'theadoc/srs';
+import { isDue, retrievability, review } from 'theadoc/srs';
 
 // Every spaced-repetition view replays its history through these helpers on
 // each load, so these values are learners' schedules. Change them only on
@@ -16,11 +16,11 @@ const summary = (cards, key) => {
 test('reviews pin FSRS card states for a fixed history', () => {
   /** @type {Map<string, import('theadoc/srs').Card>} */
   const cards = new Map();
-  review(cards, 'missed-first', day(1), 0);
+  review(cards, 'missed-first', day(1), -2);
   review(cards, 'missed-first', day(2), 1);
   review(cards, 'missed-first', day(3), 1);
   review(cards, 'recalled', day(2), 1);
-  review(cards, 'recalled', day(5), 0.6);
+  review(cards, 'recalled', day(5), 1);
   review(cards, 'once', day(9), 1);
   assert.deepEqual(summary(cards, 'missed-first'),
     { due: '2026-01-07T12:00:00.000Z', stability: 4.4748, difficulty: 6.3909, reps: 3 });
@@ -30,14 +30,25 @@ test('reviews pin FSRS card states for a fixed history', () => {
     { due: '2026-01-09T12:10:00.000Z', stability: 2.3065, difficulty: 2.1181, reps: 1 });
 });
 
-test('a score below PASS is a lapse, and due and recall follow the card', () => {
+test('a negative score is a lapse, and due and recall follow the card', () => {
   /** @type {Map<string, import('theadoc/srs').Card>} */
   const cards = new Map();
-  review(cards, 'k', day(1), PASS - 0.01);
+  review(cards, 'k', day(1), -2);
   assert.deepEqual(summary(cards, 'k'), { due: '2026-01-01T12:01:00.000Z', stability: 0.212, difficulty: 6.4133, reps: 1 });
   const card = cards.get('k');
   assert.equal(isDue(undefined, day(30)), false);
   assert.equal(isDue(card, day(1)), false);
   assert.equal(isDue(card, day(2)), true);
   assert.ok(retrievability(/** @type {any} */ (card), day(2)) < retrievability(/** @type {any} */ (card), new Date(day(1).getTime() + 60_000)));
+});
+
+test('the four scores are Again, Hard, Good and Easy, and nothing else is', () => {
+  const dues = [-2, -1, 1, 2].map(score => {
+    const cards = new Map();
+    review(cards, 'k', day(1), /** @type {-2 | -1 | 1 | 2} */ (score));
+    return cards.get('k').due.getTime();
+  });
+  assert.deepEqual([...dues].sort((a, b) => a - b), dues);
+  assert.throws(() => review(new Map(), 'k', day(1), /** @type {any} */ (0)));
+  assert.throws(() => review(new Map(), 'k', day(1), /** @type {any} */ (0.6)));
 });

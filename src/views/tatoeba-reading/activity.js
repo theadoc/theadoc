@@ -1,7 +1,7 @@
 import { translationChoices } from './languages.mjs';
 import { datasetChoice, datasetSetup, illustratedChoice } from 'theadoc';
-import { progress as store, datasetPicker, datasetSession, loadProblem, normalizeRef, observe, query, slot, state, topics } from 'theadoc';
-import { EASY, Model, blame, replay } from './learner.mjs';
+import { datasetPicker, datasetSession, history, learn, loadProblem, normalizeRef, query, slot, state, topics } from 'theadoc';
+import { Model, SCORES, blame, replay } from './learner.mjs';
 import { flemmasOf, pick } from './scheduler.mjs';
 
 /**
@@ -61,7 +61,7 @@ function scope() {
 
 function model() {
   if (!data) throw new Error('No language loaded');
-  return new Model(replay(store.read(), scope(), data.ranks), data.ranks);
+  return new Model(replay(history(), scope(), data.ranks), data.ranks);
 }
 
 // Bands hold sentences by their rarest word. A learner needs the bands up to a
@@ -278,9 +278,9 @@ function grade(level) {
   const indexes = flemmasOf(current.sentence);
   reportWords(data, indexes, level);
   const words = indexes.map(index => flemmas[index][0]);
-  const event = store.append({ language: meta.language, sid: current.sentence.sid, grade: level, words });
+  const event = learn({ about: topics, score: SCORES[level], data: { language: meta.language, sid: current.sentence.sid, words } });
   const log = /** @type {unknown[]} */ (scoped?.get('predictions') ?? []);
-  log.push({ event: event.id, pAllKnown: round(current.pAllKnown), pUnderstood: round(current.pUnderstood),
+  log.push({ event: event?.id, pAllKnown: round(current.pAllKnown), pUnderstood: round(current.pUnderstood),
     nNew: current.nNew, grade: level });
   scoped?.set('predictions', log.slice(-PREDICTIONS));
   revealed = false;
@@ -299,23 +299,22 @@ function grade(level) {
 const round = value => Math.round(value * 1e4) / 1e4;
 
 /**
- * Reports the grade as signals: the view's topics scored by the grade, and
- * each word scored by how unlikely it is to have been what the learner missed.
+ * Reports the words for other views: each word the learner likely missed
+ * scores -1, the others 1, or 2 when the whole sentence was easy.
  * @param {Language} language @param {number[]} indexes @param {number} level
  */
 function reportWords(language, indexes, level) {
-  observe({ about: topics, score: level / EASY });
   const now = new Date();
-  const model = pickedWith ?? new Model(replay(store.read(), scope(), language.ranks), language.ranks);
+  const model = pickedWith ?? new Model(replay(history(), scope(), language.ranks), language.ranks);
   const blamed = blame(indexes.map(index => model.p(index, now)), level);
-  /** @type {Map<number, string[]>} */
+  /** @type {Map<-1 | 1 | 2, string[]>} */
   const byScore = new Map();
   indexes.forEach((index, k) => {
-    const score = Math.round((1 - blamed[k]) * 10) / 10;
+    const score = blamed[k] >= 0.5 ? -1 : level === SCORES.length - 1 ? 2 : 1;
     byScore.set(score, [...byScore.get(score) ?? [], wordRef(language, index)]);
   });
   for (const [score, refs] of byScore) {
-    for (let i = 0; i < refs.length; i += 32) observe({ about: refs.slice(i, i + 32), score });
+    for (let i = 0; i < refs.length; i += 32) learn({ about: refs.slice(i, i + 32), score });
   }
 }
 

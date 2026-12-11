@@ -18,7 +18,7 @@ const exec = promisify(execFile);
 const runner = fileURLToPath(new URL('./view-generation.mjs', import.meta.url));
 const draft = {
   setup: 'none', settings: 'none',
-  title: 'Example activity', intro: 'Try the example', tags: ['examples', 'testing'], observes: '',
+  title: 'Example activity', intro: 'Try the example', tags: ['examples', 'testing'], learns: '',
   markup: '<p id="report">Waiting</p>',
   styles: 'p { color: black; }', code: 'document.querySelector("#report")?.append(" Ready");', libraries: [],
 };
@@ -27,7 +27,7 @@ const typeError = { ...draft, code: '/** @type {number} */\nconst count = "one";
 const browserCrash = { ...draft, code: 'throw new Error("repair regression");' };
 const fenced = reply => [
   ['json', JSON.stringify({ setup: reply.setup, settings: reply.settings, title: reply.title, intro: reply.intro,
-    tags: reply.tags, observes: reply.observes, libraries: reply.libraries ?? [] })],
+    tags: reply.tags, learns: reply.learns, libraries: reply.libraries ?? [] })],
   ['html', reply.markup], ['css', reply.styles], ['js', reply.code],
 ].map(([language, body]) => `\`\`\`${language}\n${body}\n\`\`\``).join('\n\n');
 
@@ -57,15 +57,15 @@ test('tiers rank drafts and repairs never accept a regression', () => {
 });
 
 test('drafts need tags and signals that match their code', () => {
-  const observing = "import { observe } from 'theadoc';\ndocument.body.onclick = () => observe({ score: 1 });";
+  const observing = "import { learn } from 'theadoc';\ndocument.body.onclick = () => learn({ score: 1 });";
   const topic = { emits: [{ ns: 'topic', when: 'a click; score 1' }] };
   assert.deepEqual(manifestProblems({ tags: ['a', 'b'], signals: topic, code: observing }), []);
   assert.deepEqual(manifestProblems({ tags: ['a'], signals: {}, code: 'let a = 1;' }), []);
   assert.deepEqual(manifestProblems({ tags: [], code: 'let a = 1;' }), ['Give 3 to 6 tags']);
-  assert.match(manifestProblems({ tags: ['a'], signals: {}, code: observing }).join(), /say when and how it scores in observes/);
-  assert.match(manifestProblems({ tags: ['a'], signals: topic, code: 'let a = 1;' }).join(), /never calls observe/);
+  assert.match(manifestProblems({ tags: ['a'], signals: {}, code: observing }).join(), /say when and how it scores in learns/);
+  assert.match(manifestProblems({ tags: ['a'], signals: topic, code: 'let a = 1;' }).join(), /never calls learn/);
   assert.match(manifestProblems({ tags: ['a'], signals: { emits: [{ ns: 'Topic' }] }, code: '' }).join(), /Invalid signal namespace/);
-  assert.deepEqual(parseFenced(fenced({ ...draft, observes: 'a click' })).observes, 'a click');
+  assert.deepEqual(parseFenced(fenced({ ...draft, learns: 'a click' })).learns, 'a click');
 });
 
 test('fenced replies parse into drafts or library requests', () => {
@@ -130,8 +130,8 @@ test('bundler rejects undeclared imports and paths outside the view folder', asy
     /Activity import .* is unavailable/);
   await assert.rejects(bundleActivity({ filename, source: "import '../private.js';", libraries: [] }),
     /outside its view folder/);
-  const code = await bundleActivity({ filename, source: "import { observe } from 'theadoc';\nobserve({ about: ['topic:example'] });", libraries: [] });
-  assert.match(code, /'observe'|"observe"/);
+  const code = await bundleActivity({ filename, source: "import { learn } from 'theadoc';\nlearn({ about: ['topic:example'] });", libraries: [] });
+  assert.match(code, /learningEvent/);
 });
 
 test('local runner with a mock Ollama server', async t => {

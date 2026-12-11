@@ -30,20 +30,20 @@ libraries: [d3, theadoc/srs]
 - A library that rebuilds learner state from history, like `theadoc/srs`, changes every learner's schedule when it changes. Pin its behaviour with tests on fixed histories, as `scripts/replay.test.mjs` does.
 
 - `theadoc/globe`: `distanceKm`, `angle` and `EARTH_KM` for great circles; `createBaseMap` loads a `physical-map` dataset's layers as the zoom needs them and draws them on an orthographic globe in a canvas.
-- `theadoc/srs`: `review` and `PASS` update FSRS cards from attempt scores, `isDue` and `retrievability` read them.
-- `theadoc/daily`: a daily challenge, one short round per calendar day that is the same for everyone, so friends can compare. `today()` gives the day's number and key, `seeded(key)` a deterministic random to build the round from (never from the learner's history), `shareButton(shareText(...))` shares the result with a link that opens the daily (`#daily`, plus the datasets it depends on). Per-item progress entries stay as usual with `daily: number` added, so a daily counts as practice. A finished daily appends one `{ daily: { number, score, max, seconds, cells } }` entry, which `playedDaily` finds to allow one attempt per day.
+- `theadoc/srs`: `review` updates FSRS cards from learning event scores (-2, -1, 1, 2 as Again, Hard, Good, Easy), `isDue` and `retrievability` read them. `theadoc/srs/cards` schedules theadoc-core cards from their events, for the cards page.
+- `theadoc/daily`: a daily challenge, one short round per calendar day that is the same for everyone, so friends can compare. `today()` gives the day's number and key, `seeded(key)` a deterministic random to build the round from (never from the learner's history), `shareButton(shareText(...))` shares the result with a link that opens the daily (`#daily`, plus the datasets it depends on). Per-item learning events stay as usual with `daily: number` added to their `data`, so a daily counts as practice. A finished daily records one event with `data: { daily: { number, score, max, seconds, cells } }`, which `playedDaily` finds to allow one attempt per day.
 
-## Progress and signals
+## Learning events
 
-`progress.append(data)` stores a JSON object owned by the view. For example, World Map stores the country code, review mode, and score. `progress.read()` returns this view’s entries as `{ id, at, data }`, sorted by time and ID. Use `await historyReady()` before replaying a hosted view. Standalone views use local storage where available and in-memory progress otherwise.
+`learn({ about, score, data })` records what the learner did with which things as a theadoc-core learning event: refs such as `topic:rounding` or `wikidata:Q36`, an integer score when assessed (-1/1 for wrong/right, -2/-1/1/2 for again/hard/good/easy), and a small JSON `data` object only the view reads back. For example, World Map records the country's ref and topics, its score, and the country code and review mode as data. `history()` returns this view's events, sorted by time and ID; the view replays them for its own scheduling. Use `await historyReady()` before replaying a hosted view. Standalone views keep events in local storage where available and in memory otherwise.
 
-`observe({ about, effort, score })` reports what the learner did with which things, named by refs such as `topic:rounding` or `wikidata:Q36`. `await query({ ns })` returns summaries of other views’ signals. Declare both in the manifest’s `signals`. See [Learning signals](signals.md) and the namespaces in use in [signals-graph.md](signals-graph.md). Signals should affect presentation or selection. The view owns review evidence and scoring.
+`await query({ ns })` returns summaries of other views' and apps' events. Declare what a view records and reads in the manifest's `signals`. See [Learning signals](signals.md) and the namespaces in use in [signals-graph.md](signals-graph.md). Other views' events should affect presentation or selection only; the view owns its scoring.
 
 Local view generation gives models a short version of these rules in `scripts/view-generation-contract.md`. Update it when the runtime or the manifest changes.
 
 `suggestNote(text)` opens the host's note dialog prefilled with `text`, for example after a wrong answer. The learner can also add a note from the menu at any time. The host saves a note only when the learner confirms; it links the note to the view through an artifact named `theadoc: <title>`. Standalone views have no notes, and `suggestNote` returns false.
 
-`state.get(key)` and `state.set(key, value)` keep preferences. The host scopes progress and preferences to the current view and profile. Olymp sync uses theadoc’s own keys. Guest progress starts in a fresh IndexedDB store.
+`state.get(key)` and `state.set(key, value)` keep preferences. The host scopes history and preferences to the current view and profile. Guest learning events start in a fresh IndexedDB store.
 
 ## Manifest
 
@@ -96,7 +96,7 @@ datasetSession({
 ## Checks
 
 - `npm run check:views` validates manifests and activity scripts.
-- `npm run check:standalone` builds the site. It then checks that every `view.html` runs without a host and that a copied view works offline on its inline data. It also checks that the site host isolates progress by view and rejects invalid messages.
+- `npm run check:standalone` builds the site. It then checks that every `view.html` runs without a host and that a copied view works offline on its inline data. It also checks that the site host isolates history by view and rejects invalid messages.
 
 Planned and considered changes to dataset loading, scheduling and shared libraries are in [views-future.md](views-future.md).
 

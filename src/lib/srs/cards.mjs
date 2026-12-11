@@ -1,24 +1,21 @@
-// Card schedules rebuilt from review events (theadoc-core doc/core.md, "Cards
-// and reviews"), imported as `theadoc/srs/cards`. Every app replays the same
-// events the same way, so a card is due at the same time everywhere.
-import { GRADES, isDue, rate } from './index.mjs';
-
-/** Reviews before this come from an unset clock and are ignored. */
-export const EARLIEST = Date.UTC(2025, 0, 1);
+// Card schedules derived from learning events (theadoc-core doc/core.md),
+// imported as `theadoc/srs/cards`. A review is an event about `card:<id>`.
+import { isDue, review } from './index.mjs';
 
 /**
- * Replays review events in `at` order. Events for cards not in `ids` (deleted
- * ones), with unknown grades or before EARLIEST are skipped.
- * @param {{ id: string, at: number, data: { card: string, grade: string } }[]} events
+ * Replays the scored events about cards in `ids` in `at` order (ties by id);
+ * events of deleted cards and other events are skipped.
+ * @param {{ id: string, at: number, about: { ref: string }[], score?: -2 | -1 | 1 | 2 }[]} events
  * @param {Set<string>} ids
  * @returns {Map<string, import('ts-fsrs').Card>}
  */
 export function schedule(events, ids) {
   const cards = new Map();
-  const usable = events.filter(event => Number.isFinite(event?.at) && event.at >= EARLIEST
-    && ids.has(event.data?.card) && GRADES.includes(event.data?.grade));
-  usable.sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  for (const event of usable) rate(cards, event.data.card, new Date(event.at), event.data.grade);
+  const reviews = events.flatMap(event => event.score === undefined ? []
+    : event.about.filter(({ ref }) => ref.startsWith('card:') && ids.has(ref.slice(5)))
+      .map(({ ref }) => ({ card: ref.slice(5), event })));
+  reviews.sort((a, b) => a.event.at - b.event.at || (a.event.id < b.event.id ? -1 : a.event.id > b.event.id ? 1 : 0));
+  for (const { card, event } of reviews) review(cards, card, new Date(event.at), /** @type {-2 | -1 | 1 | 2} */ (event.score));
   return cards;
 }
 

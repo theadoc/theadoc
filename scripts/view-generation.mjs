@@ -34,11 +34,11 @@ const interactionFields = Object.keys(interactionModes);
 const interactions = value => Object.fromEntries(interactionFields.map(field => [field, value?.[field]]));
 
 const activitySchema = {
-  type: 'object', required: ['title', 'intro', 'tags', 'observes', 'markup', 'styles', 'code', 'libraries', ...interactionFields],
+  type: 'object', required: ['title', 'intro', 'tags', 'learns', 'markup', 'styles', 'code', 'libraries', ...interactionFields],
   additionalProperties: false,
   properties: {
     ...Object.fromEntries(Object.entries(interactionModes).map(([field, values]) => [field, { type: 'string', enum: values }])),
-    ...Object.fromEntries(['title', 'intro', 'observes', 'markup', 'styles', 'code'].map(key => [key, { type: 'string' }])),
+    ...Object.fromEntries(['title', 'intro', 'learns', 'markup', 'styles', 'code'].map(key => [key, { type: 'string' }])),
     tags: { type: 'array', items: { type: 'string' } },
     libraries: { type: 'array', items: { type: 'string', enum: Object.keys(activityLibraries) } },
   },
@@ -155,13 +155,13 @@ function systemPrompt({ format, allowLibraries, reference, example }) {
   const reply = format === 'fenced' ? [
     'Reply with exactly four fenced code blocks in this order and nothing else:',
     '```json\n{"title": "Short title", "intro": "One sentence for the learner.", "tags": ["broad field", "specific topic"], ' +
-      '"observes": "an answer is checked; score 1 if right, else 0", ' +
+      '"learns": "an answer is checked; score 1 if right, else -1", ' +
       '"libraries": [], "setup": "none", "settings": "none"}\n```',
     '```html\n<!-- the activity markup fragment -->\n```', '```css\n/* the activity styles */\n```',
     '```js\n// the activity script\n```',
     ...(allowLibraries ? [`If a needed library has no supplied reference, reply with only a json block:\n${libraryRequestExample}`] : []),
   ] : [
-    'Return one JSON object with string fields title, intro, markup, styles and code, an observes string, a tags array and a libraries array.',
+    'Return one JSON object with string fields title, intro, markup, styles and code, a learns string, a tags array and a libraries array.',
     ...(allowLibraries ? [`If a needed library has no supplied reference, you can return ${libraryRequestExample}`] : []),
   ];
   return [contract, libraries.join('\n'), reply.join('\n'), reference, example].filter(Boolean).join('\n\n');
@@ -170,7 +170,7 @@ function systemPrompt({ format, allowLibraries, reference, example }) {
 function renderDraft(draft, format) {
   if (format === 'json') return JSON.stringify(draft);
   const header = JSON.stringify({ ...interactions(draft), title: draft.title, intro: draft.intro, tags: draft.tags ?? [],
-    observes: observesOf(draft.signals), libraries: draft.libraries ?? [] });
+    learns: learnsOf(draft.signals), libraries: draft.libraries ?? [] });
   return [['json', header], ['html', draft.markup], ['css', draft.styles], ['js', draft.code]]
     .map(([language, body]) => `\`\`\`${language}\n${body}\n\`\`\``).join('\n');
 }
@@ -251,16 +251,16 @@ export function parseFenced(content) {
   if (meta && typeof meta === 'object' && Object.hasOwn(meta, 'libraryRequest')) return meta;
   const body = (...names) => blocks.find(block => names.includes(block.language))?.body;
   return {
-    ...interactions(meta), title: meta?.title, intro: meta?.intro, tags: meta?.tags, observes: meta?.observes, libraries: meta?.libraries ?? [],
+    ...interactions(meta), title: meta?.title, intro: meta?.intro, tags: meta?.tags, learns: meta?.learns, libraries: meta?.libraries ?? [],
     markup: body('html'), styles: body('css') ?? '', code: body('js', 'javascript', 'mjs'),
   };
 }
 
 // Generated views report only their topics. Models name the namespace wrongly (a tag instead of
-// "topic"), so they describe when they observe and the runner writes the declaration.
-const signalsOf = observes => typeof observes === 'string' && observes.trim()
-  ? { emits: [{ ns: 'topic', when: observes.trim() }] } : {};
-const observesOf = signals => signals?.emits?.find(item => item.ns === 'topic')?.when ?? '';
+// "topic"), so they describe when they learn and the runner writes the declaration.
+const signalsOf = learns => typeof learns === 'string' && learns.trim()
+  ? { emits: [{ ns: 'topic', when: learns.trim() }] } : {};
+const learnsOf = signals => signals?.emits?.find(item => item.ns === 'topic')?.when ?? '';
 
 function parseDraft(draft) {
   const required = ['title', 'intro', 'markup', 'code'];
@@ -275,7 +275,7 @@ function parseDraft(draft) {
     if (Object.hasOwn(activityLibraries, name) && !libraries.includes(name)) libraries.push(name);
   }
   validateInteractionMarkup(draft, draft.markup);
-  return { ...interactions(draft), title: draft.title, intro: draft.intro, tags: draft.tags, signals: signalsOf(draft.observes),
+  return { ...interactions(draft), title: draft.title, intro: draft.intro, tags: draft.tags, signals: signalsOf(draft.learns),
     markup: draft.markup, styles: draft.styles ?? '', code: draft.code, libraries };
 }
 

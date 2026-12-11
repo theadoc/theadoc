@@ -10,7 +10,7 @@
  * }} ViewContext
  */
 
-import { observation, summarize } from '../shared/signals.mjs';
+import { learningEvent, report, summarize } from '../shared/signals.mjs';
 
 const element = document.getElementById('theadoc-view');
 
@@ -77,11 +77,21 @@ export const state = {
   },
 };
 
+// Learning events: everything the learner does, as theadoc-core learning
+// events. The host stores them and hands the view its own on load; other
+// views read them as hints through `query`. See doc/signals.md.
+
 /**
- * @typedef {{id: string, at: number, data: any}} ProgressEntry
+ * @typedef {string | { ref: string, label?: string }} About
+ * @typedef {import('../shared/signals.mjs').LearningEvent} LearningEvent
+ * @typedef {import('../shared/signals.mjs').Summary} SignalSummary
  */
-/** @type {Map<string, ProgressEntry>} */
-const entries = new Map((state.get('progress') ?? []).map((/** @type {ProgressEntry} */ entry) => [entry.id, entry]));
+
+/** This view's source in the events it records. */
+export const source = `theadoc/${context.slug || 'draft'}`;
+
+/** @type {Map<string, LearningEvent>} */
+const events = new Map((state.get('events') ?? []).map((/** @type {LearningEvent} */ event) => [event.id, event]));
 let ready = false;
 /** @type {() => void} */
 let resolveReady = () => {};
@@ -92,23 +102,51 @@ export function historyReady(timeout = 800) {
   return Promise.race([arrival, new Promise(resolve => setTimeout(resolve, timeout))]);
 }
 
-export const progress = {
-  /** @param {Record<string, unknown>} data */
-  append(data) {
-    const entry = { id: uuid(), at: Date.now(), data };
-    entries.set(entry.id, entry);
-    if (embedded) post({ type: 'progress', id: entry.id, data });
-    else state.set('progress', [...entries.values()]);
-    return entry;
-  },
-  read() {
-    return [...entries.values()].sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
-  },
-};
+/** The view's own events, oldest first. @returns {LearningEvent[]} */
+export function history() {
+  return [...events.values()].sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
+}
+
+/** The view's own topics, from its manifest tags. */
+export const topics = context.tags.map(tag => ({ ref: `topic:${tag}`, label: tag }));
+
+/** @type {Map<string, number>} */
+const lastPlay = new Map();
+const PLAY_GAP = 30_000;
+
+/**
+ * Records what the learner did. `about` defaults to the view's topics. Give a
+ * `score` when the work was assessed: -1 or 1 for wrong or right, or -2, -1, 1,
+ * 2 (again, hard, good, easy) when the view tells more. Leave it out for
+ * playing around or reading. `data` holds details only this view reads back.
+ * Repeats about the same things within half a minute with neither score nor
+ * data are dropped, so a view may call this on every drag. Returns the event, or undefined when it
+ * was malformed or dropped.
+ * @param {{ about?: About[], score?: -2 | -1 | 1 | 2, data?: Record<string, unknown> }} [options]
+ * @returns {LearningEvent | undefined}
+ */
+export function learn({ about = topics, score, data } = {}) {
+  const reported = report({ about, score, data });
+  if (!reported) {
+    console.warn('learn: ignored a malformed event', { about, score, data });
+    return undefined;
+  }
+  const now = Date.now();
+  if (score === undefined && data === undefined) {
+    const key = reported.about.map(item => item.ref).join('\n');
+    if (now - (lastPlay.get(key) ?? -Infinity) < PLAY_GAP) return undefined;
+    lastPlay.set(key, now);
+  }
+  const event = learningEvent(reported, source, now, uuid());
+  events.set(event.id, event);
+  if (embedded) post({ type: 'learn', event });
+  else state.set('events', history());
+  return event;
+}
 
 addEventListener('message', ({ source, data }) => {
   if (!embedded || source !== parent || data?.type !== 'history') return;
-  for (const entry of data.entries ?? []) if (!entries.has(entry.id)) entries.set(entry.id, entry);
+  for (const event of data.events ?? []) if (!events.has(event.id)) events.set(event.id, event);
   for (const [key, value] of Object.entries(data.state ?? {})) memory.set(key, value);
   ready = true;
   resolveReady();
@@ -138,46 +176,6 @@ export function suggestNote(text = '') {
   return true;
 }
 
-// Learning signals: what the learner did with which things, as namespaced
-// refs such as `topic:bezier curves`, `vie-word:ăn` or `wikidata:Q64`. Other
-// views read them as hints. See doc/signals.md and doc/signals-graph.md.
-
-/**
- * @typedef {string | { ref: string, label?: string }} About
- * @typedef {import('../shared/signals.mjs').Summary} SignalSummary
- */
-
-/** The view's own topics, from its manifest tags. */
-export const topics = context.tags.map(tag => ({ ref: `topic:${tag}`, label: tag }));
-
-/** @type {Map<string, number>} */
-const lastPlay = new Map();
-const PLAY_GAP = 30_000;
-
-/**
- * Reports what the learner did. `about` defaults to the view's topics. Give a
- * `score` from 0 to 1 when the work was assessed; leave it out for playing
- * around or reading. `effort` from 0 to 1 says how much this counts.
- * Unscored repeats about the same things within half a minute are dropped, so
- * a view may call this on every drag.
- * @param {{ about?: About[], effort?: number, score?: number }} [options]
- */
-export function observe({ about = topics, effort = 1, score } = {}) {
-  const observed = observation({ about, effort, score });
-  if (!observed) {
-    console.warn('observe: ignored a malformed observation', { about, effort, score });
-    return;
-  }
-  if (!embedded) return;
-  if (score === undefined) {
-    const key = observed.about.map(item => item.ref).join('\n');
-    const now = Date.now();
-    if (now - (lastPlay.get(key) ?? -Infinity) < PLAY_GAP) return;
-    lastPlay.set(key, now);
-  }
-  post({ type: 'observe', observation: observed });
-}
-
 let signalRequest = 0;
 
 /**
@@ -198,10 +196,10 @@ export function query({ ns, refs, own = false, limit = 50 } = {}) {
       resolve(results);
     }
     /** @param {MessageEvent} event */
-    function receive({ source, data }) {
-      if (source !== window.parent || data?.type !== 'signal-results' || data.request !== request) return;
-      const buckets = Array.isArray(data.buckets) ? data.buckets : [];
-      finish(summarize(buckets, { ns, refs, limit, exclude: own ? undefined : data.source }));
+    function receive({ source: sender, data }) {
+      if (sender !== window.parent || data?.type !== 'signal-results' || data.request !== request) return;
+      const found = Array.isArray(data.events) ? data.events : [];
+      finish(summarize(found, { ns, refs, limit, exclude: own ? undefined : source }));
     }
     const timer = setTimeout(() => finish([]), 800);
     addEventListener('message', receive);

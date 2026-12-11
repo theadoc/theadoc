@@ -226,13 +226,17 @@ test('labels sit inside concave shapes, dashes fit closed paths, distances are s
   assert.equal(ringIoU(crescent, crescent), 1);
 });
 
-const event = (data, at = Date.now() - 1000) => ({ id: crypto.randomUUID(), at, data: { lesson: 'mongol-empire', ...data } });
+/** @param {{ score?: -2 | -1 | 1 | 2 } & Record<string, unknown>} fields */
+const event = ({ score, ...data }, at = Date.now() - 1000) => ({
+  kind: 'learningEvent', id: crypto.randomUUID(), at, about: [{ ref: 'topic:history' }], source: 'theadoc/history-map',
+  data: { lesson: 'mongol-empire', ...data }, ...(score === undefined ? {} : { score }),
+});
 const seeded = (seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647);
 
 test('a round is always five exercises in order, from seen stops first', () => {
   const { stops, entities } = lesson;
   const seen = ['genghis-khan', 'khwarazm', 'genghis-dies', 'into-europe', 'baghdad'];
-  const progress = replay(seen.map(id => event({ stops: [id], keys: [storyFact('mongol-empire', id)] })), 'mongol-empire');
+  const progress = replay(seen.map(id => event({ stops: [id] })), 'mongol-empire');
   assert.deepEqual([...progress.seen.keys()], seen);
   for (let i = 1; i <= 20; i++) {
     const round = buildRound({ story: 'mongol-empire', stops, entities, progress, random: seeded(i) });
@@ -254,7 +258,7 @@ test('rounds prefer stops seen since the last practice and exercises never done'
   const progress = replay([
     ...['genghis-khan', 'khwarazm', 'genghis-dies'].map(id => event({ stops: [id] }, since - 60_000)),
     ...['into-europe', 'baghdad', 'height'].map(id => event({ stops: [id] }, since + 1000)),
-    event({ stops: ['into-europe'], keys: [storyFact('mongol-empire', 'into-europe')], score: 1, exercise: 'what' }, since + 2000),
+    event({ stops: ['into-europe'], score: 1, exercise: 'what' }, since + 2000),
   ], 'mongol-empire');
   assert.ok(progress.facts.has(storyFact('mongol-empire', 'into-europe')));
   assert.ok(progress.instances.has('what/into-europe'));

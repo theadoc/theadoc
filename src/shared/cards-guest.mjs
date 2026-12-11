@@ -1,5 +1,5 @@
 // A guest's cards, kept in this browser's IndexedDB as card v1 records keyed
-// by id. They never sync. Reviews go to guest progress. See storage.mjs.
+// by id. They never sync. Reviews are learning events. See storage.mjs.
 let opening;
 function open() {
   opening ??= new Promise((resolve, reject) => {

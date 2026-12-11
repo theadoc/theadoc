@@ -1,5 +1,5 @@
 import { datasetSetup } from 'theadoc';
-import { progress as store, datasetSession, loadProblem, normalizeRef, observe, query, topics } from 'theadoc';
+import { datasetSession, history, learn, loadProblem, normalizeRef, query, topics } from 'theadoc';
 import { byPhoto, lastRead, pickSentence, sentenceHint } from './picker.mjs';
 
 /**
@@ -13,7 +13,8 @@ import { byPhoto, lastRead, pickSentence, sentenceHint } from './picker.mjs';
  * @typedef {import('./picker.mjs').Card} Card
  */
 
-const EASY = 3;
+/** The learning event score of each grade: missed, partly, got it, easy. */
+const SCORES = /** @type {const} */ ([-2, -1, 1, 2]);
 
 /** @param {string} id */
 const node = id => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -92,7 +93,7 @@ async function nextCard() {
       if (hint) byWord.set(word, hint);
     }
   }
-  return pickSentence(language.byPhoto, lastRead(store.read(), language.meta.language),
+  return pickSentence(language.byPhoto, lastRead(history(), language.meta.language),
     index => sentenceHint(language.sentences[index], byWord), { current: current?.photo });
 }
 
@@ -124,7 +125,7 @@ async function show(next, signal) {
 
 function progressLine() {
   if (!data || !current) return;
-  const read = store.read().filter(entry => /** @type {{ language?: string }} */ (entry.data)?.language === data?.meta.language).length;
+  const read = history().filter(entry => /** @type {{ language?: string }} */ (entry.data)?.language === data?.meta.language).length;
   node('progress').textContent = `${data.meta.name} · ${read} read`;
 }
 
@@ -135,11 +136,10 @@ async function grade(level) {
   const at = current;
   const index = /** @type {number[]} */ (language.byPhoto.get(at.photo))[at.step];
   const sentence = language.sentences[index];
-  store.append({ language: language.meta.language, photo: at.photo, sentence: at.step, grade: level, words: sentence.words });
-  const score = level / EASY;
-  observe({ about: topics, score });
+  const score = SCORES[level];
+  learn({ about: topics, score, data: { language: language.meta.language, photo: at.photo, sentence: at.step } });
   const refs = sentence.words.map(word => `${wordNamespace(language)}:${word}`);
-  for (let i = 0; i < refs.length; i += 32) observe({ about: refs.slice(i, i + 32), score });
+  for (let i = 0; i < refs.length; i += 32) learn({ about: refs.slice(i, i + 32), score });
   busy = true;
   try {
     await show(await nextCard());

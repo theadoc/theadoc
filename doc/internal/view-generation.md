@@ -50,13 +50,13 @@ same arm options as an evaluation, for example `--samples 5`,
 Each sample goes through the same pipeline:
 
 1. The model replies with four fenced blocks: a JSON header (title, intro,
-   tags, an `observes` note, libraries), then HTML, CSS and JavaScript.
-   The runner turns `observes` into the manifest's `signals` (namespace
+   tags, an `learns` note, libraries), then HTML, CSS and JavaScript.
+   The runner turns `learns` into the manifest's `signals` (namespace
    `topic`): models asked for the declaration itself wrote a tag where the
    namespace goes. The rules it
    is given live in
    [`scripts/view-generation-contract.md`](../../scripts/view-generation-contract.md).
-   They cover the `theadoc` runtime (`observe`, `progress`, `state`) and
+   They cover the `theadoc` runtime (`learn`, `history`, `state`) and
    the manifest. Keep that file short: small models read all of it on
    every call. The `json` reply format
    (structured output with escaped code) remains available as an arm option.
@@ -73,7 +73,7 @@ Each sample goes through the same pipeline:
 3. Strict `checkJs`, a syntax check, and a sandboxed offline browser load
    follow. Benchmark fixtures also assert numbers and interactions.
 4. A manifest check validates the tags and signals. It compares the
-   declared namespaces with the code's `observe` and `query` calls, as
+   declared namespaces with the code's `learn` and `query` calls, as
    `npm run check:views` does for checked-in views. A failing manifest
    does not lower the tier, but the draft is not accepted and repair
    gets the diagnostic.
@@ -248,7 +248,7 @@ libraries: [three]
 
 The build bundles the imports and inlines the result. The bundle supports
 static imports from the declared package entry points, the `theadoc` runtime
-(for example `observe()`, see `doc/signals.md`), and modules in the view's
+(for example `learn()`, see `doc/signals.md`), and modules in the view's
 own folder. Keep assets and data offline, and handle missing browser
 capabilities such as WebGL 2 in the activity.
 

@@ -8,9 +8,9 @@ settings: inline
 signals:
   emits:
     - ns: vie-word
-      when: each prompt of a typed line; score is the line's character accuracy
+      when: each prompt of a typed line; score 1 for a clean line, -1 for nine in ten characters right, else -2
     - ns: topic
-      when: a line is typed; score is the line's character accuracy
+      when: a line is typed; score 1 for a clean line, -1 for nine in ten characters right, else -2
   reads:
     - ns: vie-word
       use: start lines with words other views saw the learner struggle with

@@ -1,7 +1,7 @@
 // Records theadoc writes to Olymp in theadoc-core's shared formats
 // (vendor/thia-gestalts). Pure, so scripts/gestalts.test.mjs can check each
 // builder against the vendored schemas.
-import { nameId } from './signals.mjs';
+import { learningEvent, nameId } from './signals.mjs';
 
 /**
  * The note written in a view, and the artifact for that view it relates to.
@@ -46,8 +46,8 @@ export function cardRecord(fields, existing, uuid = () => crypto.randomUUID()) {
 export const parseTags = text => text.split(',').map(tag => tag.trim()).filter(present);
 
 /**
- * A card review: a progress event of the view `cards` (theadoc-core doc/core.md).
- * @param {string} card @param {'again' | 'hard' | 'good' | 'easy'} grade @param {number} at
+ * A card review: a learning event about `card:<id>` from the cards page.
+ * @param {string} card @param {-2 | -1 | 1 | 2} score @param {number} at
  */
-export const reviewEvent = (card, grade, at, uuid = () => crypto.randomUUID()) =>
-  ({ view: 'cards', id: uuid(), at, data: { card, grade, device: 'theadoc' } });
+export const reviewEvent = (card, score, at, uuid = () => crypto.randomUUID()) =>
+  learningEvent({ about: [{ ref: `card:${card}` }], score }, 'theadoc/cards', at, uuid());

@@ -9,4 +9,4 @@ settings: none
 signals:
   emits:
     - ns: topic
-      when: a result matrix is complete; score is the share of its fields answered without a wrong entry
+      when: a result matrix is complete; score 1 with no wrong entry, -1 with wrong entries in up to a quarter of the fields, else -2

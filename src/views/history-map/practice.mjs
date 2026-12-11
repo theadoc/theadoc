@@ -9,7 +9,7 @@ import { isDue, review } from 'theadoc/srs';
  * @typedef {'point' | 'region' | 'route'} PlaceMode
  * @typedef {{ id: string, time: number, ask?: { what?: { distractors: string[] }, place?: { target: string } } }} Stop
  * @typedef {{ kind: 'order', stops: string[] } | { kind: 'what' | 'year', stop: string } | { kind: 'place', stop: string, mode: PlaceMode }} Exercise
- * @typedef {import('theadoc').ProgressEntry} Event
+ * @typedef {import('theadoc').LearningEvent} Event
  * @typedef {{ facts: Map<string, Card>, instances: Map<string, Card>, seen: Map<string, number> }} Progress
  */
 
@@ -29,24 +29,24 @@ export const whenFact = (/** @type {string} */ story, /** @type {string} */ stop
 export const factOf = (kind, story, stop) => kind === 'order' || kind === 'year' ? whenFact(story, stop) : storyFact(story, stop);
 
 /**
- * Rebuilds what the learner has seen and practised in one story. Progress
- * entries carry `stops`: a visit has no score, an attempt has a score and
+ * Rebuilds what the learner has seen and practised in one story. Learning
+ * events carry `stops` in their data: a visit has no score, an attempt has a score and
  * the exercise kind.
  * @param {Event[]} events @param {string} story @returns {Progress}
  */
 export function replay(events, story) {
   /** @type {Progress} */
   const progress = { facts: new Map(), instances: new Map(), seen: new Map() };
-  for (const { at, data } of events) {
-    if (data.lesson !== story || !Array.isArray(data.stops)) continue;
-    if (data.score === undefined) {
+  for (const { at, data, score } of events) {
+    if (data?.lesson !== story || !Array.isArray(data.stops)) continue;
+    if (score === undefined) {
       for (const stop of data.stops) progress.seen.set(stop, at);
       continue;
     }
     const date = new Date(at);
     for (const stop of data.stops) {
-      review(progress.facts, factOf(data.exercise, story, stop), date, data.score);
-      review(progress.instances, `${data.exercise}/${stop}`, date, data.score);
+      review(progress.facts, factOf(data.exercise, story, stop), date, score);
+      review(progress.instances, `${data.exercise}/${stop}`, date, score);
     }
   }
   return progress;

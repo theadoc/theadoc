@@ -11,7 +11,7 @@ const pick = items => items[Math.floor(Math.random() * items.length)];
  * @param {Set<string>} hidden
  * @param {string | undefined} previous
  * @param {Set<string>} usedWords
- * @param {{ correct: string, distractor: string, score?: number }[]} events
+ * @param {import('theadoc').LearningEvent[]} events
  * @returns {{ clip: Clip, candidate: Candidate } | undefined}
  */
 export function selectRound(catalog, hidden, previous, usedWords, events) {
@@ -25,14 +25,14 @@ export function selectRound(catalog, hidden, previous, usedWords, events) {
   /** @type {Map<string, number>} */
   const directions = new Map();
   for (const event of events) {
-    const { correct, distractor } = event;
+    const { correct, distractor } = /** @type {{ correct?: string, distractor?: string }} */ (event.data ?? {});
     if (!correct || !distractor) continue;
     const pair = pairKey(correct, distractor);
     const current = pairs.get(pair) ?? { count: 0, weight: 0, correct: 0 };
     pairs.set(pair, {
       count: current.count + 1,
       weight: current.weight * decay + 1,
-      correct: current.correct * decay + (event.score ?? 0),
+      correct: current.correct * decay + ((event.score ?? 0) > 0 ? 1 : 0),
     });
     const key = `${pair}/${correct}`;
     directions.set(key, (directions.get(key) ?? 0) * decay + 1);

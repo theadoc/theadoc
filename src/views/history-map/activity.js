@@ -3,16 +3,17 @@ import {
   easeCubicInOut, geoArea, geoCircle, geoDistance, geoInterpolate, geoOrthographic, geoPath,
   pointers, select, timer, zoom, zoomIdentity,
 } from 'd3';
-import { progress as store, datasetPicker, datasetSession, loadProblem, query, slot, state } from 'theadoc';
+import { datasetPicker, datasetSession, history, learn, loadProblem, query, slot, state } from 'theadoc';
 import {
   closedDashes, lerp, liveShape, prepare, resolvePath, routeScore, shapeAt, shapeLabelPoint, simplify,
   smooth, toleranceScore, visibleAt,
 } from './geometry.mjs';
 import { placeCallout, towards } from './callout.mjs';
 import { captureStroke, createBaseMap, distanceKm, EARTH_KM, regionScore, regionScoreText } from 'theadoc/globe';
-import { PASS } from 'theadoc/srs';
+/** How much of an answer (0 to 1) must be right to count as recalled. */
+const RECALLED = 0.5;
 import { dailyRequested, playedDaily, seeded, shareButton, shareText, today } from 'theadoc/daily';
-import { buildRound, dailyRound, dailyStories, factOf, MIN_SEEN, replay, storyFact, whatOptions } from './practice.mjs';
+import { buildRound, dailyRound, dailyStories, MIN_SEEN, replay, whatOptions } from './practice.mjs';
 import { correctBlock, stagedScore, stagesFor } from './staged-year.mjs';
 import { layoutPins, nearestPin } from './pins.mjs';
 import { createOrdering } from './sortable.mjs';
@@ -110,7 +111,7 @@ const scale = () => baseScale() * camera.k;
 const formatYear = (/** @type {number} */ at) => at < 0 ? `${-Math.round(at)} BC` : `${Math.round(at)}`;
 const stopById = (/** @type {string} */ id) => /** @type {Stop} */ (lesson?.stops.find(stop => stop.id === id));
 const colorOf = (/** @type {Stop} */ stop) => lesson?.entities[stop.focus[0]]?.color ?? '#9a4a1f';
-const progress = () => replay(store.read(), lessonId);
+const progress = () => replay(history(), lessonId);
 
 /** The stop's icon, stroked in its colour, or undefined. @param {Stop} stop @param {string} [className] */
 function iconOf(stop, className = 'icon') {
@@ -812,7 +813,7 @@ function showStop(index, animate = true) {
   const view = stopView(stop);
   if (animate) flyTo(view, stop.time);
   else { camera = view; time = stop.time; setZoom(camera.k); syncTimeline(); draw(); }
-  store.append({ lesson: lessonId, stops: [stop.id], keys: [storyFact(lessonId, stop.id)] });
+  learn({ data: { lesson: lessonId, stops: [stop.id] } });
   updatePins();
   updateToggle();
 }
@@ -930,7 +931,7 @@ function renderDots() {
   ui.roundDots.replaceChildren(...round.map((_, i) => {
     const dot = document.createElement('li');
     if (i === step) dot.className = 'current';
-    else if (results[i] !== undefined) dot.className = results[i] >= PASS ? 'right' : 'wrong';
+    else if (results[i] !== undefined) dot.className = results[i] >= RECALLED ? 'right' : 'wrong';
     return dot;
   }));
 }
@@ -955,15 +956,17 @@ function runStep() {
 }
 
 /**
- * Records an answer: one attempt per stop, the round's mark, and the feedback.
- * @param {Kind} kind @param {{ stop: Stop, score: number }[]} scores @param {string} feedback
+ * Records an answer: one attempt per stop, scored good when at least
+ * RECALLED of it was right and again otherwise; the round's mark; and the feedback.
+ * @param {Kind} kind @param {{ stop: Stop, score: number }[]} scores 0 to 1 per stop @param {string} feedback
  */
 function answer(kind, scores, feedback) {
   if (!run) return;
   run.answered = true;
   mapElement.classList.remove('sketching');
   for (const { stop, score } of scores) {
-    store.append({ lesson: lessonId, stops: [stop.id], keys: [factOf(kind, lessonId, stop.id)], score, exercise: kind, ...(daily ? { daily: daily.number } : {}) });
+    learn({ score: score >= RECALLED ? 1 : -2,
+      data: { lesson: lessonId, stops: [stop.id], exercise: kind, ...(daily ? { daily: daily.number } : {}) } });
   }
   results[step] = scores.reduce((sum, { score }) => sum + score, 0) / scores.length;
   ui.prompt.replaceChildren(Object.assign(document.createElement('span'), { textContent: feedback }));
@@ -1101,7 +1104,7 @@ function askYear(stop) {
     const last = stages.at(-1);
     const when = stop.precision === 'year' || !last ? formatYear(stop.time) : `the ${last.blocks[correctBlock(last, stop.time)].label}`;
     setScene(stopScene(stop, { callout: revealed(stop) }));
-    answer('year', [{ stop, score }], `${score >= PASS ? 'Yes' : 'Got there'}: ${when}.${wrong.some(Boolean) ? ` ${wrong.reduce((a, b) => a + b, 0)} wrong guesses on the way.` : ''}`);
+    answer('year', [{ stop, score }], `${score >= RECALLED ? 'Yes' : 'Got there'}: ${when}.${wrong.some(Boolean) ? ` ${wrong.reduce((a, b) => a + b, 0)} wrong guesses on the way.` : ''}`);
   };
   const activeRun = run;
   /** @param {number} index */
@@ -1201,13 +1204,13 @@ function checkSketch(stop, target) {
     const result = regionScore(drawn, rings);
     setScene(after);
     answer('place', [{ stop, score: result.score }],
-      `${result.score >= PASS ? 'Good' : 'Not quite'}. ${regionScoreText(result)}`);
+      `${result.score >= RECALLED ? 'Good' : 'Not quite'}. ${regionScoreText(result)}`);
   } else {
     const line = smooth(resolvePath(/** @type {any[]} */ (entity.path), lesson.entities), false);
     const result = routeScore(drawn, line, entity.directed);
     setScene(after);
     answer('place', [{ stop, score: result.score }],
-      `${result.score >= PASS ? 'Good' : 'Not quite'}: at its farthest, your line is about ${Math.round(result.offsetKm)} km from the route.`);
+      `${result.score >= RECALLED ? 'Good' : 'Not quite'}: at its farthest, your line is about ${Math.round(result.offsetKm)} km from the route.`);
   }
 }
 
@@ -1239,13 +1242,13 @@ mapElement.addEventListener('click', event => {
   const km = distanceKm(at, /** @type {[number, number]} */ (entity.at));
   const score = toleranceScore(km, tolerance);
   setScene(stopScene(stop, { visible: [target], labelled: new Set([target]), emphasis: new Set([target]), callout: revealed(stop), guess: at }));
-  answer('place', [{ stop, score }], `${score >= PASS ? 'Close enough' : 'Not quite'}: ${Math.round(km)} km from ${entity.label}.`);
+  answer('place', [{ stop, score }], `${score >= RECALLED ? 'Close enough' : 'Not quite'}: ${Math.round(km)} km from ${entity.label}.`);
 });
 
 function summary() {
   run = undefined;
   if (daily) { dailySummary(daily); return; }
-  const right = results.filter(score => score >= PASS).length;
+  const right = results.filter(score => score >= RECALLED).length;
   setPrompt(`Round done: ${right} of ${round.length} right.`);
   const more = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Practice more' });
   more.addEventListener('click', startPractice);
@@ -1341,7 +1344,7 @@ async function startDaily() {
   if (!lesson || daily) return;
   const home = { id: lessonId, lesson };
   const { number, key } = today();
-  const played = playedDaily(store.read(), number);
+  const played = playedDaily(history(), number);
   if (played) { enterPractice(); showDailyResult(played); return; }
   const random = seeded(`history-map/${key}`);
   const ids = dailyStories(lessons.options.map(option => option.id), random);
@@ -1378,16 +1381,16 @@ function enterPractice() {
   updateToggle();
 }
 
-const DAILY_CELLS = (/** @type {number} */ score) => score >= PASS ? '🟩' : score > 0 ? '🟨' : '🟥';
+const DAILY_CELLS = (/** @type {number} */ score) => score >= RECALLED ? '🟩' : score > 0 ? '🟨' : '🟥';
 
 /** @param {Daily} done */
 function dailySummary(done) {
   /** @type {import('theadoc/daily').DailyResult} */
   const result = {
-    number: done.number, score: results.filter(score => score >= PASS).length, max: round.length,
+    number: done.number, score: results.filter(score => score >= RECALLED).length, max: round.length,
     seconds: Math.round((performance.now() - done.startedAt) / 100) / 10, cells: results.map(DAILY_CELLS).join(''),
   };
-  store.append({ daily: result });
+  learn({ data: { daily: result } });
   showDailyResult(result);
 }
 

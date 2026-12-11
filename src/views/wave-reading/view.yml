@@ -7,4 +7,4 @@ previewReady: "#answers button"
 signals:
   emits:
     - ns: topic
-      when: a question is answered; score 1 on the first try, else 0
+      when: a question is answered; score 1 on the first try, else -1

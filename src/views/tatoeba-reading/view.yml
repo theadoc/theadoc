@@ -22,19 +22,19 @@ previewHash: "#target=tatoeba-arz"
 signals:
   emits:
     - ns: topic
-      when: a sentence is graded; score is the grade out of 3
+      when: a sentence is graded; score -2, -1, 1 or 2 for missed, partly, got it or easy
     - ns: vie-word
       title: Vietnamese words
       values: Vietnamese flemma (a lemma, part of speech ignored), as in the tatoeba-vie dataset
-      when: every word of a graded sentence; score is 1 minus the chance that this word made the difference
+      when: every word of a graded sentence; score -1 if this word likely made the difference, else 1, or 2 when the sentence was easy
     - ns: ita-word
       title: Italian words
       values: Italian flemma (a lemma, part of speech ignored), as in the tatoeba-ita dataset
-      when: every word of a graded sentence; score is 1 minus the chance that this word made the difference
+      when: every word of a graded sentence; score -1 if this word likely made the difference, else 1, or 2 when the sentence was easy
     - ns: arz-word
       title: Egyptian Arabic words
       values: Egyptian Arabic flemma (a lemma, part of speech ignored), as in the tatoeba-arz dataset
-      when: every word of a graded sentence; score is 1 minus the chance that this word made the difference
+      when: every word of a graded sentence; score -1 if this word likely made the difference, else 1, or 2 when the sentence was easy
   reads:
     - ns: vie-word
       use: nudge up sentences with words other views saw the learner struggle with

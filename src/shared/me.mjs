@@ -1,7 +1,7 @@
 // The learner page: what the learner did lately across all views, read from
 // their signals (see doc/signals.md). Topics show as bubbles sized by recent
 // effort; every other namespace lists the things most often gotten wrong.
-import { clearOpened, clearSignals, readOpened, readSignals } from './storage.mjs';
+import { clearOpened, readEvents, readOpened } from './storage.mjs';
 import { summarize } from './signals.mjs';
 import { tagSlug } from './tags.mjs';
 
@@ -98,19 +98,18 @@ function drawList(ns, items, info) {
 }
 
 async function show() {
-  let buckets = [];
+  let events = [];
   try {
-    buckets = await readSignals();
+    events = await readEvents();
   } catch {
     status.textContent = 'Could not read your recent activity.';
     return;
   }
   const graph = await fetch('../signals.json').then(response => response.json()).catch(() => ({ namespaces: [] }));
   const info = new Map(graph.namespaces.map(item => [item.ns, item]));
-  const summaries = summarize(buckets);
+  const summaries = summarize(events);
   if (!summaries.length) {
     status.textContent = 'Nothing yet. What you do in the activities shows up here.';
-    // Opened views alone still fill the front page's recent row.
     clear.hidden = !(await readOpened().catch(() => [])).length;
     return;
   }
@@ -121,16 +120,16 @@ async function show() {
   if (topics.length) drawBubbles(topics);
   lists.replaceChildren(...[...byNamespace].filter(([ns]) => ns !== 'topic')
     .sort(([a], [b]) => a.localeCompare(b)).map(([ns, items]) => drawList(ns, items, info.get(ns))));
-  clear.hidden = false;
+  clear.hidden = !(await readOpened().catch(() => [])).length;
 }
 
 clear.addEventListener('click', async () => {
-  if (!confirm('Forget all recent activity, including which activities you opened lately? Your progress in each activity stays.')) return;
+  if (!confirm('Forget which activities you opened lately? Your learning history stays.')) return;
   try {
-    await Promise.all([clearSignals(), clearOpened()]);
+    await clearOpened();
     location.reload();
   } catch {
-    status.textContent = 'Could not clear your recent activity.';
+    status.textContent = 'Could not forget the activities you opened.';
   }
 });
 

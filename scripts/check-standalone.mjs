@@ -236,8 +236,9 @@ try {
     await input.fill(prompts.join(' '));
     await page.waitForFunction(async () => {
       try {
-        const { readSignals } = await import('/storage.mjs');
-        return (await readSignals()).filter(bucket => bucket.source === 'typing-practice' && bucket.ref.startsWith('vie-word:')).length >= 3;
+        const { readEvents } = await import('/storage.mjs');
+        return (await readEvents()).filter(event => event.source === 'theadoc/typing-practice'
+          && event.about.some(({ ref }) => ref.startsWith('vie-word:'))).length >= 1;
       } catch {
         return false;
       }
@@ -256,19 +257,19 @@ try {
       });
       parent.postMessage({ type: 'signals', ns: 'vie-word', request: 9876 }, '*');
     }));
-    assert.equal(reply.source, 'tatoeba-reading');
-    assert.ok(reply.buckets.every(bucket => bucket.ref.startsWith('vie-word:')));
-    assert.ok(prompts.every(prompt => reply.buckets.some(bucket => bucket.source === 'typing-practice'
-      && bucket.ref === `vie-word:${prompt.normalize('NFC').toLowerCase()}` && bucket.scored > 0)));
-    // A view cannot report as another: the host stamps the source.
+    assert.ok(reply.events.every(event => event.about.some(({ ref }) => ref.startsWith('vie-word:'))));
+    assert.ok(prompts.every(prompt => reply.events.some(event => event.source === 'theadoc/typing-practice'
+      && event.score !== undefined && event.about.some(({ ref }) => ref === `vie-word:${prompt.normalize('NFC').toLowerCase()}`))));
+    // A view cannot record as another: the host stamps the source, and refuses malformed events.
     await reader.evaluate(() => {
-      parent.postMessage({ type: 'observe', observation: { about: ['vie-word:xin chào'], score: 0 }, source: 'typing-practice' }, '*');
-      parent.postMessage({ type: 'observe', observation: { about: ['not a ref'] } }, '*');
+      parent.postMessage({ type: 'learn', event: { id: crypto.randomUUID(), about: ['vie-word:xin chào'], score: -1, source: 'theadoc/typing-practice' } }, '*');
+      parent.postMessage({ type: 'learn', event: { id: crypto.randomUUID(), about: ['not a ref'] } }, '*');
+      parent.postMessage({ type: 'learn', event: { id: crypto.randomUUID(), about: ['vie-word:ăn'], score: 0.5 } }, '*');
     });
-    await page.waitForFunction(async () => (await (await import('/storage.mjs')).readSignals())
-      .some(bucket => bucket.source === 'tatoeba-reading' && bucket.ref === 'vie-word:xin chào' && bucket.scoreSum === 0));
-    assert.ok(!(await page.evaluate(async () => (await (await import('/storage.mjs')).readSignals())
-      .some(bucket => bucket.ref.startsWith('not')))));
+    await page.waitForFunction(async () => (await (await import('/storage.mjs')).readEvents())
+      .some(event => event.source === 'theadoc/tatoeba-reading' && event.score === -1 && event.about.some(({ ref }) => ref === 'vie-word:xin chào')));
+    assert.ok(!(await page.evaluate(async () => (await (await import('/storage.mjs')).readEvents())
+      .some(event => event.about.some(({ ref }) => ref.startsWith('not') || ref === 'vie-word:ăn')))));
     await page.goto(`${origin}typing-practice/`);
     await page.frameLocator('#activity iframe').locator('#typing-input:enabled').waitFor();
     assert.equal(await page.frameLocator('#activity iframe').locator('#current .prompt').first().textContent(), 'xin chào');
@@ -382,10 +383,10 @@ try {
     await world.locator('[data-vizint-setup] form button').click();
     await world.locator('#answers button').first().waitFor();
     await world.locator('body').evaluate(() => {
-      parent.postMessage({ type: 'observe', observation: { about: [{ ref: 'wikidata:Q36', label: 'Poland' }], score: 1 } }, '*');
+      parent.postMessage({ type: 'learn', event: { id: crypto.randomUUID(), about: [{ ref: 'wikidata:Q36', label: 'Poland' }], score: 1 } }, '*');
     });
-    await page.waitForFunction(async () => (await (await import('/storage.mjs')).readSignals())
-      .some(bucket => bucket.source === 'world-map' && bucket.ref === 'wikidata:Q36'));
+    await page.waitForFunction(async () => (await (await import('/storage.mjs')).readEvents())
+      .some(event => event.source === 'theadoc/world-map' && event.about.some(({ ref }) => ref === 'wikidata:Q36')));
     await page.goto(`${origin}history-map/`);
     const history = page.frameLocator('#activity iframe');
     await history.locator('[data-vizint-setup] label:has(input[value=hanse])').click();
@@ -478,9 +479,10 @@ try {
     await buttons.first().press('Enter');
     await frame.locator('#answers button:enabled').first().waitFor();
     assert.notEqual(await buttons.first().textContent(), 'Andorra');
-    const events = await page.evaluate(async () => (await import('/storage.mjs')).readProgress('flags-practice'));
+    const events = await page.evaluate(async () => (await import('/storage.mjs')).readEvents()
+      .then(all => all.filter(event => event.source === 'theadoc/flags-practice')));
     assert.equal(events.length, 1);
-    assert.deepEqual(events[0].data, { country: 'AD', score: 0 });
+    assert.deepEqual([events[0].score, events[0].data], [-1, { country: 'AD' }]);
     await page.reload();
     await frame.locator('#answers button:enabled').first().waitFor();
     assert.notEqual(await buttons.first().textContent(), 'Andorra');
@@ -621,7 +623,7 @@ document.querySelector('input').onchange = async ({ target }) => {
     assert.match(await page.locator('body').getAttribute('data-result'), /^world-countries world-countries \d{3}$/);
   });
 
-  await check('site: the host scopes progress and ignores invalid or duplicate writes', async page => {
+  await check('site: the host scopes history by view and ignores invalid or duplicate events', async page => {
     await page.goto(`${origin}world-map/`);
     const frame = page.frameLocator('#activity iframe');
     await frame.locator('[data-vizint-setup] form button').click();
@@ -630,18 +632,20 @@ document.querySelector('input').onchange = async ({ target }) => {
     const view = page.frames().find(item => item.url().includes('view.html'));
     await view.evaluate(() => {
       const id = crypto.randomUUID();
-      parent.postMessage({ type: 'progress', id: 'invalid', data: {} }, '*');
-      parent.postMessage({ type: 'progress', id, view: 'rounding', data: { marker: true } }, '*');
-      parent.postMessage({ type: 'progress', id, data: { marker: false } }, '*');
+      parent.postMessage({ type: 'learn', event: { id: 'invalid', about: ['topic:x'], data: {} } }, '*');
+      parent.postMessage({ type: 'learn', event: { id, about: ['topic:x'], source: 'theadoc/rounding', data: { marker: true } } }, '*');
+      parent.postMessage({ type: 'learn', event: { id, about: ['topic:x'], data: { marker: false } } }, '*');
     });
     const read = async () => page.evaluate(async () => {
-      const { readProgress } = await import('/storage.mjs');
-      return { world: await readProgress('world-map'), rounding: await readProgress('rounding') };
+      const events = await (await import('/storage.mjs')).readEvents();
+      return { world: events.filter(event => event.source === 'theadoc/world-map'), rounding: events.filter(event => event.source === 'theadoc/rounding') };
     });
-    await page.waitForFunction(async () => (await (await import('/storage.mjs')).readProgress('world-map')).length === 2);
+    await page.waitForFunction(async () => (await (await import('/storage.mjs')).readEvents()).some(event => event.data?.marker !== undefined));
+    await page.waitForTimeout(300);
     const records = await read();
-    assert.equal(records.world.length, 2);
-    assert.ok(records.world.some(record => record.data.marker === true));
+    assert.equal(records.world.filter(record => record.data?.marker !== undefined).length, 1);
+    assert.ok(records.world.some(record => record.data?.marker === true));
+    assert.ok(records.world.some(record => record.score !== undefined), 'the answer itself was recorded');
     assert.deepEqual(records.rounding, []);
   });
 } finally {

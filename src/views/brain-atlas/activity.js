@@ -1,4 +1,4 @@
-import { progress as store, historyReady, slot, state } from 'theadoc';
+import { history, historyReady, learn, slot, state } from 'theadoc';
 import { createFollower } from './callout.mjs';
 import { decodeMesh } from './atlas.mjs';
 import { addConfusion, family, indexAtlas, locationLine, makeQuestion, nameOf } from './questions.mjs';
@@ -62,7 +62,7 @@ let pickHandler = null;
 /** @type {ReturnType<typeof setTimeout> | undefined} */
 let advanceTimer;
 
-const progress = () => replay(store.read());
+const progress = () => replay(history());
 const expand = (/** @type {string} */ id) => regions.get(id)?.members ?? [id];
 const label = (/** @type {string} */ id) => regions.get(id)?.label ?? id;
 const hasFacts = (/** @type {string} */ id) => Boolean(lesson.facts[id]?.length);
@@ -266,7 +266,7 @@ function introduce(batch, i = 0) {
   clearStage();
   const id = batch[i];
   const region = /** @type {Region} */ (regions.get(id));
-  store.append({ region: id, phase: 'intro' });
+  learn({ data: { region: id, phase: 'intro' } });
   ui.calloutName.textContent = region.label;
   ui.calloutCore.textContent = coreOf(id) ? sentence(coreOf(id)) : '';
   ui.calloutWhere.textContent = locationLine(atlas, id, progress().introduced, anchors);
@@ -381,7 +381,7 @@ function ask(id, forced) {
   const grade = (right, wrongId) => {
     if (graded) return;
     graded = true;
-    store.append({ region: id, phase: 'review', score: Number(right) });
+    learn({ score: right ? 1 : -1, data: { region: id, phase: 'review' } });
     if (!right && wrongId) state.set('confusions', addConfusion(state.get('confusions') ?? {}, id, wrongId));
   };
   /** Source buttons under the options, locked until the answer is found. @type {HTMLButtonElement[]} */

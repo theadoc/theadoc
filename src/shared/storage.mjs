@@ -1,8 +1,7 @@
-import * as signalGuest from './signal-guest.mjs';
-import { addObservation, bucketKey, expired, isBucket, isBucketKey } from './signals.mjs';
+import { isLearningEvent } from './signals.mjs';
 import { deleteAccount, devices, entries, logout as endSession, recordKey, Replica, revokeDevice, signIn } from './olymp/client.js';
 import { browserStore, remembered } from './olymp/browser.js';
-import * as guest from './guest.mjs';
+import * as eventsGuest from './events-guest.mjs';
 import * as cardsGuest from './cards-guest.mjs';
 import * as notesGuest from './notes-guest.mjs';
 import * as openedGuest from './opened-guest.mjs';
@@ -14,6 +13,8 @@ replica?.start();
 remembered.onChange(() => location.reload());
 addEventListener('pagehide', () => replica?.close());
 addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+
+const live = group => group?.versions.filter(version => !version.deleted && version.value) ?? [];
 
 const profileLock = (work) => navigator.locks.request('vizint-profile', work);
 
@@ -47,65 +48,24 @@ export async function removeAccount() {
   location.reload();
 }
 
-const progressPrefix = view => 'vizint/progress/' + JSON.stringify(view) + '/';
+// Learning events (theadoc-core learningEvent), the learner's whole learning
+// history: written once, never changed, shared with the other apps.
 
-export async function saveProgress(entry) {
+/** @param {import('./signals.mjs').LearningEvent} event */
+export async function saveEvent(event) {
   return profileLock(async () => {
     if ((await remembered.read())?.token !== session?.token) throw Error('The active profile changed.');
-    if (!replica) return guest.saveProgress(entry);
-    const key = progressPrefix(entry.view) + entry.id;
-    await replica.writeBatch(groups => groups.some(group => group.key === key)
-      ? [] : [{ key, value: entry }]);
+    if (!replica) return eventsGuest.saveEvent(event);
+    const key = recordKey(event);
+    await replica.writeBatch(groups => groups.some(group => group.key === key) ? [] : [{ key, value: event }]);
   });
 }
 
-export async function readProgress(view) {
-  if (!replica) return guest.readProgress(view);
-  return entries(await replica.records()).filter(group => group.key.startsWith(progressPrefix(view)))
-    .flatMap(group => group.versions.filter(version => !version.deleted).map(version => version.value));
-}
-
-// A bucket edited on two devices at once keeps both versions until the next
-// write; the one with more observations wins. Signals are hints, so the loss
-// of the other is acceptable.
-function latestBuckets(groups) {
-  const buckets = new Map();
-  for (const group of groups) {
-    if (!isBucketKey(group.key)) continue;
-    const values = group.versions.filter(version => !version.deleted && isBucket(version.value)).map(version => version.value);
-    if (values.length) buckets.set(group.key, values.reduce((a, b) => (b.count > a.count ? b : a)));
-  }
-  return buckets;
-}
-
-export async function readSignals() {
-  if (!replica) return signalGuest.readSignals();
-  return [...latestBuckets(entries(await replica.records())).values()];
-}
-
-// Adds an observation from the view `source` to the day's buckets and drops
-// buckets past their keeping time.
-export async function saveSignals(source, observed, at) {
-  return profileLock(async () => {
-    if ((await remembered.read())?.token !== session?.token) throw Error('The active profile changed.');
-    if (!replica) return signalGuest.saveSignals(source, observed, at);
-    await replica.writeBatch(groups => {
-      const current = latestBuckets(groups);
-      const changes = [...current].filter(([, bucket]) => expired(bucket, at))
-        .map(([key]) => ({ key, value: null, deleted: true }));
-      for (const bucket of addObservation(key => current.get(key), source, observed, at)) {
-        changes.push({ key: bucketKey(bucket), value: bucket });
-      }
-      return changes;
-    });
-  });
-}
-
-export async function clearSignals() {
-  return profileLock(async () => {
-    if (!replica) return signalGuest.clearSignals();
-    await replica.writeBatch(groups => [...latestBuckets(groups).keys()].map(key => ({ key, value: null, deleted: true })));
-  });
+/** @returns {Promise<import('./signals.mjs').LearningEvent[]>} */
+export async function readEvents() {
+  if (!replica) return eventsGuest.readEvents();
+  return entries(await replica.records()).flatMap(group => live(group).slice(0, 1))
+    .map(version => version.value).filter(isLearningEvent);
 }
 
 // When the learner last opened each view, for the front page's recent row.
@@ -158,7 +118,6 @@ export async function clearOpened() {
 // "theadoc: <title>", which carries the view's URL and its preview as the
 // thumbnail. An artifact's first file holds its thumbnail.
 
-const live = group => group?.versions.filter(version => !version.deleted && version.value) ?? [];
 
 /**
  * @param {{ text: string, view: { title: string, url: string, preview?: { bytes: Uint8Array, mediaType: string } } }} input
@@ -229,8 +188,8 @@ export async function deleteNote(id) {
 }
 
 // Cards (theadoc-core card v1), shared with the desktop and mobile apps and the
-// J2 trainer. Reviews are progress events of the view `cards`, written with
-// saveProgress; see records.mjs and theadoc/srs/cards.
+// J2 trainer. Reviews are learning events about `card:<id>`, written with
+// saveEvent; see records.mjs and theadoc/srs/cards.
 
 /** @returns {Promise<any[]>} */
 export async function listCards() {

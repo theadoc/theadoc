@@ -1,18 +1,19 @@
-import { matches, normalizeRef, NAMESPACE, observation } from './signals.mjs';
+import { learningEvent, matches, normalizeRef, NAMESPACE, report } from './signals.mjs';
 // The site's host for every view. A view does all of its own learning logic and
 // works without any host; this one listens, stores what the view reports,
 // returns the learner's history, and keeps the view's preferences.
-import { addNote, markOpened, readProgress, readSignals, saveProgress, saveSignals, session } from './storage.mjs';
+import { addNote, markOpened, readEvents, saveEvent, session } from './storage.mjs';
 
 const mount = document.querySelector('#activity');
 const slug = mount.dataset.entry;
+// The view's source in its learning events, as the runtime names it.
+const eventSource = `theadoc/${slug}`;
 const frame = document.querySelector('#activity-template').content.firstElementChild.cloneNode();
 const retry = document.querySelector('#retry');
 const status = document.querySelector('#save-status');
 const profile = JSON.stringify(session ? [session.origin, session.account.id] : ['guest']);
 const stateKey = `vizint-view-state/${profile}/${slug}`;
 const pending = [];
-let intake = Promise.resolve();
 let saving = false;
 
 function readState() {
@@ -177,7 +178,7 @@ async function persist() {
   notify('');
   try {
     while (pending.length) {
-      await saveProgress(pending[0]);
+      await saveEvent(pending[0]);
       pending.shift();
     }
   } catch {
@@ -189,13 +190,13 @@ async function persist() {
 }
 
 async function sendHistory() {
-  let entries = [];
+  let events = [];
   try {
-    entries = (await readProgress(slug)).map(({ id, at, data }) => ({ id, at, data }));
+    events = (await readEvents()).filter(event => event.source === eventSource);
   } catch {
     notify('Could not load your earlier progress.');
   }
-  send({ type: 'history', entries, state: readState() });
+  send({ type: 'history', events, state: readState() });
 }
 
 window.addEventListener('message', ({ source, origin, data }) => {
@@ -205,14 +206,15 @@ window.addEventListener('message', ({ source, origin, data }) => {
     sendClearance();
     void sendHistory();
   }
-  // The host stamps the source itself, so a view cannot report as another.
-  if (data.type === 'observe') {
-    const observed = observation(data.observation);
-    if (observed) {
-      const at = Date.now();
-      intake = intake.then(() => saveSignals(slug, observed, at)).catch(() => {
-        notify('Could not save your recent activity.');
-      });
+  // The host checks the event and stamps the source itself, so a view cannot
+  // report as another.
+  if (data.type === 'learn' && typeof data.event?.id === 'string'
+    && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u.test(data.event.id)) {
+    const reported = report(data.event);
+    const json = reported?.data && JSON.stringify(reported.data);
+    if (reported && !(json?.length > 16_384)) {
+      pending.push(learningEvent(reported, eventSource, Date.now(), data.event.id));
+      void persist();
     }
   }
   if (data.type === 'signals' && Number.isSafeInteger(data.request)) {
@@ -220,22 +222,10 @@ window.addEventListener('message', ({ source, origin, data }) => {
     const ns = [data.ns ?? []].flat().filter(name => typeof name === 'string' && NAMESPACE.test(name)).slice(0, 16);
     const refs = Array.isArray(data.refs) ? data.refs.slice(0, 1000).map(normalizeRef).filter(Boolean) : undefined;
     const filter = { ns: ns.length ? ns : undefined, refs };
-    void intake.then(readSignals).then(
-      buckets => send({ type: 'signal-results', request, source: slug, buckets: buckets.filter(bucket => matches(bucket.ref, filter)) }),
-      () => send({ type: 'signal-results', request, source: slug, buckets: [] }),
+    void readEvents().then(
+      events => send({ type: 'signal-results', request, events: [...events, ...pending].filter(event => event.about.some(({ ref }) => matches(ref, filter))) }),
+      () => send({ type: 'signal-results', request, events: [] }),
     );
-  }
-  if (data.type === 'progress' && typeof data.id === 'string'
-    && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u.test(data.id) && data.data && typeof data.data === 'object' && !Array.isArray(data.data)) {
-    try {
-      const json = JSON.stringify(data.data);
-      if (json.length <= 16_384 && json.startsWith('{')) {
-        pending.push({ view: slug, id: data.id, at: Date.now(), data: JSON.parse(json) });
-        void persist();
-      }
-    } catch {
-      // Only JSON progress payloads are supported.
-    }
   }
   if (data.type === 'note') {
     openNote(typeof data.text === 'string' ? data.text.slice(0, 4000) : '');

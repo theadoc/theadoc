@@ -22,3 +22,7 @@ media: false
 setup: none
 settings: none
 previewReady: "#study-list button"
+signals:
+  emits:
+    - ns: topic
+      when: a sketch is checked; score 1 if it matches at least half the region's outline, else -2

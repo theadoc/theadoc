@@ -1,5 +1,5 @@
 import { datasetSetup } from 'theadoc';
-import { datasetPicker, datasetSession, loadProblem, slot, progress } from 'theadoc';
+import { datasetPicker, datasetSession, history, learn, loadProblem, slot } from 'theadoc';
 import { buildCatalog, languages } from './languages.mjs';
 import { selectRound } from './scheduler.mjs';
 
@@ -146,7 +146,7 @@ function answerButton(label, choice, index) {
 }
 
 function nextRound() {
-  const events = progress.read().filter(({ data }) => data.language === code).map(({ data }) => data);
+  const events = history().filter(({ data }) => data?.language === code);
   const selected = selectRound(catalog, hidden, round?.clip.filename,
     /** @type {Set<string>} */ (usedWords.get(code)), events);
   if (!selected) {
@@ -183,7 +183,7 @@ function choose(choice) {
   if (current.firstAnswer) {
     current.firstAnswer = false;
     const { candidate } = current;
-    progress.append({ language: code, correct: candidate.correct, distractor: candidate.distractor, score: Number(correct) });
+    learn({ score: correct ? 1 : -1, data: { language: code, correct: candidate.correct, distractor: candidate.distractor } });
   }
   if (correct) {
     current.complete = true;

@@ -2,17 +2,17 @@ import { shuffler } from 'd3';
 import { isDue, review } from 'theadoc/srs';
 
 /**
- * @typedef {import('theadoc').ProgressEntry} ProgressEntry
+ * @typedef {import('theadoc').LearningEvent} LearningEvent
  * @typedef {import('theadoc/srs').Card} Card
  */
 
-/** @param {ProgressEntry[]} entries @param {string} topic @returns {Map<string, Card>} */
+/** @param {LearningEvent[]} entries @param {string} topic @returns {Map<string, Card>} */
 export function replay(entries, topic) {
   /** @type {Map<string, Card>} */
   const cards = new Map();
-  for (const { at, data } of entries) {
-    if (data.topic === topic && typeof data.region === 'string' && Number.isFinite(data.score)) {
-      review(cards, data.region, new Date(at), data.score);
+  for (const { at, data, score } of entries) {
+    if (data?.topic === topic && typeof data.region === 'string' && score !== undefined) {
+      review(cards, data.region, new Date(at), score);
     }
   }
   return cards;

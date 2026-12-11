@@ -2,7 +2,7 @@ import { isDue, review } from 'theadoc/srs';
 
 /** @typedef {{code: string, name: string, path: string, lookalikes: string[], distractors: string[], wikidata: string}} Flag */
 /** @typedef {import('theadoc/srs').Card} Card */
-/** @typedef {import('theadoc').ProgressEntry} Event */
+/** @typedef {import('theadoc').LearningEvent} Event */
 
 /**
  * @param {Event[]} events
@@ -12,14 +12,14 @@ export function replay(events) {
   const cards = new Map();
   /** @type {Map<string, number>} */
   const scores = new Map();
-  for (const { at, data } of events) {
-    const { country: code, score } = data;
-    if (score !== 0 && score !== 1) continue;
+  for (const { at, data, score } of events) {
+    const code = data?.country;
+    if (typeof code !== 'string' || score === undefined) continue;
     const date = new Date(at);
     const wasStruggling = scores.get(code) !== 1;
     review(cards, code, date, score);
     const card = cards.get(code);
-    if (card && wasStruggling !== (score === 0)) card.due = date;
+    if (card && wasStruggling !== (score < 0)) card.due = date;
     scores.set(code, score);
   }
   return cards;

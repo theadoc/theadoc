@@ -1,8 +1,8 @@
-import { isDue, PASS, retrievability as recall, review } from 'theadoc/srs';
+import { isDue, retrievability as recall, review } from 'theadoc/srs';
 
 /**
  * @typedef {import('theadoc/srs').Card} Card
- * @typedef {import('theadoc').ProgressEntry} Event
+ * @typedef {import('theadoc').LearningEvent} Event
  * @typedef {{ cards: Map<string, Card>, introduced: Set<string>, lastScore: Map<string, number> }} Progress
  * @typedef {{ kind: 'intro', regions: string[] } | { kind: 'question', region: string }} Step
  */
@@ -26,10 +26,11 @@ export function replay(events) {
   const introduced = new Set();
   /** @type {Map<string, number>} */
   const lastScore = new Map();
-  for (const { at, data } of events) {
-    const { region, phase, score } = data;
+  for (const { at, data, score } of events) {
+    const { region, phase } = /** @type {{ region?: string, phase?: string }} */ (data ?? {});
+    if (typeof region !== 'string') continue;
     introduced.add(region);
-    if (phase === 'review') {
+    if (phase === 'review' && score !== undefined) {
       review(cards, region, new Date(at), score);
       lastScore.set(region, score);
     }
@@ -48,7 +49,7 @@ export function ladderLevel(progress, region) {
   if (!card) return 1;
   const s = card.stability;
   let level = s < 1 ? 1 : s < 3 ? 2 : s < 7 ? 3 : s < 21 ? 4 : 5;
-  if ((progress.lastScore.get(region) ?? 1) < PASS) level = Math.max(1, level - 1);
+  if ((progress.lastScore.get(region) ?? 1) < 0) level = Math.max(1, level - 1);
   return /** @type {1 | 2 | 3 | 4 | 5} */ (level);
 }
 

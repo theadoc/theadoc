@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { EASY, GOT, MISSED, PARTLY, blame, counts, resolveFlemma, Model, replay } from '../src/views/tatoeba-reading/learner.mjs';
+import { EASY, GOT, MISSED, PARTLY, SCORES, blame, counts, resolveFlemma, Model, replay } from '../src/views/tatoeba-reading/learner.mjs';
 import { pick, predictions } from '../src/views/tatoeba-reading/scheduler.mjs';
+import { review } from '../src/lib/srs/index.mjs';
 
 const flemmas = ['casa', 'essere', 'gatto', 'il', 'mangiare', 'nuovo'];
 const index = new Map(flemmas.map((flemma, i) => [flemma, i]));
@@ -9,16 +10,10 @@ const scope = { language: 'ita', aliases: { cassa: 'casa' }, index };
 const ranks = [50, 2, 600, 1, 400, 900];
 let counter = 0;
 
-/** A hand-marked event, as recorded before sentence grades. @param {string} flemma @param {number} score @param {number} at @param {number} [sid] */
-function event(flemma, score, at, sid = 1) {
-  return {
-    id: `e${++counter}`, at, data: { language: 'ita', sid, words: [{ word: flemma, score }] },
-  };
-}
-
-/** A graded sentence. @param {string[]} words @param {number} grade @param {number} at @param {number} [sid] */
-function graded(words, grade, at, sid = 1) {
-  return { id: `e${++counter}`, at, data: { language: 'ita', sid, grade, words } };
+/** A graded sentence, as the view records it. @param {string[]} words @param {number} grade @param {number} at @param {number} [sid] */
+function graded(words, grade, at, sid = 1, language = 'ita') {
+  return { kind: 'learningEvent', id: `e${++counter}`, at, about: [{ ref: 'topic:reading' }], source: 'theadoc/tatoeba-reading',
+    score: SCORES[grade], data: { language, sid, words } };
 }
 
 /** A model at a fixed level. @param {any[]} events @param {number} known */
@@ -31,8 +26,8 @@ test('flemmas resolve through parsing aliases', () => {
 
 test('replay keeps language-specific word and sentence progress', () => {
   const day = 86400000;
-  const events = [event('casa', 1, 0), event('cassa', 0, day), event('gatto', 1, 2 * day, 7)];
-  const other = { id: 'foreign', at: 3 * day, data: { language: 'vie', sid: 1, words: [{ word: 'casa', score: 0 }] } };
+  const events = [graded(['casa'], EASY, 0), graded(['cassa'], EASY, day), graded(['gatto'], EASY, 2 * day, 7)];
+  const other = graded(['casa'], MISSED, 3 * day, 1, 'vie');
   const progress = replay([...events, other], scope, ranks);
   assert.deepEqual([...progress.cards.keys()].sort(), [0, 2]);
   assert.equal(progress.cards.get(0)?.reps, 2);
@@ -76,8 +71,10 @@ test('the next sentence has at most one new word when one exists', () => {
 test('due words come back', () => {
   const { sentences, byFlemma } = corpus();
   const day = 86400000;
-  // "casa" was missed long ago, so it is due; sentence 4 is the only one with it.
-  const model = at([event('casa', 0, 0, 99)], 500);
+  // "casa" lapsed long ago, so it is due; sentence 4 is the only one with it.
+  const cards = new Map();
+  review(cards, 0, new Date(0), -2);
+  const model = new Model({ cards, seen: new Map([[99, 0]]), sentences: 1, known: 500 }, ranks);
   const choice = pick(model, sentences, byFlemma, { mode: 'i+1', random: () => 0, now: new Date(30 * day) });
   assert.equal(choice?.sentence.sid, 4);
   assert.equal(choice?.nDue, 1);
@@ -85,7 +82,7 @@ test('due words come back', () => {
 
 test('recently read sentences are not repeated', () => {
   const { sentences, byFlemma } = corpus();
-  const model = at([event('il', 1, 0, 2), event('il', 1, 0, 3), event('il', 1, 0, 4)], 500);
+  const model = at([graded(['il'], EASY, 0, 2), graded(['il'], EASY, 0, 3), graded(['il'], EASY, 0, 4)], 500);
   const choice = pick(model, sentences, byFlemma, { mode: 'small-corpus', random: () => 0, now: new Date(1000) });
   assert.equal(choice?.sentence.sid, 1);
 });
@@ -148,8 +145,3 @@ test('easy rates every word easy, a missed sentence reviews only the blamed word
   assert.ok(missed.cards.has(5), 'a rare word is reviewed');
 });
 
-test('hand-marked events still review their words and inform the level', () => {
-  const marked = replay([event('nuovo', 1, 0), event('gatto', 1, 0, 2), event('mangiare', 1, 0, 3)], scope, ranks);
-  assert.equal(marked.cards.get(5)?.reps, 1);
-  assert.ok(marked.known > replay([], scope, ranks).known, 'known rare words raise the level');
-});

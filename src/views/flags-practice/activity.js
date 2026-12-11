@@ -1,4 +1,4 @@
-import { datasetPicker, datasetSession, loadProblem, observe, progress, topics } from 'theadoc';
+import { datasetPicker, datasetSession, history, learn, loadProblem, topics } from 'theadoc';
 import { draw, replay } from './scheduler.mjs';
 
 /** @typedef {import('./scheduler.mjs').Flag} Flag */
@@ -26,7 +26,7 @@ datasetSession({
   start({ pack, rows }, _state, signal) {
     const flags = new Map(rows.map(flag => [flag.code, flag]));
     /** @param {string} [last] */
-    const next = last => draw(flags, replay(progress.read()), last);
+    const next = last => draw(flags, replay(history()), last);
 
     /** @param {Question} question */
     async function show(question) {
@@ -60,8 +60,8 @@ datasetSession({
           const correct = option === question.flag;
           if (!graded) {
             graded = true;
-            progress.append({ country: question.flag.code, score: Number(correct) });
-            observe({ about: [{ ref: `wikidata:${question.flag.wikidata}`, label: question.flag.name }, ...topics], score: Number(correct) });
+            learn({ about: [{ ref: `wikidata:${question.flag.wikidata}`, label: question.flag.name }, ...topics],
+              score: correct ? 1 : -1, data: { country: question.flag.code } });
             upcoming = next(question.flag.code);
             if (upcoming) pack.prefetch([upcoming.flag.path]);
           }

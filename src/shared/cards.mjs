@@ -2,7 +2,7 @@
 // and practise them. Cards and reviews sync with the desktop and mobile apps
 // and the J2 trainer when signed in. Markdown shows as written.
 // See storage.mjs, records.mjs and src/lib/srs/cards.mjs.
-import { deleteCard, listCards, readProgress, saveCard, saveProgress, session } from './storage.mjs';
+import { deleteCard, listCards, readEvents, saveCard, saveEvent, session } from './storage.mjs';
 import { cardRecord, parseTags, reviewEvent } from './records.mjs';
 import { queue, schedule } from './srs-cards.mjs';
 
@@ -128,15 +128,15 @@ function reveal() {
   $('back').hidden = false;
   $('show').hidden = true;
   $('grades').hidden = false;
-  $('grades').querySelector('[data-grade="good"]').focus();
+  $('grades').querySelector('[data-score="1"]').focus();
 }
 
-async function grade(value) {
+async function grade(score) {
   if (!current || $('back').hidden) return;
-  const event = reviewEvent(current.id, value, Date.now());
+  const event = reviewEvent(current.id, score, Date.now());
   current = undefined;
   try {
-    await saveProgress(event);
+    await saveEvent(event);
   } catch {
     status.textContent = 'Could not save the review.';
     stop();
@@ -160,8 +160,8 @@ $('practise').addEventListener('click', () => {
 });
 $('show').addEventListener('click', reveal);
 $('stop').addEventListener('click', stop);
-for (const button of $('grades').querySelectorAll('[data-grade]')) {
-  button.addEventListener('click', () => grade(button.dataset.grade));
+for (const button of $('grades').querySelectorAll('[data-score]')) {
+  button.addEventListener('click', () => grade(Number(button.dataset.score)));
 }
 addEventListener('keydown', event => {
   if (practice.hidden || event.target.closest?.('input, textarea, select') || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -170,14 +170,14 @@ addEventListener('keydown', event => {
     event.preventDefault();
     reveal();
   } else if (['1', '2', '3', '4'].includes(event.key)) {
-    grade(['again', 'hard', 'good', 'easy'][Number(event.key) - 1]);
+    grade([-2, -1, 1, 2][Number(event.key) - 1]);
   } else if (event.key === 'Escape') {
     stop();
   }
 });
 
 try {
-  [cards, events] = await Promise.all([listCards(), readProgress('cards')]);
+  [cards, events] = await Promise.all([listCards(), readEvents()]);
 } catch {
   status.textContent = 'Could not read your cards.';
 }

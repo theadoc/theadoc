@@ -1,7 +1,7 @@
 import { datasetSetup } from 'theadoc';
 import { easeCubicInOut, geoDistance, geoInterpolate, geoOrthographic, geoPath, pointers,
   select, timer, zoom, zoomIdentity } from 'd3';
-import { datasetPicker, datasetSession, loadProblem, observe, progress, slot, topics } from 'theadoc';
+import { datasetPicker, datasetSession, history, learn, loadProblem, slot, topics } from 'theadoc';
 import { dailyRequested, formatSeconds, playedDaily, seeded, shareButton, shareText, today } from 'theadoc/daily';
 import { countryAnchor, countryParts, countryVisibility, fitCamera } from './projection.ts';
 import { activityFor, dailyRound, nextExercise, replay } from './scheduler.mjs';
@@ -346,16 +346,17 @@ function choose(code) {
     showFeedback('wrong');
     return;
   }
-  const score = Number(!question.misses.size && !question.revealed);
-  progress.append({ score, country: question.country, activity: activityFor(exercise), ...(daily ? { daily: daily.number } : {}) });
+  const firstTry = !question.misses.size && !question.revealed;
+  const wikidata = features.get(question.country)?.properties.wikidata;
+  learn({ about: [...(wikidata ? [{ ref: `wikidata:${wikidata}`, label: countryName(question.country) }] : []), ...topics],
+    score: firstTry ? 1 : -1,
+    data: { country: question.country, activity: activityFor(exercise), ...(daily ? { daily: daily.number } : {}) } });
   if (daily) {
     daily.cells += question.revealed ? '🟥' : question.misses.size ? '🟨' : '🟩';
-    daily.firstTries += score;
+    daily.firstTries += Number(firstTry);
     daily.index += 1;
     saveDaily();
   }
-  const wikidata = features.get(question.country)?.properties.wikidata;
-  observe({ about: [...(wikidata ? [{ ref: `wikidata:${wikidata}`, label: countryName(question.country) }] : []), ...topics], score });
   showFeedback('correct');
   advancing = true;
   const signal = session?.signal;
@@ -388,7 +389,7 @@ function selectNext() {
     else finishDaily();
     return;
   }
-  exercise = nextExercise(countries, groups, replay(progress.read()), lastCountry);
+  exercise = nextExercise(countries, groups, replay(history()), lastCountry);
   groupIndex = 0;
   if (!exercise) {
     question = undefined;
@@ -508,7 +509,7 @@ function startDaily() {
   if (!geometry) return;
   const map = slot('map').current;
   const { number, key } = today();
-  const played = playedDaily(progress.read().filter(entry => entry.data.daily?.map === map), number);
+  const played = playedDaily(history().filter(entry => entry.data?.daily?.map === map), number);
   if (played) { showDailyResult(played); return; }
   /** @type {Daily | undefined} */
   const saved = scoped?.get('daily');
@@ -531,7 +532,7 @@ function finishDaily() {
   /** @type {DailyResult} */
   const result = { number: daily.number, score: daily.firstTries, max: daily.exercises.length,
     seconds: Math.round(dailyElapsed() / 100) / 10, cells: daily.cells, map: daily.map };
-  progress.append({ daily: result });
+  learn({ data: { daily: result } });
   scoped?.set('daily', undefined);
   daily = undefined;
   showDailyResult(result);

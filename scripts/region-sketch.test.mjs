@@ -11,8 +11,10 @@ const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const now = new Date('2026-07-14T12:00:00.000Z');
 const old = new Date('2026-07-01T12:00:00.000Z');
 
-function attempt(region, at, topic = TOPIC, score = 0.8) {
-  return { id: `${topic}/${region}/${+at}`, at: +at, data: { topic, region, score } };
+/** @param {string} region @param {Date} at @param {-2 | -1 | 1 | 2} score */
+function attempt(region, at, topic = TOPIC, score = /** @type {const} */ (1)) {
+  return { kind: 'learningEvent', id: `${topic}/${region}/${+at}`, at: +at, about: [{ ref: 'topic:geography' }],
+    source: 'theadoc/region-sketch', score, data: { topic, region } };
 }
 
 test('study and first practice are separate, and skipped regions return', () => {

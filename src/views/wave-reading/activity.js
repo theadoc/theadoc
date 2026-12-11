@@ -1,4 +1,4 @@
-import { historyReady, observe, progress } from 'theadoc';
+import { history, historyReady, learn } from 'theadoc';
 
 const skills = [
   { key: 'amplitude', prompt: 'What is the amplitude?', levels: [[1, 2, 3], [0.5, 1, 1.5, 2, 2.5, 3]], options: [0.5, 1, 1.5, 2, 2.5, 3] },
@@ -137,8 +137,7 @@ function show(focus) {
       }
 
       updateStrength(skill.key, Number(firstTry));
-      progress.append({ skill: skill.key, score: Number(firstTry) });
-      observe({ score: firstTry ? 1 : 0 });
+      learn({ score: firstTry ? 1 : -1, data: { skill: skill.key } });
       setTimeout(() => {
         round += 1;
         show(document.activeElement === document.body || answers.contains(document.activeElement));
@@ -158,9 +157,9 @@ for (const button of document.querySelectorAll('.terms button')) {
 }
 
 void historyReady().then(() => {
-  for (const { data } of progress.read()) {
-    if (typeof data.skill === 'string' && strength.has(data.skill) && (data.score === 0 || data.score === 1)) {
-      updateStrength(data.skill, data.score);
+  for (const { data, score } of history()) {
+    if (typeof data?.skill === 'string' && strength.has(data.skill) && score !== undefined) {
+      updateStrength(data.skill, score > 0 ? 1 : 0);
       round += 1;
     }
   }

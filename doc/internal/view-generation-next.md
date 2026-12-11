@@ -176,8 +176,8 @@ The fixtures are practice loops now (times tables, flashcards, rounding,
 number line), checked through answer, feedback and next item. Visual
 intuition is out of scope here; it lives in viz.theadoc.
 
-**Still open:** check that a loop calls `observe` with a score (spy on
-`observe` through the runtime's message posting), and add a fixture
+**Still open:** check that a loop calls `learn` with a score (spy on
+`learn` through the runtime's message posting), and add a fixture
 that adapts difficulty to past answers.
 
 ## 9. Hybrid: fast draft, slow repair

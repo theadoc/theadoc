@@ -1,4 +1,4 @@
-import { observe } from 'theadoc';
+import { learn } from 'theadoc';
 
 /** @param {number} integer @param {number} places */
 const decimal = (integer, places) => (integer / 10 ** places).toFixed(places);
@@ -47,7 +47,7 @@ function answer(choice) {
   options.children[choice].setAttribute('aria-pressed', 'true');
   const correct = choice === question.correct;
   feedback.textContent = correct ? 'Correct.' : `The answer is ${question.options[question.correct]}.`;
-  observe({ score: correct ? 1 : 0 });
+  learn({ score: correct ? 1 : -1 });
   next.hidden = false;
 }
 

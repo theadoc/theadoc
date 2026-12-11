@@ -1,4 +1,4 @@
-import { isDue, rate, retrievability, review } from 'theadoc/srs';
+import { isDue, retrievability, review } from 'theadoc/srs';
 
 /**
  * The learner model, rebuilt from the event history: one FSRS card per
@@ -17,7 +17,7 @@ import { isDue, rate, retrievability, review } from 'theadoc/srs';
  * words directly and inform K word by word.
  *
  * @typedef {import('theadoc/srs').Card} Card
- * @typedef {import('theadoc').ProgressEntry} Event
+ * @typedef {import('theadoc').LearningEvent} Event
  * @typedef {{ language: string, aliases: Record<string, string>,
  *   index: Map<string, number> }} Scope
  */
@@ -26,6 +26,9 @@ import { isDue, rate, retrievability, review } from 'theadoc/srs';
 export const GUESS = 0.7;
 /** Grades, worst first. */
 export const MISSED = 0, PARTLY = 1, GOT = 2, EASY = 3;
+/** The learning event score of each grade, and back. */
+export const SCORES = /** @type {const} */ ([-2, -1, 1, 2]);
+const GRADE_OF = new Map(SCORES.map((score, grade) => [score, grade]));
 /** Blame below this reviews a word as known, above AGAIN as unknown; between, no review. */
 const GOOD = 0.2;
 export const AGAIN = 0.6;
@@ -98,36 +101,23 @@ export function replay(records, scope, ranks) {
   let sentences = 0;
   let log = LEVELS.map(known => -Math.log(known + 100));
   let known = median(log);
-  for (const { at, data } of records) {
-    if (data.language !== scope.language) continue;
+  for (const { at, data, score } of records) {
+    const grade = score === undefined ? undefined : GRADE_OF.get(score);
+    if (data?.language !== scope.language || grade === undefined || !Array.isArray(data.words)) continue;
     seen.set(data.sid, at);
     sentences += 1;
     const date = new Date(at);
-    if (typeof data.grade !== 'number') {
-      // Hand-marked words: each new one is a direct observation of K.
-      log = log.map(value => FADE * value);
-      for (const { word, score } of data.words) {
-        const index = scope.index.get(resolveFlemma(scope, word));
-        if (index === undefined) continue;
-        if (!cards.has(index)) {
-          log = log.map((value, i) => value + Math.log(Math.max(1e-6, Math.abs(Number(score < 0.5) - prior(ranks[index], LEVELS[i])))));
-        }
-        review(cards, index, date, score);
-      }
-      known = median(log);
-      continue;
-    }
     const indexes = [...new Set(/** @type {string[]} */ (data.words)
       .map(word => scope.index.get(resolveFlemma(scope, word))).filter(index => index !== undefined))];
     const recalled = indexes.map(index => { const card = cards.get(index); return card && retrievability(card, date); });
     log = log.map((value, i) => FADE * value + Math.log(likelihood(counts(indexes.map((index, k) =>
-      recalled[k] ?? prior(ranks[index], LEVELS[i]))), data.grade)));
+      recalled[k] ?? prior(ranks[index], LEVELS[i]))), grade)));
     known = median(log);
     const ps = indexes.map((index, k) => recalled[k] ?? prior(ranks[index], known));
-    blame(ps, data.grade).forEach((q, k) => {
-      if (data.grade === EASY) rate(cards, indexes[k], date, 'easy');
+    blame(ps, grade).forEach((q, k) => {
+      if (grade === EASY) review(cards, indexes[k], date, 2);
       else if (q < GOOD) review(cards, indexes[k], date, 1);
-      else if (q > AGAIN) review(cards, indexes[k], date, 0);
+      else if (q > AGAIN) review(cards, indexes[k], date, -2);
     });
   }
   return { cards, seen, sentences, known };

@@ -14,7 +14,7 @@ import { review } from 'theadoc/srs';
  *   type: string, country?: string, countries?: string[], zoom?: number, panIndex?: number,
  *   distractor?: string, groupId?: string,
  * }} Exercise
- * @typedef {import('theadoc').ProgressEntry} Event
+ * @typedef {import('theadoc').LearningEvent} Event
  * @typedef {{ countries: Map<string, Card>, instances: Map<string, Card>, groups: Map<string, string>, events: Event[] }} Progress
  */
 
@@ -44,12 +44,13 @@ export function replay(records) {
   const instances = new Map();
   /** @type {Map<string, string>} */
   const groups = new Map();
-  const events = records.filter(({ data }) => data.score === 0 || data.score === 1);
-  for (const { at, data } of events) {
-    const { country: code, score, activity } = data;
+  const events = records.filter(({ data, score }) => score !== undefined
+    && typeof data?.country === 'string' && typeof data.activity === 'string');
+  for (const { at, data, score } of events) {
+    const { country: code, activity } = /** @type {{ country: string, activity: string }} */ (data);
     const date = new Date(at);
-    review(countries, code, date, score);
-    review(instances, `${code}/${activity}`, date, score);
+    review(countries, code, date, /** @type {-2 | -1 | 1 | 2} */ (score));
+    review(instances, `${code}/${activity}`, date, /** @type {-2 | -1 | 1 | 2} */ (score));
     const [, type, groupId] = activity.split('/');
     if (type === 'group-sequence') groups.set(groupId, day(date));
   }
