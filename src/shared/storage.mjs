@@ -189,6 +189,22 @@ export async function deleteNote(id) {
   });
 }
 
+/** Tags a synced note `no-queue` (see queue-core.mjs), keeping everything else and its files. */
+export async function skipQueue(id) {
+  return profileLock(async () => {
+    if ((await remembered.read())?.token !== session?.token) throw Error('The active profile changed.');
+    if (!replica) throw Error('Sign in to take notes out of the queue.');
+    await replica.writeBatch(groups => {
+      const key = recordKey({ kind: 'note', id });
+      const versions = live(groups.find(group => group.key === key));
+      if (versions.length !== 1) throw Error('This note has conflicting versions.');
+      const [{ value, files }] = versions;
+      if (value.tags?.includes('no-queue')) return [];
+      return [{ key, files, value: { ...value, tags: [...value.tags ?? [], 'no-queue'] } }];
+    });
+  });
+}
+
 // Cards (theadoc-core card v1), shared with the desktop and mobile apps and the
 // J2 trainer. Reviews are learning events about `card:<id>`, written with
 // saveEvent; see records.mjs and theadoc/srs/cards.

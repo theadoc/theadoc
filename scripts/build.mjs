@@ -167,6 +167,7 @@ function page(title, prefix, body, script = '', meta = {}, width = 'max-w-4xl', 
       <div class="flex min-w-0 flex-1 justify-center">${search ? headerSearch(prefix) : ''}</div>
       <div class="flex shrink-0 items-center gap-1 sm:gap-2">
         <a class="btn btn-ghost btn-sm btn-square" href="${prefix}notes/" aria-label="Your notes" title="Your notes">${icon('notebook')}</a>
+        <a class="btn btn-ghost btn-sm btn-square" href="${prefix}queue/" aria-label="Queue: notes to revisit" title="Queue: notes to revisit">${icon('shuffle')}</a>
         <a class="btn btn-ghost btn-sm btn-square" href="${prefix}cards/" aria-label="Your cards" title="Your cards">${icon('layers')}</a>
         <a class="btn btn-ghost btn-sm btn-square" href="${prefix}me/" aria-label="Your recent learning" title="Your recent learning">${icon('activity')}</a>
         <button id="account-open" class="btn btn-outline btn-sm max-sm:btn-square" type="button" aria-haspopup="dialog" aria-controls="account-dialog" disabled>
@@ -234,6 +235,7 @@ function viewPage({ slug, title, description, source, tags, preview, og }) {
             ${icon('notebook-pen')} Add a note
           </button></li>
           <li><a class="min-h-11" href="../notes/">${icon('notebook')} Your notes</a></li>
+          <li><a class="min-h-11" href="../queue/">${icon('shuffle')} Queue</a></li>
           <li><a class="min-h-11" href="../cards/">${icon('layers')} Your cards</a></li>
           <li><a class="min-h-11" href="../learn/">${icon('search')} Find learning material</a></li>
           <li><a class="min-h-11" href="../me/">${icon('activity')} Your recent learning</a></li>

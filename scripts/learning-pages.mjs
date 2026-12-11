@@ -59,6 +59,17 @@ export async function writeLearningPages({ output, page, entries, siteImage }) {
     <ul id="notes-list" class="mt-6 grid gap-3"></ul>`,
   '<script type="module" src="../notes.mjs"></script>', { noindex: true }));
 
+  // A few notes to revisit, sized for a phone. See src/shared/queue.mjs.
+  const queuePath = new URL('queue/', output);
+  await mkdir(queuePath);
+  await writeFile(new URL('index.html', queuePath), page('Queue | theadoc', '../', `
+    <h1 class="text-3xl font-semibold tracking-tight sm:text-5xl">Queue</h1>
+    <p id="queue-status" class="mt-4" role="status">Loading…</p>
+    <noscript><p class="mt-2">Enable JavaScript to see your queue.</p></noscript>
+    <ul id="queue-list" class="mt-6 grid gap-3"></ul>
+    <button id="queue-next" class="btn btn-primary mt-6 w-full sm:w-auto" type="button" hidden>Next</button>`,
+  '<script type="module" src="../queue.mjs"></script>', { noindex: true }, 'max-w-xl'));
+
   // The learner's flashcards and their practice, shared with the desktop and
   // mobile apps and the J2 trainer. See src/shared/cards.mjs.
   const cardsPath = new URL('cards/', output);
