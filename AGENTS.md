@@ -17,3 +17,7 @@ A static website with the goal of covering a wide, wide range of fields with int
 ## Misc
 
 - Always commit cleanly to main.
+
+## Shared formats
+
+- `vendor/thia-gestalts` holds theadoc-core's record schemas. Refresh it with `scripts/vendor-gestalts.sh [commit]` and never edit it by hand. Records written to Olymp must conform to it; the tests check this.

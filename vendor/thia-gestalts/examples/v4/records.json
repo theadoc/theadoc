@@ -1,0 +1,12 @@
+[
+  {
+    "kind": "artifact",
+    "id": "name:77696b6970656469613a206d6f6e676f6c20656d70697265",
+    "name": "Wikipedia: Mongol Empire",
+    "primaryUrl": "https://en.wikipedia.org/w/index.php?title=Mongol_Empire&oldid=1270000000",
+    "urls": {
+      "current": "https://en.wikipedia.org/wiki/Mongol_Empire",
+      "archive": "https://web.archive.org/web/2026/https://en.wikipedia.org/wiki/Mongol_Empire"
+    }
+  }
+]

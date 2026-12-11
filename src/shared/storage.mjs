@@ -1,10 +1,11 @@
 import * as signalGuest from './signal-guest.mjs';
-import { addObservation, bucketKey, expired, isBucket, isBucketKey, nameId } from './signals.mjs';
+import { addObservation, bucketKey, expired, isBucket, isBucketKey } from './signals.mjs';
 import { deleteAccount, devices, entries, logout as endSession, recordKey, Replica, revokeDevice, signIn } from './olymp/client.js';
 import { browserStore, remembered } from './olymp/browser.js';
 import * as guest from './guest.mjs';
 import * as notesGuest from './notes-guest.mjs';
 import * as openedGuest from './opened-guest.mjs';
+import { noteRecords } from './records.mjs';
 
 export const session = await remembered.read();
 export const replica = session && new Replica(session, browserStore(session));
@@ -162,10 +163,7 @@ const live = group => group?.versions.filter(version => !version.deleted && vers
  * @param {{ text: string, view: { title: string, url: string, preview?: { bytes: Uint8Array, mediaType: string } } }} input
  */
 export async function addNote({ text, view }) {
-  const name = `theadoc: ${view.title}`;
-  const artifact = { kind: 'artifact', id: nameId(name), name, primaryUrl: view.url };
-  const thumbnail = view.preview && { id: crypto.randomUUID(), mediaType: view.preview.mediaType };
-  const note = { kind: 'note', id: crypto.randomUUID(), text, related: [{ kind: 'artifact', id: artifact.id, relation: 'noted in' }] };
+  const { note, artifact, thumbnail } = noteRecords({ text, view });
   return profileLock(async () => {
     if ((await remembered.read())?.token !== session?.token) throw Error('The active profile changed.');
     if (!replica) {

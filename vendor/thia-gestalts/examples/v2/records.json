@@ -1,0 +1,12 @@
+[
+  {
+    "kind": "annotation",
+    "id": "af010a82-a78e-4aff-a3c5-524f4575dc02",
+    "text": "The two sketches use the same endpoints but different handles.",
+    "target": {
+      "kind": "artifact",
+      "id": "name:637572766520736b65746368626f6f6b"
+    },
+    "locator": "p. 12"
+  }
+]
