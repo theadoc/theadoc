@@ -72,7 +72,7 @@ test('web app: signed-out notes, offline notes, records it never shows and fresh
       const context = await browser.newContext();
       const page = await context.newPage();
       const storage = `${origin}/storage.mjs`;
-      await page.goto(`${origin}/notes/`);
+      await page.goto(`${origin}/queue/`);
       await page.waitForFunction(() => navigator.serviceWorker.controller);
       // Signed out, the app's records live in a local profile; signing in adopts them.
       const localNote = crypto.randomUUID();

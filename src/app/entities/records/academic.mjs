@@ -1,6 +1,6 @@
 // Citation data and the shared artifact identity it points to. Ported from
 // theadoc-desktop's backend/academic.py.
-import { caseFold, nameId, tidy } from '../../shared/signals.mjs';
+import { caseFold, nameId, tidy } from '../../../shared/signals.mjs';
 import { DIRECTIVES, FIELD, Reader, TOKEN, TYPE, displayTitle, fullMatch, validValue } from './bibtex.mjs';
 
 export const SOURCE = 'gestalter-academic-source';

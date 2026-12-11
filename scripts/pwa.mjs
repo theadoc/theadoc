@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 
-const shellPages = ['./', 'notes/', 'queue/', 'cards/', 'me/', 'learn/'];
+const shellPages = ['./', 'queue/', 'me/', 'learn/', 'app/', 'app/app.js', 'app/app.css'];
 
 async function files(dir, base = '') {
   const found = [];

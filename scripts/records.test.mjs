@@ -1,4 +1,4 @@
-// The app's record calls (src/app/records), on a real Olymp replica with an
+// The app's record calls (src/app/entities/records), on a real Olymp replica with an
 // in-memory store. Ported from theadoc-desktop's tests/test_store.py and
 // tests/test_cards.py, which checked the Python store these calls replace.
 // Images now live in each record's Olymp files, so an image belongs to the
@@ -8,10 +8,10 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { gestalts, root as core } from './gestalts.mjs';
-import { artifactFor } from '../src/app/records/academic.mjs';
-import { render } from '../src/app/records/bibtex.mjs';
-import { callRecords } from '../src/app/records/replica.mjs';
-import { CARD_KEYS } from '../src/app/records/store.mjs';
+import { artifactFor } from '../src/app/entities/records/academic.mjs';
+import { render } from '../src/app/entities/records/bibtex.mjs';
+import { callRecords } from '../src/app/entities/records/replica.mjs';
+import { CARD_KEYS } from '../src/app/entities/records/store.mjs';
 
 const sdk = await import(pathToFileURL(new URL('../dist/olymp/client.js', import.meta.url).pathname).href);
 const { check } = await gestalts();

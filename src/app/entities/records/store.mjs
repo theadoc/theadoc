@@ -8,7 +8,7 @@
 // (`store.changes`); the host writes them to the replica in one batch, so the
 // plan and the write see the same snapshot. Pure apart from `attachment`,
 // `uuid` and `now`, so tests can run it on plain objects.
-import { caseFold } from '../../shared/signals.mjs';
+import { caseFold } from '../../../shared/signals.mjs';
 import { SOURCE, artifactFor, entryArtifact, mergedBib, preview, validateBib } from './academic.mjs';
 import { render } from './bibtex.mjs';
 import { imageIds, imageReferences } from './record-files.mjs';

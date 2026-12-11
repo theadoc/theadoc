@@ -33,17 +33,18 @@ test('Chrome finds nothing that stops installing the app', async () => {
   await page.close();
 });
 
-test('home, notes, queue and cards open offline after one visit', async () => {
+test('home, queue and the app open offline after one visit', async () => {
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.goto(origin);
   // The worker claims the page once it activates; wait for that.
   await page.waitForFunction(() => navigator.serviceWorker.controller);
   await context.setOffline(true);
-  for (const path of ['', 'notes/', 'queue/', 'cards/']) {
+  for (const path of ['', 'queue/', 'app/#/notes', 'app/#/cards']) {
+    await page.goto('about:blank');
     const response = await page.goto(origin + path);
     assert.ok(response?.ok(), `${path || 'home'} opened offline`);
-    assert.ok(await page.locator('header').count(), `${path || 'home'} rendered its header offline`);
+    await page.locator('header').waitFor();
   }
   await context.close();
 });

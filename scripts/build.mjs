@@ -16,6 +16,7 @@ import { cardHTML } from '../src/shared/card.mjs';
 import { tagSlug, tagTitle } from '../src/shared/tags.mjs';
 import { relatedTags, relatedViews, tagIndex } from './tags.mjs';
 import { writePwa } from './pwa.mjs';
+import { writeApp } from './app-build.mjs';
 import { outputFor, target } from '../src/targets.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -167,9 +168,9 @@ function page(title, prefix, body, script = '', meta = {}, width = 'max-w-4xl', 
       </a>
       <div class="flex min-w-0 flex-1 justify-center">${search ? headerSearch(prefix) : ''}</div>
       <div class="flex shrink-0 items-center gap-1 sm:gap-2">
-        <a class="btn btn-ghost btn-sm btn-square" href="${prefix}notes/" aria-label="Your notes" title="Your notes">${icon('notebook')}</a>
+        <a class="btn btn-ghost btn-sm btn-square" href="${prefix}app/#/notes" aria-label="Your notes" title="Your notes">${icon('notebook')}</a>
         <a class="btn btn-ghost btn-sm btn-square" href="${prefix}queue/" aria-label="Queue: notes to revisit" title="Queue: notes to revisit">${icon('shuffle')}</a>
-        <a class="btn btn-ghost btn-sm btn-square" href="${prefix}cards/" aria-label="Your cards" title="Your cards">${icon('layers')}</a>
+        <a class="btn btn-ghost btn-sm btn-square" href="${prefix}app/#/cards" aria-label="Your cards" title="Your cards">${icon('layers')}</a>
         <a class="btn btn-ghost btn-sm btn-square" href="${prefix}me/" aria-label="Your recent learning" title="Your recent learning">${icon('activity')}</a>
         <button id="account-open" class="btn btn-outline btn-sm max-sm:btn-square" type="button" aria-haspopup="dialog" aria-controls="account-dialog" disabled>
           ${icon('user-round')} <span id="account-label" class="max-sm:sr-only">Sign in</span>
@@ -235,9 +236,9 @@ function viewPage({ slug, title, description, source, tags, preview, og }) {
           <li><button id="note-open" class="min-h-11" type="button" aria-haspopup="dialog" aria-controls="note-dialog">
             ${icon('notebook-pen')} Add a note
           </button></li>
-          <li><a class="min-h-11" href="../notes/">${icon('notebook')} Your notes</a></li>
+          <li><a class="min-h-11" href="../app/#/notes">${icon('notebook')} Your notes</a></li>
           <li><a class="min-h-11" href="../queue/">${icon('shuffle')} Queue</a></li>
-          <li><a class="min-h-11" href="../cards/">${icon('layers')} Your cards</a></li>
+          <li><a class="min-h-11" href="../app/#/cards">${icon('layers')} Your cards</a></li>
           <li><a class="min-h-11" href="../learn/">${icon('search')} Find learning material</a></li>
           <li><a class="min-h-11" href="../me/">${icon('activity')} Your recent learning</a></li>
           <li><button id="account-open" class="min-h-11" type="button" aria-haspopup="dialog" aria-controls="account-dialog" disabled>
@@ -258,7 +259,7 @@ function viewPage({ slug, title, description, source, tags, preview, og }) {
       <button class="btn btn-ghost btn-square btn-sm" type="button" id="credit-dismiss" aria-label="Dismiss credit">${icon('x')}</button>
     </div>` : ''}
     <div id="note-toast" class="view-toast" hidden>
-      <p class="text-sm" role="status">Note saved. <a class="link" href="../notes/">Your notes</a></p>
+      <p class="text-sm" role="status">Note saved. <a class="link" href="../app/#/notes">Your notes</a></p>
     </div>
     <div id="save-toast" class="view-toast view-toast-error" hidden>
       <p id="save-status" class="text-sm" role="status"></p>
@@ -293,15 +294,9 @@ await cp(new URL('src/shared/', root), output, { recursive: true });
 // import them by name (storage.mjs, capabilities.mjs); see src/hosts/README.md.
 await cp(new URL('src/hosts/web/', root), output, { recursive: true });
 if (target !== 'web') await cp(new URL(`src/hosts/${target}/`, root), output, { recursive: true });
-// Card scheduling for the cards page (src/shared/cards.mjs), with ts-fsrs inlined.
+// The app's record calls (src/app/entities/records), for the host's storage.mjs.
 await esbuild({
-  entryPoints: [fileURLToPath(new URL('src/lib/srs/cards.mjs', root))],
-  outfile: fileURLToPath(new URL('srs-cards.mjs', output)),
-  bundle: true, format: 'esm', minify: true, legalComments: 'none', logLevel: 'warning',
-});
-// The app's record calls (src/app/records), for the host's storage.mjs.
-await esbuild({
-  entryPoints: [fileURLToPath(new URL('src/app/records/replica.mjs', root))],
+  entryPoints: [fileURLToPath(new URL('src/app/entities/records/replica.mjs', root))],
   outfile: fileURLToPath(new URL('records-calls.mjs', output)),
   bundle: true, format: 'esm', minify: true, legalComments: 'none', logLevel: 'warning',
 });
@@ -464,6 +459,7 @@ ${sitemapPaths.map(path => `  <url><loc>${escapeHTML(new URL(path, publicOrigin)
 `);
 }
 
+await writeApp(output);
 await writePwa(output);
 
 console.log(`Built ${target}: ${entries.length} views and ${tags.size} tag pages.`);

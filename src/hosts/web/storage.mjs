@@ -17,11 +17,7 @@ remembered.onChange(() => location.reload());
 addEventListener('pagehide', () => replica?.close());
 addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 
-const live = group => group?.versions.filter(version => !version.deleted && version.value) ?? [];
-
-const profileLock = (work) => navigator.locks.request('vizint-profile', work);
-
-// Signed out, the app pages' records (notes, lists, goal, sources, …) live in
+// Signed out, the learner's records (notes, cards, learning events, …) live in
 // a local Olymp profile on this device. Signing in adopts them into the account.
 const localKey = 'theadoc-local-profile';
 async function localSession(destination) {
@@ -38,24 +34,56 @@ async function localSession(destination) {
   localStorage.setItem(localKey, created.account.id);
   return created;
 }
-let recordsReplica;
-const recordsSdk = { entries, recordKey };
+
+/** Where this profile's records live: the account's replica, or the local profile's when signed out. */
+export const profile = replica ?? await (async () => {
+  const local = await localSession();
+  return new Replica(local, browserStore(local));
+})();
+
+// Before the local profile, signed-out records lived in per-kind guest stores
+// (events, opened views, notes, cards). Copy them into the profile once, so
+// they show in the app and go along when the learner signs in; the old stores stay.
+const guestsMoved = 'theadoc-guest-records-moved';
+if (!session && !localStorage.getItem(guestsMoved)) {
+  try {
+    await moveGuestRecords();
+    localStorage.setItem(guestsMoved, '1');
+  } catch (error) {
+    console.warn('Could not move guest records into the local profile.', error);
+  }
+}
+
+async function moveGuestRecords() {
+  const [events, opened, notes, cards] = await Promise.all([eventsGuest.readEvents(), openedGuest.readOpened(),
+    notesGuest.listNotes(), cardsGuest.listCards()]);
+  const changes = [...events, ...cards].map(value => ({ key: recordKey(value), value }));
+  for (const { view, at } of opened) changes.push({ key: 'theadoc/opened/v1/' + JSON.stringify(view), value: { view, at } });
+  for (const { note, artifact, thumbnail } of notes) {
+    changes.push({ key: recordKey(note), value: note });
+    if (!artifact) continue;
+    const { thumbnail: ref, ...rest } = artifact;
+    changes.push(ref && thumbnail
+      ? { key: recordKey(artifact), value: artifact, attachments: [new Uint8Array(await thumbnail.arrayBuffer())] }
+      : { key: recordKey(artifact), value: rest });
+  }
+  if (!changes.length) return;
+  await profile.writeBatch(groups => {
+    const known = new Set(groups.map(group => group.key));
+    return changes.filter(change => !known.has(change.key) && (known.add(change.key), true));
+  });
+}
 
 /**
- * One of the app's record calls (src/app/records/store.mjs: READS and WRITES),
+ * One of the app's record calls (src/app/entities/records/store.mjs: READS and WRITES),
  * on the account's replica, or the local profile when signed out.
  * @param {string} method @param {...unknown} args
  */
-export async function records(method, ...args) {
-  if (!recordsReplica) {
-    if (replica) recordsReplica = replica;
-    else {
-      const local = await localSession();
-      recordsReplica = new Replica(local, browserStore(local));
-    }
-  }
-  return callRecords(recordsReplica, recordsSdk, method, args);
-}
+export const records = (method, ...args) => callRecords(profile, { entries, recordKey }, method, args);
+
+const live = group => group?.versions.filter(version => !version.deleted && version.value) ?? [];
+
+const profileLock = (work) => navigator.locks.request('vizint-profile', work);
 
 export async function login(name, password, signup) {
   await profileLock(async () => {
@@ -100,16 +128,14 @@ export async function removeAccount() {
 export async function saveEvent(event) {
   return profileLock(async () => {
     if ((await remembered.read())?.token !== session?.token) throw Error('The active profile changed.');
-    if (!replica) return eventsGuest.saveEvent(event);
     const key = recordKey(event);
-    await replica.writeBatch(groups => groups.some(group => group.key === key) ? [] : [{ key, value: event }]);
+    await profile.writeBatch(groups => groups.some(group => group.key === key) ? [] : [{ key, value: event }]);
   });
 }
 
 /** @returns {Promise<import('./signals.mjs').LearningEvent[]>} */
 export async function readEvents() {
-  if (!replica) return eventsGuest.readEvents();
-  return entries(await replica.records()).flatMap(group => live(group).slice(0, 1))
+  return entries(await profile.records()).flatMap(group => live(group).slice(0, 1))
     .map(version => version.value).filter(isLearningEvent);
 }
 
@@ -133,15 +159,14 @@ function latestOpened(groups) {
 
 /** @returns {Promise<{ view: string, at: number }[]>} newest first */
 export async function readOpened() {
-  const opened = replica ? [...latestOpened(entries(await replica.records())).values()] : await openedGuest.readOpened();
+  const opened = [...latestOpened(entries(await profile.records())).values()];
   return opened.sort((a, b) => b.at - a.at);
 }
 
 export async function markOpened(view, at) {
   return profileLock(async () => {
     if ((await remembered.read())?.token !== session?.token) throw Error('The active profile changed.');
-    if (!replica) return openedGuest.markOpened(view, at, KEEP_OPENED);
-    await replica.writeBatch(groups => {
+    await profile.writeBatch(groups => {
       const key = openedPrefix + JSON.stringify(view);
       const stale = [...latestOpened(groups)].filter(([other]) => other !== key)
         .sort(([, a], [, b]) => b.at - a.at).slice(KEEP_OPENED - 1)
@@ -153,8 +178,7 @@ export async function markOpened(view, at) {
 
 export async function clearOpened() {
   return profileLock(async () => {
-    if (!replica) return openedGuest.clearOpened();
-    await replica.writeBatch(groups => [...latestOpened(groups).keys()].map(key => ({ key, value: null, deleted: true })));
+    await profile.writeBatch(groups => [...latestOpened(groups).keys()].map(key => ({ key, value: null, deleted: true })));
   });
 }
 
@@ -171,11 +195,7 @@ export async function addNote({ text, view }) {
   const { note, artifact, thumbnail } = noteRecords({ text, view });
   return profileLock(async () => {
     if ((await remembered.read())?.token !== session?.token) throw Error('The active profile changed.');
-    if (!replica) {
-      const blob = view.preview && new Blob([view.preview.bytes], { type: view.preview.mediaType });
-      return notesGuest.addNote(note, thumbnail ? { ...artifact, thumbnail } : artifact, blob, Date.now());
-    }
-    await replica.writeBatch(groups => {
+    await profile.writeBatch(groups => {
       const key = recordKey(artifact);
       const versions = live(groups.find(group => group.key === key));
       const changes = [{ key: recordKey(note), value: note }];
@@ -202,15 +222,14 @@ export async function addNote({ text, view }) {
 
 /** Guest notes come newest first; synced notes in no set order. @returns {Promise<{ note: any, artifact?: any, thumbnail?: Blob }[]>} */
 export async function listNotes() {
-  if (!replica) return notesGuest.listNotes();
-  const groups = entries(await replica.records());
+  const groups = entries(await profile.records());
   const byKey = new Map(groups.map(group => [group.key, group]));
   const thumbnails = new Map();
   async function thumbnailOf(version) {
     const ref = version.value.thumbnail;
     if (!ref || !version.files[0]) return undefined;
     if (!thumbnails.has(ref.id)) {
-      thumbnails.set(ref.id, replica.attachment(version.files[0])
+      thumbnails.set(ref.id, profile.attachment(version.files[0])
         .then(bytes => new Blob([bytes], { type: ref.mediaType }), () => undefined));
     }
     return thumbnails.get(ref.id);
@@ -227,8 +246,7 @@ export async function listNotes() {
 export async function deleteNote(id) {
   return profileLock(async () => {
     if ((await remembered.read())?.token !== session?.token) throw Error('The active profile changed.');
-    if (!replica) return notesGuest.deleteNote(id);
-    await replica.writeBatch(() => [{ key: recordKey({ kind: 'note', id }), value: null, deleted: true }]);
+    await profile.writeBatch(() => [{ key: recordKey({ kind: 'note', id }), value: null, deleted: true }]);
   });
 }
 
@@ -236,8 +254,7 @@ export async function deleteNote(id) {
 export async function skipQueue(id) {
   return profileLock(async () => {
     if ((await remembered.read())?.token !== session?.token) throw Error('The active profile changed.');
-    if (!replica) throw Error('Sign in to take notes out of the queue.');
-    await replica.writeBatch(groups => {
+    await profile.writeBatch(groups => {
       const key = recordKey({ kind: 'note', id });
       const versions = live(groups.find(group => group.key === key));
       if (versions.length !== 1) throw Error('This note has conflicting versions.');
@@ -254,8 +271,7 @@ export async function skipQueue(id) {
 
 /** @returns {Promise<any[]>} */
 export async function listCards() {
-  if (!replica) return cardsGuest.listCards();
-  return entries(await replica.records()).flatMap(group => live(group).slice(0, 1))
+  return entries(await profile.records()).flatMap(group => live(group).slice(0, 1))
     .map(version => version.value).filter(value => value.kind === 'card' && typeof value.id === 'string');
 }
 
@@ -263,10 +279,9 @@ export async function listCards() {
 export async function saveCard(card) {
   return profileLock(async () => {
     if ((await remembered.read())?.token !== session?.token) throw Error('The active profile changed.');
-    if (!replica) return cardsGuest.saveCard(card);
     // This app edits only a card's text, so its image files (theadoc-core
     // "Record files") stay as they are.
-    await replica.writeBatch(groups => {
+    await profile.writeBatch(groups => {
       const key = recordKey(card);
       const versions = live(groups.find(group => group.key === key));
       if (versions.length > 1) throw Error('This card has conflicting versions.');
@@ -278,7 +293,6 @@ export async function saveCard(card) {
 export async function deleteCard(id) {
   return profileLock(async () => {
     if ((await remembered.read())?.token !== session?.token) throw Error('The active profile changed.');
-    if (!replica) return cardsGuest.deleteCard(id);
-    await replica.writeBatch(() => [{ key: recordKey({ kind: 'card', id }), value: null, deleted: true }]);
+    await profile.writeBatch(() => [{ key: recordKey({ kind: 'card', id }), value: null, deleted: true }]);
   });
 }

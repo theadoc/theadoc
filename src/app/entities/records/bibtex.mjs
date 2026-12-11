@@ -1,6 +1,6 @@
 // Read and write entry fields as BibTeX text, including TeX grouping and
 // commands. Ported from theadoc-desktop's backend/bibtex.py.
-import { caseFold } from '../../shared/signals.mjs';
+import { caseFold } from '../../../shared/signals.mjs';
 
 export const TYPE = /[a-zA-Z][a-zA-Z0-9_-]*/uy;
 export const FIELD = /[a-zA-Z][a-zA-Z0-9_:.+/-]*/uy;
