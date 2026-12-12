@@ -10,7 +10,9 @@ import { chooseRound, introduce, replay } from './round.mjs';
 /**
  * @typedef {[number, number]} Coordinate
  * @typedef {{ id: string, name: string, note: string, source: string, ring: Coordinate[] }} Region
- * @typedef {{ frame: [Coordinate, Coordinate], regions: Region[], languageAreas: boolean }} Topic
+ * `hideBorders` leaves out country borders while drawing, where they would give
+ * the answer away. `hint` says what the topic's outlines cover.
+ * @typedef {{ frame: [Coordinate, Coordinate], regions: Region[], languageAreas: boolean, hideBorders?: boolean, hint?: string }} Topic
  * @typedef {{ region: Region, position: Coordinate, color: string }} Outline
  * @typedef {{ center: Coordinate, k: number }} Camera
  * @typedef {'loading' | 'study' | 'draw' | 'feedback' | 'summary' | 'waiting'} Phase
@@ -206,7 +208,8 @@ function draw() {
   if (!width || !height) return;
   const [lon, lat] = camera.center;
   projection.translate([width / 2, height / 2]).scale(baseScale() * camera.k).rotate([-lon, -lat]);
-  baseMap.draw(context, projection, { width, height, moving, palette: PALETTE, overLand: drawBorders });
+  baseMap.draw(context, projection, { width, height, moving, palette: PALETTE,
+    overLand: phase === 'draw' && topic?.hideBorders ? undefined : drawBorders });
   regionsLayer.selectAll('path').data(outlines).join('path')
     .attr('class', ({ region }) => region.id === focus ? 'region focused' : 'region')
     .attr('fill', entry => entry.color).attr('stroke', entry => entry.color)
@@ -302,6 +305,9 @@ function studyItem({ region, color }) {
   return item;
 }
 
+/** @param {string} text */
+const withHint = text => topic?.hint ? `${text} ${topic.hint}` : text;
+
 /** @param {Phase} next */
 function setPhase(next) {
   clearTimeout(reviewTimer);
@@ -348,7 +354,7 @@ function study(focusHeading = false) {
       ui.heading.textContent = 'Study these regions';
       ui.message.textContent = topic.languageAreas
         ? 'Approximate traditional language areas. Select a language to zoom in.'
-        : 'Select a region to take a closer look.';
+        : withHint('Select a region to take a closer look.');
       outlines = studied.map((id, i) => outlineOf(/** @type {Region} */ (regions.get(id)), STUDY_COLORS[i]));
       ui.list.replaceChildren(...outlines.map(studyItem));
       ui.list.hidden = false;
@@ -382,7 +388,7 @@ function exercise() {
     setPhase('draw');
     const region = /** @type {Region} */ (regions.get(round[index]));
     ui.heading.textContent = topic?.languageAreas ? `Draw the area for ${region.name}` : `Draw ${region.name}`;
-    ui.message.textContent = 'Draw the outline in one stroke.';
+    ui.message.textContent = withHint('Draw the outline in one stroke.');
     ui.step.textContent = `Exercise ${index + 1} of ${round.length}`;
     ui.step.hidden = false;
     ui.primary.textContent = 'Check sketch';

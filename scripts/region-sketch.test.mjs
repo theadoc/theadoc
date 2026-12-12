@@ -92,7 +92,7 @@ test('region scoring counts holes as outside and gives degenerate sketches zero 
 });
 
 test('demo outlines are closed, render the right side, and include sources', async () => {
-  for (const [topic, count] of [[TOPIC, 8], ['europe-regional-languages', 6]]) {
+  for (const [topic, count] of [[TOPIC, 8], ['europe-regional-languages', 6], ['eu-countries', 27]]) {
     const file = new URL(`../src/datasets/${topic}/files/regions.json`, import.meta.url);
     const { regions } = JSON.parse(await readFile(file, 'utf8'));
     assert.equal(regions.length, count);

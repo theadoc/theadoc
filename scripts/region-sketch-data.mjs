@@ -1,12 +1,13 @@
-// Rebuild the demo outlines with the Natural Earth v5.1.2 admin-1 GeoJSON:
+// Rebuild the EU countries from the world-countries dataset:
+// node scripts/region-sketch-data.mjs
+// Also rebuild the other topics with the Natural Earth v5.1.2 admin-1 GeoJSON:
 // node scripts/region-sketch-data.mjs /path/to/ne_10m_admin_1_states_provinces.geojson
 import { readFile, writeFile } from 'node:fs/promises';
 import { geoArea } from 'd3';
 import mapshaper from 'mapshaper';
 
 const input = process.argv[2];
-if (!input) throw new Error('Provide the Natural Earth 1:10m admin-1 GeoJSON file.');
-const { features } = JSON.parse(await readFile(input, 'utf8'));
+const readFeatures = async path => JSON.parse(await readFile(path, 'utf8')).features;
 const naturalEarth = 'https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/';
 
 const states = [
@@ -55,6 +56,41 @@ const languages = [
   },
 ];
 
+const euCountries = [
+  ['france', 'France', 'From the English Channel to the Pyrenees and the Mediterranean. Corsica is left out.', ['FRA']],
+  ['spain', 'Spain', 'Most of the Iberian Peninsula, east of Portugal and south of the Pyrenees.', ['ESP']],
+  ['germany', 'Germany', 'Between France and Poland, from the Alps to the North and Baltic Seas.', ['DEU']],
+  ['italy', 'Italy', 'The boot-shaped peninsula south of the Alps. Sicily and Sardinia are left out.', ['ITA']],
+  ['poland', 'Poland', 'East of Germany, with a Baltic coast in the north and mountains in the south.', ['POL']],
+  ['sweden', 'Sweden', 'The long eastern side of the Scandinavian Peninsula.', ['SWE']],
+  ['finland', 'Finland', 'Between Sweden and Russia, from the Gulf of Finland to the far north.', ['FIN']],
+  ['romania', 'Romania', 'West of the Black Sea and mostly north of the lower Danube.', ['ROU']],
+  ['portugal', 'Portugal', 'The Atlantic strip on the western side of the Iberian Peninsula.', ['PRT']],
+  ['greece', 'Greece', 'The southern end of the Balkan Peninsula, including the Peloponnese. Crete and the other islands are left out.', ['GRC']],
+  ['ireland', 'Ireland', 'Most of the island west of Great Britain, except Northern Ireland.', ['IRL']],
+  ['austria', 'Austria', 'An Alpine country, broad in the east with a narrow arm reaching west to Switzerland.', ['AUT']],
+  ['hungary', 'Hungary', 'The lowland country east of Austria, crossed by the Danube.', ['HUN']],
+  ['bulgaria', 'Bulgaria', 'On the Black Sea, south of Romania and north of Greece.', ['BGR']],
+  ['czechia', 'Czechia', 'An inland country between Germany, Poland, Austria and Slovakia.', ['CZE']],
+  ['denmark', 'Denmark (Jutland)', 'The peninsula north of Germany. Zealand, Funen and the other islands are left out.', ['DNK']],
+  ['netherlands', 'Netherlands', 'On the North Sea, west of Germany and north of Belgium.', ['NLD']],
+  ['belgium', 'Belgium', 'Between France and the Netherlands, with a short North Sea coast.', ['BEL']],
+  ['croatia', 'Croatia', 'A crescent with one arm along the Adriatic and the other reaching inland to the Danube.', ['HRV']],
+  ['slovakia', 'Slovakia', 'South of Poland and north of Hungary.', ['SVK']],
+  ['lithuania', 'Lithuania', 'The southernmost Baltic state, northeast of Poland.', ['LTU']],
+  ['latvia', 'Latvia', 'The middle Baltic state, around the Gulf of Riga.', ['LVA']],
+  ['estonia', 'Estonia', 'The northernmost Baltic state, across the gulf from Finland. Its islands are left out.', ['EST']],
+  ['slovenia', 'Slovenia', 'Between Italy, Austria and Croatia, with a very short Adriatic coast.', ['SVN']],
+  ['luxembourg', 'Luxembourg', 'The small country between Belgium, Germany and France.', ['LUX']],
+  ['cyprus', 'Cyprus', 'The island south of Türkiye. The outline covers the whole island, including the north.', ['CYP', 'CYN']],
+  ['malta', 'Malta', 'The main island of the small archipelago south of Sicily.', ['MLT']],
+].map(([id, name, note, codes]) => ({
+  id, name, note, source: 'https://www.naturalearthdata.com/downloads/10m-cultural-vectors/',
+  select: p => codes.includes(p.code),
+  // Small countries need finer detail to keep their shape.
+  interval: { luxembourg: 800, cyprus: 800, malta: 200 }[id],
+}));
+
 const collection = features => ({ type: 'FeatureCollection', features });
 
 function mainRing(geometry) {
@@ -66,7 +102,7 @@ function mainRing(geometry) {
   return outerRings.sort((a, b) => b.area - a.area)[0].ring;
 }
 
-async function makeOutline(region, interval) {
+async function makeOutline(features, region, interval) {
   const selected = features.filter(feature => region.select(feature.properties));
   if (!selected.length) throw new Error(`Natural Earth has no records for ${region.name}.`);
   const files = { 'region.geojson': JSON.stringify(collection(selected)) };
@@ -85,16 +121,26 @@ async function makeOutline(region, interval) {
   return mainRing(output.features[0].geometry);
 }
 
-async function writeTopic(id, frame, languageAreas, regions, interval) {
+async function writeTopic(features, id, { frame, ...options }, regions, interval) {
   const rows = await Promise.all(regions.map(async region => {
     const { id, name, note, source } = region;
-    const ring = await makeOutline(region, interval);
+    const ring = await makeOutline(features, region, region.interval ?? interval);
     return { id, name, note, source, ring };
   }));
   const items = rows.map(row => '    ' + JSON.stringify(row)).join(',\n');
-  const content = `{\n  "frame": ${JSON.stringify(frame)},\n  "languageAreas": ${languageAreas},\n  "regions": [\n${items}\n  ]\n}\n`;
+  const settings = Object.entries({ frame, ...options }).map(([key, value]) => `  "${key}": ${JSON.stringify(value)},\n`).join('');
+  const content = `{\n${settings}  "regions": [\n${items}\n  ]\n}\n`;
   await writeFile(new URL(`../src/datasets/${id}/files/regions.json`, import.meta.url), content);
 }
 
-await writeTopic('india-regions', [[66, 6], [98, 36]], false, states, 3300);
-await writeTopic('europe-regional-languages', [[-13, 35], [36, 68]], true, languages, 1300);
+const countries = await readFeatures(new URL('../src/datasets/world-countries/files/map.geo.json', import.meta.url));
+await writeTopic(countries, 'eu-countries', {
+  frame: [[-11, 34], [35, 70]], languageAreas: false, hideBorders: true,
+  hint: 'Outlines show only each country’s largest landmass.',
+}, euCountries, 3300);
+
+if (input) {
+  const features = await readFeatures(input);
+  await writeTopic(features, 'india-regions', { frame: [[66, 6], [98, 36]], languageAreas: false }, states, 3300);
+  await writeTopic(features, 'europe-regional-languages', { frame: [[-13, 35], [36, 68]], languageAreas: true }, languages, 1300);
+}

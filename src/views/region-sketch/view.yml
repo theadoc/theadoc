@@ -8,7 +8,7 @@ datasets:
   topic:
     kind: region-sketch
     label: Topic
-    options: [india-regions, europe-regional-languages]
+    options: [india-regions, europe-regional-languages, eu-countries]
   base:
     kind: physical-map
     label: Base map
